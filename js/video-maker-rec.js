@@ -190,9 +190,11 @@
       api.recorded();
     }
 
-    function cancel() {
+    async function cancel() {
       if (st !== 'recording') return;
-      if (!window.confirm(tr('vm_rec_discard'))) return;
+      const msg = tr('vm_rec_discard');
+      if (!await (window.AppDialog ? AppDialog.confirm(msg, { danger: true, icon: 'delete' }) : Promise.resolve(window.confirm(msg)))) return;
+      if (st !== 'recording') return;
       try { recorder.onstop = null; recorder.stop(); } catch (e) { /* stopped */ }
       recorder = null; chunks = [];
       release();

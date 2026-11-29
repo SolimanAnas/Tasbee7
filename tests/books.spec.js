@@ -63,8 +63,8 @@ test('download: kept on the device, handed to the downloads, listed, deleted', a
   await expect(page.locator('#dlBooks')).toHaveAttribute('onclick', /pages\/books\.html/);
   // delete
   await page.goto(`${BASE_URL}/pages/books.html`, { waitUntil: 'load' });
-  page.once('dialog', d => d.accept());
   await page.locator('#risala-106 [data-act="del"]').click();
+  await page.locator('.app-dlg-ok').click();   // the app's own question window
   await expect(page.locator('#risala-106 [data-act="save"]')).toBeVisible();
   await expect(page.locator('#stSaved')).toHaveText('0');
 });

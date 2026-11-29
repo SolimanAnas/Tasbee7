@@ -337,6 +337,7 @@
   <script src="../js/notifications.js"></script>
   <meta name="i18n-title" content="notif_title">
   <script src="../js/i18n.js"></script>
+  <script src="../js/app-dialog.js"></script>
   <script>if (window.I18n) I18n.init();</script>
   <script>
     // Theme logic
@@ -460,7 +461,7 @@
       if (key === 'enabled' && value === true && Notification.permission !== 'granted') {
         const result = await NotificationSystem.enableNotifications();
         if (result !== 'granted') {
-          alert(t(result === 'denied' ? NotificationSystem.blockedMessageKey('notif_permission_denied') : 'notif_permission_denied'));
+          AppDialog.alert(t(result === 'denied' ? NotificationSystem.blockedMessageKey('notif_permission_denied') : 'notif_permission_denied'), { icon: 'warn' });
           document.getElementById('toggleEnabled').checked = false;
           NotificationSystem.toggleSetting('enabled', false);
           updateUI();
@@ -476,7 +477,7 @@
       if(typeof NotificationSystem !== 'undefined') {
         await NotificationSystem.refreshPrayerTimes();
         updateUI();
-        alert(t('notif_times_updated'));
+        AppDialog.alert(t('notif_times_updated'), { icon: 'success' });
       }
     }
 
@@ -494,19 +495,19 @@
       NotificationSystem.settings.autoLocation = prevAutoLocation;
       
       updateUI();
-      alert(t('notif_location_updated'));
+      AppDialog.alert(t('notif_location_updated'), { icon: 'success' });
     }
 
     function showManualTimes() {
-      alert(t('notif_manual_coming_soon'));
+      AppDialog.alert(t('notif_manual_coming_soon'), { icon: 'info' });
     }
 
     async function testNotification() {
-      if(typeof NotificationSystem === 'undefined') { alert(t('notif_not_loaded')); return; }
-      if(Notification.permission === 'denied') { alert(t(NotificationSystem.blockedMessageKey('notif_denied'))); return; }
+      if(typeof NotificationSystem === 'undefined') { AppDialog.alert(t('notif_not_loaded'), { icon: 'warn' }); return; }
+      if(Notification.permission === 'denied') { AppDialog.alert(t(NotificationSystem.blockedMessageKey('notif_denied')), { icon: 'warn' }); return; }
       if(Notification.permission === 'default') {
         const result = await Notification.requestPermission();
-        if(result !== 'granted') { alert(t('notif_permission_denied')); return; }
+        if(result !== 'granted') { AppDialog.alert(t('notif_permission_denied'), { icon: 'warn' }); return; }
         NotificationSystem.subscribeToPush().catch(() => {});
         updateUI();
       }
@@ -535,10 +536,10 @@
       });
 
       if (directOk || swOk) {
-        alert(stripHtml(t('notif_test_success')));
+        AppDialog.alert(stripHtml(t('notif_test_success')), { icon: 'success' });
       } else {
         const errMsg = NotificationSystem._lastError || 'غير معروف';
-        alert(t('notif_test_failed') + errMsg);
+        AppDialog.alert(t('notif_test_failed') + errMsg, { icon: 'warn' });
       }
     }
   </script>

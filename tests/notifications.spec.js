@@ -97,7 +97,7 @@ test.describe('Notification System', () => {
       if (t.includes('Push API') || t.includes('incognito') || t.includes('crbug.com')) return;
       errors.push(t);
     });
-    page.on('dialog', dialog => { dialogs.push(dialog.message()); dialog.accept(); });
+    page.on('dialog', dialog => { dialogs.push('native: ' + dialog.message()); dialog.accept(); });
 
     await page.goto('/pages/notifications.html');
 
@@ -110,12 +110,13 @@ test.describe('Notification System', () => {
 
     const testBtn = page.locator('button.btn-primary');
     await testBtn.click();
-    await page.waitForTimeout(2000);
+    // the app's own message window, not the browser's
+    await expect(page.locator('.app-dlg-msg')).toHaveText(/نجاح|success|successfully|تم/i, { timeout: 5000 });
+    await page.locator('.app-dlg-ok').click();
+    await expect(page.locator('.app-dlg')).toHaveCount(0);
 
     expect(errors).toEqual([]);
-    expect(dialogs.length).toBeGreaterThan(0);
-    const last = dialogs[dialogs.length - 1];
-    expect(last).toMatch(/نجاح|success|successfully|تم/i);
+    expect(dialogs).toEqual([]);
   });
 
   test('showNotification falls back to Notification API when SW fails', async ({ page }) => {

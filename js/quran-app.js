@@ -277,7 +277,7 @@ function toggleTheme() {
 
 function downloadAllPages() {
 
-    alert("جاري تحميل جميع الصفحات...");
+    AppDialog.alert("جاري تحميل جميع الصفحات...", { icon: 'info' });
 
     let loaded = 0;
 
@@ -288,7 +288,7 @@ function downloadAllPages() {
 
         preload.onload = () => {
             loaded++;
-            if (loaded === 604) alert("تم تحميل جميع الصفحات");
+            if (loaded === 604) AppDialog.alert("تم تحميل جميع الصفحات", { icon: 'success' });
         };
     }
 }

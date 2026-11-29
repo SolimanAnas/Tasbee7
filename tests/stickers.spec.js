@@ -452,8 +452,8 @@ test('your own stickers: added from the device first in the picker, in the video
   expect(firstTwo).toEqual(['vmStOwnAdd', st.id]);
   expect(await page.evaluate(() => VM.state.stickers[0].id)).toBe(st.id);
   // delete it: asks, and as it is in the video, it leaves the video too
-  page.once('dialog', d => d.accept());
   await page.locator('#vmStGrid .st-own-del').first().click();
+  await page.locator('.app-dlg-ok').click();   // the app's own question window
   await expect.poll(() => page.evaluate(() => VM.stickers.ownCount)).toBe(0);
   expect(await page.evaluate(() => VM.state.stickers.length)).toBe(0);
   await expect(page.locator('#vmStGrid .st-own')).toHaveCount(0);

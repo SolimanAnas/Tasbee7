@@ -266,7 +266,7 @@
 
     async function clearAudioCache() {
       if (typeof AudioCache === 'undefined') return;
-      if (!confirm('مسح جميع ملفات الصوت المحفوظة؟')) return;
+      if (!await AppDialog.confirm('مسح جميع ملفات الصوت المحفوظة؟', { icon: 'delete', danger: true })) return;
       await AudioCache.clearAll();
       showCustomToast('تم مسح التخزين');
       updateAudioCacheStatus();

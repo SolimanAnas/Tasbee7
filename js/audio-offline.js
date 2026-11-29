@@ -234,7 +234,7 @@
   async function remove(index) {
     var r = reciter(index);
     if (job && job.id === r.id) return;
-    var ok = window.confirm(T('offl_delete_confirm', { name: host.nameOf(r) }, 'حذف تلاوة {name} من الجهاز؟'));
+    var ok = await AppDialog.confirm(T('offl_delete_confirm', { name: host.nameOf(r) }, 'حذف تلاوة {name} من الجهاز؟'), { icon: 'delete', danger: true });
     if (!ok) return;
     try {
       var cache = await caches.open(OFFLINE_CACHE);

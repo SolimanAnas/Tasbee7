@@ -474,7 +474,7 @@
     if (sv) {
       const r = M.audio.reciters[Number(sv.dataset.i)];
       if (saving[r.url]) saving[r.url].ctrl.abort();
-      else if (saved.has(r.url)) { if (window.confirm(T('tj_delete_confirm', 'حذف تسجيل {r} من الجهاز؟', { r: shortName(r.name) }))) deleteRecording(r); }
+      else if (saved.has(r.url)) { AppDialog.confirm(T('tj_delete_confirm', 'حذف تسجيل {r} من الجهاز؟', { r: shortName(r.name) }), { icon: 'delete', danger: true }).then(ok => { if (ok) deleteRecording(r); }); }
       else saveRecording(r);
     }
   });

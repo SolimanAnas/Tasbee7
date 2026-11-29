@@ -899,6 +899,7 @@ label { font-size:14px; color:var(--accent-main); font-weight:bold; }
 <audio id="audio" preload="auto"></audio>
 
 <script src="../js/i18n.js"></script>
+<script src="../js/app-dialog.js"></script>
 <script src="../js/quran-structure.js"></script>
 <script src="../js/quran-text-source.js"></script>
 <script src="../js/theme-manager.js"></script>
@@ -1165,8 +1166,8 @@ function maybeShowWelcome() {
 function markWelcomeSeen() { try { localStorage.setItem('takrarWelcomeSeen', '1'); } catch (e) {} }
 function finishWelcome() { markWelcomeSeen(); closeSheet(); }
 
-function resetTakrar() {
-  if (!confirm(t('takrar_reset_confirm'))) return;
+async function resetTakrar() {
+  if (!await AppDialog.confirm(t('takrar_reset_confirm'), { icon: 'warn', danger: true })) return;
   try { localStorage.removeItem('takrarPrefs'); localStorage.removeItem('takrarSettings'); } catch (e) {}
   location.reload();
 }

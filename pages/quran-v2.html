@@ -477,6 +477,7 @@
   <script src="../js/tasmee-matcher.js"></script>
   <script src="../js/tasmee-store.js"></script>
   <script src="../js/i18n.js"></script>
+  <script src="../js/app-dialog.js"></script>
 
   <script>
   /* ════════════════════════════════════════════════════
@@ -985,7 +986,7 @@
     window.openVoiceSearch = function() {
       if (!("webkitSpeechRecognition" in window) && !("SpeechRecognition" in window)) {
         var lang = localStorage.getItem("tasmee_lang") || "ar";
-        alert(lang === "en" ? "Your browser does not support voice search." : "المتصفح لا يدعم البحث الصوتي");
+        AppDialog.alert(lang === "en" ? "Your browser does not support voice search." : "المتصفح لا يدعم البحث الصوتي", { icon: 'warn' });
         return;
       }
       var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -1114,7 +1115,7 @@
 
     function startTasmeeRecording() {
       if (!("webkitSpeechRecognition" in window) && !("SpeechRecognition" in window)) {
-        alert("Speech recognition not available");
+        AppDialog.alert("Speech recognition not available", { icon: 'warn' });
         return;
       }
       var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -1326,13 +1327,13 @@
       var store = window.TasmeeStore;
       if (!store) {
         var lang = localStorage.getItem("tasmee_lang") || "ar";
-        alert(lang === "en" ? "Storage unavailable." : "التخزين غير متاح.");
+        AppDialog.alert(lang === "en" ? "Storage unavailable." : "التخزين غير متاح.", { icon: 'warn' });
         return;
       }
       store.getAllSessions().then(function(sessions) {
         if (!sessions || sessions.length === 0) {
           var lang = localStorage.getItem("tasmee_lang") || "ar";
-          alert(lang === "en" ? "No sessions yet." : "لا توجد جلسات سابقة.");
+          AppDialog.alert(lang === "en" ? "No sessions yet." : "لا توجد جلسات سابقة.", { icon: 'info' });
           return;
         }
         var lang = localStorage.getItem("tasmee_lang") || "ar";
@@ -1342,7 +1343,7 @@
           var d = new Date(s.date);
           text += (i+1) + ". " + (lang === "en" ? "Score" : "نسبة") + ": " + Math.round(s.accuracy || 0) + "% — " + d.toLocaleDateString() + "\n";
         }
-        alert(text);
+        AppDialog.alert(text, { icon: 'info' });
       }).catch(function(){});
     }
 

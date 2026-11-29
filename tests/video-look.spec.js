@@ -95,8 +95,8 @@ test('«ألوان الفيديو»: a look from thumbnails of this background, 
   expect(await page.evaluate(() => VM.state.grade && VM.state.grade.look)).toBe('warm');
   // a script names a look
   await sec(page, 'ayat');
-  page.once('dialog', d => d.accept());
   await page.locator('#vmScFile').setInputFiles({ name: 's.txt', mimeType: 'text/plain', buffer: Buffer.from('@look: cinematic\nسطر') });
+  await page.locator('.app-dlg-ok').click();   // the app's own question window
   await expect.poll(() => page.evaluate(() => VM.state.grade && VM.state.grade.look)).toBe('cinematic');
 });
 

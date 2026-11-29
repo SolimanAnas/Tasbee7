@@ -658,6 +658,7 @@
 
     <meta name="i18n-title" content="qibla_title">
     <script src="../js/i18n.js"></script>
+    <script src="../js/app-dialog.js"></script>
     <script>if (window.I18n) I18n.init();</script>
     <script src="../js/back-close.js"></script>
     <script src="../js/wmm.js"></script>
@@ -878,7 +879,7 @@
                     const permission = await DeviceOrientationEvent.requestPermission();
                     if (permission !== 'granted') throw new Error('rejected');
                 } catch (e) {
-                    alert(t('qibla_permission_alert'));
+                    AppDialog.alert(t('qibla_permission_alert'), { icon: 'warn' });
                 }
             }
 
@@ -893,10 +894,10 @@
                 },
                 (err) => { 
                     if(userLat && userLng) {
-                        alert(t('qibla_offline_location'));
+                        AppDialog.alert(t('qibla_offline_location'), { icon: 'warn' });
                         launchApp();
                     } else {
-                        alert(t('qibla_enable_gps')); 
+                        AppDialog.alert(t('qibla_enable_gps'), { icon: 'warn' }); 
                         startBtn.innerText = t('qibla_start_btn'); 
                     }
                 },

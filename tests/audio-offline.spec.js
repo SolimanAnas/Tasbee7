@@ -54,9 +54,9 @@ test.describe('full mushaf download', () => {
     await expect(page.locator('#selectionList .sel-saved')).toHaveCount(5);
     await expect(page.locator('#selectionList .sel-saved').first()).toHaveAttribute('aria-label', 'محفوظ');
 
-    page.once('dialog', d => d.accept());
     await page.evaluate(() => AudioOffline.openSheet());
     await page.click('#offlineBody .offl-actions [data-act="delete"]');
+    await page.locator('.app-dlg-ok').click();   // the app's own question window
     await expect.poll(() => cachedCount(page)).toBe(0);
     await expect(page.locator('#offlineBody .offl-row')).toHaveCount(0);
   });
