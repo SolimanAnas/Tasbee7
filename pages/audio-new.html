@@ -4,56 +4,70 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>الاستماع للقرآن | زاد المسلم</title>
-<meta name="theme-color" content="#d6e9fb">
+<meta name="i18n-title" content="audio_title">
+<meta name="theme-color" content="#2b9ff3">
 <link rel="icon" href="../icons/icon-192.png">
 <meta name="description" content="استمع إلى القرآن الكريم بأصوات أكثر من 200 قارئ: الشكل الجديد لصفحة الاستماع في زاد المسلم.">
 <meta name="robots" content="noindex">
 <script>
-// Same key as the app; ?theme= wins (for previews).
-(function(){var t=new URLSearchParams(location.search).get('theme');try{t=t||localStorage.getItem('themeMode')}catch(e){}
- if(t==='dark'||t==='sepia'||t==='light')document.documentElement.dataset.theme=t;
- if(t==='dark')document.documentElement.style.colorScheme='dark';})();
+// Theme, language and direction before the first paint (the app's own keys; ?theme= wins, for previews).
+(function () {
+  var d = document.documentElement, q = null, t = null, l = null;
+  try { q = new URLSearchParams(location.search).get('theme'); t = localStorage.getItem('themeMode'); l = localStorage.getItem('zad_lang'); } catch (e) { /* storage blocked */ }
+  t = q || t;
+  if (t !== 'dark' && t !== 'sepia') t = 'light';
+  d.setAttribute('data-theme', t);
+  d.style.colorScheme = t === 'dark' ? 'dark' : 'light';
+  var m = document.querySelector('meta[name="theme-color"]');
+  if (m) m.content = { light: '#2b9ff3', dark: '#1d1b3a', sepia: '#8a5a2b' }[t];
+  if (l) { d.lang = l; d.dir = ['ar', 'ckb', 'ur'].indexOf(l) < 0 ? 'ltr' : 'rtl'; }
+})();
 </script>
+<link rel="stylesheet" href="../css/audio-offline.css">
 <style>
 @font-face{font-family:Tajawal;src:url(../fonts/Tajawal.ttf);font-weight:400;font-display:swap}
 @font-face{font-family:Tajawal;src:url(../fonts/Tajawal-Bold.ttf);font-weight:700;font-display:swap}
 @font-face{font-family:Amiri;src:url(../fonts/Amiri-Bold.ttf);font-weight:700;font-display:swap}
-/* The app's own theme tokens (pages/audio.html), plus two text tokens that pass 4.5:1 on these surfaces */
+/* The app's theme tokens (pages/audio.html), plus text tokens that pass 4.5:1 on these surfaces */
 :root{--bg-image:url('../images/Background-light.webp');--text-primary:#0F172A;--text-secondary:#475569;--accent-main:#10B981;--accent-rgb:16,185,129;
  --accent-text:#047857;--accent-muted:rgba(var(--accent-rgb),.13);--glass:rgba(255,255,255,.74);--glass-2:rgba(255,255,255,.52);--glass-border:rgba(15,23,42,.08);
- --glass-shadow:0 10px 36px rgba(31,38,135,.10);--on-accent:#fff;--danger:#B42318}
+ --glass-shadow:0 10px 36px rgba(31,38,135,.10);--on-accent:#fff;--danger:#B42318;--list-hover:var(--glass-2);--track-bg:rgba(15,23,42,.1)}
 :root[data-theme=dark]{--bg-image:url('../images/Background-dark.webp');--text-primary:#F8FAFC;--text-secondary:#A3B1C6;--accent-text:#34D399;
- --accent-muted:rgba(var(--accent-rgb),.16);--glass:rgba(15,23,42,.80);--glass-2:rgba(30,41,59,.6);--glass-border:rgba(255,255,255,.09);--glass-shadow:0 10px 36px rgba(0,0,0,.45);--on-accent:#04231a;--danger:#FDA29B}
+ --accent-muted:rgba(var(--accent-rgb),.16);--glass:rgba(15,23,42,.80);--glass-2:rgba(30,41,59,.6);--glass-border:rgba(255,255,255,.09);--glass-shadow:0 10px 36px rgba(0,0,0,.45);--on-accent:#04231a;--danger:#FDA29B;--track-bg:rgba(255,255,255,.12)}
 :root[data-theme=sepia]{--bg-image:url('../images/background-sepia.webp');--text-primary:#3D2B1F;--text-secondary:#6B5440;--accent-main:#B8860B;--accent-rgb:184,134,11;
- --accent-text:#7A5A06;--accent-muted:rgba(184,134,11,.15);--glass:rgba(250,242,226,.90);--glass-2:rgba(244,230,204,.78);--glass-border:rgba(61,43,31,.12);--glass-shadow:0 10px 36px rgba(100,70,40,.16);--danger:#9A2A12}
+ --accent-text:#7A5A06;--accent-muted:rgba(184,134,11,.15);--glass:rgba(250,242,226,.90);--glass-2:rgba(244,230,204,.78);--glass-border:rgba(61,43,31,.12);--glass-shadow:0 10px 36px rgba(100,70,40,.16);--danger:#9A2A12;--track-bg:rgba(61,43,31,.12)}
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-padding-bottom:120px;-webkit-text-size-adjust:100%}
-body{font-family:Tajawal,sans-serif;color:var(--text-primary);background:var(--bg-image) center/cover no-repeat fixed;min-height:100vh;-webkit-font-smoothing:antialiased;touch-action:manipulation}
+html,body{height:100%}
+body{font-family:Tajawal,sans-serif;color:var(--text-primary);background:var(--bg-image) center/cover no-repeat fixed;-webkit-font-smoothing:antialiased;touch-action:manipulation;overflow:hidden}
 button,input,a{font:inherit;color:inherit}
 button{background:none;border:0;cursor:pointer}
+button:disabled{cursor:default}
 a{text-decoration:none}
 :focus-visible{outline:3px solid var(--accent-text);outline-offset:2px;border-radius:12px}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.skip{position:absolute;inset-inline-start:12px;top:-60px;z-index:20;background:var(--accent-main);color:var(--on-accent);padding:10px 14px;border-radius:12px;font-weight:700}
+.skip{position:fixed;inset-inline-start:12px;top:-60px;z-index:20;background:var(--accent-main);color:var(--on-accent);padding:10px 14px;border-radius:12px;font-weight:700}
 .skip:focus{top:12px}
 .ico{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .fill{fill:currentColor;stroke:none}
-.wrap{max-width:560px;margin:0 auto;padding:max(10px,env(safe-area-inset-top)) 16px max(12px,env(safe-area-inset-bottom));
- height:100vh;height:100dvh;display:flex;flex-direction:column}
-body{overflow:hidden}
+/* direction-dependent icons (skip, chevrons) are drawn for right-to-left and mirrored for left-to-right */
+[dir=ltr] .flip{transform:scaleX(-1)}
+/* ---- app shell: pinned to the visible screen. No vh / dvh: inside the Play Store app they can be
+   taller than what is visible, which pushed the mini player off the bottom. Only the list scrolls. ---- */
+.wrap{position:fixed;inset:0;max-width:560px;margin:0 auto;display:flex;flex-direction:column;overflow:hidden;
+ padding:max(10px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 main{flex:1;min-height:0;display:flex;flex-direction:column}
 .top,.hero,.search,.tabs,.mini{flex:none}
 .top{display:flex;align-items:center;justify-content:space-between;height:48px}
-.top h1{font-size:16px;font-weight:700;color:var(--text-primary)}
-.icon-btn{width:44px;height:44px;border-radius:14px;display:grid;place-items:center}
+.top h1{font-size:16px;font-weight:700}
+.icon-btn{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex:none}
 .icon-btn:hover{background:var(--glass-2)}
+.icon-btn:disabled{opacity:.4}
 .card{background:var(--glass);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid var(--glass-border);box-shadow:var(--glass-shadow)}
 /* reciter */
 .hero{border-radius:26px;padding:12px;margin-top:4px}
-/* the portrait and the name are one button: it opens the reciter list */
 .who{width:100%;display:flex;gap:14px;align-items:center;text-align:start;padding:4px;border-radius:20px}
 .who:hover{background:var(--glass-2)}
-.who:disabled{cursor:default;background:none}
+.who:disabled{background:none}
 .who img{width:68px;height:68px;border-radius:20px;object-fit:cover;flex:none;background:var(--glass-2)}
 .who .wtx{flex:1;min-width:0}
 .who .nm{display:flex;align-items:center;gap:4px}
@@ -67,6 +81,9 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 .sq{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;background:var(--glass-2);border:1px solid var(--glass-border);flex:none}
 .star[aria-pressed=true]{color:#D99A0B}
 .star[aria-pressed=true] .ico{fill:currentColor}
+body.loading .acts,body.failed .acts{visibility:hidden}
+body.loading .search input,body.loading .tab{pointer-events:none;opacity:.55}
+body.failed .hero,body.failed .search,body.failed .tabs{display:none}
 /* search + tabs */
 .search{margin-top:10px;position:relative}
 .search .ico{position:absolute;inset-inline-start:14px;top:13px;color:var(--text-secondary);pointer-events:none;z-index:1}
@@ -77,9 +94,9 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 .tab{flex:1;height:42px;border-radius:12px;font-size:14.5px;font-weight:700;color:var(--text-secondary);display:flex;align-items:center;justify-content:center;gap:6px}
 .tab[aria-selected=true]{background:var(--accent-muted);color:var(--accent-text)}
 .tab small{font-size:12.5px;font-variant-numeric:tabular-nums}
-/* surah list */
+/* the surah list: its own scrolling window, edges fade only where there is more to scroll */
 .listbox{flex:1;min-height:0;margin-top:8px;border-radius:22px;overflow:hidden;display:flex}
-.scroller{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scroll-padding-block:28px;
+.scroller{position:relative;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;
  --ft:0px;--fb:0px;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 var(--ft),#000 calc(100% - var(--fb)),transparent 100%);
  mask-image:linear-gradient(to bottom,transparent 0,#000 var(--ft),#000 calc(100% - var(--fb)),transparent 100%)}
 .scroller.ft{--ft:28px}.scroller.fb{--fb:36px}
@@ -104,8 +121,8 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 .skel i{display:block;border-radius:10px;background:var(--glass-2)}
 .empty{padding:28px 20px;text-align:center}
 .empty p{font-size:15px;line-height:1.7}
-.empty .sec{margin-top:12px;height:44px;padding:0 18px;border-radius:14px;background:var(--accent-muted);color:var(--accent-text);font-weight:700}
-/* mini player */
+.sec{display:inline-grid;place-items:center;margin-top:12px;min-height:44px;padding:0 18px;border-radius:14px;background:var(--accent-muted);color:var(--accent-text);font-weight:700}
+/* mini player: part of the column, under the list */
 .mini{margin-top:10px;border-radius:22px;overflow:hidden;z-index:5}
 .mini .bar{height:4px;background:var(--glass-border)}
 .mini .bar i{display:block;height:4px;width:0;background:var(--accent-main);transition:width .25s linear}
@@ -121,16 +138,18 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 .alert{display:none;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--glass-border);color:var(--danger);font-weight:700;font-size:14px}
 .alert.on{display:flex}
 .alert span{flex:1}
-.alert button{height:44px;padding:0 14px;border-radius:12px;background:var(--accent-muted);color:var(--accent-text)}
-/* dialogs */
-dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:560px;max-height:92vh;border-radius:28px 28px 0 0;color:var(--text-primary);overscroll-behavior:contain}
+.alert button{min-height:44px;padding:0 14px;border-radius:12px;background:var(--accent-muted);color:var(--accent-text)}
+/* dialogs: bottom sheets sized from the visible screen, their body scrolls */
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:560px;max-height:calc(100% - max(16px,env(safe-area-inset-top)));border-radius:28px 28px 0 0;color:var(--text-primary);overflow:hidden;overscroll-behavior:contain}
+dialog[open]{display:flex;flex-direction:column}
 dialog::backdrop{background:rgba(2,6,23,.45);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
-.dlg-h{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 6px}
+.dlg-h{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 16px 6px}
 .dlg-h h2{font-size:18px}
-.pl{padding:4px 20px max(22px,env(safe-area-inset-bottom));text-align:center}
+.dlg-b{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 16px max(22px,env(safe-area-inset-bottom))}
+.pl{text-align:center;padding-inline:20px}
 .ttl{display:flex;align-items:center;justify-content:center;gap:12px}
 .medal{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:50%;background:var(--accent-muted);color:var(--accent-text);font-weight:700;font-variant-numeric:tabular-nums}
-.ttl h3{font-family:Amiri,serif;font-size:40px;line-height:1.2;text-wrap:balance}
+.ttl h3{font-family:Amiri,serif;font-size:38px;line-height:1.25;text-wrap:balance}
 .chips{display:flex;justify-content:center;gap:8px;margin-top:6px;flex-wrap:wrap}
 .chip{font-size:13px;font-weight:700;color:var(--text-secondary);background:var(--glass-2);border:1px solid var(--glass-border);border-radius:99px;padding:4px 12px}
 .rc{margin:16px 0 4px;display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:18px;background:var(--glass-2);border:1px solid var(--glass-border);width:100%;text-align:start}
@@ -138,23 +157,33 @@ dialog::backdrop{background:rgba(2,6,23,.45);-webkit-backdrop-filter:blur(4px);b
 .rc .t{flex:1;min-width:0}
 .rc b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rc small{font-size:13px;color:var(--text-secondary);font-weight:700}
-.rc .chg{font-size:14px;font-weight:700;color:var(--accent-text)}
+.rc .chg{display:flex;align-items:center;gap:2px;font-size:14px;font-weight:700;color:var(--accent-text)}
+.rc .chg .ico{width:18px;height:18px}
 .seek{margin-top:16px}
-.seek input{width:100%;height:28px;direction:rtl;-webkit-appearance:none;appearance:none;background:transparent;--p:0%}
-.seek input::-webkit-slider-runnable-track{height:6px;border-radius:9px;background:linear-gradient(to left,var(--accent-main) var(--p),var(--glass-border) var(--p))}
-.seek input::-moz-range-track{height:6px;border-radius:9px;background:linear-gradient(to left,var(--accent-main) var(--p),var(--glass-border) var(--p))}
+.seek input{width:100%;height:28px;-webkit-appearance:none;appearance:none;background:transparent;--p:0%}
+.seek input::-webkit-slider-runnable-track{height:6px;border-radius:9px;background:linear-gradient(to left,var(--accent-main) var(--p),var(--track-bg) var(--p))}
+.seek input::-moz-range-track{height:6px;border-radius:9px;background:linear-gradient(to left,var(--accent-main) var(--p),var(--track-bg) var(--p))}
+[dir=ltr] .seek input::-webkit-slider-runnable-track{background:linear-gradient(to right,var(--accent-main) var(--p),var(--track-bg) var(--p))}
+[dir=ltr] .seek input::-moz-range-track{background:linear-gradient(to right,var(--accent-main) var(--p),var(--track-bg) var(--p))}
 .seek input::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-6px;border-radius:50%;background:var(--accent-main);box-shadow:0 0 0 5px var(--accent-muted)}
 .seek input::-moz-range-thumb{width:18px;height:18px;border:0;border-radius:50%;background:var(--accent-main)}
 .times{display:flex;justify-content:space-between;font-size:13.5px;font-weight:700;color:var(--text-secondary);font-variant-numeric:tabular-nums}
 .ctrl{display:flex;align-items:center;justify-content:center;gap:26px;margin:12px 0 4px}
 .skipb{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:var(--glass-2);border:1px solid var(--glass-border)}
+.skipb:disabled{opacity:.4}
 .ctrl .play{width:78px;height:78px}
 .ctrl .play .ico{width:30px;height:30px}
-.tools{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:14px;border-top:1px solid var(--glass-border);padding-top:12px}
-.tool{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:60px;border-radius:14px;font-size:13px;font-weight:700;color:var(--text-secondary)}
+.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:14px;border-top:1px solid var(--glass-border);padding-top:12px}
+.tool{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:62px;padding:4px;border-radius:14px;font-size:13px;font-weight:700;color:var(--text-secondary);line-height:1.3}
 .tool[aria-pressed=true]{color:var(--accent-text);background:var(--accent-muted)}
+.tool[aria-pressed=true] .heart{fill:currentColor}
 .tool .v{font-size:17px;color:var(--text-primary);line-height:22px;font-variant-numeric:tabular-nums}
-.rl{list-style:none;overflow:auto;max-height:calc(92vh - 140px);padding:0 10px 20px}
+.tool:disabled{opacity:.45}
+/* lists inside dialogs (reciters, favourites) */
+.rsearch{flex:none;padding:4px 16px 10px}
+.rsearch input{width:100%;height:48px;border-radius:14px;padding:0 14px;font-size:15.5px;background:var(--glass-2);border:1px solid var(--glass-border)}
+.rsearch input::placeholder{color:var(--text-secondary);opacity:1}
+.rl{position:relative;list-style:none;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 10px max(20px,env(safe-area-inset-bottom))}
 .rl li{display:flex;align-items:center;gap:4px;border-radius:16px}
 .rl li+li{margin-top:2px}
 .pick{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:60px;padding:6px 8px;border-radius:14px;text-align:start}
@@ -164,31 +193,52 @@ dialog::backdrop{background:rgba(2,6,23,.45);-webkit-backdrop-filter:blur(4px);b
 .pick .t{min-width:0}
 .pick b{display:block;font-size:15.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pick small{font-size:13px;color:var(--text-secondary);font-weight:700}
-.rsearch{padding:4px 16px 10px}
-.rsearch input{width:100%;height:48px;border-radius:14px;padding:0 14px;font-size:15.5px;background:var(--glass-2);border:1px solid var(--glass-border)}
-.rsearch input::placeholder{color:var(--text-secondary);opacity:1}
-img:not([src]){visibility:hidden}
-.who img:not([src]){visibility:visible}
-/* no reciter yet: nothing to act on */
-body.loading .acts,body.failed .acts{visibility:hidden}
-body.loading .search input,body.loading .tab{pointer-events:none;opacity:.55}
-.icon-btn:disabled{opacity:.4;cursor:default}
-body.failed .hero,body.failed .search,body.failed .tabs{display:none}
-.st{padding:6px 16px max(24px,env(safe-area-inset-bottom));display:grid;gap:12px}
-.st-row{border:1px solid var(--glass-border);border-radius:18px;padding:14px;background:var(--glass-2)}
-.st-row legend{font-weight:700;font-size:15px;padding:0 6px}
-.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}
+/* settings */
+.st{display:grid;gap:14px}
+.st-sec{display:grid;gap:8px}
+.st-sec h3{font-size:13px;font-weight:700;color:var(--text-secondary);padding-inline:6px}
+.st-row{width:100%;min-height:60px;display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:18px;background:var(--glass-2);border:1px solid var(--glass-border);text-align:start}
+.st-ic{width:38px;height:38px;flex:none;display:grid;place-items:center;border-radius:12px;background:var(--accent-muted);color:var(--accent-text)}
+.st-ic .ico{width:20px;height:20px}
+.st-tx{flex:1;min-width:0}
+.st-tx b{display:block;font-size:15px}
+.st-tx small{display:block;font-size:13px;color:var(--text-secondary);font-weight:700;margin-top:2px}
+.st-row .chev{width:18px;height:18px;color:var(--text-secondary)}
+.st-row.danger{color:var(--danger)}
+.st-row.danger .st-ic{background:rgba(180,35,24,.12);color:var(--danger)}
+.st-row.danger small{color:var(--text-secondary)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:6px;border-radius:18px;background:var(--glass-2);border:1px solid var(--glass-border)}
 .seg label{position:relative;min-height:44px;display:grid;place-items:center;border-radius:12px;font-weight:700;color:var(--text-secondary);cursor:pointer}
 .seg input{position:absolute;opacity:0;inset:0;cursor:pointer}
 .seg label:has(input:checked){background:var(--accent-muted);color:var(--accent-text)}
 .seg label:has(input:focus-visible){outline:3px solid var(--accent-text);outline-offset:2px}
-.sw,.back{display:flex;align-items:center;gap:12px}
-.back span{flex:1;min-width:0}.back b{display:block;font-size:15px}.back small{font-size:13px;color:var(--text-secondary);font-weight:700}
-.sw span{flex:1;min-width:0}.sw b{display:block;font-size:15px}.sw small{font-size:13px;color:var(--text-secondary);font-weight:700}
-[role=switch]{width:56px;height:32px;border-radius:99px;background:var(--glass-border);position:relative;flex:none}
+[role=switch]{width:56px;height:32px;border-radius:99px;background:var(--track-bg);position:relative;flex:none}
 [role=switch] i{position:absolute;top:4px;inset-inline-start:4px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:inset-inline-start .2s}
 [role=switch][aria-checked=true]{background:var(--accent-main)}
 [role=switch][aria-checked=true] i{inset-inline-start:28px}
+/* offline sheet body (js/audio-offline.js renders it) */
+#offlineBody{display:flex;flex-direction:column;gap:18px}
+#offlineBody .settings-section{display:flex;flex-direction:column;gap:6px}
+#offlineBody .settings-section-label{font-size:13px;font-weight:700;color:var(--text-secondary);padding:0 4px 4px}
+/* sleep timer */
+.tm-left{text-align:center;font-size:30px;font-weight:700;font-variant-numeric:tabular-nums;padding:8px 0 4px}
+.tm-sub{text-align:center;color:var(--text-secondary);font-weight:700;font-size:14px}
+.presets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.presets button{min-height:52px;border-radius:14px;background:var(--glass-2);border:1px solid var(--glass-border);font-weight:700;font-size:15px}
+.presets button[aria-pressed=true]{background:var(--accent-muted);color:var(--accent-text);border-color:var(--accent-main)}
+.presets .wide{grid-column:1/-1}
+.tm-custom{display:flex;align-items:flex-end;gap:8px;margin-top:14px}
+.tm-custom label{display:grid;gap:6px;flex:1;font-size:13.5px;font-weight:700;color:var(--text-secondary)}
+.tm-custom input{height:48px;border-radius:14px;padding:0 14px;font-size:16px;background:var(--glass-2);border:1px solid var(--glass-border);color:var(--text-primary)}
+.tm-custom button{min-height:48px;padding:0 18px;border-radius:14px;background:var(--accent-main);color:var(--on-accent);font-weight:700}
+.tm-cancel{width:100%;margin-top:14px;min-height:48px;border-radius:14px;border:1px solid var(--glass-border);color:var(--danger);font-weight:700}
+/* toast: above everything, also above an open dialog (popover top layer) */
+.toast{position:fixed;inset:auto;top:calc(max(10px,env(safe-area-inset-top)) + 54px);left:50%;transform:translateX(-50%);margin:0;max-width:min(92vw,520px);
+ padding:12px 18px;border-radius:16px;border:1px solid var(--glass-border);background:var(--glass);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+ box-shadow:var(--glass-shadow);color:var(--text-primary);font-weight:700;font-size:14.5px;text-align:center;z-index:30}
+.toast.err{color:var(--danger)}
+.toast .tbar{height:4px;border-radius:4px;background:var(--track-bg);margin-top:8px;overflow:hidden}
+.toast .tbar i{display:block;height:100%;width:0;background:var(--accent-main)}
 /* small phones: a tighter reciter card leaves more room for the list */
 @media (max-height:720px){
  .hero{padding:8px}
@@ -201,9 +251,11 @@ body.failed .hero,body.failed .search,body.failed .tabs{display:none}
  .tab{height:38px}
  .row{min-height:56px}
 }
+/* short landscape screens (phones held sideways, car screens): too little height for a fixed top,
+   so the whole page scrolls and the mini player sticks to the bottom */
 @media (max-height:560px){
  body{overflow:auto}
- .wrap{height:auto;min-height:100vh}
+ .wrap{position:static;min-height:100%;overflow:visible}
  main{display:block}
  .listbox{display:block}
  .scroller{overflow:visible;-webkit-mask-image:none;mask-image:none}
@@ -212,296 +264,849 @@ body.failed .hero,body.failed .search,body.failed .tabs{display:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body>
-<a class="skip" href="#surahs">تخطَّ إلى قائمة السور</a>
-<div class="wrap">
+<body class="loading">
+<a class="skip" href="#surahs" data-i18n="audio_skip_list">تخطَّ إلى قائمة السور</a>
+<div class="wrap" id="wrap">
  <header class="top">
-  <a class="icon-btn" href="../index.html" aria-label="الرئيسية"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg></a>
-  <h1>الاستماع للقرآن</h1>
-  <button class="icon-btn" id="openSettings" aria-haspopup="dialog" aria-label="الإعدادات"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  <button class="icon-btn" type="button" id="homeBtn" aria-label="الرئيسية" data-i18n-aria="home"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg></button>
+  <h1 data-i18n="audio_header">الاستماع للقرآن</h1>
+  <button class="icon-btn" type="button" id="openSettings" aria-haspopup="dialog" aria-label="الإعدادات" data-i18n-aria="settings"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
  </header>
  <main id="main">
   <section class="hero card" aria-labelledby="rName" id="hero" aria-busy="true">
    <button class="who" type="button" id="openReciters" aria-haspopup="dialog" disabled><img id="rPhoto" alt="" width="68" height="68" fetchpriority="high">
     <span class="wtx"><span class="nm"><b id="rName">جارٍ تحميل القرّاء…</b><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span><small id="rStyle"></small><small id="rCount"></small></span></button>
    <div class="acts">
-    <button class="primary" id="resume" type="button" disabled><svg class="ico fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg><span id="resumeText">استمع من البداية</span></button>
-    <button class="sq star" id="star" type="button" aria-pressed="false" aria-label="أضف القارئ إلى المفضلة"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.4 9.5l6-.8z"/></svg></button>
-    <a class="sq" id="saveAll" href="audio.html?download=1" aria-label="حفظ السور للاستماع دون اتصال"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg></a>
+    <button class="primary" id="resume" type="button" disabled><svg class="ico fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg><span id="resumeText"></span></button>
+    <button class="sq star" id="star" type="button" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.4 9.5l6-.8z"/></svg></button>
+    <button class="sq" id="saveAll" type="button" aria-haspopup="dialog" aria-label="تحميل المصحف كاملاً" data-i18n-aria="offl_title"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg></button>
    </div>
   </section>
-  <form class="search" role="search" onsubmit="event.preventDefault();this.q.blur()">
-   <label class="sr-only" for="q">ابحث عن سورة</label>
+  <form class="search" role="search" id="searchForm">
+   <label class="sr-only" for="q" data-i18n="audio_search_surah">ابحث عن سورة</label>
    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-   <input class="card" type="search" id="q" name="q" placeholder="ابحث عن سورة بالاسم أو الرقم" autocomplete="off" enterkeyhint="search">
+   <input class="card" type="search" id="q" name="q" placeholder="ابحث عن سورة بالاسم أو الرقم" data-i18n-placeholder="audio_search_surah_ph" autocomplete="off" enterkeyhint="search">
   </form>
-  <div class="tabs card" role="tablist" aria-label="السور">
-   <button class="tab" role="tab" id="tabAll" aria-selected="true" aria-controls="surahs">السور <small id="cAll"></small></button>
-   <button class="tab" role="tab" id="tabSaved" aria-selected="false" aria-controls="surahs" tabindex="-1">المحفوظة <small id="cSaved"></small></button>
+  <div class="tabs card" role="tablist">
+   <button class="tab" role="tab" type="button" id="tabAll" aria-selected="true" aria-controls="surahs"><span data-i18n="audio_tab_surahs">السور</span> <small id="cAll"></small></button>
+   <button class="tab" role="tab" type="button" id="tabSaved" aria-selected="false" aria-controls="surahs" tabindex="-1"><span data-i18n="audio_tab_saved">المحفوظة</span> <small id="cSaved"></small></button>
   </div>
   <p class="sr-only" role="status" aria-live="polite" id="live"></p>
   <div class="listbox card"><div class="scroller" id="scroller"><ol class="list" id="surahs" aria-labelledby="tabAll" aria-busy="true"></ol></div></div>
  </main>
-
-<section class="mini card" id="mini" aria-label="المشغّل" hidden>
- <div class="bar" aria-hidden="true"><i id="miniBar"></i></div>
- <div class="in">
-  <button class="open" id="openPlayer" aria-haspopup="dialog"><img id="mPhoto" alt="" width="46" height="46"><span class="t"><b id="mTitle"></b><small id="mSub"></small></span></button>
-  <button class="icon-btn" id="mNext" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14"/><path class="fill" d="M19 5 9 12l10 7z"/></svg></button>
-  <button class="play" id="mPlay" type="button"><svg class="ico fill" viewBox="0 0 24 24" aria-hidden="true" id="mPlayIco"></svg></button>
- </div>
- <div class="alert" id="err" role="alert"><span id="errText"></span><button type="button" id="retry">أعد المحاولة</button></div>
-</section>
+ <section class="mini card" id="mini" aria-label="المشغّل المصغّر" data-i18n-aria="audio_island_label" hidden>
+  <div class="bar" aria-hidden="true"><i id="miniBar"></i></div>
+  <div class="in">
+   <button class="open" id="openPlayer" type="button" aria-haspopup="dialog"><img id="mPhoto" alt="" width="46" height="46"><span class="t"><b id="mTitle"></b><small id="mSub"></small></span></button>
+   <button class="icon-btn" id="mNext" type="button"><svg class="ico flip" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14"/><path class="fill" d="M19 5 9 12l10 7z"/></svg></button>
+   <button class="play" id="mPlay" type="button"><svg class="ico fill" viewBox="0 0 24 24" aria-hidden="true" id="mPlayIco"></svg></button>
+  </div>
+  <div class="alert" id="err" role="alert"><span id="errText"></span><button type="button" id="retry" data-i18n="audio_retry">إعادة المحاولة</button></div>
+ </section>
 </div>
 
 <dialog id="player" class="card" aria-labelledby="pTitle">
- <div class="dlg-h"><button class="icon-btn" type="button" id="closePlayer" aria-label="إغلاق المشغّل"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><span></span></div>
- <div class="pl">
+ <div class="dlg-h"><button class="icon-btn" type="button" id="closePlayer" aria-label="إغلاق المشغّل" data-i18n-aria="audio_close_player"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><span></span></div>
+ <div class="dlg-b pl">
   <div class="ttl"><div class="medal" aria-hidden="true"><span id="pNum"></span></div><h3 id="pTitle"></h3></div>
   <div class="chips" id="pChips"></div>
-  <button class="rc" type="button" id="pReciter" aria-haspopup="dialog"><img id="pPhoto" alt="" width="44" height="44"><span class="t"><b id="pName"></b><small id="pStyle"></small></span><span class="chg">تغيير</span></button>
-  <div class="seek"><label class="sr-only" for="pSeek">موضع التلاوة</label><input type="range" id="pSeek" min="0" max="100" step="1" value="0"><div class="times"><span id="pCur">٠:٠٠</span><span id="pLeft"></span></div></div>
+  <button class="rc" type="button" id="pReciter" aria-haspopup="dialog"><img id="pPhoto" alt="" width="44" height="44"><span class="t"><b id="pName"></b><small id="pStyle"></small></span><span class="chg"><span data-i18n="audio_change">تغيير</span><svg class="ico flip" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></span></button>
+  <div class="seek"><label class="sr-only" for="pSeek" data-i18n="a11y_seek">موضع التلاوة</label><input type="range" id="pSeek" min="0" max="100" step="1" value="0"><div class="times"><span id="pCur"></span><span id="pLeft"></span></div></div>
   <div class="ctrl">
-   <button class="skipb" type="button" id="pPrev"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14"/><path class="fill" d="M5 5l10 7-10 7z"/></svg></button>
+   <button class="skipb" type="button" id="pPrev"><svg class="ico flip" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14"/><path class="fill" d="M5 5l10 7-10 7z"/></svg></button>
    <button class="play" type="button" id="pPlay"><svg class="ico fill" viewBox="0 0 24 24" aria-hidden="true" id="pPlayIco"></svg></button>
-   <button class="skipb" type="button" id="pNext"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14"/><path class="fill" d="M19 5 9 12l10 7z"/></svg></button>
+   <button class="skipb" type="button" id="pNext"><svg class="ico flip" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14"/><path class="fill" d="M19 5 9 12l10 7z"/></svg></button>
   </div>
   <div class="tools">
-   <button class="tool" type="button" id="tRepeat" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg>تكرار السورة</button>
-   <button class="tool" type="button" id="tSpeed"><span class="v" id="speedV">١×</span>السرعة</button>
-   <button class="tool" type="button" id="tSleep" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span id="sleepV">مؤقت النوم</span></button>
-   <a class="tool" href="audio.html?download=1"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg>حفظ</a>
+   <button class="tool" type="button" id="tRepeat" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg><span data-i18n="audio_repeat">تكرار</span></button>
+   <button class="tool" type="button" id="tShuffle" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="M4 4l5 5"/></svg><span data-i18n="audio_shuffle">تشغيل عشوائي</span></button>
+   <button class="tool" type="button" id="tSpeed"><span class="v" id="speedV"></span><span data-i18n="audio_speed">سرعة التشغيل</span></button>
+   <button class="tool" type="button" id="tSleep" aria-haspopup="dialog" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg><span id="sleepV"></span></button>
+   <button class="tool" type="button" id="tFav" aria-pressed="false"><svg class="ico heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.2l7.8-7.7 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg><span data-i18n="audio_fav_short">مفضلة</span></button>
+   <button class="tool" type="button" id="tDownload"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg><span data-i18n="audio_download">تحميل</span></button>
   </div>
  </div>
 </dialog>
 
 <dialog id="reciters" class="card" aria-labelledby="rlTitle">
- <div class="dlg-h"><h2 id="rlTitle">اختر القارئ</h2><button class="icon-btn" type="button" id="closeReciters" aria-label="إغلاق قائمة القرّاء"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
- <form class="rsearch" role="search" onsubmit="event.preventDefault()"><label class="sr-only" for="rq">ابحث عن قارئ</label><input type="search" id="rq" placeholder="ابحث عن قارئ" autocomplete="off"></form>
+ <div class="dlg-h"><h2 id="rlTitle" data-i18n="audio_choose_reciter_sheet">اختر القارئ</h2><button class="icon-btn" type="button" data-close aria-label="إغلاق" data-i18n-aria="close"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+ <form class="rsearch" role="search" id="rsearchForm"><label class="sr-only" for="rq" data-i18n="audio_search_reciter">ابحث عن قارئ</label><input type="search" id="rq" placeholder="ابحث عن قارئ" data-i18n-placeholder="audio_search_reciter" autocomplete="off"></form>
  <ul class="rl" id="rl"></ul>
 </dialog>
 
 <dialog id="settings" class="card" aria-labelledby="stTitle">
- <div class="dlg-h"><h2 id="stTitle">الإعدادات</h2><button class="icon-btn" type="button" id="closeSettings" aria-label="إغلاق الإعدادات"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
- <div class="st">
-  <fieldset class="st-row"><legend>المظهر</legend>
-   <div class="seg" id="themeSeg">
-    <label><input type="radio" name="theme" value="light">فاتح</label>
-    <label><input type="radio" name="theme" value="dark">داكن</label>
-    <label><input type="radio" name="theme" value="sepia">بنّي</label>
+ <div class="dlg-h"><h2 id="stTitle" data-i18n="settings">الإعدادات</h2><button class="icon-btn" type="button" data-close aria-label="إغلاق" data-i18n-aria="close"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+ <div class="dlg-b st">
+  <section class="st-sec" aria-labelledby="hLang"><h3 id="hLang" data-i18n="nav_language">اللغة</h3>
+   <button class="st-row" type="button" id="langRow"><span class="st-ic"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/></svg></span><span class="st-tx"><b id="langTitle" dir="auto">اللغة (Language)</b><small id="langSub">العربية</small></span><svg class="ico chev flip" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+  </section>
+  <section class="st-sec" aria-labelledby="hLook"><h3 id="hLook" data-i18n="audio_appearance">المظهر</h3>
+   <div class="seg" id="themeSeg" role="radiogroup" aria-labelledby="hLook">
+    <label><input type="radio" name="theme" value="light"><span data-i18n="theme_light">فاتح</span></label>
+    <label><input type="radio" name="theme" value="dark"><span data-i18n="theme_dark">داكن</span></label>
+    <label><input type="radio" name="theme" value="sepia"><span data-i18n="theme_sepia">عسلي</span></label>
    </div>
-  </fieldset>
-  <div class="st-row sw"><span><b id="apL">التشغيل التلقائي للتالي</b><small id="apD">ينتقل إلى السورة التالية عند انتهاء السورة</small></span>
-   <button type="button" role="switch" id="autoplay" aria-labelledby="apL" aria-describedby="apD" aria-checked="true"><i></i></button></div>
-  <a class="st-row back" href="audio.html?classic=1" id="useClassic"><span><b>العودة إلى الشكل القديم</b><small>يمكنك الرجوع إلى الشكل الجديد من الإعدادات هناك</small></span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>
+  </section>
+  <section class="st-sec" aria-labelledby="hPlay"><h3 id="hPlay" data-i18n="audio_section_playback">التشغيل</h3>
+   <div class="st-row"><span class="st-tx"><b id="apL" data-i18n="audio_autoplay">التشغيل التلقائي للتالي</b><small id="apD" data-i18n="audio_autoplay_desc">ينتقل إلى السورة التالية عند انتهاء السورة</small></span>
+    <button type="button" role="switch" id="autoplay" aria-labelledby="apL" aria-describedby="apD" aria-checked="true"><i></i></button></div>
+   <div class="st-row" id="contRow"><span class="st-tx"><b id="ctL" data-i18n="setting_continuous_audio">التشغيل المستمر أثناء التنقل</b><small id="ctD" data-i18n="setting_continuous_audio_desc">يستمر الاستماع للقرآن مع مشغّل عائم أثناء تصفح الصفحات الأخرى</small></span>
+    <button type="button" role="switch" id="continuous" aria-labelledby="ctL" aria-describedby="ctD" aria-checked="true"><i></i></button></div>
+  </section>
+  <section class="st-sec" aria-labelledby="hTools"><h3 id="hTools" data-i18n="audio_section_tools">أدوات</h3>
+   <button class="st-row" type="button" id="offlRow" aria-haspopup="dialog"><span class="st-ic"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg></span><span class="st-tx"><b data-i18n="offl_title">تحميل المصحف كاملاً</b><small id="offlRowSub"></small></span><svg class="ico chev flip" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+   <button class="st-row" type="button" id="timerRow" aria-haspopup="dialog"><span class="st-ic"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></span><span class="st-tx"><b data-i18n="audio_sleep_title">مؤقت النوم</b><small id="timerRowSub"></small></span><svg class="ico chev flip" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+   <button class="st-row" type="button" id="favsRow" aria-haspopup="dialog"><span class="st-ic"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.2l7.8-7.7 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg></span><span class="st-tx"><b id="favsRowTitle">المقاطع المفضلة</b><small id="favsRowSub"></small></span><svg class="ico chev flip" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+   <button class="st-row" type="button" id="aboutRow"><span class="st-ic"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7.5v.5"/></svg></span><span class="st-tx"><b id="aboutTitle">عن التطبيق</b></span><svg class="ico chev flip" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+  </section>
+  <section class="st-sec" aria-labelledby="hUi"><h3 id="hUi" data-i18n="audio_ui_section">شكل الصفحة</h3>
+   <a class="st-row" href="audio.html?classic=1" id="useClassic"><span class="st-ic"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18"/><path d="M9 21V9"/></svg></span><span class="st-tx"><b data-i18n="audio_ui_old_title">العودة إلى الشكل القديم</b><small data-i18n="audio_ui_old_sub">يمكنك الرجوع إلى الشكل الجديد من الإعدادات هناك</small></span><svg class="ico chev flip" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>
+  </section>
+  <button class="st-row danger" type="button" id="clearRow"><span class="st-ic"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M6 7l1 13h10l1-13"/><path d="M9 7V4h6v3"/></svg></span><span class="st-tx"><b id="clearTitle">مسح الذاكرة المؤقتة</b><small data-i18n="audio_clear_desc">يحذف آخر مقطع والمفضلة</small></span></button>
  </div>
 </dialog>
+
+<dialog id="timer" class="card" aria-labelledby="tmTitle">
+ <div class="dlg-h"><h2 id="tmTitle" data-i18n="audio_sleep_title">مؤقت النوم</h2><button class="icon-btn" type="button" data-close aria-label="إغلاق" data-i18n-aria="close"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+ <div class="dlg-b">
+  <div id="tmActive" hidden><p class="tm-left" id="tmLeft"></p><p class="tm-sub" id="tmSub"></p></div>
+  <div class="presets" id="tmPresets"></div>
+  <form class="tm-custom" id="tmForm"><label for="tmMin"><span data-i18n="audio_timer_custom">مدة أخرى بالدقائق</span><input type="number" id="tmMin" min="1" max="600" inputmode="numeric" required></label><button type="submit" data-i18n="audio_timer_start">ابدأ</button></form>
+  <button class="tm-cancel" type="button" id="tmCancel" hidden data-i18n="radio_sleep_cancel">إلغاء المؤقت</button>
+ </div>
+</dialog>
+
+<dialog id="favs" class="card" aria-labelledby="fvTitle">
+ <div class="dlg-h"><h2 id="fvTitle" data-i18n="audio_fav_sheet_title">مقاطع المفضلة</h2><button class="icon-btn" type="button" data-close aria-label="إغلاق" data-i18n-aria="close"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+ <ul class="rl" id="favList"></ul>
+</dialog>
+
+<dialog id="offlineSheet" class="card" aria-labelledby="ofTitle">
+ <div class="dlg-h"><h2 id="ofTitle" data-i18n="offl_title">تحميل المصحف كاملاً</h2><button class="icon-btn" type="button" data-close aria-label="إغلاق" data-i18n-aria="close"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>
+ <div class="dlg-b" id="offlineBody"></div>
+</dialog>
+
+<div class="toast" id="toast" popover="manual"><span id="toastText"></span><div class="tbar" id="toastBar" hidden><i id="toastFill"></i></div></div>
 <audio id="audio" preload="none"></audio>
+
+<script src="../js/i18n/names.js"></script>
+<script src="../js/i18n.js"></script>
+<script src="../js/app-dialog.js"></script>
+<script src="../js/back-close.js"></script>
 <script src="../js/reciter-prefs.js"></script>
+<script src="../js/continuous-player.js"></script>
+<script src="../js/audio-offline.js"></script>
 <script>
+'use strict';
 const SURAH=["الفاتحة", "البقرة", "آل عمران", "النساء", "المائدة", "الأنعام", "الأعراف", "الأنفال", "التوبة", "يونس", "هود", "يوسف", "الرعد", "إبراهيم", "الحجر", "النحل", "الإسراء", "الكهف", "مريم", "طه", "الأنبياء", "الحج", "المؤمنون", "النور", "الفرقان", "الشعراء", "النمل", "القصص", "العنكبوت", "الروم", "لقمان", "السجدة", "الأحزاب", "سبأ", "فاطر", "يس", "الصافات", "ص", "الزمر", "غافر", "فصلت", "الشورى", "الزخرف", "الدخان", "الجاثية", "الأحقاف", "محمد", "الفتح", "الحجرات", "ق", "الذاريات", "الطور", "النجم", "القمر", "الرحمن", "الواقعة", "الحديد", "المجادلة", "الحشر", "الممتحنة", "الصف", "الجمعة", "المنافقون", "التغابن", "الطلاق", "التحريم", "الملك", "القلم", "الحاقة", "المعارج", "نوح", "الجن", "المزمل", "المدثر", "القيامة", "الإنسان", "المرسلات", "النبأ", "النازعات", "عبس", "التكوير", "الإنفطار", "المطففين", "الإنشقاق", "البروج", "الطارق", "الأعلى", "الغاشية", "الفجر", "البلد", "الشمس", "الليل", "الضحى", "الشرح", "التين", "العلق", "القدر", "البينة", "الزلزلة", "العاديات", "القارعة", "التكاثر", "العصر", "الهمزة", "الفيل", "قريش", "الماعون", "الكوثر", "الكافرون", "النصر", "المسد", "الإخلاص", "الفلق", "الناس"];
 const AYAT=[7, 286, 200, 176, 120, 165, 206, 75, 129, 109, 123, 111, 43, 52, 99, 128, 111, 110, 98, 135, 112, 78, 118, 64, 77, 227, 93, 88, 69, 60, 34, 30, 73, 54, 45, 83, 182, 88, 75, 85, 54, 53, 89, 59, 37, 35, 38, 29, 18, 45, 60, 49, 62, 55, 78, 96, 29, 22, 24, 13, 14, 11, 11, 18, 12, 12, 30, 52, 52, 44, 28, 28, 20, 56, 40, 31, 50, 40, 46, 42, 29, 19, 36, 25, 22, 17, 19, 26, 30, 20, 15, 21, 11, 8, 8, 19, 5, 8, 8, 11, 11, 8, 3, 9, 5, 4, 7, 3, 6, 3, 5, 4, 5, 6];
 // Tanzil: Medinan surahs
 const MEDINAN=new Set([2,3,4,5,8,9,13,22,24,33,47,48,49,55,57,58,59,60,61,62,63,64,65,66,76,98,99,110]);
-const nf=new Intl.NumberFormat('ar-EG',{useGrouping:false});
-const N=n=>nf.format(n);
+// «المصحف الجديد» of Al-Minshawi used to be 60 multi-surah tracks; a saved one resumes at its first surah
+const MINSHAWI_NEW_OLD_TRACK_SURAH=[0,1,2,2,2,2,2,3,3,3,4,4,4,5,5,5,6,6,7,7,7,8,9,9,10,11,11,12,12,14,16,17,17,18,19,20,22,0,25,25,26,27,28,30,32,0,36,37,39,40,41,43,46,49,53,56,59,64,68,73,79,88];
 const $=id=>document.getElementById(id);
-const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-const ayat=n=>{const a=AYAT[n-1];return a<=10&&a>=3?N(a)+' آيات':N(a)+' آية'};
-const kind=n=>MEDINAN.has(n)?'مدنية':'مكية';
-
-// favourites and reciter order: js/reciter-prefs.js (shared with audio.html)
-const favs=()=>ReciterPrefs.readFav();
-const toggleFav=id=>ReciterPrefs.toggleFav(id);
-
-let reciters=[],R=null,tracks=[],cur=-1,saved=new Set(),tab='all';
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function haptic(){try{if(navigator.vibrate)navigator.vibrate(30)}catch(e){}}
 const audio=$('audio');
-const PH=r=>'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44"><rect width="44" height="44" fill="#10B981" fill-opacity=".18"/><text x="22" y="29" font-family="Tajawal,sans-serif" font-size="20" font-weight="700" fill="#047857" text-anchor="middle">'+fullName(r).charAt(0)+'</text></svg>');
-const photo=r=>r.photo?'../'+r.photo:PH(r);
-function fullName(r){return r.name.split('(')[0].trim()}
-function style(r){const m=/\(([^)]+)\)/.exec(r.name);return m?m[1]:'حفص عن عاصم'}
-function tracksOf(r){
-  if(r.type==='surah'){const miss=new Set(r.missing||[]);const out=[];for(let n=1;n<=114;n++)if(!miss.has(n))out.push({n,title:'سورة '+SURAH[n-1],url:(r.overrides&&r.overrides[String(n).padStart(3,'0')])||r.baseUrl+String(n).padStart(3,'0')+'.mp3'});return out}
-  const items=r.items||r.juz||[];
-  return items.map(it=>{const m=/^(\d+)\s*-\s*(.*)$/.exec(it.name||'');const n=m?+m[1]:null;return{n,title:m?m[2]:it.name,url:it.url,part:n&&!/^سورة /.test(m[2])}});
-}
-function countLabel(r){const t=tracksOf(r);const full=t.filter(x=>x.n&&!x.part).length;
-  if(r.type==='juz')return N(t.length)+' جزءًا';
-  return full===114?'المصحف كاملًا، ١١٤ سورة':N(full)+' سورة'+(t.length>full?' و'+N(t.length-full)+' مقاطع':'')}
 
+// ---------------------------------------------------------------- language
+const i18nReady=window.I18n?Promise.resolve(I18n.init()).catch(()=>{}):Promise.resolve();
+const lang=()=>(window.I18n&&I18n.getLang&&I18n.getLang())||document.documentElement.lang||'ar';
+const rtl=()=>['ar','ckb','ur'].includes(lang());
+// t() with an Arabic fallback, so the page reads right even before (or without) the dictionaries
+function T(key,params,fb){
+  let s=window.I18n?I18n.t(key,params||{}):key;
+  if(!s||s===key){s=fb!=null?fb:key;for(const k in (params||{}))s=s.split('{'+k+'}').join(params[k])}
+  return s;
+}
+// some shared strings carry an emoji or an inline icon: keep just the words
+const plain=s=>String(s).replace(/<[^>]*>/g,'').replace(/[ℹ›⚠️\u{1F300}-\u{1FAFF}]/gu,'').replace(/\s+/g,' ').trim();
+let NF;
+function setNF(){const l=lang();try{NF=new Intl.NumberFormat(l==='ar'?'ar-EG':l,{useGrouping:false})}catch(e){NF=new Intl.NumberFormat('en',{useGrouping:false})}}
+setNF();
+const N=n=>NF.format(n);
+const D=s=>String(s).replace(/\d/g,d=>NF.format(+d));
+const sep=()=>rtl()?'، ':', ';
+
+// ---------------------------------------------------------------- names
+const surahName=n=>window.I18n?I18n.name('surahs',n,SURAH[n-1]):SURAH[n-1];
+const surahTitle=n=>T('audio_surah_named',{name:surahName(n)},'سورة '+SURAH[n-1]);
+const kind=n=>MEDINAN.has(n)?T('audio_medinan',null,'مدنية'):T('audio_meccan',null,'مكية');
+function ayat(n){const a=AYAT[n-1];return a>=3&&a<=10?T('audio_ayat_few',{n:N(a)},N(a)+' آيات'):T('audio_ayat_many',{n:N(a)},N(a)+' آية')}
+function rDisp(r){let s=window.I18n?I18n.name('reciters',String(r.id),r.name):r.name;if(s===r.name&&r.englishName&&!rtl())s=r.englishName;return s}
+const rNameOf=r=>rDisp(r).split('(')[0].trim();
+function rStyleOf(r){const m=/\(([^)]+)\)/.exec(rDisp(r));return m?m[1]:T('audio_hafs',null,'حفص عن عاصم')}
+const PH=r=>'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44"><rect width="44" height="44" fill="#10B981" fill-opacity=".18"/><text x="22" y="29" font-family="Tajawal,sans-serif" font-size="20" font-weight="700" fill="#047857" text-anchor="middle">'+esc(rNameOf(r).charAt(0))+'</text></svg>');
+const photo=r=>r.photo?'../'+r.photo:PH(r);
+
+// ---------------------------------------------------------------- tracks
+const LEAD=/^(\d+)\s*-\s*(.*)$/;
+function tracksOf(r){
+  if(r.type==='surah'){
+    const miss=new Set(r.missing||[]),out=[];
+    for(let n=1;n<=114;n++){
+      if(miss.has(n))continue;
+      const sn=String(n).padStart(3,'0');
+      out.push({n,oname:n+' - سورة '+SURAH[n-1],rest:'سورة '+SURAH[n-1],url:(r.overrides&&r.overrides[sn])||r.baseUrl+sn+'.mp3',part:false});
+    }
+    return out;
+  }
+  return (r.items||r.juz||[]).map(it=>{
+    const m=LEAD.exec(it.name||''),n=m?+m[1]:null,rest=m?m[2]:(it.name||'');
+    return {n,oname:it.name||'',rest,url:it.url,part:!!(n&&!/^سورة /.test(rest))};
+  });
+}
+function trackTitle(t){
+  if(!t)return '';
+  if(t.n&&!t.part)return surahTitle(t.n);
+  if(t.part){
+    const m=/^ما تيسر من سورة .+?(?:\s*\((\d+)\))?$/.exec(t.rest);
+    if(m)return T('audio_part_of',{name:surahTitle(t.n)},'ما تيسر من '+surahTitle(t.n))+(m[1]?' ('+N(+m[1])+')':'');
+  }
+  return t.rest||t.oname;
+}
+const shortTitle=t=>t&&t.n&&!t.part?surahName(t.n):trackTitle(t);
+function trackMeta(t){
+  if(t.n&&!t.part)return kind(t.n)+sep()+ayat(t.n);
+  return t.n?surahTitle(t.n):'';
+}
+function countLabel(r){
+  const ts=tracksOf(r),full=ts.filter(x=>x.n&&!x.part).length;
+  if(r.type==='juz')return T('audio_n_parts',{n:N(ts.length)});
+  if(full===114)return T('audio_full_mushaf',{n:N(114)},'المصحف كاملًا، ١١٤ سورة');
+  const parts=ts.length-full;
+  return parts>0?T('audio_n_surahs_clips',{n:N(full),m:N(parts)},N(full)+' سورة و'+N(parts)+' مقاطع'):T('audio_n_surahs',{n:N(full)});
+}
+function upgradedTrack(u){
+  const m=/\/al-minshawy-new\/(\d+)\.mp3$/.exec(u||'');if(!m)return null;
+  const s=MINSHAWI_NEW_OLD_TRACK_SURAH[+m[1]],r=reciters.find(x=>x.id==='minshawi_new');
+  return (s&&r&&tracksOf(r).find(x=>x.n===s&&!x.part))||null;
+}
+
+// ---------------------------------------------------------------- state
+let reciters=[];            // every reciter, in the app's order
+let R=null,tracks=[];       // the reciter shown on the page and its tracks
+let P=null,ptracks=[],pcur=-1;   // what the player holds (may be another reciter)
+let tab='all',hasStartedPlayback=false;
+let autoNext=store.get('audioAutoPlay')!=='false';
+let repeat=false,shuffle=false;
+const SPEEDS=[0.75,1,1.25,1.5,2];let speedIdx=1;
+const curTrack=()=>ptracks[pcur]||null;
+const offlineReady=()=>!!(window.AudioOffline&&AudioOffline.ready);
+const isSaved=url=>offlineReady()&&AudioOffline.isSaved(url);
+
+// ---------------------------------------------------------------- toasts
+const toast=$('toast');let toastT=null;
+function showToast(msg,duration=2500,showProgress=false,isError=false){
+  clearTimeout(toastT);
+  $('toastText').textContent=plain(msg);
+  toast.classList.toggle('err',!!isError);
+  $('toastBar').hidden=!showProgress;if(!showProgress)$('toastFill').style.width='0%';
+  try{if(toast.showPopover){if(toast.matches(':popover-open'))toast.hidePopover();toast.showPopover()}else toast.hidden=false}catch(e){toast.hidden=false}
+  $('live').textContent=plain(msg);
+  if(duration>0)toastT=setTimeout(hideToast,duration);
+}
+function hideToast(){try{if(toast.hidePopover&&toast.matches(':popover-open'))toast.hidePopover();else if(!toast.hidePopover)toast.hidden=true}catch(e){toast.hidden=true}}
+window.showToast=showToast;   // js/audio-offline.js reports a finished download through it
+
+// ---------------------------------------------------------------- dialogs
+// Native modal <dialog>s; BackClose (js/back-close.js) makes the Android / Play Store back
+// button close the top one. Moving from one dialog to the next hands over its back entry.
+const dialogs=[...document.querySelectorAll('dialog')];
+function openDlg(d,from){
+  if(d.open)return;
+  const top=dialogs.find(x=>x.open&&x!==d);
+  if(top){switchDlg(top,d,from);return}
+  d._from=from||document.activeElement;
+  d.showModal();
+  if(window.BackClose){d._bc=true;BackClose.opened(()=>{d._bc=false;d.close()})}
+}
+function switchDlg(from,to,opener){
+  const had=!!(from.open&&from._bc);
+  // focus goes back to a control on the page, never to one inside the dialog that is closing
+  to._from=(opener&&!from.contains(opener))?opener:(from._from||opener||document.activeElement);
+  if(from.open){from._bc=false;from._keep=true;from.close()}
+  to.showModal();
+  if(window.BackClose){to._bc=true;const fn=()=>{to._bc=false;to.close()};if(had)BackClose.swap(fn);else BackClose.opened(fn)}
+}
+const closeDlg=d=>{if(d.open)d.close()};
+for(const d of dialogs){
+  d.addEventListener('close',()=>{
+    if(d._bc){d._bc=false;if(window.BackClose)BackClose.closed()}
+    if(d._keep){d._keep=false;return}
+    const f=d._from;d._from=null;
+    if(f&&document.contains(f)&&typeof f.focus==='function')f.focus();
+  });
+  d.addEventListener('click',e=>{if(e.target===d)closeDlg(d)});
+  d.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>closeDlg(d)));
+}
+// js/audio-offline.js opens its sheet through window.openSheet('offlineSheet')
+window.openSheet=id=>{const d=$(id);if(d)openDlg(d,document.activeElement)};
+
+// ---------------------------------------------------------------- navigation
+function appNavigate(url){if(window.ZadShell)ZadShell.navigate(url);else location.href=url}
+function homeUrl(){
+  try{const r=document.referrer&&new URL(document.referrer);if(r&&r.origin===location.origin&&r.pathname!==location.pathname&&!/\/pages\/audio(-new)?\.html$/.test(r.pathname))return r.href}catch(e){}
+  return '../index.html';
+}
+$('homeBtn').onclick=()=>{haptic();appNavigate('../index.html')};
+
+// ---------------------------------------------------------------- theme
+const META={light:'#2b9ff3',dark:'#1d1b3a',sepia:'#8a5a2b'};
+function setTheme(t,save){
+  if(!META[t])t='light';
+  const d=document.documentElement;d.setAttribute('data-theme',t);d.style.colorScheme=t==='dark'?'dark':'light';
+  const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=META[t];
+  if(save)store.set('themeMode',t);
+  const r=document.querySelector('#themeSeg input[value="'+t+'"]');if(r)r.checked=true;
+}
+window.addEventListener('storage',e=>{if(e.key==='themeMode'&&e.newValue)setTheme(e.newValue)});
+$('themeSeg').addEventListener('change',e=>{haptic();setTheme(e.target.value,true)});
+
+// ---------------------------------------------------------------- data
 async function loadData(){
   setLoading(true);
   try{
     const all=[];
     for(let i=1;i<=20;i++){
-      const res=await fetch('../json/audio-'+String(i).padStart(2,'0')+'.json',{cache:'no-cache'}).catch(()=>null);
+      const res=await fetch('../json/audio-'+String(i).padStart(2,'0')+'.json').catch(()=>null);
       if(!res||!res.ok){if(i===1)throw new Error('data');break}
       const d=await res.json();if(d&&d.reciters)all.push(...d.reciters);
     }
+    await i18nReady;setNF();paintStatic();
     reciters=ReciterPrefs.placeTop(all);
-    // resume where the listener stopped, in this page or in audio.html
-    const last=store.get('lastTrack'),lastName=store.get('lastReciter');
+    let last=store.get('lastTrack');
+    const moved=upgradedTrack(last);
+    if(moved){last=moved.url;store.set('lastTrack',last);store.set('lastSurah',moved.oname)}
+    const lastName=store.get('lastReciter');
     const byTrack=last&&reciters.find(r=>tracksOf(r).some(t=>t.url===last));
     pickReciter(byTrack||reciters.find(r=>r.name===lastName)||reciters[0],false);
-  }catch(e){showDataError()}
+    initOffline();
+  }catch(e){await i18nReady;paintStatic();showDataError()}
 }
 function setLoading(on){
   document.body.classList.toggle('loading',on);if(on)document.body.classList.remove('failed');
   $('q').disabled=on;$('openReciters').disabled=on;
   $('surahs').setAttribute('aria-busy',on);$('hero').setAttribute('aria-busy',on);
-  if(on)$('surahs').innerHTML=Array.from({length:6},()=>'<li class="skel" aria-hidden="true"><i style="width:36px;height:36px;border-radius:50%"></i><span style="flex:1"><i style="width:45%;height:14px"></i><i style="width:28%;height:11px;margin-top:8px"></i></span></li>').join('');
+  if(on){
+    $('rName').textContent=T('audio_loading_reciters',null,'جارٍ تحميل القرّاء…');
+    $('surahs').innerHTML=Array.from({length:6},()=>'<li class="skel" aria-hidden="true"><i style="width:36px;height:36px;border-radius:50%"></i><span style="flex:1"><i style="width:45%;height:14px"></i><i style="width:28%;height:11px;margin-top:8px"></i></span></li>').join('');
+  }
 }
 function showDataError(){
   setLoading(false);
   document.body.classList.add('failed');$('openReciters').disabled=true;
-  $('surahs').innerHTML='<li class="empty" role="alert"><p><b>تعذّر تحميل قائمة القرّاء.</b><br>تحقّق من الاتصال بالإنترنت ثم أعد المحاولة.</p><button class="sec" type="button" id="reload">أعد المحاولة</button></li>';
+  $('surahs').innerHTML='<li class="empty" role="alert"><p><b>'+esc(T('audio_lists_error_title',null,'تعذّر تحميل قائمة القرّاء.'))+'</b><br>'+esc(T('audio_lists_error_hint',null,'تحقّق من الاتصال بالإنترنت ثم أعد المحاولة.'))+'</p><button class="sec" type="button" id="reload">'+esc(T('audio_retry'))+'</button></li>';
   $('reload').onclick=loadData;
 }
-async function refreshSaved(){
-  saved=new Set();
-  try{const c=await caches.open('quran-audio-offline-v1');await Promise.all(tracks.map(async t=>{if(await c.match(t.url))saved.add(t.url)}))}catch(e){}
-  $('cSaved').textContent=N(saved.size);
-}
+
+// ---------------------------------------------------------------- the reciter on the page
+const scroller=$('scroller');
 function pickReciter(r,announce=true){
   R=r;tracks=tracksOf(r);
   setLoading(false);
-  $('rPhoto').src=photo(r);$('rName').textContent=fullName(r);$('rName').title=r.name;
-  $('openReciters').setAttribute('aria-label',fullName(r)+'، تغيير القارئ');
-  $('rStyle').textContent=style(r);$('rCount').textContent=countLabel(r);
-  $('cAll').textContent=N(tracks.length);
-  const fav=favs().has(String(r.id));setStar(fav);
-  const last=store.get('lastTrack');const li=last?tracks.findIndex(t=>t.url===last):-1;
-  $('resume').disabled=false;const short=t=>t.title.replace(/^سورة /,'');$('resumeText').textContent=li>0?'تابع '+short(tracks[li]):'ابدأ ب'+short(tracks[0]);
-  $('resume').onclick=()=>play(li>0?li:0);
+  paintHero();
   scroller.scrollTop=0;
-  refreshSaved().then(renderList);renderList();
-  if(li>0)requestAnimationFrame(()=>showRow(li,'center'));
-  if(announce)$('live').textContent='القارئ الآن '+fullName(r)+'، '+countLabel(r);
+  renderList();
+  const last=(P===R&&pcur>=0)?ptracks[pcur].url:store.get('lastTrack');
+  const li=last?tracks.findIndex(t=>t.url===last):-1;
+  if(li>0)requestAnimationFrame(()=>showRow(li,true));
+  if(announce)$('live').textContent=T('audio_reciter_now',{name:rNameOf(r),count:countLabel(r)});
+  paintOfflineRow();
 }
-function setStar(on){const b=$('star');b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',(on?'أزل ':'أضف ')+fullName(R)+(on?' من المفضلة':' إلى المفضلة'))}
-$('star').onclick=()=>{const on=toggleFav(R.id);setStar(on);$('live').textContent=on?'أُضيف إلى المفضلة':'أُزيل من المفضلة'};
+function paintHero(){
+  if(!R)return;
+  $('rPhoto').src=photo(R);$('rName').textContent=rNameOf(R);$('rName').title=rDisp(R);
+  $('rStyle').textContent=rStyleOf(R);$('rCount').textContent=countLabel(R);
+  $('openReciters').setAttribute('aria-label',T('audio_change_reciter_named',{name:rNameOf(R)},rNameOf(R)+'، تغيير القارئ'));
+  $('cAll').textContent=N(tracks.length);
+  paintStar();paintResume();paintSavedCount();
+}
+function paintStar(){
+  if(!R)return;
+  const on=ReciterPrefs.readFav().has(String(R.id)),b=$('star');
+  b.setAttribute('aria-pressed',on);
+  b.setAttribute('aria-label',T(on?'audio_fav_remove_named':'audio_fav_add_named',{name:rNameOf(R)},(on?'أزل ':'أضف ')+rNameOf(R)+(on?' من المفضلة':' إلى المفضلة')));
+}
+$('star').onclick=()=>{haptic();const on=ReciterPrefs.toggleFav(R.id);paintStar();$('live').textContent=T(on?'audio_fav_added':'audio_fav_removed')};
+function paintResume(){
+  const b=$('resume');if(!R||!tracks.length){b.disabled=true;return}
+  b.disabled=false;
+  if(P===R&&pcur>=0&&!audio.paused){b.dataset.act='open';$('resumeText').textContent=T('audio_open_player');return}
+  const last=(P===R&&pcur>=0)?ptracks[pcur].url:store.get('lastTrack');
+  const li=last?tracks.findIndex(t=>t.url===last):-1;
+  if(li>=0){b.dataset.act='resume';b.dataset.i=li;$('resumeText').textContent=T('audio_continue_with',{name:shortTitle(tracks[li])},'تابع '+shortTitle(tracks[li]))}
+  else{b.dataset.act='start';b.dataset.i=0;$('resumeText').textContent=T('audio_start_with',{name:shortTitle(tracks[0])},'ابدأ ب'+shortTitle(tracks[0]))}
+}
+$('resume').onclick=()=>{
+  haptic();const b=$('resume'),i=+b.dataset.i;
+  if(b.dataset.act==='open')return openPlayer();
+  if(P===R&&ptracks[pcur]&&tracks[i]&&ptracks[pcur].url===tracks[i].url){if(audio.paused)togglePlay();return}
+  play(i);
+};
+$('saveAll').onclick=e=>{haptic();if(offlineReady())AudioOffline.openSheet(reciters.indexOf(R));};
 
-function norm(s){return (s||'').replace(/[ً-ْٰـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي')}
-function renderList(){
-  const q=$('q').value.trim();const nq=norm(q);const digits=q.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
-  let rows=tracks.map((t,i)=>[t,i]);
-  if(tab==='saved')rows=rows.filter(([t])=>saved.has(t.url));
-  if(q)rows=rows.filter(([t])=>(/^\d+$/.test(digits)&&String(t.n)===digits)||norm(t.title).includes(nq));
-  const ol=$('surahs');ol.setAttribute('aria-busy','false');
-  if(!rows.length){
-    ol.innerHTML=tab==='saved'&&!q
-      ?'<li class="empty"><p>لم تحفظ سورًا لهذا القارئ بعد.<br>احفظها لتستمع دون اتصال.</p><a class="sec" style="display:inline-grid;place-items:center" href="audio.html?download=1">حفظ السور</a></li>'
-      :'<li class="empty"><p>لا توجد سورة باسم «'+q.replace(/[<&]/g,'')+'» عند هذا القارئ.</p><button class="sec" type="button" id="clearQ">امسح البحث</button></li>';
-    const c=$('clearQ');if(c)c.onclick=()=>{$('q').value='';renderList();$('q').focus()};
-    $('live').textContent=tab==='saved'&&!q?'لا توجد سور محفوظة':'لا نتائج';return;
-  }
-  ol.innerHTML=rows.map(([t,i])=>{
-    const meta=t.n&&!t.part?kind(t.n)+'، '+ayat(t.n):(t.n?'سورة '+SURAH[t.n-1]:'');
-    const trail=i===cur&&audio.error?'<svg class="ico" style="color:var(--danger)" viewBox="0 0 24 24" role="img" aria-label="تعذّر التشغيل"><circle cx="12" cy="12" r="9"/><path d="M12 7v6"/><path d="M12 16.5v.5"/></svg>':i===cur?'<span class="eq'+(audio.paused?' paused':'')+'" aria-hidden="true"><i></i><i></i><i></i></span>':(saved.has(t.url)?'<svg class="ico badge" viewBox="0 0 24 24" role="img" aria-label="محفوظة"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>':'');
-    const lab=t.title+(meta?'، '+meta:'')+(i===cur?(audio.error?'، تعذّر التشغيل':'، تُشغَّل الآن'):(saved.has(t.url)?'، محفوظة':''));
-    return '<li><button class="row" type="button" data-i="'+i+'" aria-label="'+lab+'"'+(i===cur?' aria-current="true"':'')+'><span class="num">'+(t.n?N(t.n):'')+'</span><span class="t"><b>'+t.title+'</b><small>'+meta+'</small></span>'+trail+'</button></li>'}).join('');
-  if(q)$('live').textContent=N(rows.length)+' نتيجة';
-  requestAnimationFrame(fades);
-}
-// fade the list's edges only where there is more to scroll
-const scroller=$('scroller');
+// ---------------------------------------------------------------- the surah list
+function norm(s){return (s||'').toLowerCase().replace(/[ً-ْٰـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي')}
+function paintSavedCount(){$('cSaved').textContent=N(tracks.filter(t=>isSaved(t.url)).length)}
 function fades(){const t=scroller.scrollTop,more=scroller.scrollHeight-scroller.clientHeight;scroller.classList.toggle('ft',t>2);scroller.classList.toggle('fb',more-t>2)}
 scroller.addEventListener('scroll',fades,{passive:true});
 if(window.ResizeObserver)new ResizeObserver(fades).observe(scroller);
-function showRow(i,block){const b=$('surahs').querySelector('[data-i="'+i+'"]');if(b)b.scrollIntoView({block:block||'nearest'})}
-$('surahs').addEventListener('click',e=>{const b=e.target.closest('.row');if(b)play(+b.dataset.i)});
+// Scroll the list itself (never the page: scrollIntoView also scrolled the page, and the header left the screen)
+function showRow(i,center){
+  const b=$('surahs').querySelector('[data-i="'+i+'"]');if(!b)return;
+  const li=b.parentElement,top=li.offsetTop,h=li.offsetHeight,view=scroller.clientHeight,st=scroller.scrollTop;
+  if(center)scroller.scrollTop=top-(view-h)/2;
+  else if(top<st)scroller.scrollTop=top-8;
+  else if(top+h>st+view)scroller.scrollTop=top+h-view+8;
+}
+function renderList(){
+  if(!R)return;
+  const raw=$('q').value.trim(),q=norm(raw),digits=raw.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+  let rows=tracks.map((t,i)=>[t,i]);
+  if(tab==='saved')rows=rows.filter(([t])=>isSaved(t.url));
+  if(raw)rows=rows.filter(([t])=>(/^\d+$/.test(digits)&&String(t.n)===digits)||norm(trackTitle(t)).includes(q)||norm(t.oname).includes(q));
+  const ol=$('surahs');ol.setAttribute('aria-busy','false');
+  if(!rows.length){
+    if(tab==='saved'&&!raw){
+      ol.innerHTML='<li class="empty"><p>'+esc(T('audio_no_saved',null,'لم تحفظ سورًا لهذا القارئ بعد. احفظها لتستمع دون اتصال.'))+'</p><button class="sec" type="button" id="emptySave">'+esc(T('offl_title'))+'</button></li>';
+      $('emptySave').onclick=()=>$('saveAll').click();
+      $('live').textContent=T('audio_no_saved_short',null,'لا توجد سور محفوظة');
+    }else{
+      ol.innerHTML='<li class="empty"><p>'+esc(T('audio_no_surah_named',{q:raw},'لا توجد سورة باسم «'+raw+'» عند هذا القارئ.'))+'</p><button class="sec" type="button" id="clearQ">'+esc(T('audio_clear_search',null,'امسح البحث'))+'</button></li>';
+      $('clearQ').onclick=()=>{$('q').value='';renderList();$('q').focus()};
+      $('live').textContent=T('audio_no_results');
+    }
+    requestAnimationFrame(fades);return;
+  }
+  const playing=P===R?pcur:-1,c=curTrack();
+  ol.innerHTML=rows.map(([t,i])=>{
+    const title=trackTitle(t),meta=trackMeta(t),isCur=i===playing,failed=isCur&&!!audio.error;
+    const lab=title+(meta?sep()+meta:'')+(isCur?sep()+(failed?T('audio_play_failed_short',null,'تعذّر التشغيل'):T('audio_now_playing',null,'تُشغَّل الآن')):(isSaved(t.url)?sep()+T('offl_saved_badge'):''));
+    const trail=failed?'<svg class="ico" style="color:var(--danger)" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6"/><path d="M12 16.5v.5"/></svg>'
+      :isCur?'<span class="eq'+(audio.paused?' paused':'')+'" aria-hidden="true"><i></i><i></i><i></i></span>'
+      :isSaved(t.url)?'<svg class="ico badge" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>':'';
+    return '<li><button class="row" type="button" data-i="'+i+'" aria-label="'+esc(lab)+'"'+(isCur?' aria-current="true"':'')+'><span class="num" aria-hidden="true">'+(t.n?N(t.n):'')+'</span><span class="t"><b>'+esc(title)+'</b><small>'+esc(meta)+'</small></span>'+trail+'</button></li>';
+  }).join('');
+  if(raw)$('live').textContent=T('audio_n_results',{n:N(rows.length)},N(rows.length)+' نتيجة');
+  void c;requestAnimationFrame(fades);
+}
+$('surahs').addEventListener('click',e=>{const b=e.target.closest('.row');if(b){haptic();play(+b.dataset.i)}});
 $('q').addEventListener('input',()=>{scroller.scrollTop=0;renderList()});
-function setTab(t){tab=t;for(const [id,v] of [['tabAll','all'],['tabSaved','saved']]){const b=$(id);b.setAttribute('aria-selected',v===t);b.tabIndex=v===t?0:-1}$('surahs').setAttribute('aria-labelledby',t==='all'?'tabAll':'tabSaved');renderList()}
+$('searchForm').addEventListener('submit',e=>{e.preventDefault();$('q').blur()});
+function setTab(t){
+  tab=t;
+  for(const [id,v] of [['tabAll','all'],['tabSaved','saved']]){const b=$(id);b.setAttribute('aria-selected',v===t);b.tabIndex=v===t?0:-1}
+  $('surahs').setAttribute('aria-labelledby',t==='all'?'tabAll':'tabSaved');scroller.scrollTop=0;renderList();
+}
 $('tabAll').onclick=()=>setTab('all');$('tabSaved').onclick=()=>setTab('saved');
 document.querySelector('[role=tablist]').addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){const n=tab==='all'?'saved':'all';setTab(n);$(n==='all'?'tabAll':'tabSaved').focus()}});
 
-// playback
+// ---------------------------------------------------------------- playback
 const PLAY='<path d="M7 4.5v15l12-7.5z"/>',PAUSE='<rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/>',LOAD='<path d="M12 3a9 9 0 1 1-9 9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>';
-const AR=d=>String(d).replace(/\d/g,c=>'٠١٢٣٤٥٦٧٨٩'[c]);
-function fmt(s){if(!isFinite(s))return '';s=Math.floor(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60,p=v=>String(v).padStart(2,'0');return AR(h?h+':'+p(m)+':'+p(x):m+':'+p(x))}
-function play(i){
-  if(i<0||i>=tracks.length)return;
-  const t=tracks[i];cur=i;hideErr();
-  if(audio.src!==t.url){audio.src=t.url;store.set('lastTrack',t.url);store.set('lastSurah',t.n?t.n+' - '+t.title:t.title);store.set('lastReciter',R.name)}
-  audio.play().catch(()=>{});
-  paintNow();renderList();showRow(i);
+const pad=v=>String(v).padStart(2,'0');
+function fmt(s){if(!isFinite(s))return '';s=Math.floor(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return D(h?h+':'+pad(m)+':'+pad(x):m+':'+pad(x))}
+let autoAdvancing=false,errorCount=0;
+function setTrack(i,reciter,list){
+  // reciter/list: the context the surah was picked from (the page's reciter unless given)
+  P=reciter||R;ptracks=list||tracks;pcur=i;
+  const t=ptracks[i];
+  hideErr();
+  if(audio.src!==t.url){audio.src=t.url}
+  store.set('lastTrack',t.url);store.set('lastSurah',t.oname);store.set('lastReciter',P.name);
+  updateMediaSession();paintNow();renderList();paintResume();
 }
+function play(i,reciter,list){
+  const l=list||tracks;if(i<0||i>=l.length)return;
+  autoAdvancing=false;errorCount=0;
+  setTrack(i,reciter,list);
+  audio.playbackRate=SPEEDS[speedIdx];
+  audio.play().catch(e=>{if(e&&e.name!=='AbortError'&&e.name!=='NotAllowedError')showToast(T('audio_play_error'),2500,false,true)});
+  if(P===R)showRow(i);
+}
+function togglePlay(){
+  if(pcur<0){if(tracks.length)play(0);return}
+  errorCount=0;autoAdvancing=false;
+  if(audio.error){retryTrack();return}
+  if(audio.paused)audio.play().catch(e=>{if(e&&e.name!=='AbortError')showToast(T('audio_play_error'),2500,false,true)});
+  else audio.pause();
+}
+// user: tapped next. Otherwise the surah ended: the next one plays only with auto-play on (as on audio.html)
+function next(user=false){
+  if(pcur<0||!ptracks.length)return;
+  let ni=pcur+1;
+  if(shuffle&&ptracks.length>1){do{ni=Math.floor(Math.random()*ptracks.length)}while(ni===pcur)}
+  else if(ni>=ptracks.length)ni=0;
+  if(user||autoNext){const a=autoAdvancing;play(ni,P,ptracks);autoAdvancing=!user&&a}
+  else{setTrack(ni,P,ptracks);audio.load()}
+}
+function prev(){
+  if(pcur<0||!ptracks.length)return;
+  let pi=pcur-1;if(pi<0)pi=ptracks.length-1;
+  play(pi,P,ptracks);
+}
+function seekBy(sec){if(!audio.duration)return;audio.currentTime=Math.max(0,Math.min(audio.duration-0.5,audio.currentTime+sec));updatePositionState()}
+function retryTrack(){const t=curTrack();if(!t)return;hideErr();errorCount=0;autoAdvancing=false;audio.src=t.url+(t.url.includes('?')?'&':'?')+'_r='+Date.now();audio.play().catch(()=>{})}
+audio.addEventListener('ended',()=>{
+  if(sleepAtEnd){sleepAtEnd=false;paintSleep();showToast(T('audio_timer_stopped'));return}
+  if(repeat){audio.currentTime=0;audio.play().catch(()=>{});return}
+  autoAdvancing=true;next(false);
+});
+// Some hosts give short-lived signed links: a track that fails mid-way is reloaded once and resumed
+// at the same place before it counts as broken (as on audio.html).
+let lastPos={url:null,time:0},resumeUrl=null,playIntent=false;
+audio.addEventListener('play',()=>{playIntent=true});
+audio.addEventListener('pause',()=>{playIntent=false});
+audio.addEventListener('timeupdate',()=>{const t=curTrack();if(t&&audio.currentTime>0)lastPos={url:t.url,time:audio.currentTime}});
+audio.addEventListener('error',()=>{
+  const t=curTrack();if(!t)return;
+  const time=audio.currentTime>0?audio.currentTime:(lastPos.url===t.url?lastPos.time:0);
+  if(time>0&&resumeUrl!==t.url){
+    const url=t.url,wasPlaying=playIntent;resumeUrl=url;
+    audio.src=url+(url.includes('?')?'&':'?')+'_r='+Date.now();
+    audio.addEventListener('loadedmetadata',()=>{const c=curTrack();if(!c||c.url!==url)return;audio.currentTime=time;if(wasPlaying)audio.play().catch(()=>{})},{once:true});
+    return;
+  }
+  if(!navigator.onLine){showErr(T('audio_track_offline',null,'لا يوجد اتصال. شغّل سورة محفوظة أو أعد المحاولة عند عودة الاتصال.'));return}
+  if(autoAdvancing&&autoNext&&errorCount<3){
+    errorCount++;showToast(T('audio_track_error'),2500,false,true);
+    setTimeout(()=>{autoAdvancing=true;const e=errorCount;next(false);errorCount=e},1500);return;
+  }
+  showErr(errorCount>=3?T('audio_server_down'):T('audio_track_failed',{name:trackTitle(t)},'تعذّر تشغيل '+trackTitle(t)+'. الملف لا يصل من الخادم.'));
+});
+audio.addEventListener('playing',()=>{errorCount=0;resumeUrl=null;hideErr();hasStartedPlayback=true;paintResume()});
+function showErr(m){$('errText').textContent=m;$('err').classList.add('on');paintState();renderList();syncIsland()}
+function hideErr(){$('err').classList.remove('on')}
+$('retry').onclick=()=>{haptic();retryTrack()};
+
+// ---------------------------------------------------------------- mini player + full player
 function paintNow(){
-  const t=tracks[cur];if(!t)return;
+  const t=curTrack();if(!t||!P)return;
   $('mini').hidden=false;
-  $('mPhoto').src=photo(R);$('mTitle').textContent=t.title;$('mSub').textContent=fullName(R);
-  $('openPlayer').setAttribute('aria-label','افتح المشغّل: '+t.title+'، '+fullName(R));
-  const nx=tracks[cur+1],pv=tracks[cur-1];
-  $('mNext').setAttribute('aria-label',nx?'التالي: '+nx.title:'لا توجد سورة بعدها');$('mNext').disabled=!nx;
-  $('pNext').setAttribute('aria-label',nx?'التالي: '+nx.title:'لا توجد سورة بعدها');$('pNext').disabled=!nx;
-  $('pPrev').setAttribute('aria-label',pv?'السابق: '+pv.title:'لا توجد سورة قبلها');$('pPrev').disabled=!pv;
-  $('pNum').textContent=t.n?N(t.n):'';$('pTitle').textContent=t.title;
-  $('pChips').innerHTML=t.n&&!t.part?'<span class="chip">'+kind(t.n)+'</span><span class="chip">'+ayat(t.n)+'</span>':'';
-  $('pPhoto').src=photo(R);$('pName').textContent=fullName(R);$('pStyle').textContent=style(R);
-  paintState();
+  $('mPhoto').src=photo(P);$('mTitle').textContent=trackTitle(t);$('mSub').textContent=rNameOf(P);
+  $('openPlayer').setAttribute('aria-label',T('audio_open_player_named',{name:trackTitle(t),reciter:rNameOf(P)},'فتح المشغّل: '+trackTitle(t)+'، '+rNameOf(P)));
+  const nx=ptracks[pcur+1>=ptracks.length?0:pcur+1],pv=ptracks[pcur-1<0?ptracks.length-1:pcur-1];
+  const many=ptracks.length>1;
+  for(const id of ['mNext','pNext']){$(id).disabled=!many;$(id).setAttribute('aria-label',many?T('audio_next_named',{name:trackTitle(nx)},'التالي: '+trackTitle(nx)):T('audio_next'))}
+  $('pPrev').disabled=!many;$('pPrev').setAttribute('aria-label',many?T('audio_prev_named',{name:trackTitle(pv)},'السابق: '+trackTitle(pv)):T('previous',null,'السابق'));
+  $('pNum').textContent=t.n?N(t.n):'';$('pTitle').textContent=trackTitle(t);
+  $('pChips').innerHTML=t.n&&!t.part?'<span class="chip">'+esc(kind(t.n))+'</span><span class="chip">'+esc(ayat(t.n))+'</span>':'';
+  $('pPhoto').src=photo(P);$('pName').textContent=rNameOf(P);$('pStyle').textContent=rStyleOf(P);
+  $('pReciter').setAttribute('aria-label',T('audio_change_reciter_named',{name:rNameOf(P)},rNameOf(P)+'، تغيير القارئ'));
+  paintFav();paintState();
 }
 function paintState(){
-  const loading=!audio.paused&&audio.readyState<3,playing=!audio.paused;
+  const t=curTrack(),loading=!audio.paused&&audio.readyState<3,playing=!audio.paused;
+  const name=t?trackTitle(t):'';
   for(const [b,ic] of [['mPlay','mPlayIco'],['pPlay','pPlayIco']]){
     $(ic).innerHTML=loading?LOAD:playing?PAUSE:PLAY;$(b).setAttribute('aria-busy',loading);
-    $(b).setAttribute('aria-label',loading?'جارٍ التحميل…':(playing?'إيقاف ':'تشغيل ')+(tracks[cur]?tracks[cur].title:''));
+    $(b).setAttribute('aria-label',loading?T('loading'):T(playing?'audio_pause_named':'audio_play_named',{name},(playing?'إيقاف ':'تشغيل ')+name));
   }
   document.querySelectorAll('.eq').forEach(e=>e.classList.toggle('paused',!playing));
 }
-['play','pause','waiting','playing','canplay','loadedmetadata'].forEach(ev=>audio.addEventListener(ev,paintState));
+['play','pause','waiting','playing','canplay','loadedmetadata','emptied'].forEach(ev=>audio.addEventListener(ev,()=>{paintState();if(ev==='play'||ev==='pause')paintResume()}));
 audio.addEventListener('timeupdate',()=>{
-  const d=audio.duration,c=audio.currentTime;if(!isFinite(d))return;
+  const d=audio.duration,c=audio.currentTime;if(!isFinite(d)||!d)return;
   $('miniBar').style.width=(c/d*100)+'%';
   const s=$('pSeek');if(document.activeElement!==s){s.max=Math.floor(d);s.value=Math.floor(c)}
-  s.setAttribute('aria-valuetext',fmt(c)+' من '+fmt(d));s.style.setProperty('--p',(c/d*100)+'%');
+  s.setAttribute('aria-valuetext',fmt(c)+' / '+fmt(d));s.style.setProperty('--p',(c/d*100)+'%');
   $('pCur').textContent=fmt(c);$('pLeft').textContent='-'+fmt(d-c);
 });
 $('pSeek').addEventListener('input',e=>{audio.currentTime=+e.target.value;e.target.style.setProperty('--p',(e.target.value/e.target.max*100)+'%')});
-audio.addEventListener('ended',()=>{if(repeat){audio.currentTime=0;audio.play()}else if(autoNext&&cur<tracks.length-1)play(cur+1)});
-audio.addEventListener('error',()=>{if(cur<0)return;showErr(navigator.onLine?'تعذّر تشغيل '+tracks[cur].title+'. الملف لا يصل من الخادم.':'لا يوجد اتصال. شغّل سورة محفوظة أو أعد المحاولة عند عودة الاتصال.')});
-function showErr(m){$('errText').textContent=m;$('err').classList.add('on');paintState();renderList()}
-function hideErr(){$('err').classList.remove('on')}
-$('retry').onclick=()=>{const t=tracks[cur];audio.src=t.url+'?r='+Date.now();hideErr();audio.play().catch(()=>{})};
-const toggle=()=>{if(cur<0)return play(0);audio.paused?audio.play().catch(()=>{}):audio.pause()};
-$('mPlay').onclick=toggle;$('pPlay').onclick=toggle;
-$('mNext').onclick=()=>play(cur+1);$('pNext').onclick=()=>play(cur+1);$('pPrev').onclick=()=>play(cur-1);
-let repeat=false;$('tRepeat').onclick=e=>{repeat=!repeat;e.currentTarget.setAttribute('aria-pressed',repeat)};
-const SPEEDS=[1,1.25,1.5,.75];let si=0;$('tSpeed').onclick=()=>{si=(si+1)%SPEEDS.length;audio.playbackRate=SPEEDS[si];$('speedV').textContent=nf.format(SPEEDS[si])+'×';$('tSpeed').setAttribute('aria-label','السرعة '+nf.format(SPEEDS[si])+'×')};
-const SLEEP=[0,15,30,60];let sl=0,sleepT=null;$('tSleep').onclick=()=>{sl=(sl+1)%SLEEP.length;clearTimeout(sleepT);const m=SLEEP[sl];$('tSleep').setAttribute('aria-pressed',m>0);$('sleepV').textContent=m?'بعد '+N(m)+' د':'مؤقت النوم';if(m)sleepT=setTimeout(()=>audio.pause(),m*60000);$('live').textContent=m?'سيتوقف التشغيل بعد '+N(m)+' دقيقة':'أُلغي مؤقت النوم'};
+$('mPlay').onclick=()=>{haptic();togglePlay()};$('pPlay').onclick=()=>{haptic();togglePlay()};
+$('mNext').onclick=()=>{haptic();next(true)};$('pNext').onclick=()=>{haptic();next(true)};$('pPrev').onclick=()=>{haptic();prev()};
+function openPlayer(){paintNow();openDlg($('player'),$('openPlayer'))}
+$('openPlayer').onclick=()=>{haptic();openPlayer()};
+$('closePlayer').onclick=()=>closeDlg($('player'));
+// tools
+$('tRepeat').onclick=e=>{haptic();repeat=!repeat;e.currentTarget.setAttribute('aria-pressed',repeat);showToast(T(repeat?'audio_repeat_on':'audio_repeat_off'))};
+$('tShuffle').onclick=e=>{haptic();shuffle=!shuffle;e.currentTarget.setAttribute('aria-pressed',shuffle);showToast(T(shuffle?'audio_shuffle_on':'audio_shuffle_off'))};
+function paintSpeed(){const v=SPEEDS[speedIdx];$('speedV').textContent=D(v)+'×';$('tSpeed').setAttribute('aria-label',T('audio_speed')+' '+D(v)+'×')}
+$('tSpeed').onclick=()=>{haptic();speedIdx=(speedIdx+1)%SPEEDS.length;audio.playbackRate=SPEEDS[speedIdx];paintSpeed();showToast(T('audio_speed_toast',{speed:D(SPEEDS[speedIdx])}));updatePositionState()};
+$('tSleep').onclick=()=>{haptic();openTimer($('tSleep'))};
+$('tFav').onclick=()=>{haptic();toggleFavCurrent()};
+$('tDownload').onclick=()=>{haptic();downloadTrack()};
+// reciter row of the full player: same surah, other reciter (as the reciter list of audio.html did)
+let pickCtx='browse';
+$('pReciter').onclick=()=>{haptic();pickCtx='player';openReciters($('openPlayer'))};
+$('openReciters').onclick=e=>{haptic();pickCtx='browse';openReciters(e.currentTarget)};
 
-// dialogs: native <dialog> traps focus and closes on Escape; focus goes back to the opener
-function openDlg(d,from){d._from=from;d.showModal()}
-for(const d of document.querySelectorAll('dialog')){d.addEventListener('close',()=>{d._from&&d._from.focus()});d.addEventListener('click',e=>{if(e.target===d)d.close()})}
-$('openPlayer').onclick=e=>openDlg($('player'),e.currentTarget);
-$('closePlayer').onclick=()=>$('player').close();
-$('closeReciters').onclick=()=>$('reciters').close();
-function openReciters(from){renderReciters();openDlg($('reciters'),from);const a=$('rl').querySelector('[aria-current=true]');a&&a.scrollIntoView({block:'center'})}
-$('openReciters').onclick=e=>openReciters(e.currentTarget);
-$('pReciter').onclick=e=>{$('player').close();openReciters($('openReciters'))};
+// keyboard (desktop / Bluetooth keyboards), ignored while typing
+document.addEventListener('keydown',e=>{
+  if(e.target.closest('input,textarea,select,[contenteditable]')||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(dialogs.some(d=>d.open)&&e.key!==' '&&e.key!=='k')return;
+  if(e.key===' '&&e.target.closest('button,a'))return;
+  if(e.key===' '||e.key==='k'){e.preventDefault();togglePlay()}
+  else if(e.key==='ArrowRight'){e.preventDefault();seekBy(10)}
+  else if(e.key==='ArrowLeft'){e.preventDefault();seekBy(-10)}
+  else if(e.key==='n'||e.key==='N')next(true);
+  else if(e.key==='p'||e.key==='P')prev();
+});
+
+// ---------------------------------------------------------------- lock screen / notification (Media Session)
+function updateMediaSession(){
+  if(!('mediaSession' in navigator)||!P)return;
+  const t=curTrack();
+  try{
+    navigator.mediaSession.metadata=new MediaMetadata({title:t?trackTitle(t):T('audio_media_title'),artist:rNameOf(P),album:T('audio_media_album'),
+      artwork:P.photo?[{src:new URL('../'+P.photo,location.href).href,sizes:'320x320',type:'image/webp'}]:[{src:new URL('../icons/icon_512.png',location.href).href,sizes:'512x512',type:'image/png'}]});
+  }catch(e){}
+}
+function updatePositionState(){
+  if(!('mediaSession' in navigator)||!navigator.mediaSession.setPositionState||!isFinite(audio.duration))return;
+  try{navigator.mediaSession.setPositionState({duration:audio.duration,playbackRate:audio.playbackRate,position:Math.min(audio.currentTime,audio.duration)})}catch(e){}
+}
+if('mediaSession' in navigator){
+  const h=(a,f)=>{try{navigator.mediaSession.setActionHandler(a,f)}catch(e){}};
+  h('play',()=>togglePlay());h('pause',()=>togglePlay());
+  h('previoustrack',()=>{haptic();prev()});h('nexttrack',()=>{haptic();next(true)});
+  h('seekbackward',d=>seekBy(-((d&&d.seekOffset)||10)));h('seekforward',d=>seekBy((d&&d.seekOffset)||10));
+  h('seekto',d=>{if(d&&d.seekTime!=null&&audio.duration){audio.currentTime=d.seekTime;updatePositionState()}});
+}
+let lastPosUpdate=0;
+audio.addEventListener('timeupdate',()=>{const n=Date.now();if(n-lastPosUpdate>5000){lastPosUpdate=n;updatePositionState()}});
+audio.addEventListener('loadedmetadata',updatePositionState);
+
+// ---------------------------------------------------------------- continuous playback + floating player (js/continuous-player.js)
+// Other pages open in a frame over this one while a recitation is active, so the audio keeps
+// playing, and the floating island mini player controls it — as on audio.html.
+function syncIsland(){
+  if(!window.ZadShell||!P)return;
+  const t=curTrack(),err=$('err').classList.contains('on');
+  ZadShell.update({
+    title:t?trackTitle(t):'',subtitle:err?$('errText').textContent:rNameOf(P),
+    playing:!audio.paused,progress:audio.duration?audio.currentTime/audio.duration*100:0,
+    art:P.photo?new URL('../'+P.photo,location.href).href:new URL('../images/album.png',location.href).href,photo:!!P.photo
+  });
+}
+let lastIsland=0;
+audio.addEventListener('timeupdate',()=>{const n=Date.now();if(n-lastIsland>1000){lastIsland=n;syncIsland()}});
+['play','pause','playing','emptied','error','loadedmetadata'].forEach(ev=>audio.addEventListener(ev,()=>setTimeout(syncIsland,0)));
+// After playback starts, one back press shows the previous page (normally home) in the frame
+// instead of leaving and cutting the audio.
+audio.addEventListener('playing',()=>{
+  if(!window.ZadShell||!ZadShell.shouldFrame())return;
+  setTimeout(()=>{if(dialogs.some(d=>d.open))return;if(!ZadShell.isOpen())ZadShell.armLeave(homeUrl())},800);
+});
+if(window.ZadShell){
+  ZadShell.init({
+    isActive:()=>hasStartedPlayback&&!!curTrack(),
+    isPlaying:()=>!audio.paused,
+    pause:()=>audio.pause(),
+    toggle:()=>{haptic();if(audio.paused)ZadShell.pauseFrameMedia();togglePlay()},
+    next:()=>{haptic();ZadShell.pauseFrameMedia();next(true)},
+    beforeOpen:()=>{const open=dialogs.filter(d=>d.open);open.forEach(closeDlg);return open.length?350:0},
+    // the old address of this page leads here too (audio.html redirects to audio-new.html)
+    aliases:['audio.html'],
+    onHostUrl:url=>{try{if(new URL(url,location.href).searchParams.get('download')==='1'&&offlineReady())AudioOffline.openSheet(reciters.indexOf(R))}catch(e){}}
+  });
+}
+
+// ---------------------------------------------------------------- reciter list
+function openReciters(from){renderReciters();openDlg($('reciters'),from);centerCurrentReciter()}
+function centerCurrentReciter(){const rl=$('rl'),a=rl.querySelector('[aria-current=true]');if(a){const li=a.parentElement;rl.scrollTop=li.offsetTop-(rl.clientHeight-li.offsetHeight)/2}}
 $('rq').addEventListener('input',renderReciters);
+$('rsearchForm').addEventListener('submit',e=>{e.preventDefault();$('rq').blur()});
 function renderReciters(){
-  const q=norm($('rq').value.trim()),F=favs();
-  let list=reciters.map((r,i)=>[r,i]).filter(([r])=>!q||norm(r.name).includes(q)||norm(r.englishName||'').toLowerCase().includes(q.toLowerCase()));
+  const raw=$('rq').value.trim(),q=norm(raw),F=ReciterPrefs.readFav();
+  let list=reciters.map((r,i)=>[r,i]).filter(([r])=>!q||norm(r.name).includes(q)||norm(rDisp(r)).includes(q)||norm(r.englishName||'').includes(q));
   list.sort((a,b)=>F.has(String(b[0].id))-F.has(String(a[0].id)));
-  const ul=$('rl');
-  if(!list.length){ul.innerHTML='<li class="empty"><p>لا يوجد قارئ باسم «'+$('rq').value.replace(/[<&]/g,'')+'».</p></li>';return}
-  ul.innerHTML=list.map(([r,i])=>{const on=F.has(String(r.id));const nm=fullName(r);
-    return '<li><button class="pick" type="button" data-i="'+i+'"'+(r===R?' aria-current="true"':'')+'><img src="'+photo(r)+'" alt="" width="44" height="44" loading="lazy"><span class="t"><b title="'+r.name+'">'+nm+'</b><small>'+style(r)+'، '+countLabel(r)+'</small></span></button><button class="icon-btn star" type="button" data-f="'+i+'" aria-pressed="'+on+'" aria-label="'+(on?'أزل ':'أضف ')+nm+(on?' من المفضلة':' إلى المفضلة')+'"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.4 9.5l6-.8z"/></svg></button></li>'}).join('');
+  const ul=$('rl'),mark=pickCtx==='player'?P:R;
+  if(!list.length){ul.innerHTML='<li class="empty"><p>'+esc(T('audio_no_reciter_named',{q:raw},'لا يوجد قارئ باسم «'+raw+'».'))+'</p></li>';return}
+  ul.innerHTML=list.map(([r,i])=>{const on=F.has(String(r.id)),nm=rNameOf(r);
+    return '<li><button class="pick" type="button" data-i="'+i+'"'+(r===mark?' aria-current="true"':'')+'><img src="'+esc(photo(r))+'" alt="" width="44" height="44" loading="lazy"><span class="t"><b title="'+esc(rDisp(r))+'">'+esc(nm)+'</b><small>'+esc(rStyleOf(r)+sep()+countLabel(r))+'</small></span></button>'+
+      '<button class="icon-btn star" type="button" data-f="'+i+'" aria-pressed="'+on+'" aria-label="'+esc(T(on?'audio_fav_remove_named':'audio_fav_add_named',{name:nm},(on?'أزل ':'أضف ')+nm+(on?' من المفضلة':' إلى المفضلة')))+'"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.4 9.5l6-.8z"/></svg></button></li>'}).join('');
 }
 $('rl').addEventListener('click',e=>{
   const p=e.target.closest('.pick'),f=e.target.closest('[data-f]');
-  if(p){pickReciter(reciters[+p.dataset.i]);$('reciters').close();return}
-  if(f){const r=reciters[+f.dataset.f];toggleFav(r.id);if(r===R)setStar(favs().has(String(r.id)));const top=$('rl').scrollTop;renderReciters();$('rl').scrollTop=top;const again=$('rl').querySelector('[data-f="'+f.dataset.f+'"]');again&&again.focus()}
+  if(p){
+    haptic();const r=reciters[+p.dataset.i];closeDlg($('reciters'));
+    const t=curTrack();
+    if(pickCtx==='player'&&t){
+      pickReciter(r);
+      const j=tracks.findIndex(x=>x.n===t.n&&x.part===t.part&&(t.part?x.rest===t.rest:true));
+      if(j>=0){play(j);}else showToast(T('audio_track_unavailable'));
+    }else pickReciter(r);
+    return;
+  }
+  if(f){haptic();const r=reciters[+f.dataset.f];ReciterPrefs.toggleFav(r.id);if(r===R)paintStar();const top=$('rl').scrollTop;renderReciters();$('rl').scrollTop=top;const again=$('rl').querySelector('[data-f="'+f.dataset.f+'"]');if(again)again.focus()}
 });
-$('openSettings').onclick=e=>{const t=document.documentElement.dataset.theme||'light';document.querySelector('input[name=theme][value='+t+']').checked=true;openDlg($('settings'),e.currentTarget)};
-$('closeSettings').onclick=()=>$('settings').close();
+
+// ---------------------------------------------------------------- favourite surahs (same storage as audio.html)
+function readFavs(){
+  let f;try{f=JSON.parse(store.get('favorites')||'[]')}catch(e){return []}
+  if(!Array.isArray(f))return [];
+  let changed=false;const seen=new Set();
+  f=f.filter(x=>{
+    if(!x||!x.url)return false;
+    const moved=upgradedTrack(x.url);if(moved){x.url=moved.url;x.surah=moved.oname;changed=true}
+    if(seen.has(x.url)){changed=true;return false}
+    seen.add(x.url);return true;
+  });
+  if(changed)store.set('favorites',JSON.stringify(f));
+  return f;
+}
+function paintFav(){const t=curTrack(),on=!!t&&readFavs().some(f=>f.url===t.url);$('tFav').setAttribute('aria-pressed',on);$('tFav').disabled=!t}
+function toggleFavCurrent(){
+  const t=curTrack();if(!t)return;
+  const f=readFavs(),i=f.findIndex(x=>x.url===t.url);
+  if(i<0){f.push({reciter:P.name,surah:t.oname,url:t.url});showToast(T('audio_fav_added'))}
+  else{f.splice(i,1);showToast(T('audio_fav_removed'))}
+  store.set('favorites',JSON.stringify(f));paintFav();paintFavRow();
+}
+function favTitle(f){const m=LEAD.exec(f.surah||'');if(!m)return f.surah||'';return trackTitle({n:+m[1],rest:m[2],oname:f.surah,part:!/^سورة /.test(m[2])})}
+function renderFavs(){
+  const f=readFavs(),ul=$('favList');
+  if(!f.length){ul.innerHTML='<li class="empty"><p>'+esc(T('audio_no_favorites'))+'</p></li>';return}
+  const cu=curTrack();
+  ul.innerHTML=f.map((x,i)=>{const r=reciters.find(y=>y.name===x.reciter),title=favTitle(x),who=r?rNameOf(r):x.reciter,m=LEAD.exec(x.surah||'');
+    return '<li><button class="pick" type="button" data-play="'+i+'"'+(cu&&cu.url===x.url?' aria-current="true"':'')+'><span class="num" aria-hidden="true">'+(m?N(+m[1]):'')+'</span><span class="t"><b>'+esc(title)+'</b><small>'+esc(who)+'</small></span></button>'+
+      '<button class="icon-btn" type="button" data-del="'+i+'" aria-label="'+esc(T('audio_fav_remove_named',{name:title},'أزل '+title+' من المفضلة'))+'"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></li>'}).join('');
+}
+$('favList').addEventListener('click',e=>{
+  const p=e.target.closest('[data-play]'),d=e.target.closest('[data-del]');
+  if(p){
+    haptic();const x=readFavs()[+p.dataset.play];if(!x)return;
+    const r=reciters.find(y=>y.name===x.reciter);if(!r){showToast(T('audio_track_unavailable'),2500,false,true);return}
+    closeDlg($('favs'));pickReciter(r,false);const j=tracks.findIndex(t=>t.url===x.url);if(j>=0)play(j);
+    return;
+  }
+  if(d){haptic();const f=readFavs();f.splice(+d.dataset.del,1);store.set('favorites',JSON.stringify(f));renderFavs();paintFav();paintFavRow();showToast(T('audio_fav_removed'));
+    const next=$('favList').querySelector('[data-del="'+Math.min(+d.dataset.del,f.length-1)+'"]');(next||$('favs').querySelector('[data-close]')).focus()}
+});
+function paintFavRow(){$('favsRowSub').textContent=T('audio_n_clips',{n:N(readFavs().length)})}
+
+// ---------------------------------------------------------------- download this surah (a file on the device, as on audio.html)
+async function downloadTrack(){
+  const t=curTrack();if(!t)return;
+  const b=$('tDownload');if(b.disabled)return;b.disabled=true;
+  const name=rNameOf(P)+' - '+trackTitle(t)+'.mp3';
+  showToast(T('audio_downloading',{percent:D(0)}),0,true);
+  try{
+    const resp=await fetch(t.url);if(!resp.ok)throw new Error('net');
+    const total=parseInt(resp.headers.get('content-length')||'0',10);if(!total||!resp.body)throw new Error('size');
+    const reader=resp.body.getReader(),chunks=[];let got=0;
+    for(;;){const {done,value}=await reader.read();if(done)break;chunks.push(value);got+=value.length;const pct=Math.round(got/total*100);$('toastText').textContent=plain(T('audio_downloading',{percent:D(pct)}));$('toastFill').style.width=pct+'%'}
+    const url=URL.createObjectURL(new Blob(chunks,{type:'audio/mpeg'}));
+    const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
+    showToast(T('audio_download_success'),3000);
+  }catch(err){
+    const a=document.createElement('a');a.href=t.url;a.download=name;a.target='_blank';a.rel='noopener';a.click();
+    showToast(T('audio_download_opening'),3000);
+  }finally{b.disabled=false}
+}
+
+// ---------------------------------------------------------------- sleep timer
+let sleepT=null,sleepTick=null,sleepEnd=0,sleepAtEnd=false;
+const PRESETS=[5,10,15,30,45,60];
+function minutesLabel(m){return m>=3&&m<=10?T('audio_minutes_few',{n:N(m)},N(m)+' دقائق'):T('audio_minutes_many',{n:N(m)},N(m)+' دقيقة')}
+function renderPresets(){
+  $('tmPresets').innerHTML=PRESETS.map(m=>'<button type="button" data-min="'+m+'">'+esc(minutesLabel(m))+'</button>').join('')+
+    '<button type="button" class="wide" data-end="1" aria-pressed="'+sleepAtEnd+'">'+esc(T('audio_timer_end_of_surah',null,'نهاية السورة'))+'</button>';
+}
+function startSleep(min){
+  cancelSleep(false);
+  sleepEnd=Date.now()+min*60000;
+  sleepT=setTimeout(()=>{audio.pause();cancelSleep(false);showToast(T('audio_timer_stopped'))},min*60000);
+  sleepTick=setInterval(paintSleep,1000);paintSleep();
+  showToast(T('audio_timer_started',{n:N(min)}));
+}
+function sleepAtEndOfSurah(){cancelSleep(false);sleepAtEnd=true;paintSleep();showToast(T('audio_timer_end_set',null,'سيتوقف التشغيل عند نهاية السورة'))}
+function cancelSleep(msg=true){
+  clearTimeout(sleepT);clearInterval(sleepTick);sleepT=sleepTick=null;sleepEnd=0;
+  const had=sleepAtEnd;sleepAtEnd=false;paintSleep();
+  if(msg&&(had||msg==='force'))showToast(T('audio_timer_cancelled'));
+}
+function sleepLeft(){const ms=Math.max(0,sleepEnd-Date.now()),s=Math.ceil(ms/1000);return fmt(s)}
+function paintSleep(){
+  const on=!!sleepEnd||sleepAtEnd;
+  $('tSleep').setAttribute('aria-pressed',on);
+  $('sleepV').textContent=sleepEnd?sleepLeft():sleepAtEnd?T('audio_timer_end_of_surah',null,'نهاية السورة'):T('audio_sleep_title');
+  $('timerRowSub').textContent=sleepEnd?T('audio_timer_left',{time:sleepLeft()},'سيتوقف بعد '+sleepLeft()):sleepAtEnd?T('audio_timer_end_of_surah',null,'نهاية السورة'):plain(T('audio_timer_off'));
+  $('tmActive').hidden=!on;$('tmCancel').hidden=!on;
+  $('tmLeft').textContent=sleepEnd?sleepLeft():T('audio_timer_end_of_surah',null,'نهاية السورة');
+  $('tmSub').textContent=sleepEnd?T('audio_timer_left',{time:''},'').trim():'';
+  const e=$('tmPresets').querySelector('[data-end]');if(e)e.setAttribute('aria-pressed',sleepAtEnd);
+}
+function openTimer(from){renderPresets();paintSleep();openDlg($('timer'),from)}
+$('tmPresets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;haptic();if(b.dataset.end)sleepAtEndOfSurah();else startSleep(+b.dataset.min);closeDlg($('timer'))});
+$('tmForm').addEventListener('submit',e=>{e.preventDefault();const m=Math.round(+$('tmMin').value);if(!(m>=1&&m<=600)){showToast(T('audio_timer_pick_time'),2500,false,true);return}haptic();startSleep(m);$('tmMin').value='';closeDlg($('timer'))});
+$('tmCancel').onclick=()=>{haptic();cancelSleep('force');closeDlg($('timer'))};
+
+// ---------------------------------------------------------------- settings
+const LANG_NAMES={ar:'العربية',en:'English',tr:'Türkçe',ur:'اردو',ckb:'کوردی'};
+const LANG_WORD={ar:'اللغة',tr:'Dil',ur:'زبان',ckb:'زمان'};   // nav_language in each locale
+function paintStatic(){
+  // texts the shared dictionaries give with an emoji or an icon, or with parameters
+  const l=lang();
+  $('langSub').textContent=LANG_NAMES[l]||l;
+  $('langTitle').textContent=l==='en'?'Language':(LANG_WORD[l]||LANG_WORD.ar)+' (Language)';
+  $('favsRowTitle').textContent=plain(T('audio_favorites'));
+  $('aboutTitle').textContent=plain(T('audio_about'));
+  $('clearTitle').textContent=plain(T('audio_clear_cache'));
+  paintSpeed();paintSleep();paintFavRow();
+}
+function paintOfflineRow(){$('offlRowSub').textContent=offlineReady()&&R?AudioOffline.summary(reciters.indexOf(R)):T('offl_row_sub')}
+function paintSettings(){
+  setTheme(document.documentElement.getAttribute('data-theme'));
+  $('autoplay').setAttribute('aria-checked',autoNext);
+  if(window.ZadShell){$('continuous').setAttribute('aria-checked',ZadShell.enabled());$('contRow').hidden=!ZadShell.available}else $('contRow').hidden=true;
+  paintOfflineRow();paintFavRow();paintSleep();
+}
+$('openSettings').onclick=e=>{haptic();paintSettings();openDlg($('settings'),e.currentTarget)};
+$('autoplay').onclick=e=>{haptic();autoNext=!autoNext;store.set('audioAutoPlay',autoNext);e.currentTarget.setAttribute('aria-checked',autoNext);showToast(T(autoNext?'audio_autoplay_enabled':'audio_autoplay_disabled'))};
+$('continuous').onclick=e=>{haptic();if(!window.ZadShell)return;const on=!ZadShell.enabled();store.set(ZadShell.KEY,on?'true':'false');e.currentTarget.setAttribute('aria-checked',on)};
+$('langRow').onclick=()=>{haptic();closeDlg($('settings'));setTimeout(()=>{if(window.I18n&&I18n.openLangSheet)I18n.openLangSheet()},200)};
+$('offlRow').onclick=()=>{haptic();if(offlineReady())AudioOffline.openSheet(reciters.indexOf(R))};
+$('timerRow').onclick=()=>{haptic();openTimer($('openSettings'))};
+$('favsRow').onclick=()=>{haptic();renderFavs();openDlg($('favs'),$('openSettings'))};
+$('aboutRow').onclick=()=>{haptic();closeDlg($('settings'));setTimeout(()=>appNavigate('about.html'),window.BackClose?350:0)};
 $('useClassic').addEventListener('click',()=>{store.set('audioUI','classic');audio.pause()});
-$('themeSeg').addEventListener('change',e=>{const t=e.target.value;document.documentElement.dataset.theme=t;document.documentElement.style.colorScheme=t==='dark'?'dark':'light';store.set('themeMode',t)});
-let autoNext=store.get('audioAutoPlay')!=='false';$('autoplay').setAttribute('aria-checked',autoNext);
-$('autoplay').onclick=e=>{autoNext=!autoNext;e.currentTarget.setAttribute('aria-checked',autoNext);store.set('audioAutoPlay',autoNext)};
+$('clearRow').onclick=async()=>{
+  haptic();
+  if(!window.AppDialog)return;
+  const ok=await AppDialog.confirm(plain(T('audio_clear_cache_msg')),{title:plain(T('audio_clear_cache_title')),ok:plain(T('audio_execute_clear')),danger:true,icon:'warn'});
+  if(!ok)return;
+  ['lastTrack','lastSurah','lastReciter','favorites','favReciters'].forEach(store.del);
+  showToast(T('audio_clear_cache_success'));
+  setTimeout(()=>location.reload(),1500);
+};
+
+// ---------------------------------------------------------------- offline (js/audio-offline.js)
+function initOffline(){
+  if(!window.AudioOffline||AudioOffline.ready)return;
+  AudioOffline.init({
+    reciters:()=>reciters,
+    tracksFor:r=>tracksOf(r).map(t=>({name:t.oname,originalName:trackTitle(t),url:t.url,number:t.n})),
+    nameOf:r=>rNameOf(r),
+    currentIndex:()=>reciters.indexOf(R),
+    onChange:()=>{paintSavedCount();paintOfflineRow();const top=scroller.scrollTop;renderList();scroller.scrollTop=top},
+    openReciter:i=>{closeDlg($('offlineSheet'));pickReciter(reciters[i])}
+  }).then(()=>{
+    paintSavedCount();renderList();
+    if(new URLSearchParams(location.search).get('download')==='1')AudioOffline.openSheet(reciters.indexOf(R));
+  });
+}
+
+// ---------------------------------------------------------------- language changes
+window.addEventListener('langchange',()=>{
+  setNF();paintStatic();
+  if(!R)return;
+  paintHero();const top=scroller.scrollTop;renderList();scroller.scrollTop=top;
+  if(curTrack()){paintNow();updateMediaSession();syncIsland()}
+  if($('reciters').open)renderReciters();
+  if($('favs').open)renderFavs();
+  if($('timer').open)renderPresets();
+  if(offlineReady()&&$('offlineSheet').open)AudioOffline.render();
+  paintOfflineRow();
+});
+
 $('mPlayIco').innerHTML=PLAY;$('pPlayIco').innerHTML=PLAY;
 loadData();
-if('serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js').catch(()=>{});
 </script>
+<script src="../js/sw-update.js"></script>
+<script src="../js/net-status.js"></script>
+<script src="../js/pwa-install.js"></script>
 </body>
 </html>

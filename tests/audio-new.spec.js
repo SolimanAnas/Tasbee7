@@ -42,9 +42,10 @@ test.describe('switching between the two versions', () => {
     // opening audio.html again now lands on the new page…
     await page.goto(`${BASE_URL}/pages/audio.html`);
     await page.waitForURL(/audio-new\.html/);
-    // …except the download link, which stays on the old page
-    await page.goto(`${BASE_URL}/pages/audio.html?download=1`, { waitUntil: 'load' });
-    expect(page.url()).toMatch(/audio\.html\?download=1$/);
+    // …the download link included: it opens the download sheet of the new page
+    await page.goto(`${BASE_URL}/pages/audio.html?download=1`);
+    await page.waitForURL(/audio-new\.html\?download=1$/);
+    await expect(page.locator('#offlineSheet')).toHaveJSProperty('open', true, { timeout: 15000 });
   });
 
   test('the new page settings go back to the old page and remember it', async ({ page }) => {

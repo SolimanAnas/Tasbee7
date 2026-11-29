@@ -48,6 +48,9 @@
   };
 
   const CSS = `
+/* over a page's own open modal <dialog>, the window goes in a modal <dialog> of its own (see open()) */
+.app-dlg-host{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;overflow:visible}
+.app-dlg-host::backdrop{background:transparent}
 .app-dlg-back{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:20px 16px;
   background:rgba(2,6,23,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);animation:appDlgFade .18s ease-out}
 .app-dlg{--dlg-bg:#fff;--dlg-text:#0f172a;--dlg-muted:#475569;--dlg-line:rgba(15,23,42,.1);--dlg-soft:rgba(15,23,42,.06);
@@ -172,7 +175,21 @@
       okBtn.textContent = opts.ok || word(kind === 'confirm' && opts.icon === 'delete' ? 'delete' : 'ok');
       if (noBtn) noBtn.textContent = opts.cancel || word('cancel');
       back.appendChild(box);
-      document.body.appendChild(back);
+      // A page with an open modal <dialog> makes everything outside it inert, so a plain overlay
+      // could be seen but not used: show the window in a modal <dialog> of its own, above it.
+      let host = null;
+      let modalOpen = false;
+      try { modalOpen = !!document.querySelector('dialog:modal'); } catch (e) { /* no :modal support */ }
+      if (modalOpen && typeof HTMLDialogElement === 'function') {
+        host = document.createElement('dialog');
+        host.className = 'app-dlg-host';
+        host.appendChild(back);
+        document.body.appendChild(host);
+        host.addEventListener('cancel', e => { e.preventDefault(); close(false); });
+        try { host.showModal(); } catch (e) { host.setAttribute('open', ''); }
+      } else {
+        document.body.appendChild(back);
+      }
       accent(box);
 
       const before = document.activeElement;
@@ -192,6 +209,7 @@
           if (left) return;
           left = true;
           back.remove();
+          if (host) { try { host.close(); } catch (e) { /* fine */ } host.remove(); }
           if (before && before.focus && document.contains(before)) { try { before.focus({ preventScroll: true }); } catch (e) { /* fine */ } }
           gone();
         };
