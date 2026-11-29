@@ -909,6 +909,8 @@ export default {
   'offl_delete_confirm': `حذف تلاوة {name} من الجهاز؟`,
   'offl_keep_open': `يستمر التحميل ما دامت هذه الصفحة مفتوحة`,
   'offl_saved_badge': `محفوظ`,
+  'audio_reciter_fav_add': `أضف القارئ إلى المفضلة`,
+  'audio_reciter_fav_remove': `أزل القارئ من المفضلة`,
   'a11y_play_pause': `تشغيل / إيقاف`,
   'a11y_seek': `موضع التلاوة`,
   'a11y_font_size': `حجم الخط`,

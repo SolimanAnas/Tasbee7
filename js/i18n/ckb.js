@@ -909,6 +909,8 @@ export default {
   'offl_delete_confirm': `{name} لەم ئامێرە بسڕدرێتەوە؟`,
   'offl_keep_open': `داگرتن بەردەوام دەبێت تا ئەم پەڕەیە کراوە بێت`,
   'offl_saved_badge': `پاشەکەوتکراو`,
+  'audio_reciter_fav_add': `خوێنەر زیاد بکە بۆ دڵخوازەکان`,
+  'audio_reciter_fav_remove': `خوێنەر لابە لە دڵخوازەکان`,
   'a11y_play_pause': `لێدان / ڕاگرتن`,
   'a11y_seek': `شوێنی لێدان`,
   'a11y_font_size': `قەبارەی فۆنت`,

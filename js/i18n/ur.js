@@ -881,6 +881,8 @@ export default {
   'offl_delete_confirm': `{name} کو اس آلے سے حذف کریں؟`,
   'offl_keep_open': `یہ صفحہ کھلا رہنے تک ڈاؤن لوڈ جاری رہے گا`,
   'offl_saved_badge': `محفوظ`,
+  'audio_reciter_fav_add': `قاری کو پسندیدہ میں شامل کریں`,
+  'audio_reciter_fav_remove': `قاری کو پسندیدہ سے ہٹائیں`,
   'a11y_play_pause': `چلائیں / روکیں`,
   'a11y_seek': `تلاوت کا مقام`,
   'a11y_font_size': `فونٹ کا سائز`,

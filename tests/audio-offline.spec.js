@@ -22,7 +22,7 @@ async function mockAudioHosts(ctx, { fail = () => false } = {}) {
 
 async function openOnReciter(page, reciter) {
   await page.addInitScript(url => {
-    try { localStorage.setItem('zad_lang', 'ar'); localStorage.setItem('lastTrack', url); } catch (e) {}
+    try { localStorage.setItem('zad_lang', 'ar'); localStorage.setItem('lastTrack', url); localStorage.setItem('favReciters', '[]'); } catch (e) {}   // no starred reciters: saved ones lead
   }, reciter.items[0].url);
   await page.goto(`${BASE_URL}/pages/audio.html`, { waitUntil: 'load' });
   await page.waitForFunction(() => window.AudioOffline && AudioOffline.ready);

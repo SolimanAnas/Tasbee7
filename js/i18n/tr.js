@@ -881,6 +881,8 @@ export default {
   'offl_delete_confirm': `{name} bu cihazdan silinsin mi?`,
   'offl_keep_open': `Bu sayfa açık kaldıkça indirme devam eder`,
   'offl_saved_badge': `Kaydedildi`,
+  'audio_reciter_fav_add': `Okuyucuyu favorilere ekle`,
+  'audio_reciter_fav_remove': `Okuyucuyu favorilerden çıkar`,
   'a11y_play_pause': `Oynat / duraklat`,
   'a11y_seek': `Oynatma konumu`,
   'a11y_font_size': `Yazı boyutu`,
