@@ -251,7 +251,7 @@
       vm_fx_auto_polish: 'فُعّل تحسين الصوت تلقائياً لتسجيلك — غيّره من «مؤثرات صوتية»',
       vm_mode_short: 'قصير / ريلز', vm_mode_long: 'فيديو طويل', vm_template: 'القالب',
       vm_sec_content: "المحتوى", vm_kc_text: "نص من كتابتك", vm_kc_quran: "آيات من القرآن", vm_kt_add: "أضف نصاً", vm_kt_note: "كل نص يظهر كلمة كلمة. مع تسجيلك يُضبط كل نص على مقطعه من الصوت، وبدون صوت يظهر بقدر طوله.", vm_src_none: "بدون صوت", vm_kt_silent: "بدون صوت: يظهر كل نص بقدر طوله. لتضبطه على صوتك اختر «تسجيلي الخاص» وارفع ملفاً أو سجّل.", vm_kt_name: "الاسم المعروض", vm_kt_label: "النص {i}", vm_kt_ph: "اكتب خاطرتك هنا…", vm_kt_delete: "حذف النص {i}", vm_kt_empty: "خاطرتك", vm_kt_count_1: "نص واحد", vm_kt_count: "{n} نصوص", vm_kt_count_2: "نصّان", vm_kt_count_many: "{n} نصاً", vm_kt_n: "النص {i} من {n}", vm_kt_name_ph: 'اسمك، إن أردت أن يظهر في الفيديو',
-      vm_st_title: "ملصقات", vm_st_hint: "اضغط ملصقاً ليُضاف إلى الفيديو، ثم حرّكه على المعاينة أو بالمنزلقات.", vm_st_add_one: "أضف: {name}", vm_st_added: "المضافة", vm_st_empty: "لم تُضف ملصقات بعد", vm_st_size: "الحجم", vm_st_x: "أفقياً", vm_st_y: "رأسياً", vm_st_flip: "قلب", vm_st_front: "للأمام", vm_st_delete: "حذف", vm_st_done: "تم", vm_st_max: "الحد الأقصى {n} ملصقاً", vm_tr: "ترجمة الآيات", vm_tr_none: "بدون", vm_tr_muyassar: "التفسير الميسر", vm_tr_note: "من مشروع Tanzil، كما في قارئ القرآن. تُحمَّل مرة وتعمل بلا اتصال بعدها.", vm_tr_err: "تعذّر تحميل الترجمة، تحقق من الاتصال", vm_sc_w_trans: "ترجمة غير معروفة: {v}", vm_grade: "ألوان الفيديو", vm_gr_bright: "السطوع", vm_gr_contrast: "التباين", vm_gr_sat: "التشبع", vm_gr_warm: "الحرارة", vm_gr_fade: "التلاشي", vm_gr_vignette: "الإطار المظلم", vm_gr_reset: "إعادة الألوان الأصلية", vm_gr_custom: "مخصّص", vm_look_none: "بدون", vm_look_warm: "دافئ", vm_look_cool: "بارد", vm_look_vivid: "زاهٍ", vm_look_cinematic: "سينمائي", vm_look_golden: "ذهبي", vm_look_matte: "مطفي", vm_look_dreamy: "حالم", vm_look_night: "ليلي", vm_look_vintage: "قديم", vm_look_bw: "أبيض وأسود", vm_look_noir: "درامي", vm_sc_w_look: "مظهر ألوان غير معروف: {v}", vm_av: "عرض الآية", vm_av_full: "كاملة", vm_av_line: "سطراً سطراً", vm_av_word: "كلمة كلمة", vm_av_exact: "توقيت دقيق لكل كلمة لهذا القارئ (من quran.com).", vm_av_pause: "تُقسَّم كل آية عند علامات الوقف وتُضبط على وقفات القارئ، فالتوقيت تقريبي. لتوقيت دقيق لكل كلمة اختر قارئاً عليه «⏱ كلمة بكلمة».", vm_av_own: "تُقسَّم كل آية عند علامات الوقف وتُضبط على وقفاتك في التسجيل.", vm_av_badge: "⏱ كلمة بكلمة", vm_tpos_slider: "موضع النص رأسياً", vm_mini_open: "إظهار المعاينة المصغّرة", vm_mini_min: "صُغّرت المعاينة إلى زر في الزاوية؛ اضغطه لإظهارها. لإيقافها تماماً: الإعدادات ⚙", vm_st_own: "ملصقي", vm_st_own_add: "ملصقك", vm_st_own_add_long: "أضف ملصقاً من جهازك (PNG شفاف أفضل). يبقى على جهازك", vm_st_own_missing: "ملصق ليس على هذا الجهاز", vm_st_own_delete: "حذف «{name}»", vm_st_own_max: "الحد الأقصى {n} ملصقاً من جهازك", vm_st_own_bad: "تعذّر فتح بعض الملفات: اختر صوراً (PNG أو WebP أو JPG) حتى ١٥ ميغابايت", vm_st_own_added: "أُضيف ملصقك إلى الفيديو، ويبقى في القائمة لمرات قادمة", vm_st_own_delete_used: "هذا الملصق في الفيديو ({n}). حذفه يزيله من الفيديو أيضاً. متابعة؟", vm_st_own_delete_ask: "حذف هذا الملصق من جهازك؟", vm_project: "المشروع", vm_st_all: "تطبيق المكان والحجم والتأثير على كل الملصقات", vm_st_all_done: "طُبّق على {n} ملصق آخر (التوقيت كما هو). للتراجع ↶", vm_title_short: "فيديو الآيات", vm_file: "ملف", vm_file_new: "جديد", vm_file_new_sub: "بداية جديدة: النصوص والملصقات والتنسيق من أوله (يمكن التراجع)", vm_file_open: "فتح مشروع", vm_file_open_sub: "من ملف حفظته من قبل، على هذا الجهاز أو غيره", vm_file_save: "حفظ المشروع", vm_file_save_sub: "ملف صغير فيه الفيديو كله لتكمله لاحقاً أو على جهاز آخر", vm_file_note: "ما أضفته من جهازك (خلفيات، تسجيلات، خطوط) يبقى عليه ولا يدخل في الملف.", vm_file_new_ask: "البدء من جديد؟ تستطيع التراجع بعدها.", vm_file_new_done: "بداية جديدة. للتراجع اضغط ↶", vm_file_saved: "حُفظ المشروع في ملف.", vm_file_bad: "هذا ليس ملف مشروع من صانع الفيديو", vm_file_open_ask: "فتح المشروع مكان ما تعمل عليه الآن؟ تستطيع التراجع بعدها.", vm_file_opened: "فُتح المشروع. للتراجع اضغط ↶", vm_n_lines_1: "سطر واحد", vm_n_lines_2: "سطران", vm_n_lines_few: "{n} أسطر", vm_n_lines_many: "{n} سطراً", vm_n_st_0: "بلا ملصقات", vm_n_st_1: "ملصق واحد", vm_n_st_2: "ملصقان", vm_n_st_few: "{n} ملصقات", vm_n_st_many: "{n} ملصقاً", vm_ta_top: "أعلى", vm_ta_middle: "الوسط", vm_ta_bottom: "أسفل", vm_sc_w_position: "موضع نص غير مفهوم (top / middle / bottom): {v}", vm_mini_setting: "معاينة مصغّرة عائمة", vm_mini_setting_desc: "نسخة صغيرة من الفيديو تظهر حين تنزل إلى الإعدادات، لترى كل تغيير مباشرة", vm_mini_off: "أُخفيت المعاينة المصغّرة. تعيدها من الإعدادات ⚙", vm_line_gap: "تباعد الأسطر", vm_sc_w_spacing: "تباعد أسطر خارج المدى ١٫١ – ٢٫٤، عُدّل: {v}", vm_st_until: "حتى", vm_st_until_line: "نهاية هذا النص", vm_st_until_next: "ظهور الملصق التالي", vm_st_until_end: "نهاية الفيديو", vm_st_until_time: "ثانية محددة", vm_st_pick: "اختر ملصقاً", vm_seek: "موضع المعاينة", vm_undo: "تراجع", vm_redo: "إعادة", vm_src_quran: "آيات", vm_kq_note: "تُتلى الآيات التي تختارها تحت نصوصك، وتتوزع النصوص على مدة التلاوة ما لم يحدد السيناريو توقيتها.", vm_sc_w_quran: "آيات غير صحيحة في ‎@quran‎: {v}", vm_st_slot: "ملصق {n}", vm_st_slot_pick: "اختر صورة «ملصق {n}» من القائمة", vm_st_slot_left: "بقي {n} بلا صورة: اضغط رقماً ثم اختر صورته", vm_st_slot_done: "اختيرت كل الصور. اضغط رقماً لتغيير صورته.", vm_st_slots: "ملصقات السيناريو", vm_st_with_time: "وقت محدد", vm_st_with_line: "مع النص {n}", vm_st_pack: "تحميل حزمة الملصقات", vm_st_pack_busy: "تجهيز الحزمة… {n} / {of}", vm_st_pack_done: "حُمّلت الحزمة ({n} ملصقاً)", vm_st_pack_err: "تعذر تجهيز الحزمة، تحقق من الاتصال", vm_sc_title: "سيناريو الفيديو", vm_sc_hint: "الفيديو كاملاً في ملف نصي: السطور وتوقيتها وخطوطها وأحجامها وملصقاتها. نزّل القالب وأعطه لمساعد ذكاء اصطناعي مع موضوعك، ثم ارفع ما يكتبه.", vm_sc_upload: "رفع سيناريو", vm_sc_paste: "لصق سيناريو", vm_sc_template: "تحميل القالب", vm_sc_copy: "نسخ القالب للذكاء الاصطناعي", vm_sc_export: "تنزيل سيناريو الفيديو الحالي", vm_sc_paste_ph: "[0:00 - 0:04] نص السطر الأول <sticker 1>", vm_sc_apply: "استيراد", vm_sc_cancel: "إلغاء", vm_sc_empty: "لا نص في السيناريو", vm_sc_replace: "سيحل السيناريو محل نصوصك الحالية. متابعة؟", vm_sc_done: "استُورد {lines} و{stickers}.", vm_sc_pick: "اختر صورة لكل ملصق من بطاقة الملصقات.", vm_sc_big: "الملف أكبر من أن يكون سيناريو", vm_sc_bad: "تعذرت قراءة الملف", vm_sc_template_done: "حُمّل القالب. أعطه لمساعد ذكاء اصطناعي مع موضوع الفيديو.", vm_sc_copied: "نُسخ القالب. الصقه في مساعد الذكاء الاصطناعي واكتب موضوعك.", vm_sc_copy_err: "تعذر النسخ، استخدم «تحميل القالب»", vm_sc_nothing: "لا نصوص بعد لتنزيلها", vm_sc_opts_clear: "إزالة توقيت النص {i} وخطه وحجمه", vm_sc_w_font: "خط غير معروف: {v}", vm_sc_w_size: "حجم خارج المدى ٠٫٧ – ١٫٤، عُدّل: {v}", vm_sc_w_time: "السطر {n}: النهاية قبل البداية، فتُركت بلا نهاية", vm_sc_w_tag: "وسم ملصق غير مفهوم: {v}", vm_sc_w_lines: "تُرك {n} سطراً بعد الحد (٣٠)", vm_sc_w_stickers: "تُرك {n} ملصقاً بعد الحد (٣٠)", vm_sc_w_long: "السطر {n} طويل فقُصّ", vm_sc_w_other: "إعداد غير مفهوم: {v}", vm_mini_back: "العودة إلى المعاينة", vm_mini_close: "تصغير المعاينة", vm_st_when: "الظهور", vm_st_from: "من", vm_st_to: "إلى", vm_st_end: "النهاية", vm_st_now: "الآن", vm_st_now_aria: "وقت المعاينة الحالي", vm_st_fx: "التأثير", vm_st_fx_pop: "قفزة", vm_st_fx_fade: "تلاشٍ", vm_st_fx_slide: "انزلاق", vm_st_fx_zoom: "تكبير", vm_st_fx_float: "طفو", vm_st_fx_none: "بدون", vm_tpos: "موضع النص", vm_tpos_hint: "اضغط مطولاً على المعاينة ثم اسحب لتحريك النص.", vm_tpos_reset: "إلى الوسط", vm_tpos_moving: "اسحب لتحريك النص",
+      vm_bg_prep: "تجهيز مقاطع الخلفية…", vm_st_title: "ملصقات", vm_st_hint: "اضغط ملصقاً ليُضاف إلى الفيديو، ثم حرّكه على المعاينة أو بالمنزلقات.", vm_st_add_one: "أضف: {name}", vm_st_added: "المضافة", vm_st_empty: "لم تُضف ملصقات بعد", vm_st_size: "الحجم", vm_st_x: "أفقياً", vm_st_y: "رأسياً", vm_st_flip: "قلب", vm_st_front: "للأمام", vm_st_delete: "حذف", vm_st_done: "تم", vm_st_max: "الحد الأقصى {n} ملصقاً", vm_tr: "ترجمة الآيات", vm_tr_none: "بدون", vm_tr_muyassar: "التفسير الميسر", vm_tr_note: "من مشروع Tanzil، كما في قارئ القرآن. تُحمَّل مرة وتعمل بلا اتصال بعدها.", vm_tr_err: "تعذّر تحميل الترجمة، تحقق من الاتصال", vm_sc_w_trans: "ترجمة غير معروفة: {v}", vm_grade: "ألوان الفيديو", vm_gr_bright: "السطوع", vm_gr_contrast: "التباين", vm_gr_sat: "التشبع", vm_gr_warm: "الحرارة", vm_gr_fade: "التلاشي", vm_gr_vignette: "الإطار المظلم", vm_gr_reset: "إعادة الألوان الأصلية", vm_gr_custom: "مخصّص", vm_look_none: "بدون", vm_look_warm: "دافئ", vm_look_cool: "بارد", vm_look_vivid: "زاهٍ", vm_look_cinematic: "سينمائي", vm_look_golden: "ذهبي", vm_look_matte: "مطفي", vm_look_dreamy: "حالم", vm_look_night: "ليلي", vm_look_vintage: "قديم", vm_look_bw: "أبيض وأسود", vm_look_noir: "درامي", vm_sc_w_look: "مظهر ألوان غير معروف: {v}", vm_av: "عرض الآية", vm_av_full: "كاملة", vm_av_line: "سطراً سطراً", vm_av_word: "كلمة كلمة", vm_av_exact: "توقيت دقيق لكل كلمة لهذا القارئ (من quran.com).", vm_av_pause: "تُقسَّم كل آية عند علامات الوقف وتُضبط على وقفات القارئ، فالتوقيت تقريبي. لتوقيت دقيق لكل كلمة اختر قارئاً عليه «⏱ كلمة بكلمة».", vm_av_own: "تُقسَّم كل آية عند علامات الوقف وتُضبط على وقفاتك في التسجيل.", vm_av_badge: "⏱ كلمة بكلمة", vm_tpos_slider: "موضع النص رأسياً", vm_mini_open: "إظهار المعاينة المصغّرة", vm_mini_min: "صُغّرت المعاينة إلى زر في الزاوية؛ اضغطه لإظهارها. لإيقافها تماماً: الإعدادات ⚙", vm_st_own: "ملصقي", vm_st_own_add: "ملصقك", vm_st_own_add_long: "أضف ملصقاً من جهازك (PNG شفاف أفضل). يبقى على جهازك", vm_st_own_missing: "ملصق ليس على هذا الجهاز", vm_st_own_delete: "حذف «{name}»", vm_st_own_max: "الحد الأقصى {n} ملصقاً من جهازك", vm_st_own_bad: "تعذّر فتح بعض الملفات: اختر صوراً (PNG أو WebP أو JPG) حتى ١٥ ميغابايت", vm_st_own_added: "أُضيف ملصقك إلى الفيديو، ويبقى في القائمة لمرات قادمة", vm_st_own_delete_used: "هذا الملصق في الفيديو ({n}). حذفه يزيله من الفيديو أيضاً. متابعة؟", vm_st_own_delete_ask: "حذف هذا الملصق من جهازك؟", vm_project: "المشروع", vm_st_all: "تطبيق المكان والحجم والتأثير على كل الملصقات", vm_st_all_done: "طُبّق على {n} ملصق آخر (التوقيت كما هو). للتراجع ↶", vm_title_short: "فيديو الآيات", vm_file: "ملف", vm_file_new: "جديد", vm_file_new_sub: "بداية جديدة: النصوص والملصقات والتنسيق من أوله (يمكن التراجع)", vm_file_open: "فتح مشروع", vm_file_open_sub: "من ملف حفظته من قبل، على هذا الجهاز أو غيره", vm_file_save: "حفظ المشروع", vm_file_save_sub: "ملف صغير فيه الفيديو كله لتكمله لاحقاً أو على جهاز آخر", vm_file_note: "ما أضفته من جهازك (خلفيات، تسجيلات، خطوط) يبقى عليه ولا يدخل في الملف.", vm_file_new_ask: "البدء من جديد؟ تستطيع التراجع بعدها.", vm_file_new_done: "بداية جديدة. للتراجع اضغط ↶", vm_file_saved: "حُفظ المشروع في ملف.", vm_file_bad: "هذا ليس ملف مشروع من صانع الفيديو", vm_file_open_ask: "فتح المشروع مكان ما تعمل عليه الآن؟ تستطيع التراجع بعدها.", vm_file_opened: "فُتح المشروع. للتراجع اضغط ↶", vm_n_lines_1: "سطر واحد", vm_n_lines_2: "سطران", vm_n_lines_few: "{n} أسطر", vm_n_lines_many: "{n} سطراً", vm_n_st_0: "بلا ملصقات", vm_n_st_1: "ملصق واحد", vm_n_st_2: "ملصقان", vm_n_st_few: "{n} ملصقات", vm_n_st_many: "{n} ملصقاً", vm_ta_top: "أعلى", vm_ta_middle: "الوسط", vm_ta_bottom: "أسفل", vm_sc_w_position: "موضع نص غير مفهوم (top / middle / bottom): {v}", vm_mini_setting: "معاينة مصغّرة عائمة", vm_mini_setting_desc: "نسخة صغيرة من الفيديو تظهر حين تنزل إلى الإعدادات، لترى كل تغيير مباشرة", vm_mini_off: "أُخفيت المعاينة المصغّرة. تعيدها من الإعدادات ⚙", vm_line_gap: "تباعد الأسطر", vm_sc_w_spacing: "تباعد أسطر خارج المدى ١٫١ – ٢٫٤، عُدّل: {v}", vm_st_until: "حتى", vm_st_until_line: "نهاية هذا النص", vm_st_until_next: "ظهور الملصق التالي", vm_st_until_end: "نهاية الفيديو", vm_st_until_time: "ثانية محددة", vm_st_pick: "اختر ملصقاً", vm_seek: "موضع المعاينة", vm_undo: "تراجع", vm_redo: "إعادة", vm_src_quran: "آيات", vm_kq_note: "تُتلى الآيات التي تختارها تحت نصوصك، وتتوزع النصوص على مدة التلاوة ما لم يحدد السيناريو توقيتها.", vm_sc_w_quran: "آيات غير صحيحة في ‎@quran‎: {v}", vm_st_slot: "ملصق {n}", vm_st_slot_pick: "اختر صورة «ملصق {n}» من القائمة", vm_st_slot_left: "بقي {n} بلا صورة: اضغط رقماً ثم اختر صورته", vm_st_slot_done: "اختيرت كل الصور. اضغط رقماً لتغيير صورته.", vm_st_slots: "ملصقات السيناريو", vm_st_with_time: "وقت محدد", vm_st_with_line: "مع النص {n}", vm_st_pack: "تحميل حزمة الملصقات", vm_st_pack_busy: "تجهيز الحزمة… {n} / {of}", vm_st_pack_done: "حُمّلت الحزمة ({n} ملصقاً)", vm_st_pack_err: "تعذر تجهيز الحزمة، تحقق من الاتصال", vm_sc_title: "سيناريو الفيديو", vm_sc_hint: "الفيديو كاملاً في ملف نصي: السطور وتوقيتها وخطوطها وأحجامها وملصقاتها. نزّل القالب وأعطه لمساعد ذكاء اصطناعي مع موضوعك، ثم ارفع ما يكتبه.", vm_sc_upload: "رفع سيناريو", vm_sc_paste: "لصق سيناريو", vm_sc_template: "تحميل القالب", vm_sc_copy: "نسخ القالب للذكاء الاصطناعي", vm_sc_export: "تنزيل سيناريو الفيديو الحالي", vm_sc_paste_ph: "[0:00 - 0:04] نص السطر الأول <sticker 1>", vm_sc_apply: "استيراد", vm_sc_cancel: "إلغاء", vm_sc_empty: "لا نص في السيناريو", vm_sc_replace: "سيحل السيناريو محل نصوصك الحالية. متابعة؟", vm_sc_done: "استُورد {lines} و{stickers}.", vm_sc_pick: "اختر صورة لكل ملصق من بطاقة الملصقات.", vm_sc_big: "الملف أكبر من أن يكون سيناريو", vm_sc_bad: "تعذرت قراءة الملف", vm_sc_template_done: "حُمّل القالب. أعطه لمساعد ذكاء اصطناعي مع موضوع الفيديو.", vm_sc_copied: "نُسخ القالب. الصقه في مساعد الذكاء الاصطناعي واكتب موضوعك.", vm_sc_copy_err: "تعذر النسخ، استخدم «تحميل القالب»", vm_sc_nothing: "لا نصوص بعد لتنزيلها", vm_sc_opts_clear: "إزالة توقيت النص {i} وخطه وحجمه", vm_sc_w_font: "خط غير معروف: {v}", vm_sc_w_size: "حجم خارج المدى ٠٫٧ – ١٫٤، عُدّل: {v}", vm_sc_w_time: "السطر {n}: النهاية قبل البداية، فتُركت بلا نهاية", vm_sc_w_tag: "وسم ملصق غير مفهوم: {v}", vm_sc_w_lines: "تُرك {n} سطراً بعد الحد (٣٠)", vm_sc_w_stickers: "تُرك {n} ملصقاً بعد الحد (٣٠)", vm_sc_w_long: "السطر {n} طويل فقُصّ", vm_sc_w_other: "إعداد غير مفهوم: {v}", vm_mini_back: "العودة إلى المعاينة", vm_mini_close: "تصغير المعاينة", vm_st_when: "الظهور", vm_st_from: "من", vm_st_to: "إلى", vm_st_end: "النهاية", vm_st_now: "الآن", vm_st_now_aria: "وقت المعاينة الحالي", vm_st_fx: "التأثير", vm_st_fx_pop: "قفزة", vm_st_fx_fade: "تلاشٍ", vm_st_fx_slide: "انزلاق", vm_st_fx_zoom: "تكبير", vm_st_fx_float: "طفو", vm_st_fx_none: "بدون", vm_tpos: "موضع النص", vm_tpos_hint: "اضغط مطولاً على المعاينة ثم اسحب لتحريك النص.", vm_tpos_reset: "إلى الوسط", vm_tpos_moving: "اسحب لتحريك النص",
       vm_ks_label: 'طريقة ظهور النص', vm_ks_line: 'السطر كاملاً', vm_ks_build: 'تظهر الكلمات مع التلاوة', vm_ks_word: 'كلمة كلمة',
       vm_mode_khatira: 'خاطرة', vm_kh_font: 'خط الكلمات', vm_kf_amiri: 'أميري', vm_kf_scheherazade: 'شهرزاد', vm_kf_naskh: 'نسخ', vm_kf_hafs: 'خط المصحف',
       vm_kf_ruqaa: 'رقعة', vm_kf_changa: 'تشانغا', vm_kf_cairo: 'كايرو', vm_kf_jomhuria: 'جمهورية', vm_kf_gulzar: 'گلزار',
@@ -293,7 +293,7 @@
       vm_own_long: 'The recording is too long — up to {n} minutes',
       vm_own_decoding: 'Analysing the recording…',
       vm_sync_title: 'Set the audio timing',
-      vm_st_title: "Stickers", vm_st_hint: "Tap a sticker to add it to the video, then move it on the preview or with the sliders.", vm_st_add_one: "Add: {name}", vm_st_added: "Added", vm_st_empty: "No stickers yet", vm_st_size: "Size", vm_st_x: "Across", vm_st_y: "Up and down", vm_st_flip: "Flip", vm_st_front: "To the front", vm_st_delete: "Delete", vm_st_done: "Done", vm_st_max: "At most {n} stickers", vm_tr: "Translation", vm_tr_none: "None", vm_tr_muyassar: "Al-Muyassar (Arabic)", vm_tr_note: "From the Tanzil Project, as in the Quran reader. Downloaded once, then it works offline.", vm_tr_err: "Couldn't load the translation. Check your connection", vm_sc_w_trans: "Unknown translation: {v}", vm_grade: "Video colours", vm_gr_bright: "Brightness", vm_gr_contrast: "Contrast", vm_gr_sat: "Saturation", vm_gr_warm: "Warmth", vm_gr_fade: "Fade", vm_gr_vignette: "Vignette", vm_gr_reset: "Back to the original colours", vm_gr_custom: "Custom", vm_look_none: "None", vm_look_warm: "Warm", vm_look_cool: "Cool", vm_look_vivid: "Vivid", vm_look_cinematic: "Cinematic", vm_look_golden: "Golden", vm_look_matte: "Matte", vm_look_dreamy: "Dreamy", vm_look_night: "Night", vm_look_vintage: "Vintage", vm_look_bw: "Black & white", vm_look_noir: "Noir", vm_sc_w_look: "Unknown colour look: {v}", vm_av: "Show the ayah", vm_av_full: "Whole", vm_av_line: "Line by line", vm_av_word: "Word by word", vm_av_exact: "Every word exactly timed for this reciter (from quran.com).", vm_av_pause: "Each ayah is cut at its stopping marks and matched to the reciter's pauses, so the timing is close, not exact. For every word exactly, choose a reciter marked “⏱ word by word”.", vm_av_own: "Each ayah is cut at its stopping marks and matched to the pauses in your recording.", vm_av_badge: "⏱ word by word", vm_tpos_slider: "Text height", vm_mini_open: "Show the mini preview", vm_mini_min: "Mini preview shrunk to a button in the corner; tap it to show it. To turn it off: Settings ⚙", vm_st_own: "My sticker", vm_st_own_add: "Yours", vm_st_own_add_long: "Add a sticker from your device (a transparent PNG works best). It stays on your device", vm_st_own_missing: "A sticker that isn't on this device", vm_st_own_delete: "Delete “{name}”", vm_st_own_max: "At most {n} stickers from your device", vm_st_own_bad: "Some files couldn't be opened: choose pictures (PNG, WebP or JPG) up to 15 MB", vm_st_own_added: "Your sticker is in the video, and stays in the list for next time", vm_st_own_delete_used: "This sticker is in the video ({n}). Deleting it removes it from the video too. Continue?", vm_st_own_delete_ask: "Delete this sticker from your device?", vm_project: "Project", vm_st_all: "Apply place, size and effect to all stickers", vm_st_all_done: "Applied to {n} other stickers (timing unchanged). To undo, tap ↶", vm_title_short: "Video Maker", vm_file: "File", vm_file_new: "New", vm_file_new_sub: "A fresh start: texts, stickers and styles from scratch (can be undone)", vm_file_open: "Open a project", vm_file_open_sub: "From a file you saved before, on this device or another", vm_file_save: "Save the project", vm_file_save_sub: "A small file with the whole video, to finish later or on another device", vm_file_note: "What you added from your device (backgrounds, recordings, fonts) stays there and is not in the file.", vm_file_new_ask: "Start over? You can undo it afterwards.", vm_file_new_done: "A fresh start. To undo, tap ↶", vm_file_saved: "Project saved to a file.", vm_file_bad: "This isn't a video maker project file", vm_file_open_ask: "Open the project in place of what you're working on? You can undo it afterwards.", vm_file_opened: "Project opened. To undo, tap ↶", vm_n_lines_1: "1 line", vm_n_lines_2: "2 lines", vm_n_lines_few: "{n} lines", vm_n_lines_many: "{n} lines", vm_n_st_0: "no stickers", vm_n_st_1: "1 sticker", vm_n_st_2: "2 stickers", vm_n_st_few: "{n} stickers", vm_n_st_many: "{n} stickers", vm_ta_top: "Top", vm_ta_middle: "Middle", vm_ta_bottom: "Bottom", vm_sc_w_position: "Text position not understood (top / middle / bottom): {v}", vm_mini_setting: "Floating mini preview", vm_mini_setting_desc: "A small copy of the video that shows while you scroll to the settings, so you see every change as you make it", vm_mini_off: "Mini preview hidden. Turn it back on in Settings ⚙", vm_line_gap: "Line spacing", vm_sc_w_spacing: "Line spacing outside 1.1 – 2.4, adjusted: {v}", vm_st_until: "Until", vm_st_until_line: "This text ends", vm_st_until_next: "The next sticker shows", vm_st_until_end: "The video ends", vm_st_until_time: "A set second", vm_st_pick: "Choose a sticker", vm_seek: "Preview position", vm_undo: "Undo", vm_redo: "Redo", vm_src_quran: "Ayat", vm_kq_note: "The ayat you choose are recited under your texts; the texts spread over the recitation unless the script times them.", vm_sc_w_quran: "Ayat not understood in @quran: {v}", vm_st_slot: "Sticker {n}", vm_st_slot_pick: "Choose the picture for “Sticker {n}” from the list", vm_st_slot_left: "{n} still without a picture: tap a number, then its picture", vm_st_slot_done: "All pictures chosen. Tap a number to change its picture.", vm_st_slots: "Script stickers", vm_st_with_time: "Set times", vm_st_with_line: "With text {n}", vm_st_pack: "Download the sticker pack", vm_st_pack_busy: "Preparing the pack… {n} / {of}", vm_st_pack_done: "Pack downloaded ({n} stickers)", vm_st_pack_err: "Couldn't prepare the pack. Check your connection", vm_sc_title: "Video script", vm_sc_hint: "The whole video in one text file: its lines, their timing, fonts, sizes and stickers. Download the template, give it to an AI assistant with your topic, then upload what it writes.", vm_sc_upload: "Upload a script", vm_sc_paste: "Paste a script", vm_sc_template: "Download the template", vm_sc_copy: "Copy the template for an AI", vm_sc_export: "Download this video's script", vm_sc_paste_ph: "[0:00 - 0:04] The first line <sticker 1>", vm_sc_apply: "Import", vm_sc_cancel: "Cancel", vm_sc_empty: "There's no text in the script", vm_sc_replace: "The script will replace your current texts. Continue?", vm_sc_done: "Imported {lines} and {stickers}.", vm_sc_pick: "Choose a picture for each sticker in the stickers card.", vm_sc_big: "The file is too large to be a script", vm_sc_bad: "Couldn't read the file", vm_sc_template_done: "Template downloaded. Give it to an AI assistant with the video's topic.", vm_sc_copied: "Template copied. Paste it into an AI assistant and add your topic.", vm_sc_copy_err: "Couldn't copy. Use “Download the template”", vm_sc_nothing: "No texts to download yet", vm_sc_opts_clear: "Remove the time, font and size of text {i}", vm_sc_w_font: "Unknown font: {v}", vm_sc_w_size: "Size out of the 0.7 – 1.4 range, adjusted: {v}", vm_sc_w_time: "Line {n}: the end is before the start, so it has no end", vm_sc_w_tag: "Sticker tag not understood: {v}", vm_sc_w_lines: "{n} lines past the limit (30) left out", vm_sc_w_stickers: "{n} stickers past the limit (30) left out", vm_sc_w_long: "Line {n} was too long and was cut", vm_sc_w_other: "Setting not understood: {v}", vm_mini_back: "Back to the preview", vm_mini_close: "Shrink the mini preview", vm_st_when: "Shows", vm_st_from: "From", vm_st_to: "To", vm_st_end: "the end", vm_st_now: "Now", vm_st_now_aria: "The preview's current time", vm_st_fx: "Effect", vm_st_fx_pop: "Pop", vm_st_fx_fade: "Fade", vm_st_fx_slide: "Slide up", vm_st_fx_zoom: "Zoom", vm_st_fx_float: "Float", vm_st_fx_none: "None", vm_tpos: "Text position", vm_tpos_hint: "Hold on the preview, then drag to move the text.", vm_tpos_reset: "Back to the centre", vm_tpos_moving: "Drag to move the text",
+      vm_bg_prep: "Getting the background videos ready…", vm_st_title: "Stickers", vm_st_hint: "Tap a sticker to add it to the video, then move it on the preview or with the sliders.", vm_st_add_one: "Add: {name}", vm_st_added: "Added", vm_st_empty: "No stickers yet", vm_st_size: "Size", vm_st_x: "Across", vm_st_y: "Up and down", vm_st_flip: "Flip", vm_st_front: "To the front", vm_st_delete: "Delete", vm_st_done: "Done", vm_st_max: "At most {n} stickers", vm_tr: "Translation", vm_tr_none: "None", vm_tr_muyassar: "Al-Muyassar (Arabic)", vm_tr_note: "From the Tanzil Project, as in the Quran reader. Downloaded once, then it works offline.", vm_tr_err: "Couldn't load the translation. Check your connection", vm_sc_w_trans: "Unknown translation: {v}", vm_grade: "Video colours", vm_gr_bright: "Brightness", vm_gr_contrast: "Contrast", vm_gr_sat: "Saturation", vm_gr_warm: "Warmth", vm_gr_fade: "Fade", vm_gr_vignette: "Vignette", vm_gr_reset: "Back to the original colours", vm_gr_custom: "Custom", vm_look_none: "None", vm_look_warm: "Warm", vm_look_cool: "Cool", vm_look_vivid: "Vivid", vm_look_cinematic: "Cinematic", vm_look_golden: "Golden", vm_look_matte: "Matte", vm_look_dreamy: "Dreamy", vm_look_night: "Night", vm_look_vintage: "Vintage", vm_look_bw: "Black & white", vm_look_noir: "Noir", vm_sc_w_look: "Unknown colour look: {v}", vm_av: "Show the ayah", vm_av_full: "Whole", vm_av_line: "Line by line", vm_av_word: "Word by word", vm_av_exact: "Every word exactly timed for this reciter (from quran.com).", vm_av_pause: "Each ayah is cut at its stopping marks and matched to the reciter's pauses, so the timing is close, not exact. For every word exactly, choose a reciter marked “⏱ word by word”.", vm_av_own: "Each ayah is cut at its stopping marks and matched to the pauses in your recording.", vm_av_badge: "⏱ word by word", vm_tpos_slider: "Text height", vm_mini_open: "Show the mini preview", vm_mini_min: "Mini preview shrunk to a button in the corner; tap it to show it. To turn it off: Settings ⚙", vm_st_own: "My sticker", vm_st_own_add: "Yours", vm_st_own_add_long: "Add a sticker from your device (a transparent PNG works best). It stays on your device", vm_st_own_missing: "A sticker that isn't on this device", vm_st_own_delete: "Delete “{name}”", vm_st_own_max: "At most {n} stickers from your device", vm_st_own_bad: "Some files couldn't be opened: choose pictures (PNG, WebP or JPG) up to 15 MB", vm_st_own_added: "Your sticker is in the video, and stays in the list for next time", vm_st_own_delete_used: "This sticker is in the video ({n}). Deleting it removes it from the video too. Continue?", vm_st_own_delete_ask: "Delete this sticker from your device?", vm_project: "Project", vm_st_all: "Apply place, size and effect to all stickers", vm_st_all_done: "Applied to {n} other stickers (timing unchanged). To undo, tap ↶", vm_title_short: "Video Maker", vm_file: "File", vm_file_new: "New", vm_file_new_sub: "A fresh start: texts, stickers and styles from scratch (can be undone)", vm_file_open: "Open a project", vm_file_open_sub: "From a file you saved before, on this device or another", vm_file_save: "Save the project", vm_file_save_sub: "A small file with the whole video, to finish later or on another device", vm_file_note: "What you added from your device (backgrounds, recordings, fonts) stays there and is not in the file.", vm_file_new_ask: "Start over? You can undo it afterwards.", vm_file_new_done: "A fresh start. To undo, tap ↶", vm_file_saved: "Project saved to a file.", vm_file_bad: "This isn't a video maker project file", vm_file_open_ask: "Open the project in place of what you're working on? You can undo it afterwards.", vm_file_opened: "Project opened. To undo, tap ↶", vm_n_lines_1: "1 line", vm_n_lines_2: "2 lines", vm_n_lines_few: "{n} lines", vm_n_lines_many: "{n} lines", vm_n_st_0: "no stickers", vm_n_st_1: "1 sticker", vm_n_st_2: "2 stickers", vm_n_st_few: "{n} stickers", vm_n_st_many: "{n} stickers", vm_ta_top: "Top", vm_ta_middle: "Middle", vm_ta_bottom: "Bottom", vm_sc_w_position: "Text position not understood (top / middle / bottom): {v}", vm_mini_setting: "Floating mini preview", vm_mini_setting_desc: "A small copy of the video that shows while you scroll to the settings, so you see every change as you make it", vm_mini_off: "Mini preview hidden. Turn it back on in Settings ⚙", vm_line_gap: "Line spacing", vm_sc_w_spacing: "Line spacing outside 1.1 – 2.4, adjusted: {v}", vm_st_until: "Until", vm_st_until_line: "This text ends", vm_st_until_next: "The next sticker shows", vm_st_until_end: "The video ends", vm_st_until_time: "A set second", vm_st_pick: "Choose a sticker", vm_seek: "Preview position", vm_undo: "Undo", vm_redo: "Redo", vm_src_quran: "Ayat", vm_kq_note: "The ayat you choose are recited under your texts; the texts spread over the recitation unless the script times them.", vm_sc_w_quran: "Ayat not understood in @quran: {v}", vm_st_slot: "Sticker {n}", vm_st_slot_pick: "Choose the picture for “Sticker {n}” from the list", vm_st_slot_left: "{n} still without a picture: tap a number, then its picture", vm_st_slot_done: "All pictures chosen. Tap a number to change its picture.", vm_st_slots: "Script stickers", vm_st_with_time: "Set times", vm_st_with_line: "With text {n}", vm_st_pack: "Download the sticker pack", vm_st_pack_busy: "Preparing the pack… {n} / {of}", vm_st_pack_done: "Pack downloaded ({n} stickers)", vm_st_pack_err: "Couldn't prepare the pack. Check your connection", vm_sc_title: "Video script", vm_sc_hint: "The whole video in one text file: its lines, their timing, fonts, sizes and stickers. Download the template, give it to an AI assistant with your topic, then upload what it writes.", vm_sc_upload: "Upload a script", vm_sc_paste: "Paste a script", vm_sc_template: "Download the template", vm_sc_copy: "Copy the template for an AI", vm_sc_export: "Download this video's script", vm_sc_paste_ph: "[0:00 - 0:04] The first line <sticker 1>", vm_sc_apply: "Import", vm_sc_cancel: "Cancel", vm_sc_empty: "There's no text in the script", vm_sc_replace: "The script will replace your current texts. Continue?", vm_sc_done: "Imported {lines} and {stickers}.", vm_sc_pick: "Choose a picture for each sticker in the stickers card.", vm_sc_big: "The file is too large to be a script", vm_sc_bad: "Couldn't read the file", vm_sc_template_done: "Template downloaded. Give it to an AI assistant with the video's topic.", vm_sc_copied: "Template copied. Paste it into an AI assistant and add your topic.", vm_sc_copy_err: "Couldn't copy. Use “Download the template”", vm_sc_nothing: "No texts to download yet", vm_sc_opts_clear: "Remove the time, font and size of text {i}", vm_sc_w_font: "Unknown font: {v}", vm_sc_w_size: "Size out of the 0.7 – 1.4 range, adjusted: {v}", vm_sc_w_time: "Line {n}: the end is before the start, so it has no end", vm_sc_w_tag: "Sticker tag not understood: {v}", vm_sc_w_lines: "{n} lines past the limit (30) left out", vm_sc_w_stickers: "{n} stickers past the limit (30) left out", vm_sc_w_long: "Line {n} was too long and was cut", vm_sc_w_other: "Setting not understood: {v}", vm_mini_back: "Back to the preview", vm_mini_close: "Shrink the mini preview", vm_st_when: "Shows", vm_st_from: "From", vm_st_to: "To", vm_st_end: "the end", vm_st_now: "Now", vm_st_now_aria: "The preview's current time", vm_st_fx: "Effect", vm_st_fx_pop: "Pop", vm_st_fx_fade: "Fade", vm_st_fx_slide: "Slide up", vm_st_fx_zoom: "Zoom", vm_st_fx_float: "Float", vm_st_fx_none: "None", vm_tpos: "Text position", vm_tpos_hint: "Hold on the preview, then drag to move the text.", vm_tpos_reset: "Back to the centre", vm_tpos_moving: "Drag to move the text",
       vm_ks_label: 'How the text shows', vm_ks_line: 'The whole line', vm_ks_build: 'Words appear as recited', vm_ks_word: 'One word at a time',
       vm_sync_hint: 'Listen and move the markers so each ayah starts at its marker. Tap ▶ next to an ayah to hear it, or ⌖ to put the marker at the playhead.',
       vm_sync_all: 'All',
@@ -1298,7 +1298,38 @@
   }
   // A video in the slideshow: its own muted, looping <video>, playing while its slide shows (from
   // the start of the slide), paused otherwise; its thumbnail until it has a frame.
+  // Phones decode only a few videos at once and stall when a clip streams while it plays, so:
+  //  - each file is read whole into memory before it is needed (no network while it plays);
+  //  - only the videos around the moment shown (this slide, the one fading in, the next video)
+  //    hold a decoder; the others give theirs back until their turn comes near;
+  //  - a video is rewound while it waits, so its slide opens on a frame, not on a seek;
+  //  - while a video catches up, its last frame stays (never the poster in the middle).
   const slideVids = new Map();
+  const vidFiles = new Map();              // url → Promise<a blob: URL of the whole file>
+  let vidQueue = Promise.resolve();        // one file at a time, in the slideshow's order (the first
+                                           // slides are not slowed by the later ones)
+  function wholeFile(url) {
+    if (!url || url.startsWith('blob:') || url.startsWith('data:')) return Promise.resolve(url);
+    let p = vidFiles.get(url);
+    if (!p) {
+      p = vidQueue.then(() => fetch(url)).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.blob(); }).then(bl => URL.createObjectURL(bl));
+      vidQueue = p.catch(() => {});
+      p.catch(() => vidFiles.delete(url));
+      vidFiles.set(url, p);
+    }
+    return p;
+  }
+  let vidHolder = null;                    // in the page (hidden): some browsers slow videos that are not
+  function holdVideo(v) {
+    if (!vidHolder) {
+      vidHolder = document.createElement('div');
+      vidHolder.setAttribute('aria-hidden', 'true');
+      vidHolder.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;overflow:hidden;opacity:0.01;pointer-events:none;z-index:-1';
+      document.body.appendChild(vidHolder);
+    }
+    v.style.cssText = 'width:2px;height:2px';
+    vidHolder.appendChild(v);
+  }
   function slideVideo(id) {
     let v = slideVids.get(id);
     if (!v) {
@@ -1307,43 +1338,118 @@
       v.setAttribute('playsinline', '');
       v.preload = 'auto';
       const file = id.slice(2);
-      if (state.pingPong && !isUserBg(file)) {
-        v.src = ppSrc(file);
-        v.__pp = true;
-        v.addEventListener('error', () => { if (v.__pp) { v.__pp = false; v.src = bgSrc(file); } });
-      } else v.src = bgSrc(file);
+      v.__plain = bgSrc(file);
+      v.__want = state.pingPong && !isUserBg(file) ? ppSrc(file) : v.__plain;
+      v.addEventListener('error', () => {
+        if (v.__want !== v.__plain && v.getAttribute('src')) { v.__want = v.__plain; v.__on = false; attachVideo(v); }
+      });
       v.addEventListener('loadeddata', () => { if (!playing) { try { v.currentTime = 0.5; } catch (e) { /* not seekable yet */ } } renderIdle(); });
       v.addEventListener('seeked', () => { if (!playing) renderIdle(); });
       const poster = new Image();
       poster.onload = () => renderIdle();
       poster.src = bgSrc(thumbFor(file));
       v.__poster = poster;
+      holdVideo(v);
       slideVids.set(id, v);
     }
     return v;
   }
-  // the videos no longer in the slideshow give their decoders back
+  function attachVideo(v) {
+    if (v.__on) return;
+    v.__on = true;
+    const want = v.__want;
+    wholeFile(want).then(u => { if (v.__on && v.__want === want && v.getAttribute('src') !== u) v.src = u; })
+      .catch(() => { if (v.__on && v.__want === want) v.src = want; });   // could not read it whole: stream it
+  }
+  function detachVideo(v) {
+    if (!v.__on) return;
+    v.__on = false; v.__started = false;
+    v.pause();
+    if (v.getAttribute('src')) { v.removeAttribute('src'); v.load(); }
+  }
+  // the videos no longer in the slideshow give their decoders (and their memory) back
   function releaseSlideVideos() {
     const keep = slideIds();
     for (const [id, v] of slideVids) {
       if (keep.includes(id)) continue;
-      v.pause(); v.removeAttribute('src'); v.load();
+      detachVideo(v);
+      v.remove();
       slideVids.delete(id);
     }
+    const used = new Set([...slideVids.values()].flatMap(v => [v.__want, v.__plain]));
+    for (const [url, p] of vidFiles) {
+      if (used.has(url)) continue;
+      vidFiles.delete(url);
+      p.then(u => { if (u && u.startsWith('blob:')) URL.revokeObjectURL(u); }).catch(() => {});
+    }
   }
-  // while the preview plays: the slides on screen play (each from its start), the others wait
-  function syncSlideVideos(visible) {
+  // The single background video sits out while the slideshow is on (its decoder is free).
+  function suspendBgVideo(off) {
+    if (!bgVideo) return;
+    if (off) {
+      const src = bgVideo.getAttribute('src');
+      if (!src) return;
+      bgVideo.__susp = src;
+      bgVideo.pause();
+      bgVideo.removeAttribute('src'); bgVideo.load();
+    } else if (bgVideo.__susp) {
+      if (!bgVideo.getAttribute('src')) bgVideo.src = bgVideo.__susp;
+      bgVideo.__susp = null;
+    }
+  }
+  // Each frame on the screen: `near` the videos that may show soon (they hold a decoder), `visible`
+  // the ones on screen. While the preview plays, those on screen play (each from its start).
+  function syncSlideVideos(near, visible) {
+    suspendBgVideo(true);
     for (const [id, v] of slideVids) {
+      if (!near.includes(id)) { detachVideo(v); continue; }
+      attachVideo(v);
       if (playing && visible.includes(id)) {
-        if (v.paused) {
-          if (!v.__started) { try { v.currentTime = 0; } catch (e) { /* not seekable yet */ } v.__started = true; }
-          v.play().catch(() => {});
+        if (!v.__started) {
+          v.__started = true;
+          if (v.currentTime > 0.05 && v.readyState >= 1) { try { v.currentTime = 0; } catch (e) { /* not seekable yet */ } }
         }
+        if (v.paused) v.play().catch(() => {});
       } else {
         if (!v.paused) v.pause();
-        if (!playing || !visible.includes(id)) v.__started = false;
+        // waiting for its turn: rewound now, so its slide opens on a frame
+        if (playing && v.readyState >= 1 && !v.seeking && v.currentTime > 0.05) { try { v.currentTime = 0; } catch (e) { /* not seekable yet */ } }
+        v.__started = false;
       }
     }
+  }
+  // Before a preview or a recording: every video read whole, and those of the first moments
+  // standing on their first frame.
+  function prepSlideVideos(from, tl) {
+    if (!slideIds().some(id => id.startsWith('v:'))) return Promise.resolve();
+    const all = slideIds(), b = slideBounds(tl || timeline, all.length);
+    let i = 0;
+    while (i < all.length - 1 && from >= b[i + 1]) i++;
+    const near = nearSlides(all, i).filter(id => id.startsWith('v:'));
+    // read in order: the videos of the first moments, then the others (those go on while it plays)
+    near.concat(all.slice(i).filter(id => id.startsWith('v:')), all.slice(0, i).filter(id => id.startsWith('v:')))
+      .forEach(id => wholeFile(slideVideo(id).__want).catch(() => {}));
+    return Promise.all(near.map(id => wholeFile(slideVideo(id).__want).catch(() => {}))).then(() => Promise.all(near.map(id => {
+      const v = slideVideo(id);
+      attachVideo(v);
+      return new Promise(res => {
+        const go = () => {
+          if (v.currentTime < 0.05) { res(); return; }
+          v.addEventListener('seeked', res, { once: true });
+          try { v.currentTime = 0; } catch (e) { res(); }
+        };
+        if (v.readyState >= 2) go();
+        else { v.addEventListener('loadeddata', go, { once: true }); v.addEventListener('error', res, { once: true }); }
+        setTimeout(res, 4000);
+      });
+    })));
+  }
+  // the slides around slide i: the one before (fading out), this one, the next, and the next video
+  function nearSlides(ids, i) {
+    const out = ids.slice(Math.max(0, i - 1), i + 2);
+    const nextVid = ids.slice(i + 1).find(id => id.startsWith('v:'));
+    if (nextVid && !out.includes(nextVid)) out.push(nextVid);
+    return out;
   }
   function slideImage(id) {
     let img = imgCache.get(id);
@@ -1357,17 +1463,19 @@
   }
   // Waits (max 8 s) until every picked picture has loaded, so a recording
   // never shows an empty slide.
-  function ensureSlideImages() {
+  function ensureSlideImages(from, tl) {
     const ids = slideIds();
     const imgs = ids.filter(id => id.startsWith('i:')).map(slideImage).filter(img => !imgReady(img));
     // and the videos: a frame to show from the first moment of their slide
-    const vids = ids.filter(id => id.startsWith('v:')).map(slideVideo).filter(v => v.readyState < 2);
-    if (!imgs.length && !vids.length) return Promise.resolve();
+    const vids = ids.some(id => id.startsWith('v:'));
+    if (!imgs.length && !vids) return Promise.resolve();
+    // the videos are read whole the first time: say so when it takes a moment
+    const note = vids ? setTimeout(() => setStatus(tr('vm_bg_prep')), 400) : 0;
     return Promise.race([
       Promise.all(imgs.map(img => new Promise(res => { img.addEventListener('load', res, { once: true }); img.addEventListener('error', res, { once: true }); }))
-        .concat(vids.map(v => new Promise(res => { v.addEventListener('loadeddata', res, { once: true }); v.addEventListener('error', res, { once: true }); })))),
-      new Promise(res => setTimeout(res, 8000)),
-    ]);
+        .concat(vids ? [prepSlideVideos(from || 0, tl)] : [])),
+      new Promise(res => setTimeout(res, vids ? 20000 : 8000)),
+    ]).then(() => { clearTimeout(note); if (vids && $('vmStatus').textContent === tr('vm_bg_prep')) setStatus(''); });
   }
   // Slide boundaries [0, b1, …, total]: equal shares of the clip, each cut moved
   // onto the nearest ayah change when one is close, so pictures change with the ayat.
@@ -1399,7 +1507,8 @@
       if (id.startsWith('v:')) {
         shown.push(id);
         const v = slideVideo(id);
-        if (v.readyState >= 2 && !v.seeking) { src = v; sw = v.videoWidth; sh = v.videoHeight; }
+        // (while it seeks or catches up, a video still gives its last frame)
+        if (v.readyState >= 2 && v.videoWidth) { src = v; sw = v.videoWidth; sh = v.videoHeight; }
         else if (imgReady(v.__poster)) { src = v.__poster; sw = src.naturalWidth; sh = src.naturalHeight; }
       } else {
         const img = slideImage(id);
@@ -1426,7 +1535,7 @@
     } else {
       draw(i, 1);
     }
-    if (c === ctx) syncSlideVideos(shown);
+    if (c === ctx) syncSlideVideos(tl ? nearSlides(ids, i) : ids.slice(0, 2), shown);
   }
 
   // ---------- the background's colours: a look, and fine adjustments on top ----------
@@ -1539,6 +1648,7 @@
     const cam = cameraAt(progress);
     const zoom = cam.zoom;
     const ids = slideIds();
+    if (!ids.length) suspendBgVideo(false);      // the slideshow is off: the single video has its file back
     if (ids.length) {
       drawSlideshow(c, w, h, tl ? t : 0, tl, ids);
     } else if (state.bg.startsWith('v:') && bgVideo && bgVideo.readyState >= 2 && !bgVideo.seeking) {
@@ -2834,7 +2944,7 @@
     if (!tl || playing) return;
     sizeCanvas();
     rollMove();
-    await ensureSlideImages();
+    await ensureSlideImages(seekT != null && seekT < tl.total - 0.25 ? seekT : 0, tl);
     await ensureTrans();
     await startBgVideo();
     if (playing) return;
@@ -3088,7 +3198,7 @@
 
     sizeCanvas();
     rollMove();
-    await ensureSlideImages();
+    await ensureSlideImages(0, tl);
     await ensureTrans();
     renderFrame(ctx, canvas.width, canvas.height, 0, tl);
     const dest = ac.createMediaStreamDestination();
@@ -4388,7 +4498,7 @@
 
   // Bump BUILD whenever pages/video-maker.html starts depending on new script
   // features; the page reloads once with a fresh copy if it gets an older one.
-  const BUILD = 18;   // 18: «ترجمة الآيات» (a translation under the ayat: English, Türkçe, اردو, کوردی, التفسير الميسر); 17: «ألوان الفيديو» (looks and adjustments for the background; the dark tint at the bottom gone), videos in the slideshow, the mini preview over the tab bar; 16: «عرض الآية» in Shorts (whole / line by line / word by word: exact from quran.com for 12 reciters, by the pauses otherwise), a text height slider, a mini preview that floats where it is dragged; 15: project in ⚙ Settings (new / open / save), a tap on the preview no longer plays (▶ does), sticker «apply to all», own stickers from the device, mini preview × shrinks to a button, header title between its buttons, sticker descriptions for the AI; 14: seek bar (the preview stands at a moment; play goes on from it), undo / redo, line spacing, sticker corners / × / «حتى», folding picker, mini preview setting; 13: UI/UX audit (contrast of filled and green text, 44 px targets, text from 12 px, layouts measured again when a face loads); 12: video scripts (js/video-script.js: upload, paste, template for an AI, export), sticker numbers to fill and stickers with a line, the sticker pack as a ZIP (js/zip-store.js), «آيات» (a recitation) under own words, the floating mini preview; 11: sticker timing and effects, the high-resolution sticker pack, text moved by holding and dragging; 10: character stickers (js/video-stickers.js), 9: «خاطرة» tab (js/khatira.js), 8: in-app recorder + audio effects, 7: own recording («تسجيلي») + editable reciter name, 6: long video tab (js/video-maker-long.js), 5: user's own backgrounds, 4: mushaf font + QPC Hafs text, 3: Quran search sheet (2: multi-picture slideshow)
-  window.VM = { khatiraLayout: (si, w, h) => { const tl = timeline, c = document.createElement('canvas').getContext('2d'); const L = kLayout(c, tl, si, w, h); return { size: L.size, rtl: L.rtl, pages: L.pages.map(pg => pg.map(ln => ln.length)) }; }, get own() { return own; }, khatiraWordAt, kText, get userFonts() { return userFonts.map(u => ({ id: u.id, name: u.name, known: !!u.has })); }, get timeline() { return timeline; }, showSection, get section() { return secNow; }, build: BUILD, state, renderFrame, buildTimeline, loadAyahAudio, exportVideo, get bgVideo() { return bgVideo; }, get loopJob() { return loopJob; }, importScript, currentScript, scriptTemplate, get stickers() { return stickers; }, undo, redo, newProject, openProject, saveProject, get translation() { return transData ? transData.id : null; }, ensureTrans, get slideVideos() { return [...slideVids].map(([id, v]) => ({ id, paused: v.paused, ready: v.readyState >= 2 })); }, get history() { histCommit(); return { started: histLast != null, undo: hist.length, redo: fut.length }; } };
+  const BUILD = 19;   // 19: slideshow videos read whole before they play, only those near the moment hold a decoder, each rewound before its turn; 18: «ترجمة الآيات» (a translation under the ayat: English, Türkçe, اردو, کوردی, التفسير الميسر); 17: «ألوان الفيديو» (looks and adjustments for the background; the dark tint at the bottom gone), videos in the slideshow, the mini preview over the tab bar; 16: «عرض الآية» in Shorts (whole / line by line / word by word: exact from quran.com for 12 reciters, by the pauses otherwise), a text height slider, a mini preview that floats where it is dragged; 15: project in ⚙ Settings (new / open / save), a tap on the preview no longer plays (▶ does), sticker «apply to all», own stickers from the device, mini preview × shrinks to a button, header title between its buttons, sticker descriptions for the AI; 14: seek bar (the preview stands at a moment; play goes on from it), undo / redo, line spacing, sticker corners / × / «حتى», folding picker, mini preview setting; 13: UI/UX audit (contrast of filled and green text, 44 px targets, text from 12 px, layouts measured again when a face loads); 12: video scripts (js/video-script.js: upload, paste, template for an AI, export), sticker numbers to fill and stickers with a line, the sticker pack as a ZIP (js/zip-store.js), «آيات» (a recitation) under own words, the floating mini preview; 11: sticker timing and effects, the high-resolution sticker pack, text moved by holding and dragging; 10: character stickers (js/video-stickers.js), 9: «خاطرة» tab (js/khatira.js), 8: in-app recorder + audio effects, 7: own recording («تسجيلي») + editable reciter name, 6: long video tab (js/video-maker-long.js), 5: user's own backgrounds, 4: mushaf font + QPC Hafs text, 3: Quran search sheet (2: multi-picture slideshow)
+  window.VM = { khatiraLayout: (si, w, h) => { const tl = timeline, c = document.createElement('canvas').getContext('2d'); const L = kLayout(c, tl, si, w, h); return { size: L.size, rtl: L.rtl, pages: L.pages.map(pg => pg.map(ln => ln.length)) }; }, get own() { return own; }, khatiraWordAt, kText, get userFonts() { return userFonts.map(u => ({ id: u.id, name: u.name, known: !!u.has })); }, get timeline() { return timeline; }, showSection, get section() { return secNow; }, build: BUILD, state, renderFrame, buildTimeline, loadAyahAudio, exportVideo, get bgVideo() { return bgVideo; }, get loopJob() { return loopJob; }, importScript, currentScript, scriptTemplate, get stickers() { return stickers; }, undo, redo, newProject, openProject, saveProject, get translation() { return transData ? transData.id : null; }, ensureTrans, get slideVideos() { return [...slideVids].map(([id, v]) => ({ id, paused: v.paused, ready: v.readyState >= 2, on: !!v.getAttribute('src'), whole: (v.getAttribute('src') || '').startsWith('blob:'), at: v.currentTime })); }, get bgVideoSrc() { return bgVideo ? bgVideo.getAttribute('src') : null; }, get history() { histCommit(); return { started: histLast != null, undo: hist.length, redo: fut.length }; } };
   init();
 })();
