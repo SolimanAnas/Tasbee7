@@ -1308,6 +1308,7 @@ export default {
   'vm_download': "İndir",
   'vm_done': "Video hazır",
   'vm_loading': "Tilavet yükleniyor...",
+  'vm_bg_prep': "Arka plan videoları hazırlanıyor…",
   'vm_keep_open': "Video oluşturuluyor — bu ekranı açık tutun",
   'vm_max_ayat': "Video başına en fazla {n} ayet",
   'vm_err_audio': "Tilavet yüklenemedi — bağlantınızı kontrol edin",

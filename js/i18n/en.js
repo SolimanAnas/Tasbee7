@@ -1336,6 +1336,7 @@ export default {
   'vm_download': "Download",
   'vm_done': "Video ready",
   'vm_loading': "Loading recitation...",
+  'vm_bg_prep': "Getting the background videos ready…",
   'vm_keep_open': "Creating video — keep this screen open",
   'vm_max_ayat': "Maximum {n} ayat per video",
   'vm_err_audio': "Couldn't load the recitation — check your connection",

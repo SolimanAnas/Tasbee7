@@ -134,3 +134,38 @@ test('the mini preview floats over the sticky tab bar', async ({ page }) => {
   expect(z[0]).toBeGreaterThan(z[1]);
   expect(z[0]).toBeGreaterThan(z[2]);
 });
+
+test('«عدة صور ومقاطع» with several videos: read whole, only those near the moment hold a decoder, each opens from its start', async ({ page }) => {
+  test.setTimeout(90000);
+  await open(page, { mode: 'khatira', bg: 'v:v1.mp4', kTexts: ['الأول هنا الآن', 'والثاني هنا الآن', 'والثالث هنا الآن', 'والرابع هنا الآن', 'والخامس هنا الآن'] });
+  await expect.poll(() => page.evaluate(() => VM.bgVideoSrc)).toBeTruthy();
+  await sec(page, 'look');
+  await page.locator('#vmMultiBg').check({ force: true });
+  for (const v of ['v3', 'v4', 'v5']) await page.locator(`#vmBgs .bg-thumb[data-bg="v:${v}.mp4"]`).click();
+  expect(await page.evaluate(() => VM.state.bgs)).toEqual(['v:v1.mp4', 'v:v3.mp4', 'v:v4.mp4', 'v:v5.mp4']);
+  // the single background video gives its decoder back while the slideshow is on
+  await expect.poll(() => page.evaluate(() => VM.bgVideoSrc)).toBeNull();
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.locator('#vmStagePlay').click();
+  await expect(page.locator('#vmStagePlay')).toBeHidden({ timeout: 25000 });
+  const total = await page.evaluate(async () => (await VM.buildTimeline()).total);
+  const t0 = Date.now();
+  let most = 0, streamed = 0, opened = [];
+  while (Date.now() - t0 < total * 1000 - 300) {
+    const s = await page.evaluate(() => VM.slideVideos);
+    const on = s.filter(v => v.on);
+    most = Math.max(most, on.length);
+    streamed += on.filter(v => !v.whole).length;
+    s.forEach((v, k) => { if (!v.paused && opened[k] == null) opened[k] = v.at; });
+    await page.waitForTimeout(150);
+  }
+  expect(most, 'videos holding a decoder at once').toBeLessThanOrEqual(3);
+  expect(streamed, 'a video streaming while it plays').toBe(0);
+  // every video played, each from (near) its start: no jump at the start of its slide
+  expect(opened.length).toBe(4);
+  for (const at of opened) expect(at).toBeLessThan(1.2);
+  await expect(page.locator('#vmStagePlay')).toBeVisible({ timeout: 10000 });
+  // the slideshow off: the single background video has its file back
+  await page.locator('#vmMultiBg').uncheck({ force: true });
+  await expect.poll(() => page.evaluate(() => VM.bgVideoSrc)).toBeTruthy();
+});
