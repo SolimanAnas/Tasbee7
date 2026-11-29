@@ -125,6 +125,48 @@ test.describe('the new page', () => {
     await expect(page.locator('#openReciters')).toBeFocused();
   });
 
+  test('only the surah list scrolls: the header and the reciter card stay in place', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openNew(page);
+    expect(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1)).toBe(true);
+    const topBefore = await page.$eval('#hero', e => e.getBoundingClientRect().top);
+    await page.$eval('#scroller', e => { e.scrollTop = 1200; });
+    expect(await page.$eval('#scroller', e => e.scrollTop)).toBeGreaterThan(0);
+    expect(await page.$eval('#hero', e => e.getBoundingClientRect().top)).toBe(topBefore);
+  });
+
+  test('the list fades only at an edge with more to scroll', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openNew(page);
+    await expect(page.locator('#scroller')).toHaveClass(/\bfb\b/);
+    await expect(page.locator('#scroller')).not.toHaveClass(/\bft\b/);
+    await page.$eval('#scroller', e => { e.scrollTop = e.scrollHeight; });
+    await expect(page.locator('#scroller')).toHaveClass(/\bft\b/);
+    await expect(page.locator('#scroller')).not.toHaveClass(/\bfb\b/);
+  });
+
+  test('the playing surah stays above the mini player, never under it', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openNew(page);
+    await page.locator('#surahs .row').nth(4).click();
+    await expect(page.locator('#mini')).toBeVisible();
+    const r = await page.evaluate(() => ({ list: document.getElementById('scroller').getBoundingClientRect().bottom, mini: document.getElementById('mini').getBoundingClientRect().top }));
+    expect(r.list).toBeLessThanOrEqual(r.mini);
+  });
+
+  test('the reciter photo and name open the reciter list', async ({ page }) => {
+    await openNew(page);
+    await expect(page.locator('#openReciters')).toHaveAttribute('aria-label', /تغيير القارئ/);
+    await page.click('#rPhoto');
+    await expect(page.locator('#reciters')).toHaveJSProperty('open', true);
+  });
+
+  test('on a short landscape screen the whole page scrolls instead', async ({ page }) => {
+    await page.setViewportSize({ width: 844, height: 390 });
+    await openNew(page);
+    expect(await page.evaluate(() => document.documentElement.scrollHeight > innerHeight)).toBe(true);
+  });
+
   test('when the reciter lists cannot load, it says so and retries', async ({ page, context }) => {
     let fail = true;
     await context.route('**/json/audio-*.json', r => fail ? r.abort() : r.continue());
