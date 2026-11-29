@@ -909,6 +909,8 @@ export default {
   'offl_delete_confirm': `Delete {name} from this device?`,
   'offl_keep_open': `The download continues while this page is open`,
   'offl_saved_badge': `Saved`,
+  'audio_reciter_fav_add': `Add reciter to favorites`,
+  'audio_reciter_fav_remove': `Remove reciter from favorites`,
   'a11y_play_pause': `Play / pause`,
   'a11y_seek': `Playback position`,
   'a11y_font_size': `Font size`,

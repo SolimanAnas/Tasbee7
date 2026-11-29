@@ -796,6 +796,12 @@ body.is-buffering .buffer-ring{opacity:1;animation:bufSpin .8s linear infinite}
 .sel-sub{font-size:12px;font-weight:600;color:var(--text-secondary)}
 .selection-item.active .sel-sub{color:rgba(255,255,255,.85)}
 /* saved for offline listening: a small floppy-disk mark at the row's end (far left in Arabic) */
+.sel-fav{flex:none;width:44px;height:44px;margin-block:-8px;margin-inline:-6px;border:0;border-radius:50%;display:grid;place-items:center;background:transparent;color:var(--text-secondary);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sel-fav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.sel-fav.on{color:#e0a82e}
+.sel-fav.on svg{fill:currentColor}
+.selection-item.active .sel-fav{color:rgba(255,255,255,.85)}
+.selection-item.active .sel-fav.on{color:#ffd35a}
 .sel-saved{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;
   background:var(--accent-muted);color:var(--accent-main)}
 .sel-saved svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
@@ -1497,7 +1503,7 @@ function closeClearCacheModal(){
 function executeClearCache(){
   closeClearCacheModal();
   localStorage.removeItem('lastTrack');localStorage.removeItem('lastSurah');
-  localStorage.removeItem('lastReciter');localStorage.removeItem('favorites');
+  localStorage.removeItem('lastReciter');localStorage.removeItem('favorites');localStorage.removeItem('favReciters');
   showToast(t('audio_clear_cache_success'));
   setTimeout(()=>location.reload(),1500);
 }
@@ -1825,6 +1831,37 @@ function juzDisplay(j){
   return j.name;
 }
 
+// These reciters sit right after «محمود علي البنا», in this order (ids from json/audio-0*.json);
+// everything else keeps its place. An id that no longer exists is skipped.
+const TOP_RECITERS=['immas-of-al-masjed-al-haram',"imams-of-the-prophet's-masjid",'ahmed-nasr','muhammad-abadh','76','abu-bakr-al-shatri','ahmed-al-nafis','254','ahmed-bin-talib-hamid','21136','21181','21188','217','219','67','64','81','ghamdi','dosari','221_alt','240','mansour-al-salmi','264','286','46'];
+function placeTopReciters(){
+  const a=appData.reciters,byId=new Map(a.map(r=>[String(r.id),r]));
+  const top=TOP_RECITERS.map(id=>byId.get(id)).filter(Boolean),inTop=new Set(top);
+  const rest=a.filter(r=>!inTop.has(r));
+  const at=rest.findIndex(r=>r.id==='banna_murattal');
+  if(at<0||!top.length)return;
+  a.splice(0,a.length,...rest.slice(0,at+1),...top,...rest.slice(at+1));
+}
+
+// Favourite reciters (the star in the reciter list) come first. Until the listener
+// changes something, these are the favourites; the stored list then replaces them.
+const FAV_RECITERS_KEY='favReciters';
+const DEFAULT_FAV_RECITERS=['minshawi_new','ahmed-kaseb','haitham-al-dukhin','muhammad-abadh','ahmed-al-nafis','219','islam-sobhi','abdul-rahman-musaad'];
+function readFavReciters(){
+  try{
+    const raw=localStorage.getItem(FAV_RECITERS_KEY);
+    const a=raw===null?null:JSON.parse(raw);
+    if(Array.isArray(a))return new Set(a.map(String));
+  }catch(e){}
+  return new Set(DEFAULT_FAV_RECITERS);
+}
+function toggleFavReciter(id){
+  const set=readFavReciters(),k=String(id);
+  if(set.has(k))set.delete(k);else set.add(k);
+  try{localStorage.setItem(FAV_RECITERS_KEY,JSON.stringify([...set]))}catch(e){}
+  return set.has(k);
+}
+
 async function loadMultipleJSONs(){
   try{
     for(let i=1;i<=20;i++){
@@ -1836,6 +1873,7 @@ async function loadMultipleJSONs(){
       if(data&&data.reciters)appData.reciters.push(...data.reciters);
     }
     if(appData.reciters.length>0){
+      placeTopReciters();
       initData();
       if(window.AudioOffline)AudioOffline.init({
         reciters:()=>appData.reciters,
@@ -1950,8 +1988,9 @@ function normAr(s){
     .replace(/[\s\-_()·.،,]+/g,'');
 }
 // floppy disk: "saved on this device"
+const FAV_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.4 9.5l6-.8z"/></svg>';
 const SAVED_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11.2L21 7.8V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M8 3v4.2a1.3 1.3 0 0 0 1.3 1.3h5.4A1.3 1.3 0 0 0 16 7.2V3"/><path d="M13.4 4.9v1.7"/><path d="M7 21v-5.2A1.3 1.3 0 0 1 8.3 14.5h7.4a1.3 1.3 0 0 1 1.3 1.3V21"/></svg>';
-function makeSelRow({num,title,sub,active,saved,onPick}){
+function makeSelRow({num,title,sub,active,saved,fav,onFav,onPick}){
   const div=document.createElement('div');
   div.className='selection-item'+(active?' active':'');
   div.setAttribute('role','option');div.tabIndex=0;
@@ -1961,6 +2000,15 @@ function makeSelRow({num,title,sub,active,saved,onPick}){
   const ti=document.createElement('span');ti.className='sel-title';ti.textContent=title;main.appendChild(ti);
   if(sub){const su=document.createElement('span');su.className='sel-sub';su.textContent=sub;main.appendChild(su)}
   div.appendChild(main);
+  if(onFav){
+    const fb=document.createElement('button');fb.type='button';fb.className='sel-fav'+(fav?' on':'');
+    const label=t(fav?'audio_reciter_fav_remove':'audio_reciter_fav_add');
+    fb.setAttribute('aria-pressed',fav?'true':'false');fb.setAttribute('aria-label',label);fb.title=label;
+    fb.innerHTML=FAV_ICON;
+    fb.onclick=e=>{e.stopPropagation();haptic();onFav()};
+    fb.onkeydown=e=>e.stopPropagation();   // Enter / Space on the star must not pick the row
+    div.appendChild(fb);
+  }
   if(saved){
     const sv=document.createElement('span');sv.className='sel-saved';
     sv.setAttribute('role','img');sv.setAttribute('aria-label',t('offl_saved_badge'));sv.title=t('offl_saved_badge');
@@ -2012,11 +2060,14 @@ function renderReciterList(filterText=''){
   // recitations saved for offline listening come first (stable: the rest keep their order)
   const isSaved=r=>!!(window.AudioOffline&&AudioOffline.isReciterSaved(r));
   const savedSet=new Set(filtered.filter(([r])=>isSaved(r)).map(([,oi])=>oi));
-  filtered.sort((a,b)=>savedSet.has(b[1])-savedSet.has(a[1]));
+  // starred reciters first, then saved ones; each group keeps the list's order
+  const favIds=readFavReciters(),isFav=r=>favIds.has(String(r.id));
+  filtered.sort((a,b)=>(isFav(b[0])-isFav(a[0]))||(savedSet.has(b[1])-savedSet.has(a[1])));
   const frag=document.createDocumentFragment();
   filtered.forEach(([r,oi])=>{
     const pick=()=>{haptic();selectReciter(oi);closeAllSheets();prepareTrack(true)};
-    frag.appendChild(makeSelRow({title:reciterDisplay(r),sub:reciterSubtitle(r),active:oi===selectedReciterIndex,saved:savedSet.has(oi),onPick:pick}));
+    const onFav=()=>{const top=list.scrollTop;toggleFavReciter(r.id);renderReciterList(filterText);list.scrollTop=top};
+    frag.appendChild(makeSelRow({title:reciterDisplay(r),sub:reciterSubtitle(r),active:oi===selectedReciterIndex,saved:savedSet.has(oi),fav:isFav(r),onFav,onPick:pick}));
   });
   list.appendChild(frag);
 }
