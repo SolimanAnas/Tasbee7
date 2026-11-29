@@ -1808,6 +1808,8 @@ function reciterDisplay(r){return r?(window.I18n?I18n.name('reciters',r.id,r.nam
 function reciterShortDisplay(r){
   if(!r)return'';
   let name=window.I18n?I18n.name('reciters',r.id,r.name):r.name;
+  // A reciter can carry its own short label («أحمد نصر»); used while the name is still the Arabic one.
+  if(r.shortName&&name===r.name)return r.shortName;
   if(!name.includes('('))return name;
   let main=name.split('(')[0].trim();
   let suffix=name.split('(')[1].replace(')','').trim();
