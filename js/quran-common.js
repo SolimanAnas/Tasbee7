@@ -636,10 +636,10 @@ function openSettingsModal() {
 async function cacheAllPages() {
   closeModal('settingsModal');
   if (!('caches' in window)) {
-    alert('المتصفح لا يدعم التخزين المؤقت');
+    AppDialog.alert('المتصفح لا يدعم التخزين المؤقت', { icon: 'warn' });
     return;
   }
-  alert('جاري تخزين الصفحات للاستخدام بدون إنترنت...\nقد يستغرق ذلك بضع دقائق.');
+  await AppDialog.alert('جاري تخزين الصفحات للاستخدام بدون إنترنت...\nقد يستغرق ذلك بضع دقائق.', { icon: 'info' });
   const v = typeof getVariantInfo === 'function' ? getVariantInfo(currentMushafVariant || 'mushaf-colored') : { ext: 'webp' };
   const cache  = await caches.open('quran-mushaf-v1');
   let loaded   = 0;
@@ -656,7 +656,7 @@ async function cacheAllPages() {
       console.warn(`فشل تخزين الصفحة ${i}:`, err);
     }
   }
-  alert(`✓ تم تخزين ${loaded} من ${totalPages} صفحة بنجاح`);
+  AppDialog.alert(`✓ تم تخزين ${loaded} من ${totalPages} صفحة بنجاح`, { icon: 'success' });
 }
 
 // ============================================================

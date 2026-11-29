@@ -1773,6 +1773,7 @@ try { if (localStorage.getItem('homeGridCompact') === '1') document.body.classLi
 
 <!-- Capacitor plugin loader (must come before notifications.js) -->
 <script src="js/i18n.js"></script>
+<script src="js/app-dialog.js"></script>
 <script src="js/share-card.js"></script>
 <script src="js/dhikr-stats.js"></script>
 <script src="js/wird-core.js"></script>
@@ -2226,7 +2227,7 @@ function startGPS() {
   const btn = document.getElementById('gpsBtn');
   const orig = btn.innerText;
   btn.innerText = t('prayer_locating');
-  if(!navigator.geolocation) { alert(t('gps_not_supported')); btn.innerText=orig; return; }
+  if(!navigator.geolocation) { AppDialog.alert(t('gps_not_supported'), { icon: 'warn' }); btn.innerText=orig; return; }
   navigator.geolocation.getCurrentPosition(
     (pos) => {
       // ~1 km precision is plenty for prayer times and much less of a fingerprint
@@ -2242,7 +2243,7 @@ function startGPS() {
 
       setTimeout(() => { btn.innerText = orig; closeLocationModal(); }, 1000);
     },
-    () => { btn.innerText = orig; alert(t('gps_permission_denied')); },
+    () => { btn.innerText = orig; AppDialog.alert(t('gps_permission_denied'), { icon: 'warn' }); },
     { enableHighAccuracy: true, timeout: 8000 }
   );
 }
@@ -2270,7 +2271,7 @@ function saveCity() {
 
     document.getElementById('cityInput').value = ''; 
     closeLocationModal();
-  } else { alert(`لم نتعرف على "${v}". تأكد من الإملاء.`); }
+  } else { AppDialog.alert(`لم نتعرف على "${v}". تأكد من الإملاء.`, { icon: 'warn' }); }
 }
 
 function toggleHomeView() {
@@ -2425,7 +2426,7 @@ function resyncNotifications() {
     NotificationSystem.refreshPrayerTimes().catch(() => {});
   }
 }
-function resetData() { if(confirm(t('confirm_reset_data'))) { localStorage.clear(); location.reload(); } }
+async function resetData() { if (await AppDialog.confirm(t('confirm_reset_data'), { icon: 'warn', danger: true })) { localStorage.clear(); location.reload(); } }
 function shareApp() {
   const link = 'https://play.google.com/store/apps/details?id=io.github.solimananas.twa';
   
@@ -2437,7 +2438,7 @@ function shareApp() {
     }).catch(console.error);
   } else {
     navigator.clipboard.writeText(link).then(() => {
-      alert(t('share_copied'));
+      AppDialog.alert(t('share_copied'), { icon: 'success' });
     }).catch(err => {
       console.error('فشل النسخ: ', err);
     });

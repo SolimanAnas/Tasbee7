@@ -153,21 +153,21 @@ test('pasting a script (and subtitles), the warnings, replacing texts asks first
   await page.locator('#vmScPasteBtn').click();
   await expect(page.locator('#vmScPaste')).toBeVisible();
   // a declined replace changes nothing
-  page.once('dialog', d => d.dismiss());
   await page.locator('#vmScText').fill('1\n00:00:01,000 --> 00:00:03,000\nسطر أول\n\n2\n00:00:03,500 --> 00:00:06,000\nسطر ثانٍ <sticker 9>\n');
   await page.locator('#vmScApply').click();
+  await page.locator('.app-dlg-cancel').click();   // the app's own question window
   expect(await page.evaluate(() => VM.state.kTexts)).toEqual(['نص قديم']);
   // accepted
-  page.once('dialog', d => d.accept());
   await page.locator('#vmScApply').click();
+  await page.locator('.app-dlg-ok').click();   // the app's own question window
   expect(await page.evaluate(() => VM.state.kTexts)).toEqual(['سطر أول', 'سطر ثانٍ']);
   await expect(page.locator('#vmScPaste')).toBeHidden();
   // warnings are listed
   await sec(page, 'ayat');
-  page.once('dialog', d => d.accept());
   await page.locator('#vmScPasteBtn').click();
   await page.locator('#vmScText').fill('@font: comic\n@size: 9\n[0:05 - 0:02] بالمقلوب <sticker zz>\nسطر');
   await page.locator('#vmScApply').click();
+  await page.locator('.app-dlg-ok').click();   // the app's own question window
   await expect(page.locator('#vmScWarn li')).toHaveCount(4);
   await expect(page.locator('#vmScWarn')).toContainText('comic');
   // nothing in it: says so
@@ -177,8 +177,8 @@ test('pasting a script (and subtitles), the warnings, replacing texts asks first
   await expect(page.locator('#vmStatus')).toContainText('لا نص');
   // export: the video as a script, which reads back as the same video
   await page.locator('#vmScCancel').click();
-  page.once('dialog', d => d.accept());
   await upload(page, SCRIPT);
+  await page.locator('.app-dlg-ok').click();   // the app's own question window
   await expect(page.locator('#vmStatus')).toContainText('٣ أسطر');
   await expect(page.locator('#vmTab-look')).toHaveAttribute('aria-selected', 'true');
   await sec(page, 'ayat');
@@ -365,8 +365,8 @@ test('«آيات» in «الصوت»: a recitation under your own texts, the tex
   expect(await page.evaluate(async () => (await VM.buildTimeline()).audio)).toBeUndefined();
   // a script names the recitation; the export keeps it
   await sec(page, 'ayat');
-  page.once('dialog', d => d.accept());
   await upload(page, '@quran: 1:4-5\n[0:00 - 0:03] مالك يوم الدين\nإياك نعبد');
+  await page.locator('.app-dlg-ok').click();   // the app's own question window
   await expect(page.locator('#vmStatus')).toContainText('سطران');
   expect(await page.evaluate(() => [VM.state.ktAudio, VM.state.surah, VM.state.from, VM.state.to])).toEqual(['quran', 1, 4, 5]);
   expect(await page.evaluate(() => VM.currentScript())).toContain('@quran: 1:4-5');

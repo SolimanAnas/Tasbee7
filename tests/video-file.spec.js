@@ -78,12 +78,12 @@ test('⚙ Project: save a project, start new (asks first, undoable), open the pr
   await expect(page.locator('#vmSettingsSheet')).not.toHaveClass(/active/);
   // new: declined, nothing changes
   await page.locator('#vmSettingsBtn').click();
-  page.once('dialog', d => d.dismiss());
   await page.locator('#vmFileNew').click();
+  await page.locator('.app-dlg-cancel').click();   // the app's own question window
   expect(await page.evaluate(() => VM.state.kTexts.length)).toBe(2);
   // new: a fresh start, in the same kind of video, keeping the app's own preferences
-  page.once('dialog', d => d.accept());
   await page.locator('#vmFileNew').click();
+  await page.locator('.app-dlg-ok').click();   // the app's own question window
   const fresh = await page.evaluate(() => ({ texts: VM.state.kTexts, st: VM.state.stickers.length, color: VM.state.color, align: VM.state.textAlign, mode: VM.state.mode, mini: VM.state.miniPreview }));
   expect(fresh).toEqual({ texts: [''], st: 0, color: '#ffffff', align: null, mode: 'khatira', mini: false });
   await sec(page, 'ayat');
@@ -95,8 +95,8 @@ test('⚙ Project: save a project, start new (asks first, undoable), open the pr
   expect(await page.evaluate(() => VM.state.kTexts)).toEqual(['']);
   // open the saved project: everything back
   await page.locator('#vmSettingsBtn').click();
-  page.once('dialog', d => d.accept());
   await page.locator('#vmFileInput').setInputFiles({ name: 'p.zadvideo', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(file)) });
+  await page.locator('.app-dlg-ok').click();   // the app's own question window
   await expect(page.locator('#vmStatus')).toContainText('فُتح المشروع');
   const back = await page.evaluate(() => ({ texts: VM.state.kTexts, opts: VM.state.kOpts, color: VM.state.color, align: VM.state.textAlign, gap: VM.state.lineGap, st: VM.state.stickers.map(s => [s.id, s.line, s.until]) }));
   expect(back).toEqual({ texts: ['الصبر مفتاح الفرج', 'ومن يتق الله'], opts: [{ a: 0, b: 3, font: 'ruqaa' }, null], color: '#e6c068', align: 'bottom', gap: 1.8, st: [['h05', 0, 'next']] });
@@ -108,8 +108,8 @@ test('⚙ Project: save a project, start new (asks first, undoable), open the pr
   await expect(page.locator('#vmStatus')).toContainText('ليس ملف مشروع');
   expect(await page.evaluate(() => VM.state.kTexts.length)).toBe(2);
   // unknown or bad values in a project are tidied like saved settings
-  page.once('dialog', d => d.accept());
   await page.locator('#vmFileInput').setInputFiles({ name: 'y.zadvideo', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ app: 'zad-video-maker', settings: { kTexts: ['أ'], lineGap: 99, textAlign: 'sideways', stickers: [{ id: 'nope' }], future: 1 } })) });
+  await page.locator('.app-dlg-ok').click();   // the app's own question window
   await expect(page.locator('#vmStatus')).toContainText('فُتح المشروع');
   expect(await page.evaluate(() => [VM.state.kTexts, VM.state.lineGap, VM.state.textAlign, VM.state.stickers.length, 'future' in VM.state])).toEqual([['أ'], 2.4, null, 0, false]);
 });

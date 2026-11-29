@@ -218,7 +218,7 @@
       case 'save': save(b); break;
       case 'file': save(b); break;          // already saved: hand the file to the device again
       case 'cancel': if (saving[b.pdf]) saving[b.pdf].ctrl.abort(); break;
-      case 'del': if (window.confirm(T('bk_delete_confirm', 'حذف «{t}» من الجهاز؟', { t: b.title }))) remove(b); break;
+      case 'del': AppDialog.confirm(T('bk_delete_confirm', 'حذف «{t}» من الجهاز؟', { t: b.title }), { icon: 'delete', danger: true }).then(ok => { if (ok) remove(b); }); break;
       case 'more': if (openDesc.has(b.id)) openDesc.delete(b.id); else openDesc.add(b.id); paintBook(b); break;
     }
   });

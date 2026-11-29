@@ -611,9 +611,9 @@
   };
 
   // delete
-  window.askDelete = function () {
+  window.askDelete = async function () {
     const j = byId(window.curId); if (!j) return;
-    if (!confirm(T('th_del_confirm', 'حذف «{n}» وكل سجلّها نهائيًا؟', { n: j.name }))) return;
+    if (!await AppDialog.confirm(T('th_del_confirm', 'حذف «{n}» وكل سجلّها نهائيًا؟', { n: j.name }), { icon: 'delete', danger: true })) return;
     S.journeys = S.journeys.filter(x => x.id !== j.id); save();
     closeView();
   };
@@ -697,18 +697,18 @@
   };
   $('importFile').addEventListener('change', e => {
     const f = e.target.files[0]; if (!f) return;
-    f.text().then(t => {
+    f.text().then(async t => {
       const d = JSON.parse(t);
       if (!d || !Array.isArray(d.journeys)) throw new Error('bad');
       const ok = d.journeys.filter(j => j && j.id && j.name && Array.isArray(j.streaks) && j.streaks.length && isFinite(j.streaks[0].start)
         && (j.kind !== 'quran' || (j.quran && j.quran.log && typeof j.quran.log === 'object' && j.quran.pos >= 1 && j.quran.pos <= PAGES && j.quran.daily >= 1)));
-      if (!confirm(T('th_import_confirm', 'استبدال رحلاتك الحالية بـ {n} من النسخة؟', { n: num(ok.length) }))) return;
+      if (!await AppDialog.confirm(T('th_import_confirm', 'استبدال رحلاتك الحالية بـ {n} من النسخة؟', { n: num(ok.length) }), { icon: 'warn' })) return;
       S.journeys = ok; save(); renderHome(); closeSheet(); toast(T('th_imported', 'تم الاستيراد'));
     }).catch(() => toast(T('th_import_err', 'الملف غير صالح')));
     e.target.value = '';
   });
-  window.wipeAll = function () {
-    if (!confirm(T('th_wipe_confirm', 'حذف كل الرحلات والإعدادات من هذا الجهاز نهائيًا؟'))) return;
+  window.wipeAll = async function () {
+    if (!await AppDialog.confirm(T('th_wipe_confirm', 'حذف كل الرحلات والإعدادات من هذا الجهاز نهائيًا؟'), { icon: 'delete', danger: true })) return;
     S = { journeys: [], settings: { seconds: false, hideNumbers: false, pin: null } };
     try { localStorage.removeItem(KEY); } catch (e) { /* ignore */ }
     closeSheet(); renderHome(); toast(T('th_wiped', 'حُذفت البيانات'));

@@ -494,8 +494,10 @@
     if (before != null) { hist.push(before); if (hist.length > HIST_MAX) hist.shift(); fut = []; }
     histApply(JSON.stringify(state));
   }
-  function newProject() {
-    if (!confirm(tr('vm_file_new_ask'))) return;
+  // the app's own question window (js/app-dialog.js), not the browser's
+  const ask = (msg, opts) => (window.AppDialog ? AppDialog.confirm(msg, opts) : Promise.resolve(window.confirm(msg)));
+  async function newProject() {
+    if (!await ask(tr('vm_file_new_ask'), { title: tr('vm_file_new'), ok: tr('vm_file_new'), icon: 'question' })) return;
     // the app's own preferences stay; the video starts over, in the same kind of video
     adopt({ mode: state.mode, miniPreview: state.miniPreview, pingPong: state.pingPong, kReciter: state.kReciter, reciter: state.reciter });
     closePick();
@@ -517,7 +519,7 @@
       setStatus(tr('vm_file_bad'), true);
       return;
     }
-    if (!confirm(tr('vm_file_open_ask'))) return;
+    if (!await ask(tr('vm_file_open_ask'), { title: tr('vm_file_open'), ok: tr('vm_file_open'), icon: 'question' })) return;
     // only the keys this version knows; the rest of a newer file is left out
     const known = JSON.parse(DEFAULTS), take = {};
     for (const k of Object.keys(known)) if (k in data.settings) take[k] = data.settings[k];
@@ -4030,11 +4032,11 @@
   }
   // Read a script into the video: «خاطرة» with own words, its texts (with their seconds, faces
   // and sizes), its settings and its stickers. Returns whether it was read.
-  function importScript(text) {
+  async function importScript(text) {
     const r = VMScript.parse(text, { ids: stickers ? stickers.ids : [] });
     const warn = $('vmScWarn');
     if (!r.lines.length) { setStatus(tr('vm_sc_empty'), true); warn.hidden = true; return false; }
-    if (state.kTexts.some(t => t.trim()) && !confirm(tr('vm_sc_replace'))) return false;
+    if (state.kTexts.some(t => t.trim()) && !await ask(tr('vm_sc_replace'), { title: tr('vm_sc_title'), ok: tr('vm_sc_apply'), icon: 'warn' })) return false;
     if (playing) stopPlayback();
     clearTimeout(kTextTimer);
     kTextTimer = 0;
@@ -4097,7 +4099,7 @@
       file.value = '';
       if (!f) return;
       if (f.size > 512 * 1024) { setStatus(tr('vm_sc_big'), true); return; }
-      try { importScript(await f.text()); } catch (e) { console.warn('[video-maker] script', e); setStatus(tr('vm_sc_bad'), true); }
+      try { await importScript(await f.text()); } catch (e) { console.warn('[video-maker] script', e); setStatus(tr('vm_sc_bad'), true); }
     };
     const paste = $('vmScPaste');
     $('vmScPasteBtn').onclick = () => {
@@ -4105,8 +4107,8 @@
       $('vmScPasteBtn').setAttribute('aria-expanded', paste.hidden ? 'false' : 'true');
       if (!paste.hidden) $('vmScText').focus();
     };
-    $('vmScApply').onclick = () => {
-      if (importScript($('vmScText').value)) { $('vmScText').value = ''; paste.hidden = true; $('vmScPasteBtn').setAttribute('aria-expanded', 'false'); }
+    $('vmScApply').onclick = async () => {
+      if (await importScript($('vmScText').value)) { $('vmScText').value = ''; paste.hidden = true; $('vmScPasteBtn').setAttribute('aria-expanded', 'false'); }
     };
     $('vmScCancel').onclick = () => { paste.hidden = true; $('vmScPasteBtn').setAttribute('aria-expanded', 'false'); };
     $('vmScTemplate').onclick = () => {
@@ -4498,7 +4500,7 @@
 
   // Bump BUILD whenever pages/video-maker.html starts depending on new script
   // features; the page reloads once with a fresh copy if it gets an older one.
-  const BUILD = 19;   // 19: slideshow videos read whole before they play, only those near the moment hold a decoder, each rewound before its turn; 18: «ترجمة الآيات» (a translation under the ayat: English, Türkçe, اردو, کوردی, التفسير الميسر); 17: «ألوان الفيديو» (looks and adjustments for the background; the dark tint at the bottom gone), videos in the slideshow, the mini preview over the tab bar; 16: «عرض الآية» in Shorts (whole / line by line / word by word: exact from quran.com for 12 reciters, by the pauses otherwise), a text height slider, a mini preview that floats where it is dragged; 15: project in ⚙ Settings (new / open / save), a tap on the preview no longer plays (▶ does), sticker «apply to all», own stickers from the device, mini preview × shrinks to a button, header title between its buttons, sticker descriptions for the AI; 14: seek bar (the preview stands at a moment; play goes on from it), undo / redo, line spacing, sticker corners / × / «حتى», folding picker, mini preview setting; 13: UI/UX audit (contrast of filled and green text, 44 px targets, text from 12 px, layouts measured again when a face loads); 12: video scripts (js/video-script.js: upload, paste, template for an AI, export), sticker numbers to fill and stickers with a line, the sticker pack as a ZIP (js/zip-store.js), «آيات» (a recitation) under own words, the floating mini preview; 11: sticker timing and effects, the high-resolution sticker pack, text moved by holding and dragging; 10: character stickers (js/video-stickers.js), 9: «خاطرة» tab (js/khatira.js), 8: in-app recorder + audio effects, 7: own recording («تسجيلي») + editable reciter name, 6: long video tab (js/video-maker-long.js), 5: user's own backgrounds, 4: mushaf font + QPC Hafs text, 3: Quran search sheet (2: multi-picture slideshow)
+  const BUILD = 20;   // 20: the app's own question windows (js/app-dialog.js) in place of the browser's; 19: slideshow videos read whole before they play, only those near the moment hold a decoder, each rewound before its turn; 18: «ترجمة الآيات» (a translation under the ayat: English, Türkçe, اردو, کوردی, التفسير الميسر); 17: «ألوان الفيديو» (looks and adjustments for the background; the dark tint at the bottom gone), videos in the slideshow, the mini preview over the tab bar; 16: «عرض الآية» in Shorts (whole / line by line / word by word: exact from quran.com for 12 reciters, by the pauses otherwise), a text height slider, a mini preview that floats where it is dragged; 15: project in ⚙ Settings (new / open / save), a tap on the preview no longer plays (▶ does), sticker «apply to all», own stickers from the device, mini preview × shrinks to a button, header title between its buttons, sticker descriptions for the AI; 14: seek bar (the preview stands at a moment; play goes on from it), undo / redo, line spacing, sticker corners / × / «حتى», folding picker, mini preview setting; 13: UI/UX audit (contrast of filled and green text, 44 px targets, text from 12 px, layouts measured again when a face loads); 12: video scripts (js/video-script.js: upload, paste, template for an AI, export), sticker numbers to fill and stickers with a line, the sticker pack as a ZIP (js/zip-store.js), «آيات» (a recitation) under own words, the floating mini preview; 11: sticker timing and effects, the high-resolution sticker pack, text moved by holding and dragging; 10: character stickers (js/video-stickers.js), 9: «خاطرة» tab (js/khatira.js), 8: in-app recorder + audio effects, 7: own recording («تسجيلي») + editable reciter name, 6: long video tab (js/video-maker-long.js), 5: user's own backgrounds, 4: mushaf font + QPC Hafs text, 3: Quran search sheet (2: multi-picture slideshow)
   window.VM = { khatiraLayout: (si, w, h) => { const tl = timeline, c = document.createElement('canvas').getContext('2d'); const L = kLayout(c, tl, si, w, h); return { size: L.size, rtl: L.rtl, pages: L.pages.map(pg => pg.map(ln => ln.length)) }; }, get own() { return own; }, khatiraWordAt, kText, get userFonts() { return userFonts.map(u => ({ id: u.id, name: u.name, known: !!u.has })); }, get timeline() { return timeline; }, showSection, get section() { return secNow; }, build: BUILD, state, renderFrame, buildTimeline, loadAyahAudio, exportVideo, get bgVideo() { return bgVideo; }, get loopJob() { return loopJob; }, importScript, currentScript, scriptTemplate, get stickers() { return stickers; }, undo, redo, newProject, openProject, saveProject, get translation() { return transData ? transData.id : null; }, ensureTrans, get slideVideos() { return [...slideVids].map(([id, v]) => ({ id, paused: v.paused, ready: v.readyState >= 2, on: !!v.getAttribute('src'), whole: (v.getAttribute('src') || '').startsWith('blob:'), at: v.currentTime })); }, get bgVideoSrc() { return bgVideo ? bgVideo.getAttribute('src') : null; }, get history() { histCommit(); return { started: histLast != null, undo: hist.length, redo: fut.length }; } };
   init();
 })();

@@ -401,7 +401,8 @@
     }
     async function removeOwn(id) {
       const used = list().filter(s => s.id === id).length;
-      if (!confirm(used ? tr('vm_st_own_delete_used', { n: api.num(used) }) : tr('vm_st_own_delete_ask'))) return;
+      const msg = used ? tr('vm_st_own_delete_used', { n: api.num(used) }) : tr('vm_st_own_delete_ask');
+      if (!await (window.AppDialog ? AppDialog.confirm(msg, { ok: tr('vm_st_delete'), danger: true, icon: 'delete' }) : Promise.resolve(window.confirm(msg)))) return;
       try { await ownTx('readwrite', st => st.delete(id)); } catch (e) { /* gone from the list anyway */ }
       const o = own.get(id);
       if (o) URL.revokeObjectURL(o.url);
