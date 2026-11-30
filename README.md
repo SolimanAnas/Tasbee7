@@ -143,28 +143,115 @@ Quran, recitation, adhkar, hadith, prayer times, learning and an ayah video make
 
 <div align="center">
 
-| Mobile | Tablet |
-|:---:|:---:|
-| ![Home](screenshots/home.png) | ![Home Tablet](screenshots/home-tablet.png) |
-| ![Quran](screenshots/quran.png) | ![Quran Tablet](screenshots/quran-tablet.png) |
-| ![Quran Text](screenshots/quran-text.png) | ![Quran Text Tablet](screenshots/quran-text-tablet.png) |
-| ![Audio](screenshots/audio.png) | ![Audio Tablet](screenshots/audio-tablet.png) |
-| ![Radio](screenshots/radio.png) | ![Radio Tablet](screenshots/radio-tablet.png) |
-| ![Takrar](screenshots/takrar.png) | ![Takrar Tablet](screenshots/takrar-tablet.png) |
-| ![Masbaha](screenshots/masbaha.png) | ![Masbaha Tablet](screenshots/masbaha-tablet.png) |
-| ![Azkar](screenshots/azkar.png) | ![Azkar Tablet](screenshots/azkar-tablet.png) |
-| ![Hisn](screenshots/hisn.png) | ![Hisn Tablet](screenshots/hisn-tablet.png) |
-| ![Duaa](screenshots/duaa.png) | ![Duaa Tablet](screenshots/duaa-tablet.png) |
-| ![Hadith](screenshots/hadith.png) | ![Hadith Tablet](screenshots/hadith-tablet.png) |
-| ![Hadith Viewer](screenshots/hadith-viewer.png) | ![Hadith Viewer Tablet](screenshots/hadith-viewer-tablet.png) |
-| ![Qibla](screenshots/qibla.png) | ![Qibla Tablet](screenshots/qibla-tablet.png) |
-| ![Notifications](screenshots/notifications.png) | ![Notifications Tablet](screenshots/notifications-tablet.png) |
-| ![Tasmee Dashboard](screenshots/tasmee-dashboard.png) | ![Tasmee Dashboard Tablet](screenshots/tasmee-dashboard-tablet.png) |
-| ![Tasmee Review](screenshots/tasmee-review.png) | ![Tasmee Review Tablet](screenshots/tasmee-review-tablet.png) |
-| ![How To](screenshots/howto.png) | ![How To Tablet](screenshots/howto-tablet.png) |
-| ![About](screenshots/about.png) | ![About Tablet](screenshots/about-tablet.png) |
-| ![Sleeping](screenshots/sleeping.png) | ![Sleeping Tablet](screenshots/sleeping-tablet.png) |
-| ![Salah](screenshots/salah.png) | ![Salah Tablet](screenshots/salah-tablet.png) |
+<table>
+<tr>
+<td align="center"><img src="screenshots/home.png" width="180" alt="Home"><br><sub>الرئيسية</sub></td>
+<td align="center"><img src="screenshots/quran.png" width="180" alt="Mushaf"><br><sub>المصحف الشريف</sub></td>
+<td align="center"><img src="screenshots/quran-text.png" width="180" alt="Text mushaf"><br><sub>المصحف النصي</sub></td>
+<td align="center"><img src="screenshots/audio.png" width="180" alt="Quran audio"><br><sub>الاستماع للقرآن</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="screenshots/audio-new.png" width="180" alt="New audio layout"><br><sub>الاستماع · الشكل الجديد</sub></td>
+<td align="center"><img src="screenshots/radio.png" width="180" alt="Quran radio"><br><sub>إذاعة القرآن</sub></td>
+<td align="center"><img src="screenshots/takrar.png" width="180" alt="Takrar"><br><sub>التكرار</sub></td>
+<td align="center"><img src="screenshots/khatma.png" width="180" alt="Khatma"><br><sub>الختمة</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="screenshots/video-maker.png" width="180" alt="Ayah video maker"><br><sub>صانع فيديو الآيات</sub></td>
+<td align="center"><img src="screenshots/azkar.png" width="180" alt="Morning adhkar"><br><sub>أذكار الصباح</sub></td>
+<td align="center"><img src="screenshots/hisn.png" width="180" alt="Hisn al-Muslim"><br><sub>حصن المسلم</sub></td>
+<td align="center"><img src="screenshots/duaa.png" width="180" alt="Duas"><br><sub>بستان الدعاء</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="screenshots/sleeping.png" width="180" alt="Bedtime adhkar"><br><sub>أذكار النوم</sub></td>
+<td align="center"><img src="screenshots/salah.png" width="180" alt="Adhkar after prayer"><br><sub>أذكار بعد الصلاة</sub></td>
+<td align="center"><img src="screenshots/hadith-viewer.png" width="180" alt="Hadith encyclopedia"><br><sub>موسوعة الحديث</sub></td>
+<td align="center"><img src="screenshots/hadith.png" width="180" alt="Hadith search"><br><sub>باحث الأحاديث</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="screenshots/nawawi.png" width="180" alt="Forty Nawawi"><br><sub>الأربعون النووية</sub></td>
+<td align="center"><img src="screenshots/qudsi.png" width="180" alt="Forty Qudsi"><br><sub>الأربعون القدسية</sub></td>
+<td align="center"><img src="screenshots/tajweed.png" width="180" alt="Learn tajweed"><br><sub>تعلم التجويد</sub></td>
+<td align="center"><img src="screenshots/nahw.png" width="180" alt="Learn nahw"><br><sub>تعلم النحو</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="screenshots/nahw-kids.png" width="180" alt="Nahw step by step"><br><sub>النحو خطوة خطوة</sub></td>
+<td align="center"><img src="screenshots/books.png" width="180" alt="PDF library"><br><sub>كتب رسالة الحرمين</sub></td>
+<td align="center"><img src="screenshots/masbaha.png" width="180" alt="Tasbih"><br><sub>المسبحة</sub></td>
+<td align="center"><img src="screenshots/thabat.png" width="180" alt="Thabat"><br><sub>ثبات</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="screenshots/qibla.png" width="180" alt="Qibla"><br><sub>اتجاه القبلة</sub></td>
+<td align="center"><img src="screenshots/notifications.png" width="180" alt="Notifications"><br><sub>الإشعارات الذكية</sub></td>
+<td align="center"><img src="screenshots/achievements.png" width="180" alt="Achievements"><br><sub>إنجازاتي</sub></td>
+<td align="center"><img src="screenshots/downloads.png" width="180" alt="Download center"><br><sub>مركز التحميل</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="screenshots/tasmee-dashboard.png" width="180" alt="Tasmee dashboard"><br><sub>لوحة التسميع</sub></td>
+<td align="center"><img src="screenshots/tasmee-review.png" width="180" alt="Tasmee review"><br><sub>مراجعة التسميع</sub></td>
+<td align="center"><img src="screenshots/howto.png" width="180" alt="How to use"><br><sub>طريقة الاستخدام</sub></td>
+<td align="center"><img src="screenshots/about.png" width="180" alt="About"><br><sub>عن التطبيق</sub></td>
+</tr>
+</table>
+
+<details>
+<summary><b>Tablet screenshots</b></summary>
+<br>
+
+<table>
+<tr>
+<td align="center"><img src="screenshots/home-tablet.png" width="180" alt="Home"><br><sub>الرئيسية</sub></td>
+<td align="center"><img src="screenshots/quran-tablet.png" width="180" alt="Mushaf"><br><sub>المصحف الشريف</sub></td>
+<td align="center"><img src="screenshots/quran-text-tablet.png" width="180" alt="Text mushaf"><br><sub>المصحف النصي</sub></td>
+<td align="center"><img src="screenshots/audio-tablet.png" width="180" alt="Quran audio"><br><sub>الاستماع للقرآن</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="screenshots/audio-new-tablet.png" width="180" alt="New audio layout"><br><sub>الاستماع · الشكل الجديد</sub></td>
+<td align="center"><img src="screenshots/radio-tablet.png" width="180" alt="Quran radio"><br><sub>إذاعة القرآن</sub></td>
+<td align="center"><img src="screenshots/takrar-tablet.png" width="180" alt="Takrar"><br><sub>التكرار</sub></td>
+<td align="center"><img src="screenshots/khatma-tablet.png" width="180" alt="Khatma"><br><sub>الختمة</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="screenshots/video-maker-tablet.png" width="180" alt="Ayah video maker"><br><sub>صانع فيديو الآيات</sub></td>
+<td align="center"><img src="screenshots/azkar-tablet.png" width="180" alt="Morning adhkar"><br><sub>أذكار الصباح</sub></td>
+<td align="center"><img src="screenshots/hisn-tablet.png" width="180" alt="Hisn al-Muslim"><br><sub>حصن المسلم</sub></td>
+<td align="center"><img src="screenshots/duaa-tablet.png" width="180" alt="Duas"><br><sub>بستان الدعاء</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="screenshots/sleeping-tablet.png" width="180" alt="Bedtime adhkar"><br><sub>أذكار النوم</sub></td>
+<td align="center"><img src="screenshots/salah-tablet.png" width="180" alt="Adhkar after prayer"><br><sub>أذكار بعد الصلاة</sub></td>
+<td align="center"><img src="screenshots/hadith-viewer-tablet.png" width="180" alt="Hadith encyclopedia"><br><sub>موسوعة الحديث</sub></td>
+<td align="center"><img src="screenshots/hadith-tablet.png" width="180" alt="Hadith search"><br><sub>باحث الأحاديث</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="screenshots/nawawi-tablet.png" width="180" alt="Forty Nawawi"><br><sub>الأربعون النووية</sub></td>
+<td align="center"><img src="screenshots/qudsi-tablet.png" width="180" alt="Forty Qudsi"><br><sub>الأربعون القدسية</sub></td>
+<td align="center"><img src="screenshots/tajweed-tablet.png" width="180" alt="Learn tajweed"><br><sub>تعلم التجويد</sub></td>
+<td align="center"><img src="screenshots/nahw-tablet.png" width="180" alt="Learn nahw"><br><sub>تعلم النحو</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="screenshots/nahw-kids-tablet.png" width="180" alt="Nahw step by step"><br><sub>النحو خطوة خطوة</sub></td>
+<td align="center"><img src="screenshots/books-tablet.png" width="180" alt="PDF library"><br><sub>كتب رسالة الحرمين</sub></td>
+<td align="center"><img src="screenshots/masbaha-tablet.png" width="180" alt="Tasbih"><br><sub>المسبحة</sub></td>
+<td align="center"><img src="screenshots/thabat-tablet.png" width="180" alt="Thabat"><br><sub>ثبات</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="screenshots/qibla-tablet.png" width="180" alt="Qibla"><br><sub>اتجاه القبلة</sub></td>
+<td align="center"><img src="screenshots/notifications-tablet.png" width="180" alt="Notifications"><br><sub>الإشعارات الذكية</sub></td>
+<td align="center"><img src="screenshots/achievements-tablet.png" width="180" alt="Achievements"><br><sub>إنجازاتي</sub></td>
+<td align="center"><img src="screenshots/downloads-tablet.png" width="180" alt="Download center"><br><sub>مركز التحميل</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="screenshots/tasmee-dashboard-tablet.png" width="180" alt="Tasmee dashboard"><br><sub>لوحة التسميع</sub></td>
+<td align="center"><img src="screenshots/tasmee-review-tablet.png" width="180" alt="Tasmee review"><br><sub>مراجعة التسميع</sub></td>
+<td align="center"><img src="screenshots/howto-tablet.png" width="180" alt="How to use"><br><sub>طريقة الاستخدام</sub></td>
+<td align="center"><img src="screenshots/about-tablet.png" width="180" alt="About"><br><sub>عن التطبيق</sub></td>
+</tr>
+</table>
+
+</details>
+
+<sub>Arabic, dark theme · phone 1442×2730, tablet 1640×2360 · made with <code>npm run screenshots</code></sub>
 
 </div>
 
@@ -291,7 +378,7 @@ npm run dev        # Dev server at http://localhost:3000
 | `npm run build:tasmee` | Transpile the Tasmee TypeScript sources to their `.js` twins |
 | `npm test` | Run the Playwright suite |
 | `npm run test:unit` | Run the Node unit tests (Tasmee matcher, Quran text source, wird, own recording, «خاطرة» timings, video scripts) |
-| `npm run screenshots` | Regenerate `screenshots/` |
+| `npm run screenshots` | Regenerate the README screenshots, phone and tablet (`-- --theme=light` or `sepia` for another theme) |
 | `npm run screenshots:play` | Regenerate the Google Play screenshots |
 | `npm run bgs:video` | Rebuild the video maker's background list |
 | `npm run bgs:pingpong` | Make the reverse-loop copies of the built-in background videos |
