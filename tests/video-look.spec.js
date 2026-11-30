@@ -135,7 +135,7 @@ test('the mini preview floats over the sticky tab bar', async ({ page }) => {
   expect(z[0]).toBeGreaterThan(z[2]);
 });
 
-test('«عدة صور ومقاطع» with several videos: read whole, only those near the moment hold a decoder, each opens from its start', async ({ page }) => {
+test('«عدة صور ومقاطع» with several videos: read whole, one decoding at a time and at most two loaded, each opens from its start', async ({ page }) => {
   test.setTimeout(90000);
   await open(page, { mode: 'khatira', bg: 'v:v1.mp4', kTexts: ['الأول هنا الآن', 'والثاني هنا الآن', 'والثالث هنا الآن', 'والرابع هنا الآن', 'والخامس هنا الآن'] });
   await expect.poll(() => page.evaluate(() => VM.bgVideoSrc)).toBeTruthy();
@@ -150,16 +150,18 @@ test('«عدة صور ومقاطع» with several videos: read whole, only those
   await expect(page.locator('#vmStagePlay')).toBeHidden({ timeout: 25000 });
   const total = await page.evaluate(async () => (await VM.buildTimeline()).total);
   const t0 = Date.now();
-  let most = 0, streamed = 0, opened = [];
+  let most = 0, mostPlaying = 0, streamed = 0, opened = [];
   while (Date.now() - t0 < total * 1000 - 300) {
     const s = await page.evaluate(() => VM.slideVideos);
     const on = s.filter(v => v.on);
     most = Math.max(most, on.length);
+    mostPlaying = Math.max(mostPlaying, s.filter(v => !v.paused).length);
     streamed += on.filter(v => !v.whole).length;
     s.forEach((v, k) => { if (!v.paused && opened[k] == null) opened[k] = v.at; });
     await page.waitForTimeout(150);
   }
-  expect(most, 'videos holding a decoder at once').toBeLessThanOrEqual(3);
+  expect(most, 'videos holding a decoder at once').toBeLessThanOrEqual(2);
+  expect(mostPlaying, 'videos decoding at once (in a crossfade the one going out stands still)').toBe(1);
   expect(streamed, 'a video streaming while it plays').toBe(0);
   // every video played, each from (near) its start: no jump at the start of its slide
   expect(opened.length).toBe(4);
@@ -168,4 +170,28 @@ test('«عدة صور ومقاطع» with several videos: read whole, only those
   // the slideshow off: the single background video has its file back
   await page.locator('#vmMultiBg').uncheck({ force: true });
   await expect.poll(() => page.evaluate(() => VM.bgVideoSrc)).toBeTruthy();
+});
+
+test('a frame is drawn at the video\'s own rate (30 a second), not at every screen refresh; the mini preview copies each new one', async ({ page }) => {
+  await open(page, { mode: 'khatira', kTexts: ['الأول هنا الآن', 'والثاني هنا الآن'], miniPreview: true });
+  await page.evaluate(() => {
+    window.__mini = 0;
+    const d = CanvasRenderingContext2D.prototype.drawImage;
+    CanvasRenderingContext2D.prototype.drawImage = function (s) { if (this.canvas.id === 'vmMiniCanvas' && s && s.id === 'vmCanvas') window.__mini++; return d.apply(this, arguments); };
+  });
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.locator('#vmStagePlay').click();
+  await expect(page.locator('#vmStagePlay')).toBeHidden({ timeout: 10000 });
+  await page.evaluate(() => scrollTo(0, 1400));                       // the mini preview shows
+  await page.waitForTimeout(400);
+  const r = await page.evaluate(() => new Promise(res => {
+    const m0 = VM.framesDrawn, n0 = window.__mini; let raf = 0; const t0 = performance.now();
+    const f = () => { raf++; if (performance.now() - t0 < 2000) requestAnimationFrame(f); else res({ main: VM.framesDrawn - m0, mini: window.__mini - n0, raf }); };
+    requestAnimationFrame(f);
+  }));
+  expect(r.main / 2).toBeGreaterThan(20);
+  expect(r.main / 2).toBeLessThanOrEqual(32);
+  if (r.raf / 2 > 45) expect(r.main).toBeLessThan(r.raf * 0.7);       // fewer frames than refreshes
+  expect(r.mini).toBeLessThanOrEqual(r.main);
+  expect(r.mini).toBeGreaterThan(r.main * 0.8);
 });

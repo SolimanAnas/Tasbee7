@@ -9,6 +9,10 @@
   const FORMATS = { story: [1080, 1920], square: [1080, 1080], wide: [1920, 1080] };
   const MAX_AYAT = 20;
   const FPS = 30;
+  // A frame is drawn at most this often while the video plays or records: the video itself is 30
+  // frames a second, and phones refresh at 60, 90 or 120 (drawing each refresh is work for nothing).
+  const FRAME_MS = 1000 / FPS - 4;
+  let framesDrawn = 0;                    // frames drawn on the preview (the mini preview copies each new one)
   const FADE = 0.5;   // crossfade length at each ayah boundary (s)
   const LEAD = 0.5;   // background-only lead-in before the first ayah (s)
   const TAIL = 1.0;   // hold after the last ayah ends (s)
@@ -1302,11 +1306,14 @@
   // the start of the slide), paused otherwise; its thumbnail until it has a frame.
   // Phones decode only a few videos at once and stall when a clip streams while it plays, so:
   //  - each file is read whole into memory before it is needed (no network while it plays);
-  //  - only the videos around the moment shown (this slide, the one fading in, the next video)
-  //    hold a decoder; the others give theirs back until their turn comes near;
+  //  - one video decodes at a time: in a crossfade the one going out stands still on its last
+  //    frame (a copy) while the one coming in plays;
+  //  - only the video on screen and, from a few seconds before its slide, the next one hold a
+  //    decoder (at most two); the others give theirs back;
   //  - a video is rewound while it waits, so its slide opens on a frame, not on a seek;
   //  - while a video catches up, its last frame stays (never the poster in the middle).
   const slideVids = new Map();
+  const slideSnap = { id: null, cv: null };   // the video going out in a crossfade, standing still
   const vidFiles = new Map();              // url → Promise<a blob: URL of the whole file>
   let vidQueue = Promise.resolve();        // one file at a time, in the slideshow's order (the first
                                            // slides are not slowed by the later ones)
@@ -1320,17 +1327,6 @@
       vidFiles.set(url, p);
     }
     return p;
-  }
-  let vidHolder = null;                    // in the page (hidden): some browsers slow videos that are not
-  function holdVideo(v) {
-    if (!vidHolder) {
-      vidHolder = document.createElement('div');
-      vidHolder.setAttribute('aria-hidden', 'true');
-      vidHolder.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;overflow:hidden;opacity:0.01;pointer-events:none;z-index:-1';
-      document.body.appendChild(vidHolder);
-    }
-    v.style.cssText = 'width:2px;height:2px';
-    vidHolder.appendChild(v);
   }
   function slideVideo(id) {
     let v = slideVids.get(id);
@@ -1351,7 +1347,6 @@
       poster.onload = () => renderIdle();
       poster.src = bgSrc(thumbFor(file));
       v.__poster = poster;
-      holdVideo(v);
       slideVids.set(id, v);
     }
     return v;
@@ -1427,7 +1422,7 @@
     const all = slideIds(), b = slideBounds(tl || timeline, all.length);
     let i = 0;
     while (i < all.length - 1 && from >= b[i + 1]) i++;
-    const near = nearSlides(all, i).filter(id => id.startsWith('v:'));
+    const near = nearSlides(all, b, i, from, true).filter(id => id.startsWith('v:'));
     // read in order: the videos of the first moments, then the others (those go on while it plays)
     near.concat(all.slice(i).filter(id => id.startsWith('v:')), all.slice(0, i).filter(id => id.startsWith('v:')))
       .forEach(id => wholeFile(slideVideo(id).__want).catch(() => {}));
@@ -1446,11 +1441,15 @@
       });
     })));
   }
-  // the slides around slide i: the one before (fading out), this one, the next, and the next video
-  function nearSlides(ids, i) {
-    const out = ids.slice(Math.max(0, i - 1), i + 2);
-    const nextVid = ids.slice(i + 1).find(id => id.startsWith('v:'));
-    if (nextVid && !out.includes(nextVid)) out.push(nextVid);
+  // The slides that may need a decoder now: this one, and those starting within a few seconds
+  // (time to load and stand on their first frame). Standing still, a crossfade shows the one
+  // going out from its video too; while it plays, that one is a still copy (see drawSlideshow).
+  const SLIDE_LEAD = 2.5;
+  function nearSlides(ids, b, i, t, live) {
+    const out = [ids[i]];
+    if (!live && i > 0 && t < b[i] + XFADE / 2) out.push(ids[i - 1]);
+    // the next video only (pictures need no decoder)
+    for (let k = i + 1; k < ids.length && b[k] - XFADE / 2 - t < SLIDE_LEAD; k++) { out.push(ids[k]); if (ids[k].startsWith('v:')) break; }
     return out;
   }
   function slideImage(id) {
@@ -1503,10 +1502,21 @@
     while (i < n - 1 && t >= b[i + 1]) i++;
     const local = j => (t - b[j]) / Math.max(0.001, b[j + 1] - b[j]);
     const shown = [];
-    const draw = (j, alpha) => {
+    const live = c === ctx && !!playing;
+    const draw = (j, alpha, out) => {
       const id = ids[j];
       let src = null, sw = 0, sh = 0;
-      if (id.startsWith('v:')) {
+      if (id.startsWith('v:') && out && live && (slideSnap.id === id || slideVideo(id).readyState >= 2)) {
+        // going out while it plays: its last frame, kept once, so only the one coming in decodes
+        const v = slideVideo(id);
+        if (slideSnap.id !== id) {
+          if (!slideSnap.cv) slideSnap.cv = document.createElement('canvas');
+          if (slideSnap.cv.width !== v.videoWidth || slideSnap.cv.height !== v.videoHeight) { slideSnap.cv.width = v.videoWidth; slideSnap.cv.height = v.videoHeight; }
+          slideSnap.cv.getContext('2d').drawImage(v, 0, 0);
+          slideSnap.id = id;
+        }
+        src = slideSnap.cv; sw = src.width; sh = src.height;
+      } else if (id.startsWith('v:')) {
         shown.push(id);
         const v = slideVideo(id);
         // (while it seeks or catches up, a video still gives its last frame)
@@ -1516,28 +1526,33 @@
         const img = slideImage(id);
         if (imgReady(img)) { src = img; sw = img.naturalWidth; sh = img.naturalHeight; }
       }
-      if (!src) return;
+      if (!src) {
+        // nothing to show yet: black underneath (outside the colour filter, which would cost a
+        // whole extra pass of the frame for nothing)
+        if (alpha === 1) { const f = c.filter; c.filter = 'none'; c.fillStyle = '#000'; c.fillRect(0, 0, w, h); c.filter = f; }
+        return;
+      }
       c.save();
       c.globalAlpha = alpha;
       // a video moves on its own: no slow zoom over it
       drawCover(c, src, sw, sh, w, h, id.startsWith('v:') ? { zoom: 1, panX: 0, panY: 0 } : cameraAt(local(j), slideMoves[j % slideMoves.length]));
       c.restore();
     };
-    c.fillStyle = '#000';
-    c.fillRect(0, 0, w, h);
+    // (each slide covers the whole frame; a missing one paints black itself)
     // Crossfade centred on each cut (the idle still just shows the first picture).
     if (!tl) {
       draw(0, 1);
     } else if (i > 0 && t < b[i] + XFADE / 2) {
-      draw(i - 1, 1);
+      draw(i - 1, 1, true);
       draw(i, clamp01((t - (b[i] - XFADE / 2)) / XFADE));
     } else if (i < n - 1 && t > b[i + 1] - XFADE / 2) {
-      draw(i, 1);
+      draw(i, 1, true);
       draw(i + 1, clamp01((t - (b[i + 1] - XFADE / 2)) / XFADE));
     } else {
       draw(i, 1);
+      if (c === ctx) slideSnap.id = null;
     }
-    if (c === ctx) syncSlideVideos(tl ? nearSlides(ids, i) : ids.slice(0, 2), shown);
+    if (c === ctx) syncSlideVideos(tl ? nearSlides(ids, b, i, t, live) : ids.slice(0, 1), shown);
   }
 
   // ---------- the background's colours: a look, and fine adjustments on top ----------
@@ -2380,6 +2395,7 @@
 
   // t = seconds into the clip. With no timeline, draws a still of the first segment.
   function renderFrame(c, w, h, t, tl) {
+    if (c === ctx) framesDrawn++;
     const total = tl ? tl.total : 1;
     drawBackground(c, w, h, tl ? clamp01(t / total) : 0, t, tl);
     if (isKhatira()) {
@@ -2579,12 +2595,14 @@
     miniUpdate = update;
     miniOpen = () => setMin(false);
     // the picture: copied from the preview a few times a second (every frame while it plays)
+    let miniFrame = -1;
     function miniLoop() {
       cancelAnimationFrame(miniRaf);
       const step = now => {
         if (!miniOn) return;
-        if (playing || now - miniLast > 120) {
+        if (playing ? miniFrame !== framesDrawn : now - miniLast > 120) {
           miniLast = now;
+          miniFrame = framesDrawn;
           if (miniAr !== canvas.width / canvas.height) miniSize();     // the size (format) changed
           const x = mc.getContext('2d');
           x.drawImage(canvas, 0, 0, mc.width, mc.height);
@@ -2957,8 +2975,10 @@
     const t0 = ac.currentTime + 0.1 - from;
     playing = { sources: startSources(tl, route.outs, t0, from), t0, raf: 0, export: false, dispose: route.dispose };
     updatePreviewBtn();
-    const tick = () => {
+    const tick = now => {
       if (!playing) return;
+      if (now != null && now - playing.drawn < FRAME_MS) { playing.raf = requestAnimationFrame(tick); return; }
+      playing.drawn = now == null ? performance.now() : now;
       const t = ac.currentTime - playing.t0;
       renderFrame(ctx, canvas.width, canvas.height, Math.max(0, t), tl);
       previewT = Math.min(tl.total, Math.max(0, t));
@@ -3226,7 +3246,10 @@
     setProgress(0);
 
     await new Promise(resolve => {
-      const tick = () => {
+      let drawn = -1e9;
+      const tick = now => {
+        if (now != null && now - drawn < FRAME_MS && !cancelled) { const id = requestAnimationFrame(tick); if (playing) playing.raf = id; return; }
+        drawn = now == null ? performance.now() : now;
         const t = ac.currentTime - t0;
         renderFrame(ctx, canvas.width, canvas.height, Math.max(0, t), tl);
         setProgress(clamp01(t / tl.total));
@@ -4500,7 +4523,7 @@
 
   // Bump BUILD whenever pages/video-maker.html starts depending on new script
   // features; the page reloads once with a fresh copy if it gets an older one.
-  const BUILD = 20;   // 20: the app's own question windows (js/app-dialog.js) in place of the browser's; 19: slideshow videos read whole before they play, only those near the moment hold a decoder, each rewound before its turn; 18: «ترجمة الآيات» (a translation under the ayat: English, Türkçe, اردو, کوردی, التفسير الميسر); 17: «ألوان الفيديو» (looks and adjustments for the background; the dark tint at the bottom gone), videos in the slideshow, the mini preview over the tab bar; 16: «عرض الآية» in Shorts (whole / line by line / word by word: exact from quran.com for 12 reciters, by the pauses otherwise), a text height slider, a mini preview that floats where it is dragged; 15: project in ⚙ Settings (new / open / save), a tap on the preview no longer plays (▶ does), sticker «apply to all», own stickers from the device, mini preview × shrinks to a button, header title between its buttons, sticker descriptions for the AI; 14: seek bar (the preview stands at a moment; play goes on from it), undo / redo, line spacing, sticker corners / × / «حتى», folding picker, mini preview setting; 13: UI/UX audit (contrast of filled and green text, 44 px targets, text from 12 px, layouts measured again when a face loads); 12: video scripts (js/video-script.js: upload, paste, template for an AI, export), sticker numbers to fill and stickers with a line, the sticker pack as a ZIP (js/zip-store.js), «آيات» (a recitation) under own words, the floating mini preview; 11: sticker timing and effects, the high-resolution sticker pack, text moved by holding and dragging; 10: character stickers (js/video-stickers.js), 9: «خاطرة» tab (js/khatira.js), 8: in-app recorder + audio effects, 7: own recording («تسجيلي») + editable reciter name, 6: long video tab (js/video-maker-long.js), 5: user's own backgrounds, 4: mushaf font + QPC Hafs text, 3: Quran search sheet (2: multi-picture slideshow)
-  window.VM = { khatiraLayout: (si, w, h) => { const tl = timeline, c = document.createElement('canvas').getContext('2d'); const L = kLayout(c, tl, si, w, h); return { size: L.size, rtl: L.rtl, pages: L.pages.map(pg => pg.map(ln => ln.length)) }; }, get own() { return own; }, khatiraWordAt, kText, get userFonts() { return userFonts.map(u => ({ id: u.id, name: u.name, known: !!u.has })); }, get timeline() { return timeline; }, showSection, get section() { return secNow; }, build: BUILD, state, renderFrame, buildTimeline, loadAyahAudio, exportVideo, get bgVideo() { return bgVideo; }, get loopJob() { return loopJob; }, importScript, currentScript, scriptTemplate, get stickers() { return stickers; }, undo, redo, newProject, openProject, saveProject, get translation() { return transData ? transData.id : null; }, ensureTrans, get slideVideos() { return [...slideVids].map(([id, v]) => ({ id, paused: v.paused, ready: v.readyState >= 2, on: !!v.getAttribute('src'), whole: (v.getAttribute('src') || '').startsWith('blob:'), at: v.currentTime })); }, get bgVideoSrc() { return bgVideo ? bgVideo.getAttribute('src') : null; }, get history() { histCommit(); return { started: histLast != null, undo: hist.length, redo: fut.length }; } };
+  const BUILD = 21;   // 21: frames drawn at 30 a second (not every screen refresh), one slideshow video decoding at a time (the one going out of a crossfade stands still), at most two loaded, no colour filter on the black under the slides; 20: the app's own question windows (js/app-dialog.js) in place of the browser's; 19: slideshow videos read whole before they play, only those near the moment hold a decoder, each rewound before its turn; 18: «ترجمة الآيات» (a translation under the ayat: English, Türkçe, اردو, کوردی, التفسير الميسر); 17: «ألوان الفيديو» (looks and adjustments for the background; the dark tint at the bottom gone), videos in the slideshow, the mini preview over the tab bar; 16: «عرض الآية» in Shorts (whole / line by line / word by word: exact from quran.com for 12 reciters, by the pauses otherwise), a text height slider, a mini preview that floats where it is dragged; 15: project in ⚙ Settings (new / open / save), a tap on the preview no longer plays (▶ does), sticker «apply to all», own stickers from the device, mini preview × shrinks to a button, header title between its buttons, sticker descriptions for the AI; 14: seek bar (the preview stands at a moment; play goes on from it), undo / redo, line spacing, sticker corners / × / «حتى», folding picker, mini preview setting; 13: UI/UX audit (contrast of filled and green text, 44 px targets, text from 12 px, layouts measured again when a face loads); 12: video scripts (js/video-script.js: upload, paste, template for an AI, export), sticker numbers to fill and stickers with a line, the sticker pack as a ZIP (js/zip-store.js), «آيات» (a recitation) under own words, the floating mini preview; 11: sticker timing and effects, the high-resolution sticker pack, text moved by holding and dragging; 10: character stickers (js/video-stickers.js), 9: «خاطرة» tab (js/khatira.js), 8: in-app recorder + audio effects, 7: own recording («تسجيلي») + editable reciter name, 6: long video tab (js/video-maker-long.js), 5: user's own backgrounds, 4: mushaf font + QPC Hafs text, 3: Quran search sheet (2: multi-picture slideshow)
+  window.VM = { khatiraLayout: (si, w, h) => { const tl = timeline, c = document.createElement('canvas').getContext('2d'); const L = kLayout(c, tl, si, w, h); return { size: L.size, rtl: L.rtl, pages: L.pages.map(pg => pg.map(ln => ln.length)) }; }, get own() { return own; }, khatiraWordAt, kText, get userFonts() { return userFonts.map(u => ({ id: u.id, name: u.name, known: !!u.has })); }, get timeline() { return timeline; }, showSection, get section() { return secNow; }, build: BUILD, state, renderFrame, buildTimeline, loadAyahAudio, exportVideo, get bgVideo() { return bgVideo; }, get loopJob() { return loopJob; }, importScript, currentScript, scriptTemplate, get stickers() { return stickers; }, undo, redo, newProject, openProject, saveProject, get translation() { return transData ? transData.id : null; }, ensureTrans, get slideVideos() { return [...slideVids].map(([id, v]) => ({ id, paused: v.paused, ready: v.readyState >= 2, on: !!v.getAttribute('src'), whole: (v.getAttribute('src') || '').startsWith('blob:'), at: v.currentTime })); }, get framesDrawn() { return framesDrawn; }, get bgVideoSrc() { return bgVideo ? bgVideo.getAttribute('src') : null; }, get history() { histCommit(); return { started: histLast != null, undo: hist.length, redo: fut.length }; } };
   init();
 })();
