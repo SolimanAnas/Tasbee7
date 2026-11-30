@@ -170,8 +170,14 @@
     renderIsland();
   }
 
+  // The host page itself, or another address of it (opts.aliases: audio-new.html
+  // is also reached as audio.html, which redirects to it).
   function isHostUrl(u) {
-    try { return new URL(u, location.href).pathname === location.pathname; } catch { return false; }
+    try {
+      const p = new URL(u, location.href).pathname;
+      if (p === location.pathname) return true;
+      return !!(opts && opts.aliases && opts.aliases.some(a => new URL(a, location.href).pathname === p));
+    } catch { return false; }
   }
 
   function wireFrame() {
@@ -204,7 +210,11 @@
       try { dest = new URL(url); } catch { return; }
       e.preventDefault();
       if (dest.origin !== location.origin) { window.open(url, '_blank', 'noopener'); return; }
-      if (isHostUrl(url)) { closeFrame(); return; }   // back to the player
+      if (isHostUrl(url)) {                            // back to the player
+        closeFrame();
+        if (opts && opts.onHostUrl) { try { opts.onHostUrl(url); } catch { /* host's own handler */ } }
+        return;
+      }
       push('page', url);
       showInFrame(url);
     });
