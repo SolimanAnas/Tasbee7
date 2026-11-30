@@ -154,7 +154,7 @@
     <div class="status-bar">
       <div class="status-text-wrap">
         <div class="status-dot active" id="statusDot"></div>
-        <span id="statusText" data-i18n="notif_status_active">نظام الإشعارات نشط</span>
+        <span id="statusText">نظام الإشعارات نشط</span>
       </div>
       <span style="font-size:0.85rem; color:var(--text-secondary); font-weight: bold;">
         الاستمرارية: <strong id="streakCount" style="color:var(--accent-main); font-size:1rem;">0</strong> <span data-i18n="notif_day">يوم</span>
@@ -174,7 +174,7 @@
         <span class="card-icon"><img src="../img/SVG/location.svg" class="setting-icon" style="width:1em;height:1em;vertical-align:-0.125em;"></span>
         <div>
           <h2 data-i18n="notif_location_title">الموقع الجغرافي (تلقائي)</h2>
-          <p id="locationInfo" data-i18n="notif_location_loading">جاري تحديد الموقع...</p>
+          <p id="locationInfo">جاري تحديد الموقع...</p>
         </div>
       </div>
       <button class="btn" style="background:rgba(255,255,255,0.2); color:white;" onclick="refreshLocation()" data-i18n-html="notif_refresh_location">
@@ -338,7 +338,7 @@
   <meta name="i18n-title" content="notif_title">
   <script src="../js/i18n.js"></script>
   <script src="../js/app-dialog.js"></script>
-  <script>if (window.I18n) I18n.init();</script>
+  <script>if (window.I18n) I18n.init().then(() => { if (window.updateUI) updateUI(); });</script>
   <script>
     // Theme logic
     function initTheme() {
@@ -397,6 +397,10 @@
     // NotificationSystem.init() is async (geolocation + adhan calc) — re-render
     // once it finishes so prayer times/streak show real values, not defaults.
     window.addEventListener('notifications:ready', updateUI);
+    // The status and location lines are written by updateUI, not by the i18n pass (with data-i18n
+    // it put their placeholders back over them: «active» and «locating…» whatever the truth), so
+    // they are rendered again once the dictionary has loaded and when the language changes.
+    window.addEventListener('langchange', updateUI);
 
     function updateUI() {
       if(typeof NotificationSystem === 'undefined') return;
@@ -412,8 +416,10 @@
       // can be shown until the user re-allows it in browser/site settings.
       const isEnabled = getVal('enabled');
       const isBlocked = ('Notification' in window) && Notification.permission === 'denied';
-      document.getElementById('statusText').textContent =
-        isBlocked ? t(NotificationSystem.blockedMessageKey('notif_blocked')) : isEnabled ? t('notif_status_active') : t('notif_status_inactive');
+      // Until the dictionary has loaded t() returns the key: keep the placeholder text then.
+      const put = (id, key, text) => { if (t(key) !== key) document.getElementById(id).textContent = text; };
+      const statusKey = isBlocked ? NotificationSystem.blockedMessageKey('notif_blocked') : isEnabled ? 'notif_status_active' : 'notif_status_inactive';
+      put('statusText', statusKey, t(statusKey));
       document.getElementById('statusDot').className = (isEnabled && !isBlocked) ? 'status-dot active' : 'status-dot inactive';
       
       // Streak
@@ -431,12 +437,11 @@
       document.getElementById('toggleStreak').checked = getVal('streakReminders');
       
       // Location
-      const locationName = localStorage.getItem('current_location_name')
-                        || localStorage.getItem('userCity')
-                        || t('notif_location_unknown');
+      const savedName = localStorage.getItem('current_location_name') || localStorage.getItem('userCity');
       const country = (!localStorage.getItem('current_location_name') && localStorage.getItem('userCountry'))
                         ? '، ' + localStorage.getItem('userCountry') : '';
-      document.getElementById('locationInfo').textContent = locationName + country;
+      if (savedName) document.getElementById('locationInfo').textContent = savedName + country;
+      else put('locationInfo', 'notif_location_unknown', t('notif_location_unknown'));
       
       // Prayer times list
       const timesList = document.getElementById('timesList');

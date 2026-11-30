@@ -694,7 +694,7 @@
     if (!window.indexedDB) {
       $('loadingSkeleton').innerHTML =
         '<div class="empty-review" style="padding:60px 20px">' +
-          '<p>التلمييع غير مدعوم في هذا المتصفح</p>' +
+          '<p>التسميع غير مدعوم في هذا المتصفح</p>' +
           '<span>استخدم Chrome أو Edge</span>' +
         '</div>';
       return;

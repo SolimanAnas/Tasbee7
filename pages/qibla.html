@@ -158,7 +158,9 @@
         .active-view { opacity: 1; transform: scale(1); pointer-events: auto; }
 
         /* ================= 2D COMPASS VIEW ================= */
-        #view-2d { display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 20; }
+        /* overflow: the dial's square layers turn with the heading; towards 45° their corners
+           (transparent) reach past a phone-wide screen and widened the page sideways. */
+        #view-2d { display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 20; overflow: hidden; }
         #compass-3d-container { transition: transform 0.1s linear; transform-style: preserve-3d; perspective: 1200px; }
 
         .large-compass-wrapper {
@@ -662,14 +664,21 @@
     <script>if (window.I18n) I18n.init();</script>
     <script src="../js/back-close.js"></script>
     <script src="../js/wmm.js"></script>
+    <script src="../js/qibla-core.js"></script>
     <script>
         // ================= CONFIGURATION & STORAGE =================
-        const KAABA_LAT = 21.422487;
-        const KAABA_LNG = 39.826206;
-        
-        let userLat = parseFloat(localStorage.getItem('last_lat')) || null;
-        let userLng = parseFloat(localStorage.getItem('last_lng')) || null;
-        let qiblaAngle = parseFloat(localStorage.getItem('last_qibla')) || 0;
+        // Direction maths: js/qibla-core.js (unit-tested in tests/node/qibla-core.test.cjs).
+        const savedNum = k => { const v = parseFloat(localStorage.getItem(k)); return Number.isFinite(v) ? v : null; };
+        // The last place this page located, else the one the home page uses for prayer times.
+        // 0 is a real latitude / longitude, so these are checked against null, not falsiness.
+        let userLat = savedNum('last_lat'), userLng = savedNum('last_lng');
+        if (userLat == null || userLng == null) { userLat = savedNum('prayer_lat'); userLng = savedNum('prayer_lng'); }
+        const hasPlace = () => QiblaCore.isPlace(userLat, userLng);
+        let qiblaAngle = savedNum('last_qibla') || 0;
+        const tracker = QiblaCore.createTracker();
+        let compassAccuracy = null;     // ± degrees (iOS only), −1 = unknown
+        let poorSince = 0;              // when the compass accuracy last turned poor
+        let geoWatch = null;
         // Magnetic declination at the user's location (degrees, east +).
         // Compass sensors report magnetic north; the Qibla bearing is from
         // true north, so sensor headings get this added (see handleOrientation).
@@ -732,10 +741,21 @@
         const statusPill = document.getElementById('qibla-status');
 
         statusPill.addEventListener('click', () => {
-            if (!statusPill.classList.contains('is-warning')) return;
+            if (lastStatusKey === 'calibrate') { openCalibration(); return; }
+            if (lastStatusKey !== 'nosensor') return;
             document.getElementById('manual-toggle').checked = true;
             toggleManualMode(true);
         });
+
+        // A compass that reports poor accuracy (iOS: worse than ±25°, or unknown) for 2 s in a row
+        // is disturbed (a magnet, a metal case, a car) or uncalibrated: its direction can be off.
+        function compassIsPoor() {
+            if (isManualMode || compassAccuracy == null) { poorSince = 0; return false; }
+            const poor = compassAccuracy < 0 || compassAccuracy > 25;
+            if (!poor) { poorSince = 0; return false; }
+            if (!poorSince) poorSince = performance.now();
+            return performance.now() - poorSince > 2000;
+        }
 
         // Guidance text — only touches the DOM when the message changes
         function updateStatus(relAngle) {
@@ -744,6 +764,8 @@
                 key = 'nosensor'; text = t('qibla_no_sensor'); cls = 'is-warning';
             } else if (!isManualMode && !hasSensor) {
                 key = ''; text = '';
+            } else if (compassIsPoor()) {
+                key = 'calibrate'; text = t('qibla_low_accuracy'); cls = 'is-warning';
             } else if (Math.abs(relAngle) <= 3) {
                 key = 'aligned'; text = t('qibla_facing'); cls = 'is-aligned';
             } else {
@@ -883,31 +905,52 @@
                 }
             }
 
-            navigator.geolocation.getCurrentPosition(
-                (pos) => {
-                    userLat = pos.coords.latitude;
-                    userLng = pos.coords.longitude;
-                    localStorage.setItem('last_lat', userLat);
-                    localStorage.setItem('last_lng', userLng);
-                    
+            // The Qibla needs the city, not the street: a network fix (or one from the last
+            // 10 minutes) comes in time indoors, where waiting for GPS used to time out after 5 s
+            // and fall back to an old place — after travelling, another city's direction.
+            const onFail = () => {
+                if (hasPlace()) {
+                    AppDialog.alert(t('qibla_offline_location'), { icon: 'warn' });
                     launchApp();
-                },
-                (err) => { 
-                    if(userLat && userLng) {
-                        AppDialog.alert(t('qibla_offline_location'), { icon: 'warn' });
-                        launchApp();
-                    } else {
-                        AppDialog.alert(t('qibla_enable_gps'), { icon: 'warn' }); 
-                        startBtn.innerText = t('qibla_start_btn'); 
-                    }
-                },
-                { enableHighAccuracy: true, timeout: 5000 }
+                } else {
+                    AppDialog.alert(t('qibla_enable_gps'), { icon: 'warn' });
+                    startBtn.innerText = t('qibla_start_btn');
+                }
+            };
+            if (!navigator.geolocation) { onFail(); return; }
+            navigator.geolocation.getCurrentPosition(
+                (pos) => { setPlace(pos.coords); launchApp(); },
+                onFail,
+                { enableHighAccuracy: false, maximumAge: 10 * 60 * 1000, timeout: 15000 }
             );
         });
+
+        function setPlace(coords) {
+            userLat = coords.latitude;
+            userLng = coords.longitude;
+            localStorage.setItem('last_lat', userLat);
+            localStorage.setItem('last_lng', userLng);
+        }
+
+        // Keep following the place while the page is open: a fix that arrives later (after a
+        // fallback to the saved place) or a move of more than a kilometre updates the Qibla.
+        function watchPlace() {
+            if (!navigator.geolocation || geoWatch != null) return;
+            geoWatch = navigator.geolocation.watchPosition((pos) => {
+                const c = pos.coords;
+                const moved = !hasPlace() || QiblaCore.distanceKm(userLat, userLng, c.latitude, c.longitude) > 1;
+                setPlace(c);
+                if (moved) { calculateQibla(); calculateDistance(); }
+            }, () => {}, { enableHighAccuracy: false, maximumAge: 60 * 1000, timeout: 30000 });
+            window.addEventListener('pagehide', () => {
+                if (geoWatch != null) { navigator.geolocation.clearWatch(geoWatch); geoWatch = null; }
+            }, { once: true });
+        }
 
         function launchApp() {
             calculateQibla();
             calculateDistance();
+            watchPlace();
             
             closeModal('setup-modal');
             launchedAt = performance.now();
@@ -958,15 +1001,9 @@
 
         // ================= MATH & SENSORS =================
         function calculateQibla() {
-            if(!userLat || !userLng) return;
-            const lat1 = userLat * (Math.PI / 180);
-            const lng1 = userLng * (Math.PI / 180);
-            const lat2 = KAABA_LAT * (Math.PI / 180);
-            const lng2 = KAABA_LNG * (Math.PI / 180);
-            const dLng = lng2 - lng1;
-            const y = Math.sin(dLng) * Math.cos(lat2);
-            const x = Math.cos(lat1) * Math.sin(lat2) - Math.sin(lat1) * Math.cos(lat2) * Math.cos(dLng);
-            qiblaAngle = (Math.atan2(y, x) * (180 / Math.PI) + 360) % 360; 
+            const bearing = QiblaCore.qiblaBearing(userLat, userLng);
+            if (bearing == null) return;
+            qiblaAngle = bearing;
             magDeclination = window.WMM ? WMM.declination(userLat, userLng) : 0;
             
             localStorage.setItem('last_qibla', qiblaAngle);
@@ -977,43 +1014,13 @@
         }
 
         function calculateDistance() {
-            if(!userLat || !userLng) return;
-            const R = useMiles ? 3958.8 : 6371; 
+            const dist = QiblaCore.distanceToKaaba(userLat, userLng, useMiles);
+            if (dist == null) return;
             const unitStr = useMiles ? t('qibla_unit_mi_abbr') : t('qibla_unit_km_abbr');
             const unitStrEn = useMiles ? 'mi' : 'km';
-
-            const dLat = (KAABA_LAT - userLat) * Math.PI / 180;
-            const dLng = (KAABA_LNG - userLng) * Math.PI / 180;
-            const a = Math.sin(dLat/2)**2 + Math.cos(userLat*Math.PI/180) * Math.cos(KAABA_LAT*Math.PI/180) * Math.sin(dLng/2)**2;
-            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
-            
-            const distNum = Math.round(R * c).toLocaleString('en-US');
+            const distNum = Math.round(dist).toLocaleString('en-US');
             valDist.innerText = distNum + ' ' + unitStr;
             distanceTextAR.innerText = distNum + ' ' + unitStrEn;
-        }
-
-        // Compass heading (0° = magnetic north, clockwise) from the W3C Euler
-        // angles (Z-X'-Y''), for the direction the current view reads:
-        //  - 2D compass: the screen's top edge (follows landscape rotation).
-        //    It only depends on alpha, so rolling the phone sideways while
-        //    holding it at a reading angle no longer swings the needle.
-        //  - AR view: the back camera, which needs beta+gamma too.
-        // Each falls back to the other near its degenerate pose.
-        function headingFromEuler(alpha, beta, gamma, useCamera) {
-            const d = Math.PI / 180;
-            const sA = Math.sin(alpha * d), cA = Math.cos(alpha * d);
-            const sB = Math.sin(beta * d),  cB = Math.cos(beta * d);
-            const sG = Math.sin(gamma * d), cG = Math.cos(gamma * d);
-            // device axes projected on the ground as (east, north)
-            const xE = cA * cG - sA * sB * sG, xN = sA * cG + cA * sB * sG;   // +X (right edge)
-            const yE = -sA * cB,               yN = cA * cB;                  // +Y (top edge)
-            const bE = -cA * sG - sA * sB * cG, bN = -sA * sG + cA * sB * cG; // -Z (back camera)
-            const th = screenAngle() * d;
-            const tE = Math.cos(th) * yE + Math.sin(th) * xE;                 // screen's top edge
-            const tN = Math.cos(th) * yN + Math.sin(th) * xN;
-            let e = useCamera ? bE : tE, n = useCamera ? bN : tN;
-            if (Math.hypot(e, n) < 0.25) { e = useCamera ? tE : bE; n = useCamera ? tN : bN; }
-            return (Math.atan2(e, n) / d + 360) % 360;
         }
 
         function screenAngle() {
@@ -1024,21 +1031,17 @@
         function handleOrientation(event) {
             if(isManualMode) return; 
 
-            let heading = null;
-            if (event.webkitCompassHeading != null) {
-                // iOS: already tilt-compensated, relative to the screen's top edge
-                heading = event.webkitCompassHeading + screenAngle();
-            } else if (event.alpha != null && (event.absolute || event.type === 'deviceorientationabsolute')) {
-                heading = headingFromEuler(event.alpha, event.beta || 0, event.gamma || 0, isARMode);
-            }
-            // Relative-only events (absolute:false) aren't north-referenced, so
-            // they can't give a Qibla bearing (previously the first one was used
-            // and the heading then froze). Ignore them; after 3s the status pill
-            // offers manual mode instead of showing a wrong direction.
-            if (heading != null) {
+            // Magnetic heading of what the view shows: the screen's top edge (2D compass) or the
+            // back camera (camera view). Android's north-referenced events and iOS's compass,
+            // which anchors the gyroscope so an upright iPhone reads right (js/qibla-core.js).
+            // Relative-only events give none; after 3 s the status pill offers manual mode
+            // instead of showing a wrong direction.
+            const reading = tracker.read(event, { camera: isARMode, screenAngle: screenAngle() });
+            if (reading) {
                 hasSensor = true;
+                compassAccuracy = reading.accuracy;
                 // magnetic → true north
-                rawHeading = (heading + magDeclination + 360) % 360;
+                rawHeading = QiblaCore.norm(reading.heading + magDeclination);
             }
             
             if (event.beta != null) {
@@ -1069,8 +1072,7 @@
             const headingKnown = hasSensor || isManualMode;
             valHeading.innerText = headingKnown ? Math.round(smoothedHeading) + '°' : '--°';
 
-            let relAngle = qiblaAngle - smoothedHeading;
-            relAngle = ((relAngle + 540) % 360) - 180;
+            const relAngle = QiblaCore.relative(qiblaAngle, smoothedHeading);
 
             if (Math.abs(relAngle) <= 3) {
                 if (!isAlignedNow) {

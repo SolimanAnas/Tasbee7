@@ -245,6 +245,10 @@
   // frame instead of leaving (armed once per page load, after playback starts).
   function armLeave(url) {
     if (leaveArmed || !supported || frame) return;
+    // Not while the host has a sheet or dialog open, or the history.back() of one that just
+    // closed is still on its way: "leave" would go above that entry, the back would land on
+    // it, and the page would open home in the frame as if back had been pressed. Try again.
+    if (window.BackClose && window.BackClose.busy && window.BackClose.busy()) { setTimeout(() => armLeave(url), 300); return; }
     leaveArmed = true;
     push('leave', new URL(url, location.href).href);
   }

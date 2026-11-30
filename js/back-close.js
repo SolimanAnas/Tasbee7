@@ -52,6 +52,14 @@
       stack.pop();
       suppress++;
       history.back();
+    },
+    /**
+     * True while a modal holds a history entry or one of our history.back()
+     * calls has not landed yet. An entry pushed meanwhile would sit above the
+     * modal's, and that back would then land on the wrong one.
+     */
+    busy: function () {
+      return stack.length > 0 || suppress > 0;
     }
   };
 })();

@@ -95,10 +95,7 @@ const SHOTS = [
   { name: 'books', url: '/pages/books.html' },
   { name: 'masbaha', url: '/pages/masbaha.html' },
   { name: 'thabat', url: '/pages/thabat.html' },
-  // The turned dial's square layers stick out of #view-2d on a phone-wide screen (their corners
-  // are transparent) and widen the page, which the capture then shows zoomed out; the shot clips
-  // them, as a phone at normal zoom shows the page.
-  { name: 'qibla', url: '/pages/qibla.html', css: '#view-2d { overflow: hidden; }', click: ['#start-btn'], act: faceQibla },
+  { name: 'qibla', url: '/pages/qibla.html', click: ['#start-btn'], act: faceQibla },
   { name: 'notifications', url: '/pages/notifications.html' },
   { name: 'tasmee-dashboard', url: '/pages/tasmee-dashboard.html' },
   { name: 'tasmee-review', url: '/pages/tasmee-review.html' },
