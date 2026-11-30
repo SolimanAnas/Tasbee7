@@ -361,7 +361,7 @@
           '<svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.3">' +
             '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>' +
           '</svg>' +
-          '<p>' + (window.t ? t('tasmee_not_supported') : 'التلمييع غير مدعوم في هذا المتصفح') + '</p>' +
+          '<p>' + (window.t ? t('tasmee_not_supported') : 'التسميع غير مدعوم في هذا المتصفح') + '</p>' +
           '<span>' + (window.t ? t('tasmee_use_chrome') : 'استخدم Chrome أو Edge للحصول على أفضل تجربة') + '</span>' +
         '</div>';
       return;

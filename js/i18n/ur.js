@@ -769,7 +769,7 @@ export default {
   'tasmee_day_sat': `ہفتہ`,
   'tasmee_ayah': `آیت `,
   'tasmee_level': ` (سطح `,
-  'tasmee_not_supported': `اس براؤزر میں تلمیع سپورٹ نہیں ہے`,
+  'tasmee_not_supported': `اس براؤزر میں تسمیع سپورٹ نہیں ہے`,
   'tasmee_use_chrome': `بہترین تجربے کے لیے کروم یا ایج اسٹ استعمال کریں`,
   'tasmee_load_error': `ڈیٹا لوڈ کرتے وقت خرابی ہوئی`,
 
