@@ -735,6 +735,7 @@ export default {
   'qibla_turn_left': `Turn left {n}`,
   'qibla_facing': `You are facing the Qibla`,
   'qibla_no_sensor': `No compass detected — tap for manual mode`,
+  'qibla_low_accuracy': `Compass accuracy is low, the direction may be off — tap to calibrate`,
   'qibla_permission_alert': `For automatic compass to work, please grant permission. (You can use manual mode from settings)`,
   'qibla_offline_location': `Could not get live location. Using last saved location (Offline Mode).`,
   'qibla_enable_gps': `Please enable GPS location at least once so we can calculate.`,

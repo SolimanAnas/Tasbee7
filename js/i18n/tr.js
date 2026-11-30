@@ -707,6 +707,7 @@ export default {
   'qibla_turn_left': `Sola dönün {n}`,
   'qibla_facing': `Kıbleye dönüksünüz`,
   'qibla_no_sensor': `Pusula algılanmadı — manuel mod için dokunun`,
+  'qibla_low_accuracy': `Pusula doğruluğu düşük, yön hatalı olabilir — kalibre etmek için dokunun`,
   'qibla_permission_alert': `Otomatik pusulanın çalışması için lütfen izin verin. (Ayarlardan manuel modu kullanabilirsiniz)`,
   'qibla_offline_location': `Canlı konum alınamadı. Son kaydedilen konum kullanılıyor (Çevrimdışı Mod).`,
   'qibla_enable_gps': `Hesaplayabilmemiz için lütfen en az bir kez GPS konumunu etkinleştirin.`,
