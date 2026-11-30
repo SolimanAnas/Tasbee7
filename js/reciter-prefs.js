@@ -21,6 +21,22 @@
     return list;
   }
 
+  // Reciters removed as duplicates of another entry (the same recordings). What a listener
+  // kept under the removed id (stars, saved downloads) moves to the entry that stays.
+  var MERGED = { '92': 'dosari', '220': '9', '245': 'mansour-al-salmi' };
+  // Removed entries that played from another address: [old prefix, new prefix]. The file
+  // names are the same (NNN.mp3), so a saved address moves to the same surah of the kept one.
+  var MOVED = [['https://server14.mp3quran.net/mansor/', 'https://media.way2quran.com/mansour-al-salmi/hafs-an-asim/']];
+  function movedUrl(u) {
+    if (!u) return null;
+    for (var i = 0; i < MOVED.length; i++) {
+      var from = MOVED[i][0];
+      if (u.indexOf(from) === 0 && /^\d{3}\.mp3$/.test(u.slice(from.length))) return MOVED[i][1] + u.slice(from.length);
+    }
+    return null;
+  }
+  function keptId(id) { var k = String(id); return MERGED[k] || k; }
+
   // Favourite reciters (the star) come first. Until the listener changes
   // something, these are the favourites; the stored list then replaces them.
   var KEY = 'favReciters';
@@ -30,7 +46,7 @@
     try {
       var raw = localStorage.getItem(KEY);
       var a = raw === null ? null : JSON.parse(raw);
-      if (Array.isArray(a)) return new Set(a.map(String));
+      if (Array.isArray(a)) return new Set(a.map(keptId));
     } catch (e) { /* storage blocked or bad JSON: defaults */ }
     return new Set(DEFAULT_FAV);
   }
@@ -42,5 +58,6 @@
     return set.has(k);
   }
 
-  window.ReciterPrefs = { TOP: TOP, DEFAULT_FAV: DEFAULT_FAV, KEY: KEY, placeTop: placeTop, readFav: readFav, toggleFav: toggleFav };
+  window.ReciterPrefs = { TOP: TOP, DEFAULT_FAV: DEFAULT_FAV, KEY: KEY, placeTop: placeTop, readFav: readFav, toggleFav: toggleFav,
+    MERGED: MERGED, MOVED: MOVED, movedUrl: movedUrl, keptId: keptId };
 })();

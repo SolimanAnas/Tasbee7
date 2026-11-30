@@ -1,0 +1,95 @@
+// Reciter data (json/audio-0*.json): no duplicate reciters, every photo exists, and what a
+// listener kept under a merged duplicate (stars, last track, favourite surahs, downloads)
+// moves to the entry that stays (js/reciter-prefs.js MERGED / MOVED).
+const { test, expect } = require('@playwright/test');
+const fs = require('fs');
+const path = require('path');
+
+const BASE_URL = 'http://localhost:8080';
+const ROOT = path.join(__dirname, '..');
+const RECITERS = ['audio-01.json', 'audio-02.json'].flatMap(f => JSON.parse(fs.readFileSync(path.join(ROOT, 'json', f), 'utf8')).reciters);
+const MP3 = fs.readFileSync(path.join(ROOT, 'assets', 'media', 'sleep-zikr', 'ar_99.mp3'));
+const norm = s => String(s).replace(/\(.*?\)/g, '').replace(/[ً-ْٰـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/\s+/g, '');
+const variant = s => ((/\((.*?)\)/.exec(s) || [])[1] || '');
+
+test.describe('reciter data', () => {
+  test('no two reciters share a name (same variant) or a source', () => {
+    const names = new Map(), sources = new Map();
+    for (const r of RECITERS) {
+      const k = norm(r.name) + '|' + variant(r.name);
+      expect(names.get(k), `«${r.name}» is listed twice (${names.get(k)} and ${r.id})`).toBeUndefined();
+      names.set(k, r.id);
+      if (r.type === 'surah') {
+        expect(sources.get(r.baseUrl), `${r.baseUrl} is used twice`).toBeUndefined();
+        sources.set(r.baseUrl, r.id);
+      }
+    }
+  });
+
+  test('ids are unique and the merged duplicates are gone', () => {
+    const ids = RECITERS.map(r => String(r.id));
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const gone of ['92', '220', '245']) expect(ids).not.toContain(gone);
+    for (const kept of ['dosari', '9', 'mansour-al-salmi']) expect(ids).toContain(kept);
+  });
+
+  test('every photo in the data exists', () => {
+    for (const r of RECITERS.filter(x => x.photo)) {
+      expect(fs.existsSync(path.join(ROOT, r.photo)), `${r.id}: ${r.photo}`).toBe(true);
+    }
+  });
+});
+
+test.describe('merged reciters', () => {
+  test.beforeEach(async ({ context }) => {
+    await context.route(url => !url.href.startsWith(BASE_URL), route => {
+      if (!/\.mp3(\?|$)/.test(route.request().url())) return route.abort();
+      return route.fulfill({ status: 200, headers: { 'Content-Type': 'audio/mpeg', 'Content-Length': String(MP3.length), 'Access-Control-Allow-Origin': '*' }, body: MP3 });
+    });
+  });
+
+  test('stars, last track and favourite surahs move to the kept entry', async ({ page }) => {
+    await page.addInitScript(() => {
+      try {
+        if (sessionStorage.getItem('seeded')) return;
+        sessionStorage.setItem('seeded', '1');
+        localStorage.setItem('zad_lang', 'ar');
+        localStorage.setItem('favReciters', JSON.stringify(['92', '245']));
+        localStorage.setItem('lastTrack', 'https://server14.mp3quran.net/mansor/018.mp3');
+        localStorage.setItem('lastReciter', 'منصور السالمي');
+        localStorage.setItem('favorites', JSON.stringify([{ reciter: 'أحمد نعينع - مرتل', surah: '36 - سورة يس', url: 'https://server11.mp3quran.net/ahmad_nu/036.mp3' }]));
+      } catch { /* storage blocked */ }
+    });
+    await page.goto(`${BASE_URL}/pages/audio-new.html`, { waitUntil: 'load' });
+    await expect(page.locator('#surahs .row').first()).toBeVisible();
+    await expect(page.locator('#rName')).toHaveText('منصور السالمي');
+    await expect(page.locator('#resumeText')).toHaveText('تابع الكهف');
+    expect(await page.evaluate(() => localStorage.getItem('lastTrack'))).toBe('https://media.way2quran.com/mansour-al-salmi/hafs-an-asim/018.mp3');
+    expect(await page.evaluate(() => [...ReciterPrefs.readFav()].sort())).toEqual(['dosari', 'mansour-al-salmi']);
+    // the favourite saved under the removed «أحمد نعينع - مرتل» plays under «أحمد نعينع»
+    await page.click('#openSettings');
+    await page.click('#favsRow');
+    await page.click('#favList [data-play="0"]');
+    await expect(page.locator('#rName')).toHaveText('أحمد نعينع');
+    await expect(page.locator('#mTitle')).toHaveText('سورة يس');
+  });
+
+  test('surahs saved for offline listening move to the kept entry', async ({ page }) => {
+    await page.goto(`${BASE_URL}/pages/audio-new.html`, { waitUntil: 'load' });
+    await page.evaluate(async () => {
+      const c = await caches.open('quran-audio-offline-v1');
+      await c.put('https://server14.mp3quran.net/mansor/001.mp3', new Response(new Blob([new Uint8Array(64)]), { headers: { 'Content-Type': 'audio/mpeg' } }));
+      localStorage.setItem('audioOfflineIndex', JSON.stringify({ 245: { name: 'منصور السالمي', saved: 1, total: 114, bytes: 64, updated: 1 } }));
+    });
+    await page.reload({ waitUntil: 'load' });
+    await page.waitForFunction(() => window.AudioOffline && AudioOffline.ready);
+    const st = await page.evaluate(async () => {
+      const c = await caches.open('quran-audio-offline-v1');
+      const keys = (await c.keys()).map(k => k.url);
+      return { keys, idx: Object.keys(JSON.parse(localStorage.getItem('audioOfflineIndex') || '{}')) };
+    });
+    expect(st.keys).toContain('https://media.way2quran.com/mansour-al-salmi/hafs-an-asim/001.mp3');
+    expect(st.keys).not.toContain('https://server14.mp3quran.net/mansor/001.mp3');
+    expect(st.idx).toEqual(['mansour-al-salmi']);
+  });
+});

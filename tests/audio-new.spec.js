@@ -162,8 +162,8 @@ test.describe('the new page', () => {
     await expect(page.locator('#reciters')).toHaveJSProperty('open', true);
   });
 
-  test('on a short landscape screen the whole page scrolls instead', async ({ page }) => {
-    await page.setViewportSize({ width: 844, height: 390 });
+  test('on a short screen narrower than the two-column layout the whole page scrolls instead', async ({ page }) => {
+    await page.setViewportSize({ width: 700, height: 390 });
     await openNew(page);
     expect(await page.evaluate(() => document.documentElement.scrollHeight > innerHeight)).toBe(true);
   });

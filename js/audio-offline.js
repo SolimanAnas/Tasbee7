@@ -427,8 +427,37 @@
   function isSaved(url) { return savedUrls.has(url); }
   function isReciterSaved(r) { if (!host) return false; var c = countSaved(r); return c.total > 0 && c.saved >= c.total; }
 
+  // Reciters merged into another entry (js/reciter-prefs.js): files saved from an address that
+  // moved go under the new address (same recording), and the saved-list entry follows the kept id.
+  async function migrateMerged() {
+    var P = window.ReciterPrefs;
+    if (!P || !P.movedUrl || !('caches' in window)) return;
+    try {
+      var cache = await caches.open(OFFLINE_CACHE);
+      var keys = await cache.keys();
+      for (var i = 0; i < keys.length; i++) {
+        var to = P.movedUrl(keys[i].url);
+        if (!to) continue;
+        if (!(await cache.match(to))) {
+          var res = await cache.match(keys[i]);
+          if (res) await cache.put(to, res);
+        }
+        await cache.delete(keys[i]);
+      }
+    } catch { /* keep the old entries; they still play from their own address */ }
+    var idx = readJSON(INDEX_KEY), changed = false;
+    Object.keys(P.MERGED || {}).forEach(function (from) {
+      if (!idx[from]) return;
+      var to = P.MERGED[from];
+      if (!idx[to] || (idx[from].saved || 0) > (idx[to].saved || 0)) idx[to] = idx[from];
+      delete idx[from]; changed = true;
+    });
+    if (changed) writeJSON(INDEX_KEY, idx);
+  }
+
   async function init(opts) {
     host = opts;
+    await migrateMerged();
     await loadSaved();
     var body = $('offlineBody');
     if (body) body.addEventListener('click', onClick);
