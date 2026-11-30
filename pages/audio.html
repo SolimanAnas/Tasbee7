@@ -1848,6 +1848,9 @@ function initData(){
   let lastTrack=localStorage.getItem('lastTrack');
   const moved=upgradedTrack(lastTrack);
   if(moved){lastTrack=moved.url;localStorage.setItem('lastTrack',lastTrack);localStorage.setItem('lastSurah',moved.name)}
+  // a reciter merged into another entry (js/reciter-prefs.js): the same surah of the kept one
+  const mergedTo=window.ReciterPrefs&&ReciterPrefs.movedUrl(lastTrack);
+  if(mergedTo){lastTrack=mergedTo;localStorage.setItem('lastTrack',lastTrack)}
   let fi=-1;
   if(lastTrack&&lastTrack.startsWith('http')){
     fi=appData.reciters.findIndex(r=>{
@@ -2333,6 +2336,8 @@ function readFavs(){
     if(!x||!x.url)return false;
     const moved=upgradedTrack(x.url);
     if(moved){x.url=moved.url;x.surah=moved.name;changed=true}
+    const mergedTo=window.ReciterPrefs&&ReciterPrefs.movedUrl(x.url);
+    if(mergedTo){x.url=mergedTo;changed=true}
     if(seen.has(x.url)){changed=true;return false}
     seen.add(x.url);return true;
   });

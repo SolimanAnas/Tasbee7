@@ -56,7 +56,8 @@ a{text-decoration:none}
 .wrap{position:fixed;inset:0;max-width:560px;margin:0 auto;display:flex;flex-direction:column;overflow:hidden;
  padding:max(10px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 main{flex:1;min-height:0;display:flex;flex-direction:column}
-.top,.hero,.search,.tabs,.mini{flex:none}
+.top,.hero,.search,.tabs,.mini,.col-a{flex:none}
+.col-b{flex:1;min-height:0;display:flex;flex-direction:column}
 .top{display:flex;align-items:center;justify-content:space-between;height:48px}
 .top h1{font-size:16px;font-weight:700}
 .icon-btn{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex:none}
@@ -132,6 +133,7 @@ body.failed .hero,body.failed .search,body.failed .tabs{display:none}
 .open .t{min-width:0}
 .open b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .open small{display:block;font-size:13px;color:var(--text-secondary);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mPrev{display:none}
 .play{width:52px;height:52px;border-radius:50%;background:var(--accent-main);color:var(--on-accent);display:grid;place-items:center;flex:none}
 .play[aria-busy=true] .ico{animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -253,13 +255,47 @@ dialog::backdrop{background:rgba(2,6,23,.45);-webkit-backdrop-filter:blur(4px);b
 }
 /* short landscape screens (phones held sideways, car screens): too little height for a fixed top,
    so the whole page scrolls and the mini player sticks to the bottom */
-@media (max-height:560px){
+@media (max-height:560px) and (max-width:759.98px){
  body{overflow:auto}
  .wrap{position:static;min-height:100%;overflow:visible}
- main{display:block}
+ main,.col-b{display:block}
  .listbox{display:block}
  .scroller{overflow:visible;-webkit-mask-image:none;mask-image:none}
  .mini{position:sticky;bottom:max(8px,env(safe-area-inset-bottom))}
+}
+/* ---- wide screens: tablets, car screens, desktop. Two columns: the reciter and what is playing on
+   one side, the surah list on the other, which still scrolls on its own; nothing moves the page. ---- */
+@media (min-width:760px){
+ .wrap{max-width:1180px;padding-inline:max(20px,env(safe-area-inset-left)) max(20px,env(safe-area-inset-right))}
+ main{display:grid;grid-template-columns:minmax(280px,min(400px,40%)) minmax(0,1fr);column-gap:18px;margin-top:4px}
+ .col-a{display:flex;flex-direction:column;gap:12px;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:2px}
+ .hero{margin-top:0}
+ .col-b .search{margin-top:0}
+ .col-a .mini{margin-top:0}
+ .col-a .mini .in{padding:10px 12px 12px;flex-wrap:wrap;justify-content:center;column-gap:18px;row-gap:6px}
+ .col-a .open{flex:1 1 100%}
+ .col-a .open img{width:54px;height:54px;border-radius:15px}
+ .col-a .open b{font-size:16px}
+ .col-a .mini .bar,.col-a .mini .bar i{height:5px}
+ .col-a #mPrev{display:grid}
+ /* sheets: centred windows */
+ dialog{margin:auto;border-radius:28px;max-height:calc(100% - 32px)}
+ /* the full player in two columns: the surah and the reciter beside the controls */
+ #player{max-width:900px}
+ #player .pl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:32px;align-items:center;padding-bottom:max(18px,env(safe-area-inset-bottom))}
+ #player .ttl{grid-column:1;grid-row:1}
+ #player .chips{grid-column:1;grid-row:2;align-self:start}
+ #player .rc{grid-column:1;grid-row:3;margin:10px 0 0;align-self:start}
+ #player .seek{grid-column:2;grid-row:1;margin-top:0}
+ #player .ctrl{grid-column:2;grid-row:2;margin:6px 0}
+ #player .tools{grid-column:2;grid-row:3;margin-top:6px}
+}
+/* wide and tall enough: a larger reciter card, the photo above the name */
+@media (min-width:760px) and (min-height:721px){
+ .col-a .who{flex-direction:column;text-align:center;gap:10px;padding:8px 4px}
+ .col-a .who img{width:128px;height:128px;border-radius:30px}
+ .col-a .who .nm{justify-content:center}
+ .col-a .who .nm b{font-size:22px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -273,6 +309,7 @@ dialog::backdrop{background:rgba(2,6,23,.45);-webkit-backdrop-filter:blur(4px);b
   <button class="icon-btn" type="button" id="openSettings" aria-haspopup="dialog" aria-label="الإعدادات" data-i18n-aria="settings"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
  </header>
  <main id="main">
+  <div class="col-a" id="colA">
   <section class="hero card" aria-labelledby="rName" id="hero" aria-busy="true">
    <button class="who" type="button" id="openReciters" aria-haspopup="dialog" disabled><img id="rPhoto" alt="" width="68" height="68" fetchpriority="high">
     <span class="wtx"><span class="nm"><b id="rName">جارٍ تحميل القرّاء…</b><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span><small id="rStyle"></small><small id="rCount"></small></span></button>
@@ -282,6 +319,8 @@ dialog::backdrop{background:rgba(2,6,23,.45);-webkit-backdrop-filter:blur(4px);b
     <button class="sq" id="saveAll" type="button" aria-haspopup="dialog" aria-label="تحميل المصحف كاملاً" data-i18n-aria="offl_title"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg></button>
    </div>
   </section>
+  </div>
+  <div class="col-b">
   <form class="search" role="search" id="searchForm">
    <label class="sr-only" for="q" data-i18n="audio_search_surah">ابحث عن سورة</label>
    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -293,13 +332,15 @@ dialog::backdrop{background:rgba(2,6,23,.45);-webkit-backdrop-filter:blur(4px);b
   </div>
   <p class="sr-only" role="status" aria-live="polite" id="live"></p>
   <div class="listbox card"><div class="scroller" id="scroller"><ol class="list" id="surahs" aria-labelledby="tabAll" aria-busy="true"></ol></div></div>
+  </div>
  </main>
  <section class="mini card" id="mini" aria-label="المشغّل المصغّر" data-i18n-aria="audio_island_label" hidden>
   <div class="bar" aria-hidden="true"><i id="miniBar"></i></div>
   <div class="in">
    <button class="open" id="openPlayer" type="button" aria-haspopup="dialog"><img id="mPhoto" alt="" width="46" height="46"><span class="t"><b id="mTitle"></b><small id="mSub"></small></span></button>
-   <button class="icon-btn" id="mNext" type="button"><svg class="ico flip" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14"/><path class="fill" d="M19 5 9 12l10 7z"/></svg></button>
+   <button class="icon-btn" id="mPrev" type="button"><svg class="ico flip" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14"/><path class="fill" d="M5 5l10 7-10 7z"/></svg></button>
    <button class="play" id="mPlay" type="button"><svg class="ico fill" viewBox="0 0 24 24" aria-hidden="true" id="mPlayIco"></svg></button>
+   <button class="icon-btn" id="mNext" type="button"><svg class="ico flip" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14"/><path class="fill" d="M19 5 9 12l10 7z"/></svg></button>
   </div>
   <div class="alert" id="err" role="alert"><span id="errText"></span><button type="button" id="retry" data-i18n="audio_retry">إعادة المحاولة</button></div>
  </section>
@@ -579,6 +620,8 @@ async function loadData(){
     let last=store.get('lastTrack');
     const moved=upgradedTrack(last);
     if(moved){last=moved.url;store.set('lastTrack',last);store.set('lastSurah',moved.oname)}
+    const mergedTo=ReciterPrefs.movedUrl(last);   // a reciter merged into another entry: same surah there
+    if(mergedTo){last=mergedTo;store.set('lastTrack',last)}
     const lastName=store.get('lastReciter');
     const byTrack=last&&reciters.find(r=>tracksOf(r).some(t=>t.url===last));
     pickReciter(byTrack||reciters.find(r=>r.name===lastName)||reciters[0],false);
@@ -789,7 +832,7 @@ function paintNow(){
   const nx=ptracks[pcur+1>=ptracks.length?0:pcur+1],pv=ptracks[pcur-1<0?ptracks.length-1:pcur-1];
   const many=ptracks.length>1;
   for(const id of ['mNext','pNext']){$(id).disabled=!many;$(id).setAttribute('aria-label',many?T('audio_next_named',{name:trackTitle(nx)},'التالي: '+trackTitle(nx)):T('audio_next'))}
-  $('pPrev').disabled=!many;$('pPrev').setAttribute('aria-label',many?T('audio_prev_named',{name:trackTitle(pv)},'السابق: '+trackTitle(pv)):T('previous',null,'السابق'));
+  for(const id of ['mPrev','pPrev']){$(id).disabled=!many;$(id).setAttribute('aria-label',many?T('audio_prev_named',{name:trackTitle(pv)},'السابق: '+trackTitle(pv)):T('previous',null,'السابق'))}
   $('pNum').textContent=t.n?N(t.n):'';$('pTitle').textContent=trackTitle(t);
   $('pChips').innerHTML=t.n&&!t.part?'<span class="chip">'+esc(kind(t.n))+'</span><span class="chip">'+esc(ayat(t.n))+'</span>':'';
   $('pPhoto').src=photo(P);$('pName').textContent=rNameOf(P);$('pStyle').textContent=rStyleOf(P);
@@ -815,7 +858,7 @@ audio.addEventListener('timeupdate',()=>{
 });
 $('pSeek').addEventListener('input',e=>{audio.currentTime=+e.target.value;e.target.style.setProperty('--p',(e.target.value/e.target.max*100)+'%')});
 $('mPlay').onclick=()=>{haptic();togglePlay()};$('pPlay').onclick=()=>{haptic();togglePlay()};
-$('mNext').onclick=()=>{haptic();next(true)};$('pNext').onclick=()=>{haptic();next(true)};$('pPrev').onclick=()=>{haptic();prev()};
+$('mNext').onclick=()=>{haptic();next(true)};$('mPrev').onclick=()=>{haptic();prev()};$('pNext').onclick=()=>{haptic();next(true)};$('pPrev').onclick=()=>{haptic();prev()};
 function openPlayer(){paintNow();openDlg($('player'),$('openPlayer'))}
 $('openPlayer').onclick=()=>{haptic();openPlayer()};
 $('closePlayer').onclick=()=>closeDlg($('player'));
@@ -941,6 +984,7 @@ function readFavs(){
   f=f.filter(x=>{
     if(!x||!x.url)return false;
     const moved=upgradedTrack(x.url);if(moved){x.url=moved.url;x.surah=moved.oname;changed=true}
+    const mergedTo=ReciterPrefs.movedUrl(x.url);if(mergedTo){x.url=mergedTo;changed=true}
     if(seen.has(x.url)){changed=true;return false}
     seen.add(x.url);return true;
   });
@@ -955,12 +999,13 @@ function toggleFavCurrent(){
   else{f.splice(i,1);showToast(T('audio_fav_removed'))}
   store.set('favorites',JSON.stringify(f));paintFav();paintFavRow();
 }
+function reciterOfUrl(u){return reciters.find(r=>r.type==='surah'?(u||'').startsWith(r.baseUrl):tracksOf(r).some(t=>t.url===u))||null}
 function favTitle(f){const m=LEAD.exec(f.surah||'');if(!m)return f.surah||'';return trackTitle({n:+m[1],rest:m[2],oname:f.surah,part:!/^سورة /.test(m[2])})}
 function renderFavs(){
   const f=readFavs(),ul=$('favList');
   if(!f.length){ul.innerHTML='<li class="empty"><p>'+esc(T('audio_no_favorites'))+'</p></li>';return}
   const cu=curTrack();
-  ul.innerHTML=f.map((x,i)=>{const r=reciters.find(y=>y.name===x.reciter),title=favTitle(x),who=r?rNameOf(r):x.reciter,m=LEAD.exec(x.surah||'');
+  ul.innerHTML=f.map((x,i)=>{const r=reciterOfUrl(x.url)||reciters.find(y=>y.name===x.reciter),title=favTitle(x),who=r?rNameOf(r):x.reciter,m=LEAD.exec(x.surah||'');
     return '<li><button class="pick" type="button" data-play="'+i+'"'+(cu&&cu.url===x.url?' aria-current="true"':'')+'><span class="num" aria-hidden="true">'+(m?N(+m[1]):'')+'</span><span class="t"><b>'+esc(title)+'</b><small>'+esc(who)+'</small></span></button>'+
       '<button class="icon-btn" type="button" data-del="'+i+'" aria-label="'+esc(T('audio_fav_remove_named',{name:title},'أزل '+title+' من المفضلة'))+'"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button></li>'}).join('');
 }
@@ -968,8 +1013,8 @@ $('favList').addEventListener('click',e=>{
   const p=e.target.closest('[data-play]'),d=e.target.closest('[data-del]');
   if(p){
     haptic();const x=readFavs()[+p.dataset.play];if(!x)return;
-    const r=reciters.find(y=>y.name===x.reciter);if(!r){showToast(T('audio_track_unavailable'),2500,false,true);return}
-    closeDlg($('favs'));pickReciter(r,false);const j=tracks.findIndex(t=>t.url===x.url);if(j>=0)play(j);
+    const r=reciterOfUrl(x.url)||reciters.find(y=>y.name===x.reciter);if(!r){showToast(T('audio_track_unavailable'),2500,false,true);return}
+    closeDlg($('favs'));pickReciter(r,false);const j=tracks.findIndex(t=>t.url===x.url);if(j>=0)play(j);else showToast(T('audio_track_unavailable'),2500,false,true);
     return;
   }
   if(d){haptic();const f=readFavs();f.splice(+d.dataset.del,1);store.set('favorites',JSON.stringify(f));renderFavs();paintFav();paintFavRow();showToast(T('audio_fav_removed'));
@@ -1102,6 +1147,12 @@ window.addEventListener('langchange',()=>{
   paintOfflineRow();
 });
 
+// The mini player follows the layout: under the reciter card on wide screens, under the list
+// otherwise (moved, not copied, so its place in the reading order matches what is seen).
+const wideMQ=matchMedia('(min-width:760px)');
+function placeMini(){const m=$('mini'),want=wideMQ.matches?$('colA'):$('wrap');if(m.parentElement!==want)want.appendChild(m)}
+if(wideMQ.addEventListener)wideMQ.addEventListener('change',placeMini);else if(wideMQ.addListener)wideMQ.addListener(placeMini);
+placeMini();
 $('mPlayIco').innerHTML=PLAY;$('pPlayIco').innerHTML=PLAY;
 loadData();
 </script>
