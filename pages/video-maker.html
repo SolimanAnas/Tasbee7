@@ -679,6 +679,33 @@ body:not(.kt-quran) .only-kq, body.kt-quran .kt-silent, body.kt-quran #vmReciter
   background:var(--accent-muted); color:var(--accent-ink, var(--accent-main)); font:inherit; font-size:14.5px; font-weight:800; cursor:pointer; }
 .kt-add svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2.4; stroke-linecap:round; }
 .kt-add:disabled { opacity:.45; cursor:default; }
+/* «توقيت النصوص» over a recitation: the card in «الصوت» and its sheet */
+.kq-sync { margin-top:12px; padding:12px; border-radius:14px; background:var(--surface-2); border:1px solid var(--glass-border); display:flex; flex-direction:column; gap:10px; }
+.kq-sync-head { display:flex; align-items:center; gap:8px; font-family:var(--font-display); font-weight:700; font-size:14.5px; color:var(--text-primary); }
+.kq-sync-head svg { width:19px; height:19px; flex:none; fill:none; stroke:var(--accent-ink, var(--accent-main)); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.kq-sync-state { margin-inline-start:auto; font-size:12.5px; font-weight:700; color:var(--text-secondary); text-align:end; }
+.kq-sync-state.timed { color:var(--accent-ink, var(--accent-main)); }
+.kq-sync-acts { display:flex; gap:8px; flex-wrap:wrap; }
+.kq-btn { flex:1 1 auto; min-height:44px; display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:0 14px; border-radius:12px; border:1px solid var(--glass-border); background:var(--field-bg); color:var(--text-primary); font-family:var(--font-display); font-size:14px; font-weight:700; cursor:pointer; }
+.kq-btn svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.kq-btn.primary { background:var(--cta); color:var(--cta-ink); border-color:transparent; }
+.kq-btn[hidden] { display:none; }
+.kq-btn:disabled { opacity:.5; cursor:default; }
+.kq-track { position:relative; height:44px; border-radius:12px; background:var(--field-bg); border:1px solid var(--glass-border); cursor:pointer; touch-action:none; overflow:hidden; flex-shrink:0; }
+.kq-track:focus-visible { outline:2px solid var(--accent-main); outline-offset:2px; }
+.kq-fill { position:absolute; inset-block:0; inset-inline-start:0; width:0; background:var(--accent-muted); pointer-events:none; }
+.kq-head { position:absolute; inset-block:0; width:2px; margin-inline-start:-1px; background:var(--accent-main); pointer-events:none; }
+.kq-marks { position:absolute; inset:0; pointer-events:none; }
+.kq-ayahs { position:absolute; inset:0; pointer-events:none; }
+.kq-ay { position:absolute; bottom:0; height:40%; width:1px; background:var(--text-secondary); opacity:.45; }
+.kq-ay span { position:absolute; bottom:1px; inset-inline-start:3px; font-size:9.5px; font-weight:700; color:var(--text-secondary); line-height:1; opacity:1; }
+.kq-track { height:52px; }
+.kq-mark { position:absolute; inset-block:6px; width:3px; margin-inline-start:-1.5px; border-radius:2px; background:var(--text-secondary); }
+.kq-mark span { position:absolute; top:-1px; inset-inline-start:5px; font-size:10.5px; font-weight:800; color:var(--text-secondary); line-height:1; }
+.kq-mark.on { background:var(--accent-ink, var(--accent-main)); }
+.kq-mark.on span { color:var(--accent-ink, var(--accent-main)); }
+.kq-text { font-family:var(--font-display); font-size:19px; font-weight:700; line-height:1.7; text-align:center; color:var(--text-primary); min-height:1.7em; overflow-wrap:anywhere; }
+.kq-sheet .sf-mark:disabled { opacity:.55; cursor:default; transform:none; }
 .kh-note { display:flex; gap:8px; align-items:flex-start; font-size:12.5px; color:var(--text-secondary); line-height:1.6; margin-top:8px; }
 .kh-note svg { width:16px; height:16px; flex-shrink:0; margin-top:3px; }
 .kfonts { display:grid; grid-template-columns:repeat(auto-fill, minmax(96px, 1fr)); gap:8px; }
@@ -1127,7 +1154,16 @@ body.vm-pseudo-fs .mini-prev { display:none; }
         </div>
         <!-- own words over a recitation: the surah and ayat (moved here from «المحتوى») and the reciter -->
         <div class="kq-box only-kq" id="vmKqBox">
-          <div class="kh-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span data-i18n="vm_kq_note">تُتلى الآيات التي تختارها تحت نصوصك، وتتوزع النصوص على مدة التلاوة ما لم يحدد السيناريو توقيتها.</span></div>
+          <div class="kh-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span data-i18n="vm_kq_note">تُتلى الآيات التي تختارها تحت نصوصك.</span></div>
+          <!-- when each text shows over the recitation: tapped along, on the ayat, or spread evenly -->
+          <div class="kq-sync" id="vmKqCard">
+            <div class="kq-sync-head"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2.5h5"/></svg><span data-i18n="vm_kq_sync">توقيت النصوص</span><span class="kq-sync-state" id="vmKqState" aria-live="polite"></span></div>
+            <div class="kq-sync-acts">
+              <button type="button" class="kq-btn primary" id="vmKqOpen" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11"/><path d="M12 10.5V9a1.5 1.5 0 0 1 3 0v2"/><path d="M15 10.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-.6a6 6 0 0 1-4.9-2.6L4.2 15a1.5 1.5 0 0 1 2.4-1.8L9 15.5"/></svg><span data-i18n="vm_kq_tap">مزامنة بالنقر</span></button>
+              <button type="button" class="kq-btn" id="vmKqAyat"><span data-i18n="vm_kq_ayat">على الآيات</span></button>
+              <button type="button" class="kq-btn" id="vmKqEven" hidden><span data-i18n="vm_kq_even_btn">توزيع متساوٍ</span></button>
+            </div>
+          </div>
         </div>
         <div class="kh-note only-ktext kt-silent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span data-i18n="vm_kt_silent">بدون صوت: يظهر كل نص بقدر طوله. لتضبطه على صوتك اختر «تسجيلي الخاص» وارفع ملفاً أو سجّل.</span></div>
         <div id="vmReciterBox" class="not-ktext kq-show">
@@ -1537,6 +1573,39 @@ body.vm-pseudo-fs .mini-prev { display:none; }
     <button type="button" class="rec-cancel" id="vmRecCancel" hidden data-i18n="vm_rec_cancel">إلغاء التسجيل</button>
   </div>
 </div>
+<div class="bottom-sheet sync-sheet kq-sheet" id="vmKqSyncSheet" role="dialog" aria-modal="true" aria-labelledby="vmKqSyncTitle">
+  <div class="drag-handle"></div>
+  <div class="sheet-header"><h2 id="vmKqSyncTitle" data-i18n="vm_kq_sheet">توقيت النصوص مع التلاوة</h2><button class="icon-btn" type="button" data-close-pick aria-label="إغلاق" data-i18n-aria="vm_close" data-i18n-title="vm_close" title="إغلاق"><img src="../img/SVG/close.svg" class="close-icon" style="width:1em;height:1em;" alt=""></button></div>
+  <div class="sheet-content">
+    <div class="sync-status" id="vmKqStatus" aria-live="polite"></div>
+    <!-- the recitation: each text's start a mark; tap or drag to listen from anywhere -->
+    <div class="kq-track" id="vmKqTrack" role="slider" tabindex="0" aria-valuemin="0" data-i18n-aria="vm_seek" aria-label="موضع المعاينة"><div class="kq-fill" id="vmKqFill"></div><div class="kq-ayahs" id="vmKqAyahs" aria-hidden="true"></div><div class="kq-marks" id="vmKqMarks"></div><div class="kq-head" id="vmKqHead"></div></div>
+    <div class="sync-bar">
+      <button type="button" class="sync-play" id="vmKqPlay" aria-label="تشغيل" data-i18n-aria="vm_kq_play">▶</button>
+      <span class="sync-time" id="vmKqTime" dir="ltr">0:00.0 / 0:00</span>
+      <span class="sync-tools">
+        <button type="button" class="sync-tool" id="vmKqUndo" disabled aria-label="تراجع عن آخر نقرة" title="تراجع عن آخر نقرة" data-i18n-aria="vm_kq_undo" data-i18n-title="vm_kq_undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+        <button type="button" class="sync-tool" id="vmKqRestart" aria-label="النقر من جديد" title="النقر من جديد" data-i18n-aria="vm_kq_restart" data-i18n-title="vm_kq_restart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v4h4"/></svg></button>
+      </span>
+    </div>
+    <div class="sync-focus">
+      <div class="sf-top"><span class="sf-count" id="vmKqCount"></span></div>
+      <div class="kq-text" id="vmKqText" dir="auto"></div>
+      <div class="sf-start">
+        <span class="sf-start-label" data-i18n="vm_kq_start">يبدأ عند (ثانية من التلاوة)</span>
+        <span class="sr-ctl">
+          <button type="button" id="vmKqMinus" aria-label="−0.1">−</button>
+          <input type="number" step="0.1" min="0" inputmode="decimal" id="vmKqAt" data-i18n-aria="vm_kq_start" aria-label="يبدأ عند (ثانية من التلاوة)">
+          <button type="button" id="vmKqPlus" aria-label="+0.1">+</button>
+        </span>
+      </div>
+      <button type="button" class="sf-mark" id="vmKqMark"><span id="vmKqMarkLabel" data-i18n="vm_kq_mark_start">▶ ابدأ التلاوة</span></button>
+    </div>
+    <div class="sync-hint" data-i18n="vm_kq_hint">شغّل التلاوة واضغط الزر الكبير لحظة بدء كل نص. عدّل أي بداية بـ − و +، أو اضغط على الشريط لتسمع من أي موضع.</div>
+    <div class="sync-actions"><button type="button" class="filter-chip" id="vmKqAyatIn" data-i18n="vm_kq_ayat">على الآيات</button></div>
+    <button type="button" class="btn primary sync-done" id="vmKqSave" data-i18n="vm_kq_save">حفظ التوقيت</button>
+  </div>
+</div>
 <div class="bottom-sheet sync-sheet" id="vmSyncSheet" role="dialog" aria-modal="true" aria-labelledby="vmSyncSheetTitle">
   <div class="drag-handle"></div>
   <div class="sheet-header"><h2 id="vmSyncSheetTitle" data-i18n="vm_sync_title">ضبط توقيت الصوت</h2><button class="icon-btn" type="button" data-close-pick aria-label="إغلاق" data-i18n-aria="vm_close" data-i18n-title="vm_close" title="إغلاق"><img src="../img/SVG/close.svg" class="close-icon" style="width:1em;height:1em;" alt=""></button></div>
@@ -1708,7 +1777,7 @@ body.vm-pseudo-fs .mini-prev { display:none; }
 // the "multiple pictures" switch shows but does nothing). Drop the stale copy from
 // every cache and reload once. Keep NEED in step with BUILD in js/video-maker.js.
 (function () {
-  var NEED = 21;
+  var NEED = 22;
   try {
     if (window.VM && VM.build >= NEED) { sessionStorage.removeItem('vmHealed'); return; }
     if (sessionStorage.getItem('vmHealed') || !window.caches) return;   // at most once per tab
