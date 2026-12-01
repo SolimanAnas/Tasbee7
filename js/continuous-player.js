@@ -149,8 +149,16 @@
     renderIsland();
     return frame;
   }
+  // While a page fills the frame, the host page under it can't be seen: the CSS
+  // below hides it and pauses its animations, so it isn't redrawn every frame.
+  // The audio plays on. Uncovered as soon as the frame is hidden, so closing
+  // shows the player at once, not an empty page during the history step back.
+  function cover(on) {
+    document.documentElement.classList.toggle('zad-frame-covers', on);
+  }
   function showInFrame(url) {
     const f = ensureFrame();
+    if (f.style.visibility !== 'hidden') cover(true);
     frameMedia.clear();
     try {
       if (f.contentWindow && f.contentWindow.location.href !== 'about:blank') {
@@ -162,6 +170,7 @@
     f.src = url;
   }
   function removeFrame() {
+    cover(false);
     if (frame) { frame.remove(); frame = null; }
     dismissed = false;
     frameMedia.clear();
@@ -236,6 +245,7 @@
     const n = pageEntries();
     if (!frame) return;
     frame.style.visibility = 'hidden';
+    cover(false);
     if (n > 0) { closing = true; history.go(-n); } else removeFrame();
   }
   function navigate(url) {
@@ -434,6 +444,19 @@
 
   const css = `
 html.zad-frame-open, html.zad-frame-open body { overflow: hidden !important; }
+/* The host page under a page in the frame (cover() above): not drawn, animations
+   paused, no transitions. Its spinning rings, glow and wave bars kept the GPU
+   drawing 60 frames a second behind the page, and the progress line's width
+   transition, restarted on every time update, kept it doing layout. The frame,
+   the island and its drop target stay. */
+html.zad-frame-covers body > :not(#zadFrame):not(#zadIsland):not(#zadDismiss),
+html.zad-frame-covers body > :not(#zadFrame):not(#zadIsland):not(#zadDismiss) * { visibility: hidden !important; }
+html.zad-frame-covers body > :not(#zadFrame):not(#zadIsland):not(#zadDismiss),
+html.zad-frame-covers body > :not(#zadFrame):not(#zadIsland):not(#zadDismiss)::before,
+html.zad-frame-covers body > :not(#zadFrame):not(#zadIsland):not(#zadDismiss)::after,
+html.zad-frame-covers body > :not(#zadFrame):not(#zadIsland):not(#zadDismiss) *,
+html.zad-frame-covers body > :not(#zadFrame):not(#zadIsland):not(#zadDismiss) *::before,
+html.zad-frame-covers body > :not(#zadFrame):not(#zadIsland):not(#zadDismiss) *::after { animation-play-state: paused !important; transition: none !important; }
 #zadFrame { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; z-index: 2147482000; background: var(--bg-surface, #fff); }
 #zadIsland { position: fixed; z-index: 2147482002; left: 50%; transform: translateX(-50%); touch-action: none; user-select: none; -webkit-user-select: none;
   font-family: inherit; direction: rtl; transition: transform .25s, opacity .25s; }
