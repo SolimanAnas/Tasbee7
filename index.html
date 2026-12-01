@@ -451,9 +451,14 @@ input, textarea, select {
 
 
 /* ===== Prayer card: glossy light sweep =====
-   Every 7 s a soft band of light crosses the card like a reflection on glass,
-   in the reading direction; a faint static sheen sits at the top. Transform
-   only (no layout work); off with reduced motion. */
+   A soft band of light crosses the card like a reflection on glass, in the
+   reading direction; a faint static sheen sits at the top. Transform only (no
+   layout work); off with reduced motion.
+   Three passes, 7 s apart, each time home is shown (opened, or back from
+   another page or another app: replaySweep() in the script), then still. A
+   sweep that never stopped was most of the home screen's GPU work while idle.
+   Paused while a sheet or window is open over the cards: under its blur every
+   frame of the sweep re-blurred the whole screen. */
 .pw-sheen { position: absolute; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; }
 /* prayer card: the sweep lights the picture only (frame, minarets and arch
    included), masked by the frame picture itself; the picture has its own
@@ -476,7 +481,7 @@ input, textarea, select {
     rgba(255,255,255,.34) 48%, rgba(255,255,255,.46) 50%, rgba(255,255,255,.34) 52%,
     rgba(255,255,255,.16) 60%, rgba(255,255,255,.05) 75%, rgba(255,255,255,0) 100%);
   transform: translateX(0) skewX(-16deg);
-  animation: pwSweep 7s cubic-bezier(.4,.1,.3,1) .9s infinite;
+  animation: pwSweep 7s cubic-bezier(.4,.1,.3,1) .9s 3 both;   /* "both": hidden before the first pass and after the last */
 }
 @keyframes pwSweep {
   0%        { transform: translateX(0) skewX(-16deg); opacity: 0; }
@@ -484,6 +489,9 @@ input, textarea, select {
   26%       { opacity: 1; }
   30%, 100% { transform: translateX(300%) skewX(-16deg); opacity: 0; }
 }
+body.sweep-replay .pw-sheen::before { animation: none; }   /* one style pass without it starts it over */
+body:has(#sheetOverlay.active, .modal-overlay.active, #exitOverlay.active, .app-dlg-back, #i18nLangSheetWrap,
+         #install-prompt.ip-open, .sc-overlay:not([hidden])) .pw-sheen::before { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) {
   .pw-sheen::before { animation: none; opacity: 0; }
 }
@@ -1193,8 +1201,11 @@ body.home-swap .feature-card { animation: cardSwap .34s var(--ease-smooth) backw
   margin: 0 0 12px; opacity: 0.85;
 }
 .pt-hint svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-/* only while the prayer-times window is open (a closed one kept the page redrawing) */
-.modal-overlay.active .pt-hint .ch { animation: ptNudge 1.8s ease-in-out infinite; }
+/* Three nudges each time the prayer-times window opens, then still: inside the
+   blurred window every frame of motion re-blurred the whole screen, which kept
+   the GPU busy for as long as the window stayed open. "both" holds the rest
+   pose (0.6) before the delayed arrow starts and after the last nudge. */
+.modal-overlay.active .pt-hint .ch { animation: ptNudge 1.8s ease-in-out 3 both; }
 .modal-overlay.active .pt-hint .ch-l { animation-delay: 0.15s; }
 @keyframes ptNudge { 0%,100%{ transform: translateX(0); opacity:.6; } 50%{ transform: translateX(-2px); opacity:1; } }
 .prayer-next-banner.is-past { background: var(--surface-raised); color: var(--on-surface-variant); }
@@ -1207,7 +1218,7 @@ body.fade-out { opacity: 0; transition: opacity 0.2s; }
 .exit-modal { background: var(--surface); border-radius: var(--radius-xl); width: 100%; max-width: 320px; padding: calc(var(--spacing-lg) + 8px); box-shadow: 0 24px 64px rgba(0,0,0,0.5); transform: scale(0.92) translateY(12px); transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.15); text-align: center; }
 .exit-overlay.active .exit-modal { transform: scale(1) translateY(0); }
 .exit-icon-wrap { width: 64px; height: 64px; margin: 0 auto 16px; border-radius: 50%; background: var(--danger-container); display: flex; align-items: center; justify-content: center; }
-.exit-overlay.active .exit-icon-wrap { animation: exitPulse 2s ease-in-out infinite; }   /* only while the prompt is shown */
+.exit-overlay.active .exit-icon-wrap { animation: exitPulse 2s ease-in-out 3; }   /* three pulses each time the prompt opens (like the prayer-times arrows) */
 .exit-icon-wrap svg { width: 28px; height: 28px; stroke: var(--danger); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 @keyframes exitPulse { 0%,100%{ box-shadow: 0 0 0 0 rgba(239,68,68,0.2); } 50%{ box-shadow: 0 0 0 12px rgba(239,68,68,0); } }
 .exit-title { font-size: 1.2rem; font-weight: 700; color: var(--on-surface); margin-bottom: 6px; }
@@ -2314,6 +2325,18 @@ window.addEventListener('pageshow', () => {
   document.body.classList.remove('fade-out');
   initQuranHero();
 });
+
+// Light sweep on the prayer and Quran cards (.pw-sheen): three passes each time
+// home is shown, so again when it comes back from another page (back/forward
+// cache) or from another app, then still.
+function replaySweep() {
+  const b = document.body;
+  b.classList.add('sweep-replay');
+  void b.offsetWidth;            // apply "no animation" before giving it back
+  b.classList.remove('sweep-replay');
+}
+window.addEventListener('pageshow', e => { if (e.persisted) replaySweep(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') replaySweep(); });
 
 function attachSheetDrag(id) {
   const sheet = document.getElementById(id); if(!sheet) return;
