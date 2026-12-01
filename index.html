@@ -1023,8 +1023,13 @@ body.home-swap .feature-card { animation: cardSwap .34s var(--ease-smooth) backw
 .nav-item svg, .nav-item .icon-mask { width: 26px; height: 26px; }
 
 /* ======================== BOTTOM SHEETS & MODALS ======================== */
-.sheet-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); z-index: 9998; opacity: 0; pointer-events: none; transition: opacity var(--ease-smooth); }
-.sheet-overlay.active { opacity: 1; pointer-events: all; }
+/* Closed overlays (sheet backdrop, modals, exit prompt) are hidden, not just
+   transparent. At opacity 0 the browser still drew each full-screen blur on
+   every frame (idle and while scrolling), about five times the GPU work of the
+   page itself. Visibility switches off once the fade-out has finished
+   (delay = fade time), so opening and closing look the same as before. */
+.sheet-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); z-index: 9998; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity var(--ease-smooth), visibility 0s linear 0.3s; }
+.sheet-overlay.active { opacity: 1; visibility: visible; pointer-events: all; transition: opacity var(--ease-smooth), visibility 0s; }
 .bottom-sheet { position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface); border-top-left-radius: var(--radius-xl); border-top-right-radius: var(--radius-xl); transform: translateY(100%); transition: transform var(--ease-spring); z-index: 10000; max-height: 90vh; display: flex; flex-direction: column; box-shadow: var(--shadow-lg); }
 .bottom-sheet.active { transform: translateY(0); }
 .drag-handle-wrap { padding: 12px 0 4px; display: flex; justify-content: center; }
@@ -1088,8 +1093,8 @@ body.home-swap .feature-card { animation: cardSwap .34s var(--ease-smooth) backw
 .ach-khatma small { display: block; margin-top: 6px; font-size: .72rem; color: var(--on-surface-variant); }
 
 /* Modal */
-.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); z-index: 10001; opacity: 0; pointer-events: none; transition: opacity var(--ease-smooth); display: flex; align-items: center; justify-content: center; padding: var(--spacing-md); }
-.modal-overlay.active { opacity: 1; pointer-events: all; }
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); z-index: 10001; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity var(--ease-smooth), visibility 0s linear 0.3s; display: flex; align-items: center; justify-content: center; padding: var(--spacing-md); }
+.modal-overlay.active { opacity: 1; visibility: visible; pointer-events: all; transition: opacity var(--ease-smooth), visibility 0s; }
 .modal-content { background: var(--surface); border-radius: var(--radius-xl); width: 100%; max-width: 340px; padding: var(--spacing-lg); box-shadow: var(--shadow-lg); transform: scale(0.95); transition: transform var(--ease-spring); }
 .modal-overlay.active .modal-content { transform: scale(1); }
 .modal-head { text-align: center; margin-bottom: var(--spacing-lg); }
@@ -1188,19 +1193,21 @@ body.home-swap .feature-card { animation: cardSwap .34s var(--ease-smooth) backw
   margin: 0 0 12px; opacity: 0.85;
 }
 .pt-hint svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-.pt-hint .ch { animation: ptNudge 1.8s ease-in-out infinite; }
-.pt-hint .ch-l { animation-delay: 0.15s; }
+/* only while the prayer-times window is open (a closed one kept the page redrawing) */
+.modal-overlay.active .pt-hint .ch { animation: ptNudge 1.8s ease-in-out infinite; }
+.modal-overlay.active .pt-hint .ch-l { animation-delay: 0.15s; }
 @keyframes ptNudge { 0%,100%{ transform: translateX(0); opacity:.6; } 50%{ transform: translateX(-2px); opacity:1; } }
 .prayer-next-banner.is-past { background: var(--surface-raised); color: var(--on-surface-variant); }
 
 body.fade-out { opacity: 0; transition: opacity 0.2s; }
 
 /* ======================== EXIT CONFIRMATION ======================== */
-.exit-overlay { position: fixed; inset: 0; z-index: 10002; background: rgba(0,0,0,0.6); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: var(--spacing-md); opacity: 0; pointer-events: none; transition: opacity 0.35s ease; }
-.exit-overlay.active { opacity: 1; pointer-events: all; }
+.exit-overlay { position: fixed; inset: 0; z-index: 10002; background: rgba(0,0,0,0.6); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: var(--spacing-md); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.35s ease, visibility 0s linear 0.35s; }
+.exit-overlay.active { opacity: 1; visibility: visible; pointer-events: all; transition: opacity 0.35s ease, visibility 0s; }
 .exit-modal { background: var(--surface); border-radius: var(--radius-xl); width: 100%; max-width: 320px; padding: calc(var(--spacing-lg) + 8px); box-shadow: 0 24px 64px rgba(0,0,0,0.5); transform: scale(0.92) translateY(12px); transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.15); text-align: center; }
 .exit-overlay.active .exit-modal { transform: scale(1) translateY(0); }
-.exit-icon-wrap { width: 64px; height: 64px; margin: 0 auto 16px; border-radius: 50%; background: var(--danger-container); display: flex; align-items: center; justify-content: center; animation: exitPulse 2s ease-in-out infinite; }
+.exit-icon-wrap { width: 64px; height: 64px; margin: 0 auto 16px; border-radius: 50%; background: var(--danger-container); display: flex; align-items: center; justify-content: center; }
+.exit-overlay.active .exit-icon-wrap { animation: exitPulse 2s ease-in-out infinite; }   /* only while the prompt is shown */
 .exit-icon-wrap svg { width: 28px; height: 28px; stroke: var(--danger); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 @keyframes exitPulse { 0%,100%{ box-shadow: 0 0 0 0 rgba(239,68,68,0.2); } 50%{ box-shadow: 0 0 0 12px rgba(239,68,68,0); } }
 .exit-title { font-size: 1.2rem; font-weight: 700; color: var(--on-surface); margin-bottom: 6px; }
