@@ -775,6 +775,38 @@
     overflow: hidden;
     container-type: size;
   }
+  /* The horizontal gesture belongs to the image surface only. Labels and
+     settings retain browser zoom and the scrolling reader retains vertical pan. */
+  .page-frame { touch-action: pan-y; }
+  .page-frame > .mushaf-container { translate: var(--mushaf-drag-x, 0px) 0; }
+  .mushaf-swipe-preview {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: var(--bg-page);
+    pointer-events: none;
+    z-index: 8;
+    translate: var(--mushaf-preview-x, 100%) 0;
+  }
+  body[data-variant="mushaf-tajweed"] .mushaf-swipe-preview { background: #f8f8f8; }
+  .mushaf-swipe-preview::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--mushaf-shadow-left, auto);
+    right: var(--mushaf-shadow-right, auto);
+    width: 1px;
+    box-shadow: 0 0 10px 2px rgba(36, 23, 8, 0.14);
+  }
+  .page-frame.mushaf-settling > :is(.mushaf-container, .mushaf-swipe-preview) {
+    transition: translate 220ms cubic-bezier(.22,.7,.2,1);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .page-frame.mushaf-settling > :is(.mushaf-container, .mushaf-swipe-preview) { transition: none; }
+    .mushaf-swipe-preview::after { display: none; }
+  }
   /* The ornament still uses .label-box and the original text-container.png.
      Its 44px hit area has its own lane, not part of the page image. */
   .mushaf-page-footer {
@@ -866,6 +898,22 @@
      for both the image and its highlights. */
   body[data-variant="mushaf-madina1441"] .page-frame { --mushaf-scan-inset: 0.065; }
   body[data-variant="mushaf-tajweed"] .page-frame { --mushaf-scan-inset: 0.085; }
+  body.mushaf-border-zoom[data-variant="mushaf-borderd"] .page-frame {
+    --mushaf-scan-inset: 0.056;
+    --mushaf-border-inline: 0.079;
+  }
+  body.mushaf-border-zoom[data-variant="mushaf-green"] .page-frame {
+    --mushaf-scan-inset: 0.111;
+    --mushaf-border-inline: 0.081;
+  }
+  /* Opening spreads integrate the decoration with the text. Keep those intact. */
+  body.mushaf-border-zoom .mushaf-swipe-preview[data-opening-scan] {
+    --mushaf-scan-inset: 0;
+    --mushaf-border-inline: 0;
+  }
+  body.mushaf-border-zoom .mushaf-container {
+    clip-path: inset(calc(var(--mushaf-scan-inset, 0) * 100%) calc(var(--mushaf-border-inline, 0) * 100%));
+  }
   body:is([data-variant="mushaf-madina1441"], [data-variant="mushaf-tajweed"]) .mushaf-container {
     clip-path: inset(calc(var(--mushaf-scan-inset, 0) * 100%) 0);
   }
@@ -883,7 +931,7 @@
     height: auto;
     /* Fit the painted image on both axes, keeping the edition's calibration.
        Only the tighter axis limits the size; no extra padding or zoom cap. */
-    max-width: calc(100cqw / var(--mushaf-scale-x, 1));
+    max-width: calc(100cqw / (var(--mushaf-scale-x, 1) * (1 - 2 * var(--mushaf-border-inline, 0))));
     max-height: calc(100cqh / (var(--mushaf-scale-y, 1) * (1 - 2 * var(--mushaf-scan-inset, 0))));
     transform: none !important;
     pointer-events: auto; user-select: none;
@@ -1192,6 +1240,39 @@
     box-shadow: 0 4px 20px var(--accent-glow);
   }
   .ctrl-btn.primary:active { box-shadow: 0 2px 8px var(--accent-glow); }
+
+  /* Page-turn audio, with a full-size keyboard and touch target. */
+  .page-turn-sound-switch {
+    flex: 0 0 48px;
+    min-height: 44px;
+    display: grid;
+    place-items: center;
+    background: transparent;
+    border: 0;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .page-turn-sound-switch > span {
+    position: relative;
+    width: 44px;
+    height: 25px;
+    display: block;
+    border-radius: 20px;
+    background: var(--bg-surface);
+    border: 1px solid var(--glass-border);
+  }
+  .page-turn-sound-switch > span::after {
+    content: "";
+    position: absolute;
+    inset: 3px auto 3px 3px;
+    aspect-ratio: 1;
+    background: white;
+    border-radius: 50%;
+    box-shadow: 0 1px 4px #0003;
+  }
+  .page-turn-sound-switch[aria-checked="true"] > span { background: var(--accent); }
+  .page-turn-sound-switch[aria-checked="true"] > span::after { translate: 18px 0; }
+  .page-turn-sound-switch:focus-visible { outline: 2px solid var(--accent); }
 
   /* Toggle switch */
   .toggle-switch { position: relative; display: inline-block; width: 46px; height: 26px; }
@@ -2168,7 +2249,7 @@
 
   /* ===== FIT-WIDTH MODE (desktop only) ===== */
   @media (min-width: 700px) {
-    body:is(.fit-width, .dual-page) .page-frame { --mushaf-scan-inset: 0; }
+    body:is(.fit-width, .dual-page) .page-frame { --mushaf-scan-inset: 0; --mushaf-border-inline: 0; }
     body:is(.fit-width, .dual-page)[data-variant] .mushaf-container { clip-path: none; }
     body.fit-width .page-frame { align-items: flex-start; overflow-y: auto; overflow-x: hidden; }
     body.fit-width .mushaf-container { width: 100% !important; transform: none !important; margin: 0 !important; }

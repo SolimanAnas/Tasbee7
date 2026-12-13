@@ -104,7 +104,24 @@
     let currentMushafVariant = localStorage.getItem('quranV3Variant') || 'mushaf-colored';
     document.body.setAttribute('data-variant', currentMushafVariant);
 
-    let borderZoomState = false; // false=OUT (1.2,1.4), true=IN (1.0,1.3)
+    let borderZoomState = false;
+
+    function setBorderZoom(enabled) {
+      borderZoomState = enabled && currentPage > 2 && (currentMushafVariant === 'mushaf-borderd' || currentMushafVariant === 'mushaf-green');
+      document.body.classList.toggle('mushaf-border-zoom', borderZoomState);
+    }
+
+    const PAGE_TURN_SOUND = 'quranPageTurnSound';
+    let pageTurnSoundEnabled = true;
+    try { pageTurnSoundEnabled = localStorage.getItem(PAGE_TURN_SOUND) !== 'off'; } catch {}
+    function updatePageTurnSoundUI() {
+      document.getElementById('pageTurnSoundSwitch')?.setAttribute('aria-checked', String(pageTurnSoundEnabled));
+    }
+    function togglePageTurnSound() {
+      pageTurnSoundEnabled = !pageTurnSoundEnabled;
+      try { localStorage.setItem(PAGE_TURN_SOUND, pageTurnSoundEnabled ? 'on' : 'off'); } catch {}
+      updatePageTurnSoundUI();
+    }
     let zoomHintTimeout = null;
 
     const THEME_NAMES = { golden:'ذهبي',teal:'فيروزي',crimson:'قرمزي',camel:'عسلي',olive:'زيتوني',royal:'ملكي' };
@@ -125,6 +142,7 @@
       }
       if (variantId !== currentMushafVariant) {
         currentMushafVariant = variantId;
+        setBorderZoom(false);
         localStorage.setItem('quranV3Variant', variantId);
         document.body.setAttribute('data-variant', variantId);
         updateVariantUI();
