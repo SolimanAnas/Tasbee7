@@ -28,25 +28,28 @@
 
     const HL_PAD_X = 0.03;
 
-function getVariantHighlightCal() {
+function getVariantHighlightCal(pageNumber = currentPage) {
+      // These values map the existing line coordinates to normalized scan
+      // coordinates, independent of viewport size, orientation or display crop.
+      const openingSpread = pageNumber <= 2;
       switch (currentMushafVariant) {
         case 'mushaf-madina1441':
           return {
            refW: 415, refH: 650,
-            scaleX: 1.069968, scaleY: 0.949994,
+            scaleX: openingSpread ? 1.069968 : 1.144, scaleY: openingSpread ? 0.949994 : 0.957,
             padTop: 0.00, padBot: 0.00,
             pageTopY: 0.00, pageBotY: 1.00,
-            shiftX: -0.139991, shiftY: 0.015000,
+            shiftX: openingSpread ? -0.139991 : -0.197, shiftY: openingSpread ? 0.015000 : 0.008,
             imgScaleX: 1.03, imgScaleY: 1.09,
             imgshiftX: 0.0, imgshiftY: -0.060
           };
         case 'mushaf-tajweed':
           return {
             refW: 415, refH: 650,
-            scaleX: 1.049968, scaleY: 0.919878,
+            scaleX: openingSpread ? 1.049968 : 1.175, scaleY: openingSpread ? 0.919878 : 0.904,
             padTop: 0.00, padBot: 0.00,
             pageTopY: 0.00, pageBotY: 1.00,
-            shiftX: -0.129993, shiftY: 0.029069,
+            shiftX: openingSpread ? -0.129993 : -0.216, shiftY: openingSpread ? 0.029069 : 0.037,
             imgScaleX: 1.02, imgScaleY: 1.1,
             imgshiftX: 0.0, imgshiftY: -0.065
           };

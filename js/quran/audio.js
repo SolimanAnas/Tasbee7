@@ -390,7 +390,10 @@
       document.body.classList.toggle('dual-page', dualPage && window.innerWidth >= 700);
     }
     initDesktopModes();
-    window.addEventListener('resize', initDesktopModes);
+    window.matchMedia('(min-width: 700px)').addEventListener('change', () => {
+      initDesktopModes();
+      updateContent();
+    });
 
     // â”€â”€ Sync audio player width to mushaf image â”€â”€
     function syncPlayerWidth() {

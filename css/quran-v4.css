@@ -741,42 +741,47 @@
 
   /* ========== MUSHAF FRAME ========== */
   main#swipeArea {
-    position: relative; flex: 1; min-height: 0; width: 100%;
-    box-sizing: border-box;
-    padding-top: calc(env(safe-area-inset-top) + var(--header-h) + 2px);
-  }
-  .page-frame {
-    align-items: flex-start !important;
-    padding-bottom: 0 !important;
-  }
-  .page-frame {
-    position: relative; width: 100%; height: 100%;
-    overflow: hidden; will-change: auto;
-  }
-  .mushaf-container {
-    position: relative; display: flex; align-items: flex-start; justify-content: center;
-    width: 100%; height: 100%; margin: -20px 0 0;
-    transform-origin: center top;
-    overflow: visible;
-  }
-  body[data-variant="mushaf-colored"] .mushaf-container {
-    margin-top: -5px;
-  }
-  .mushaf-img {
-    max-width: 100%; max-height: 100%; width: auto; height: auto;
-    display: block;
-    transform: none !important;
-    pointer-events: auto; user-select: none;
-    -webkit-touch-callout: none;
-    transition: opacity 0.18s ease-in-out;
-  }
-  .page-frame {
-    align-items: flex-start !important;
-    padding-bottom: 0 !important;
-  }
-  .page-frame {
-    position: relative; width: 100%; height: 100%;
+    position: fixed;
+    inset: calc(var(--header-h) + env(safe-area-inset-top, 0px)) 0 0;
+    display: flex;
+    flex-direction: column;
+    padding: 0 0 env(safe-area-inset-bottom, 0px);
     overflow: hidden;
+  }
+  @media (width < 700px) {
+    body:has(#appHeader.hidden-ui) main#swipeArea {
+      top: env(safe-area-inset-top, 0px);
+    }
+    /* Keep the surah and juz ornaments above the first line in reading mode. */
+    body:is([data-variant="mushaf-colored"], [data-variant="mushaf-tajweed"], [data-variant="mushaf-madina1441"]):has(#appHeader.hidden-ui) main#swipeArea {
+      padding-top: 34px;
+    }
+    body:has(#appHeader.hidden-ui) :is(.label-top-left, .label-top-right) {
+      top: calc(env(safe-area-inset-top, 0px) + 8px);
+    }
+  }
+  body:has(.audio-mini-player.visible:not(.hidden-ui)) main#swipeArea {
+    bottom: 62px;
+  }
+  .page-frame {
+    position: relative;
+    display: flex;
+    flex: 1 1 0;
+    min-height: 0;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    overflow: hidden;
+    container-type: size;
+  }
+  /* The ornament still uses .label-box and the original text-container.png.
+     Its 44px hit area has its own lane, not part of the page image. */
+  .mushaf-page-footer {
+    display: flex;
+    flex: 0 0 44px;
+    align-items: center;
+    justify-content: center;
   }
   /* borders removed as requested */
   .label-box {
@@ -798,12 +803,15 @@
     pointer-events: none;
     z-index: -1;
   }
-  .label-bottom {
+  .label-box.label-bottom {
+    position: relative;
+    appearance: none;
+    border: 0;
+    color: inherit;
     max-width: 80px;
   }
   .label-top-left  { top: 30px; left: 20px; }
   .label-top-right { top: 30px; right: 20px; }
-  .label-bottom    { bottom: calc(29px + env(safe-area-inset-bottom, 0)); left: 50%; transform: translateX(-50%); }
   /* per-variant fine-tuning for top labels */
   body[data-variant="mushaf-colored"] .label-top-left,
   body[data-variant="mushaf-colored"] .label-top-right { top: 20px; }
@@ -845,32 +853,47 @@
   body[data-variant="mushaf-madina1441"] .label-box {
     color: inherit;
   }
-  /* hide label boxes visually for madina 1421 but keep click targets */
-  body[data-variant="mushaf-borderd"] .label-box::before,
-  body[data-variant="mushaf-green"] .label-box::before {
+  /* The printed header ornaments replace only the surah/juz labels.
+     The separate page number keeps its original decoration in every edition. */
+  body:is([data-variant="mushaf-borderd"], [data-variant="mushaf-green"])
+    :is(.label-top-left, .label-top-right)::before {
     display: none;
   }
 
   /* ========== MUSHAF CONTAINER ========== */
-  .mushaf-container {
-  position: relative; display: block;
-    width: 100%; margin: -20px 0 0;
-    transform-origin: top center;
-    overflow: visible;
+  /* These two scans include extra blank vertical padding. Fit the printed
+     area instead of the padded file, retaining the same centered transform
+     for both the image and its highlights. */
+  body[data-variant="mushaf-madina1441"] .page-frame { --mushaf-scan-inset: 0.065; }
+  body[data-variant="mushaf-tajweed"] .page-frame { --mushaf-scan-inset: 0.085; }
+  body:is([data-variant="mushaf-madina1441"], [data-variant="mushaf-tajweed"]) .mushaf-container {
+    clip-path: inset(calc(var(--mushaf-scan-inset, 0) * 100%) 0);
   }
-  body[data-variant="mushaf-colored"] .mushaf-container {
-    margin-top: -5px;
+  .mushaf-container {
+    position: relative;
+    display: grid;
+    width: fit-content;
+    margin: 0;
+    /* Center the painted image as well as its unscaled layout box. */
+    transform-origin: center;
   }
   .mushaf-img {
-    width: 100%; height: auto; display: block;
+    display: block;
+    width: auto;
+    height: auto;
+    /* Fit the painted image on both axes, keeping the edition's calibration.
+       Only the tighter axis limits the size; no extra padding or zoom cap. */
+    max-width: calc(100cqw / var(--mushaf-scale-x, 1));
+    max-height: calc(100cqh / (var(--mushaf-scale-y, 1) * (1 - 2 * var(--mushaf-scan-inset, 0))));
     transform: none !important;
     pointer-events: auto; user-select: none;
     -webkit-touch-callout: none;
     transition: opacity 0.18s ease-in-out;
   }
   .highlight-overlay {
-    position: absolute; top: 0; left: 0;
-    width: 100%; height: 100%;
+    /* Same box as the image, without a resize callback or a second measurement. */
+    position: absolute;
+    inset: 0;
     pointer-events: none; z-index: 5;
   }
   .ayah-highlight {
@@ -1759,53 +1782,8 @@
 
   /* ===== V2: LARGE-SCREEN FIXES (min-width: 700px) ===== */
   @media (min-width: 700px) {
-    /* Bug 1 — fill exactly the viewport below the fixed header */
-    main#swipeArea {
-      position: fixed;
-      top: calc(var(--header-h) + env(safe-area-inset-top) + 2px);
-      left: 0; right: 0; bottom: 0;
-      padding-top: 0;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
-    /* Bug 1+2 — center the mushaf; flex-child fills remaining height */
-    .page-frame {
-      flex: 1 1 0;
-      min-height: 0;
-      display: flex !important;
-      align-items: flex-start !important;
-      justify-content: center !important;
-      overflow: hidden;
-      padding-bottom: 0 !important;
-    }
-
-    /* Bug 2 — container shrinks to image width; no longer full-viewport */
-    .mushaf-container {
-      display: block !important;
-      width: fit-content !important;
-      height: auto !important;
-      margin: 0 !important;
-      transform-origin: top center;
-    }
-
     #mushafContainer2:not(.dual-active) {
       display: none !important;
-    }
-
-    /* Bug 1 — image constrained to available height, width follows aspect ratio */
-    .mushaf-img {
-      width: auto !important;
-      max-width: 90vw !important;
-      max-height: none;
-      height: auto !important;
-    }
-
-    /* Bug 3 — bordered/green need positive top margin to show ornamental frame */
-    body[data-variant="mushaf-borderd"] .mushaf-container,
-    body[data-variant="mushaf-green"]   .mushaf-container {
-      margin-top: 12px !important;
     }
   }
 
@@ -2190,11 +2168,12 @@
 
   /* ===== FIT-WIDTH MODE (desktop only) ===== */
   @media (min-width: 700px) {
-    body.fit-width main#swipeArea { overflow-y: auto !important; overflow-x: hidden !important; }
-    body.fit-width .page-frame { overflow: visible !important; height: auto !important; min-height: 100%; }
+    body:is(.fit-width, .dual-page) .page-frame { --mushaf-scan-inset: 0; }
+    body:is(.fit-width, .dual-page)[data-variant] .mushaf-container { clip-path: none; }
+    body.fit-width .page-frame { align-items: flex-start; overflow-y: auto; overflow-x: hidden; }
     body.fit-width .mushaf-container { width: 100% !important; transform: none !important; margin: 0 !important; }
     body.fit-width .mushaf-img { width: 100% !important; max-width: 100% !important; max-height: none !important; height: auto !important; }
-    body.fit-width .highlight-overlay { position: relative !important; }
+    body.fit-width .highlight-overlay { position: absolute; }
     body.fit-width .desktop-page-nav { display: none !important; }
   }
 
@@ -2204,11 +2183,12 @@
     body.dual-page .page-frame { display: flex !important; flex-direction: row !important; align-items: stretch !important; justify-content: center !important; gap: 0; overflow: hidden !important; height: 100%; padding: 0 12px; }
     body.dual-page .mushaf-container { flex: 1 1 0 !important; min-width: 0; max-width: 46vw; display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: flex-start !important; width: auto !important; transform: none !important; padding-bottom: 0; overflow: hidden; }
     body.dual-page .mushaf-img { flex: 1 1 0; min-height: 0; width: 100% !important; max-width: 100% !important; max-height: calc(100% - 32px) !important; height: auto !important; object-fit: contain; }
+    body.dual-page .highlight-overlay { bottom: 32px; }
     body.dual-page .dual-page-label { display: flex !important; align-items: center; justify-content: center; flex-shrink: 0; height: 28px; padding: 0 18px; font-family: 'ThuluthFont', 'Amiri', serif; font-size: 0.78rem; color: rgba(139, 105, 40, 0.70); background: linear-gradient(to right, transparent 0%, rgba(139, 105, 40, 0.04) 30%, rgba(139, 105, 40, 0.04) 70%, transparent 100%); letter-spacing: 0.04em; white-space: nowrap; }
     body.dual-page .dual-page-separator { flex-shrink: 0; width: 28px; align-self: stretch; position: relative; }
     body.dual-page .dual-page-separator::before { content: ''; position: absolute; top: 3%; bottom: 3%; left: 50%; transform: translateX(-50%); width: 1.5px; background: linear-gradient(to bottom, transparent 0%, rgba(139, 105, 40, 0.06) 4%, rgba(139, 105, 40, 0.20) 12%, rgba(139, 105, 40, 0.38) 30%, rgba(139, 105, 40, 0.45) 50%, rgba(139, 105, 40, 0.38) 70%, rgba(139, 105, 40, 0.20) 88%, rgba(139, 105, 40, 0.06) 96%, transparent 100%); box-shadow: 0 0 4px rgba(139, 105, 40, 0.10); }
     body.dual-page .dual-page-separator::after { content: ''; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(45deg); width: 8px; height: 8px; background: linear-gradient(135deg, rgba(139, 105, 40, 0.35), rgba(139, 105, 40, 0.18)); border: 1px solid rgba(139, 105, 40, 0.25); border-radius: 1.5px; box-shadow: 0 0 6px rgba(139, 105, 40, 0.12); }
-    body.dual-page .label-bottom { display: none !important; }
+    body.dual-page .mushaf-page-footer { display: none; }
     body.dual-page .mushaf-border-top, body.dual-page .mushaf-border-bottom { display: none !important; }
   }
 

@@ -113,21 +113,12 @@
         updateContent();
       });
 
-      // Sync overlay size with image on any layout/viewport change
-      const syncOverlay = () => {
-        const img = document.getElementById('pageImg');
-        const overlay = document.getElementById('highlightOverlay');
-        if (img && overlay && img.offsetHeight > 0) {
-          overlay.style.width  = img.offsetWidth  + 'px';
-          overlay.style.height = img.offsetHeight + 'px';
-        }
-        syncPlayerWidth();
-      };
-      const ro = new ResizeObserver(syncOverlay);
+      // Keep the audio player width in sync with the rendered Mushaf.
+      const ro = new ResizeObserver(syncPlayerWidth);
       const imgEl = document.getElementById('pageImg');
       if (imgEl) ro.observe(imgEl);
-      window.addEventListener('resize', syncOverlay);
-      document.addEventListener('orientationchange', () => setTimeout(syncOverlay, 300));
+      window.addEventListener('resize', syncPlayerWidth);
+      document.addEventListener('orientationchange', () => setTimeout(syncPlayerWidth, 300));
 
       expandedReciterSelect.value = currentReciter;
       updateReciterUI();
