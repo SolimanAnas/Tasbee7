@@ -88,6 +88,9 @@ function getVariantHighlightCal(pageNumber = currentPage) {
     }
 
 
+    let ayahLongPressTimer = null;
+    function cancelAyahLongPress() { clearTimeout(ayahLongPressTimer); }
+
     function drawAyahHighlights(rects, img, overlay) {
       overlay.style.direction = 'ltr';
       const cal = getVariantHighlightCal();
@@ -128,12 +131,14 @@ function getVariantHighlightCal(pageNumber = currentPage) {
           }
         };
 
-        let pressTimer;
-        div.addEventListener('touchstart', (e) => {
-          pressTimer = setTimeout(() => { highlightAyah(rect.surah, rect.ayah); showContextMenu(rect.surah, rect.ayah); }, 500);
-        });
-        div.addEventListener('touchend', () => clearTimeout(pressTimer));
-        div.addEventListener('touchmove', () => clearTimeout(pressTimer));
+        div.addEventListener('touchstart', e => {
+          cancelAyahLongPress();
+          if (e.touches.length !== 1) return;
+          ayahLongPressTimer = setTimeout(() => { highlightAyah(rect.surah, rect.ayah); showContextMenu(rect.surah, rect.ayah); }, 500);
+        }, {passive:true});
+        for (const event of ['touchend', 'touchmove', 'touchcancel']) {
+          div.addEventListener(event, cancelAyahLongPress, {passive:true});
+        }
         div.addEventListener('contextmenu', (e) => { e.preventDefault(); highlightAyah(rect.surah, rect.ayah); showContextMenu(rect.surah, rect.ayah); });
 
         if (windowCurrentAyahGlobal && windowCurrentAyahGlobal.surah == rect.surah && windowCurrentAyahGlobal.ayah == rect.ayah) {

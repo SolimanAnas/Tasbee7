@@ -18,6 +18,7 @@
 
     function openSettingsModal() {
       updateVariantUI();
+      updatePageTurnSoundUI();
       const theme = localStorage.getItem('quranColorTheme') || 'golden';
       const label = document.getElementById('colorThemeLabel');
       if (label) label.textContent = THEME_NAMES[theme] || 'ذهبي';

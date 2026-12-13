@@ -1,46 +1,201 @@
-    // ========== SWIPE LOGIC ==========
-    // Robust horizontal swipe: use clientX (screenX is unreliable in some Android
-    // browsers/webviews, giving diff~0 = no turn), fire as soon as the horizontal
-    // threshold is crossed during touchmove (so it still works when the browser ends
-    // the gesture with touchcancel), and ignore mostly-vertical moves so scrolling works.
-    let pageSwipeStartX = 0, pageSwipeStartY = 0, pageSwipeActive = false, pageSwipeFired = false;
-    function _pageSwipeBlocked(t) {
-      return !t || !t.closest || t.closest('.modal-content') || t.closest('.audio-expanded-sheet') ||
-             t.closest('.audio-mini-player') || t.closest('input');
+    // ========== PAGE TURN AND BOUNDED PINCH ==========
+    let pageTurnAudio = null;
+    let pageTurnSound = null;
+    function playPageTurnSound() {
+      if (!pageTurnSoundEnabled || isPlaying || document.querySelector('.tp-rec-dot.recording')) return;
+      const Audio = window.AudioContext || window.webkitAudioContext;
+      if (!Audio) return;
+      try {
+        pageTurnAudio ||= new Audio();
+        const ctx = pageTurnAudio;
+        if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+        if (!pageTurnSound) {
+          const samples = Math.ceil(ctx.sampleRate * 0.18);
+          pageTurnSound = ctx.createBuffer(1, samples, ctx.sampleRate);
+          const data = pageTurnSound.getChannelData(0);
+          for (let i = 0; i < samples; i++) {
+            const t = i / samples;
+            const flutter = 0.68 + 0.32 * Math.cos(2 * Math.PI * 3 * t);
+            data[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * t) ** 1.6 * flutter;
+          }
+        }
+        const strip = ctx.createBufferSource();
+        strip.buffer = pageTurnSound;
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(1450, ctx.currentTime);
+        filter.frequency.exponentialRampToValueAtTime(780, ctx.currentTime + 0.18);
+        filter.Q.value = 0.8;
+        const volume = ctx.createGain();
+        volume.gain.value = 0.13;
+        strip.connect(filter).connect(volume).connect(ctx.destination);
+        strip.start();
+      } catch { /* A sound device is optional; the turn still works. */ }
     }
-    function _pageSwipeGo(diff) {
-      const step = (dualPage && window.innerWidth >= 700) ? 2 : 1;
-      if (diff > 0) { if (currentPage < 604) goToPage(currentPage + step); }
-      else { if (currentPage > 1) goToPage(currentPage - step); }
-    }
-    document.addEventListener('touchstart', e => {
-      pageSwipeActive = false; pageSwipeFired = false;
-      if (fitWidth && window.innerWidth >= 700) return;
-      if (_pageSwipeBlocked(e.target)) return;
-      const t = e.changedTouches[0];
-      pageSwipeStartX = t.clientX; pageSwipeStartY = t.clientY;
-      pageSwipeActive = true;
-    }, {passive: true});
-    document.addEventListener('touchmove', e => {
-      if (!pageSwipeActive || pageSwipeFired) return;
-      if (e.touches && e.touches.length > 1) { pageSwipeActive = false; return; } // pinch, not swipe
-      const t = e.changedTouches[0];
-      const dx = t.clientX - pageSwipeStartX, dy = t.clientY - pageSwipeStartY;
-      if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.2) {
-        pageSwipeFired = true;
-        _pageSwipeGo(dx);
+
+    function setupPageGestures(frame) {
+      let swipe = null;
+      let pinch = null;
+      let preview = null;
+      let previewPage = 0;
+      let busy = false;
+      let dragged = false;
+      let suppressClickUntil = 0;
+      const source = document.getElementById('mushafContainer');
+      const pageImg = document.getElementById('pageImg');
+      const distance = touches => Math.hypot(touches[1].clientX - touches[0].clientX, touches[1].clientY - touches[0].clientY);
+      const desktop = () => window.innerWidth >= 700;
+      const atPage = dx => {
+        const step = desktop() && dualPage ? 2 : 1;
+        return Math.min(604, Math.max(1, currentPage + (dx > 0 ? step : -step)));
+      };
+
+      function resetVisuals() {
+        frame.classList.remove('mushaf-settling');
+        frame.style.removeProperty('--mushaf-drag-x');
+        frame.style.removeProperty('--mushaf-preview-x');
+        preview?.remove();
+        preview = null;
+        previewPage = 0;
       }
-    }, {passive: true});
-    function _pageSwipeEnd(e) {
-      if (pageSwipeActive && !pageSwipeFired && e.changedTouches && e.changedTouches[0]) {
-        const dx = e.changedTouches[0].clientX - pageSwipeStartX;
-        const dy = e.changedTouches[0].clientY - pageSwipeStartY;
-        if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.2) _pageSwipeGo(dx);
+
+      function preparePreview(target, direction) {
+        if (previewPage === target || (desktop() && dualPage)) return;
+        preview?.remove();
+        const variant = getVariantInfo(currentMushafVariant);
+        preview = document.createElement('div');
+        preview.className = 'mushaf-swipe-preview';
+        preview.toggleAttribute('data-opening-scan', target <= 2);
+        preview.setAttribute('aria-hidden', 'true');
+        preview.style.setProperty(direction > 0 ? '--mushaf-shadow-right' : '--mushaf-shadow-left', '0px');
+        const crop = document.createElement('div');
+        crop.className = 'mushaf-container';
+        crop.style.transform = source.style.transform;
+        const img = pageImg.cloneNode(false);
+        img.removeAttribute('id');
+        img.alt = '';
+        img.style.opacity = '1';
+        img.src = getImagePath(currentMushafVariant, String(target).padStart(3, '0'), variant.ext);
+        crop.appendChild(img);
+        preview.appendChild(crop);
+        frame.appendChild(preview);
+        previewPage = target;
       }
-      pageSwipeActive = false; pageSwipeFired = false;
+
+      function paint(dx, direction, width) {
+        frame.style.setProperty('--mushaf-drag-x', dx + 'px');
+        frame.style.setProperty('--mushaf-preview-x', (dx - direction * width) + 'px');
+      }
+
+      function settle(advance) {
+        const current = swipe;
+        swipe = null;
+        if (!current || !current.direction) return;
+        const width = frame.clientWidth;
+        const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const animated = !reduced && dragged;
+        const direction = current.direction;
+        const target = current.target;
+        const startPage = current.page;
+        dragged = false;
+        if (advance) playPageTurnSound();
+        if (!animated) {
+          resetVisuals();
+          if (advance && currentPage === startPage) goToPage(target);
+          return;
+        }
+        busy = true;
+        frame.classList.add('mushaf-settling');
+        paint(advance ? direction * width : 0, direction, width);
+        setTimeout(() => {
+          if (!advance || currentPage !== startPage) {
+            resetVisuals();
+            busy = false;
+            return;
+          }
+          goToPage(target);
+          if (!preview || !pageImg.decode) {
+            resetVisuals();
+            busy = false;
+            return;
+          }
+          // Hold the incoming scan over the page until the real image is decoded.
+          let cleared = false;
+          const done = () => {
+            if (cleared) return;
+            cleared = true;
+            resetVisuals();
+            busy = false;
+          };
+          pageImg.decode().then(done, done);
+          setTimeout(done, 400);
+        }, 225);
+      }
+
+      function startPinch(e) {
+        cancelAyahLongPress();
+        settle(false);
+        pinch = { distance: distance(e.touches), applied: false };
+        if (e.cancelable) e.preventDefault();
+      }
+
+      frame.addEventListener('touchstart', e => {
+        if (busy || (desktop() && fitWidth) || e.target.closest('button,input,.dual-page-label')) return;
+        if (e.touches.length === 2) { startPinch(e); return; }
+        if (e.touches.length !== 1) return;
+        const touch = e.touches[0];
+        swipe = {x: touch.clientX, y: touch.clientY, page: currentPage, time: performance.now(), direction: 0, target: currentPage};
+        dragged = false;
+      }, {passive:false});
+
+      frame.addEventListener('touchmove', e => {
+        if (e.touches.length === 2) {
+          if (!pinch) startPinch(e);
+          const diff = distance(e.touches) - pinch.distance;
+          if (!pinch.applied && Math.abs(diff) > 22 && !(desktop() && (fitWidth || dualPage))) {
+            pinch.applied = true;
+            setBorderZoom(diff > 0);
+            suppressClickUntil = performance.now() + 350;
+          }
+          if (e.cancelable) e.preventDefault();
+          return;
+        }
+        if (busy || pinch || !swipe || e.touches.length !== 1) return;
+        const touch = e.touches[0];
+        const dx = touch.clientX - swipe.x;
+        const dy = touch.clientY - swipe.y;
+        if (Math.abs(dx) < 10 && !dragged) return;
+        if (!dragged && Math.abs(dy) > 12 && Math.abs(dy) >= Math.abs(dx)) { swipe = null; return; }
+        if (!dragged && Math.abs(dx) <= Math.abs(dy) * 1.2) return;
+        if (e.cancelable) e.preventDefault();
+        dragged = true;
+        const direction = dx < 0 ? -1 : 1;
+        const target = atPage(dx);
+        swipe.direction = direction;
+        swipe.target = target;
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const width = frame.clientWidth;
+        if (target !== currentPage) preparePreview(target, direction);
+        else { preview?.remove(); preview = null; previewPage = 0; }
+        const shift = target === currentPage ? dx * 0.14 : Math.max(-width, Math.min(width, dx));
+        paint(shift, direction, width);
+      }, {passive:false});
+
+      frame.addEventListener('touchend', e => {
+        if (pinch) { if (e.touches.length < 2) pinch = null; swipe = null; return; }
+        if (!swipe || !dragged) { swipe = null; return; }
+        suppressClickUntil = performance.now() + 350;
+        const dx = e.changedTouches[0].clientX - swipe.x;
+        const threshold = Math.min(100, Math.max(55, frame.clientWidth * 0.19));
+        const flick = Math.abs(dx) > 30 && Math.abs(dx) / Math.max(1, performance.now() - swipe.time) > 0.55;
+        settle(atPage(dx) !== currentPage && Math.sign(dx) === swipe.direction && (Math.abs(dx) >= threshold || flick));
+      }, {passive:true});
+
+      frame.addEventListener('touchcancel', () => { pinch = null; settle(false); }, {passive:true});
+      frame.addEventListener('click', e => {
+        if (performance.now() < suppressClickUntil) { e.preventDefault(); e.stopImmediatePropagation(); }
+      }, true);
     }
-    document.addEventListener('touchend', _pageSwipeEnd, {passive: true});
-    document.addEventListener('touchcancel', _pageSwipeEnd, {passive: true});
 
     // ========== KEYBOARD NAV (desktop) ==========
     document.addEventListener('keydown', e => {
@@ -55,35 +210,17 @@
       const imgCont = document.getElementById('mushafContainer');
       let pressTimerCont = null;
       imgCont.addEventListener('touchstart', (e) => {
-        if(e.target.classList.contains('ayah-highlight')) return;
+        if(e.touches.length !== 1 || e.target.classList.contains('ayah-highlight')) {
+          clearTimeout(pressTimerCont);
+          return;
+        }
         pressTimerCont = setTimeout(() => { showGeneralMenu(); e.preventDefault(); }, 600);
       });
       imgCont.addEventListener('touchend', () => clearTimeout(pressTimerCont));
       imgCont.addEventListener('touchmove', () => clearTimeout(pressTimerCont));
+      imgCont.addEventListener('touchcancel', () => clearTimeout(pressTimerCont));
 
-      // Pinch zoom for borderd variant
-      let pinchStartDist = 0;
-      imgCont.addEventListener('touchstart', e => {
-        if (currentMushafVariant !== 'mushaf-borderd' && currentMushafVariant !== 'mushaf-green') return;
-        if (e.touches.length === 2) {
-          pinchStartDist = Math.hypot(e.touches[0].pageX - e.touches[1].pageX, e.touches[0].pageY - e.touches[1].pageY);
-        }
-      }, {passive: true});
-      imgCont.addEventListener('touchmove', e => {
-        if (currentMushafVariant !== 'mushaf-borderd' && currentMushafVariant !== 'mushaf-green') return;
-        if (e.touches.length === 2 && pinchStartDist > 0) {
-          const dist = Math.hypot(e.touches[0].pageX - e.touches[1].pageX, e.touches[0].pageY - e.touches[1].pageY);
-          const threshold = 30;
-          if (Math.abs(dist - pinchStartDist) > threshold) {
-            borderZoomState = !borderZoomState;
-            pinchStartDist = 0;
-            updateContent();
-          }
-        }
-      }, {passive: true});
-      imgCont.addEventListener('touchend', e => {
-        if (e.touches.length < 2) pinchStartDist = 0;
-      }, {passive: true});
+      setupPageGestures(document.getElementById('pageFrame'));
       imgCont.addEventListener('contextmenu', (e) => {
         if(e.target.classList.contains('ayah-highlight')) return;
         e.preventDefault(); showGeneralMenu();
@@ -98,6 +235,8 @@
 
       const savedColorTheme = localStorage.getItem('quranColorTheme') || 'golden';
       document.body.setAttribute('data-color-theme', savedColorTheme);
+      // The shared reader must not install a second, competing swipe handler.
+      window.__quranCustomGestures = true;
       if (typeof commonInit === 'function') commonInit();
 
       updateVariantUI();
