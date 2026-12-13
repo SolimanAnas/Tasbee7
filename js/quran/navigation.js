@@ -19,8 +19,6 @@
       img.style.opacity = '0';
       const _ov = document.getElementById('highlightOverlay');
       _ov.innerHTML = '';
-      _ov.style.width  = '';
-      _ov.style.height = '';
       img.src = getImagePath(currentMushafVariant, formattedPage, v.ext);
       let sx = cal.imgScaleX, sy = cal.imgScaleY;
       if (currentMushafVariant === 'mushaf-borderd' || currentMushafVariant === 'mushaf-green') {
@@ -36,7 +34,6 @@
       const isFitW = fitWidth && window.innerWidth >= 700;
       if (isDual) {
         container.style.transform = 'none';
-        img.style.maxHeight = '';
         img.style.width = '';
         const nextPage = Math.min(currentPage + 1, 604);
         const showSecond = nextPage !== currentPage;
@@ -58,26 +55,14 @@
         if (label1) label1.style.display = 'none';
         if (label2) label2.style.display = 'none';
       }
-      if (!isDual && isFitW) {
-        container.style.transform = 'none';
-        img.style.maxHeight = '';
-        img.style.width = '';
-      } else if (!isDual && window.innerWidth >= 700) {
-        container.style.transform = `scale(${sx}, ${sy})`;
-        const headerEl = document.getElementById('appHeader');
-        const availH = window.innerHeight - (headerEl ? headerEl.offsetHeight : 44) - 90;
-        img.style.maxHeight = Math.floor(availH / sy) + 'px';
-        img.style.width = 'auto';
-      } else if (!isDual) {
-        container.style.transform = `scale(${sx}, ${sy}) translate(${cal.imgshiftX * 100}%, ${cal.imgshiftY * 100}%)`;
-        img.style.maxHeight = '';
+      img.style.setProperty('--mushaf-scale-x', isDual || isFitW ? '1' : String(sx));
+      img.style.setProperty('--mushaf-scale-y', isDual || isFitW ? '1' : String(sy));
+      if (!isDual) {
+        container.style.transform = isFitW ? 'none' : `scale(${sx}, ${sy})`;
         img.style.width = '';
       }
       img.onload = () => {
         img.style.opacity = '1';
-        const overlay = document.getElementById('highlightOverlay');
-        overlay.style.width  = img.offsetWidth  + 'px';
-        overlay.style.height = img.offsetHeight + 'px';
         loadAyahHighlights(currentPage);
         if (pendingSearchJump) {
           const { surah, ayah } = pendingSearchJump;

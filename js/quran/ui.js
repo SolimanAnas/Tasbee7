@@ -55,6 +55,7 @@
         } else {
           pageLabel.textContent = currentPage;
         }
+        pageLabel.setAttribute('aria-label', `اختيار الصفحة، الصفحة الحالية ${pageLabel.textContent}`);
       }
       if (topJuzName && jName) topJuzName.textContent = jName;
       if (topSurahName && sName) topSurahName.textContent = sName;
