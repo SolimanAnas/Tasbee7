@@ -194,6 +194,9 @@ Quran, recitation, adhkar, hadith, prayer times, learning and an ayah video make
 </tr>
 </table>
 
+<img src="screenshots/thabat-new-journey.jpg" alt="Thabat’s new journey form with Quran reading and habit options" width="240"><br>
+<sub>ثبات · رحلة جديدة</sub>
+
 <details>
 <summary><b>Tablet screenshots</b></summary>
 <br>
