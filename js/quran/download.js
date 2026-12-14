@@ -154,18 +154,74 @@
       if (lbl) lbl.textContent = variantName;
     }
     let _dlToastTimer = null;
+    let _dlToastHeaderObserver = null;
+    function layoutDlCompleteToast() {
+      const toast = document.getElementById('dlCompleteToast');
+      const header = document.getElementById('appHeader');
+      const screenWidth = document.documentElement.clientWidth;
+      const fullScreen = header?.classList.contains('hidden-ui');
+      toast.classList.remove('above-ornaments', 'below-toolbar', 'needs-clearance');
+
+      // In reading mode use only the free space between the decorative labels.
+      // With controls visible keep the toast inside the title slot, off the buttons.
+      let left = 8;
+      let right = screenWidth - 8;
+      if (fullScreen) {
+        const start = document.getElementById('surahLabel')?.getBoundingClientRect();
+        const end = document.getElementById('juzLabel')?.getBoundingClientRect();
+        if (start && end && start.width && end.width) {
+          left = Math.max(left, start.right + 12);
+          right = Math.min(right, end.left - 12);
+        }
+      } else {
+        const slot = header?.querySelector('.header-center')?.getBoundingClientRect();
+        if (slot && slot.width) {
+          left = Math.max(left, slot.left + 3);
+          right = Math.min(right, slot.right - 3);
+        }
+      }
+      if (right - left < 132) {
+        toast.classList.add(fullScreen ? 'above-ornaments' : 'below-toolbar');
+        left = 8;
+        right = screenWidth - 8;
+      }
+      const width = Math.min(188, right - left);
+      toast.style.setProperty('--dl-toast-width', width + 'px');
+      toast.style.setProperty('--dl-toast-center', (left + right) / 2 + 'px');
+      const title = document.getElementById('dlToastTitle');
+      const copy = width < 169 ? 'تمّ الحفظ' : 'جاهز للقراءة دون اتصال';
+      if (title.textContent !== copy) title.textContent = copy;
+
+      if (fullScreen && !toast.classList.contains('above-ornaments')) {
+        const image = document.querySelector('.page-frame .mushaf-container');
+        if (image && image.getBoundingClientRect().top < toast.getBoundingClientRect().bottom + 2) {
+          toast.classList.add('needs-clearance');
+        }
+      }
+    }
     function showDlCompleteToast(variantNames) {
-      document.getElementById('dlMiniPill').classList.remove('active');
-      const sub = document.getElementById('dlToastSub');
-      if (sub) sub.textContent = variantNames.join(' · ');
-      const bar = document.getElementById('dlToastBarFill');
-      if (bar) { bar.style.animation = 'none'; bar.offsetWidth; bar.style.animation = ''; }
-      document.getElementById('dlCompleteToast').classList.add('show');
+      document.getElementById('dlMiniPill')?.classList.remove('active');
+      const toast = document.getElementById('dlCompleteToast');
+      if (!toast) return;
       clearTimeout(_dlToastTimer);
-      _dlToastTimer = setTimeout(hideDlCompleteToast, 5500);
+      document.getElementById('dlToastSub').textContent = variantNames.join(' · ');
+      layoutDlCompleteToast();
+      toast.classList.add('show');
+      window.addEventListener('resize', layoutDlCompleteToast);
+      const header = document.getElementById('appHeader');
+      if (header && !_dlToastHeaderObserver) {
+        _dlToastHeaderObserver = new MutationObserver(layoutDlCompleteToast);
+        _dlToastHeaderObserver.observe(header, {attributes: true, attributeFilter: ['class']});
+      }
+      _dlToastTimer = setTimeout(hideDlCompleteToast, 4000);
     }
     function hideDlCompleteToast() {
       document.getElementById('dlCompleteToast')?.classList.remove('show');
+      document.getElementById('dlToastTitle').textContent = '';
+      document.getElementById('dlToastSub').textContent = '';
+      window.removeEventListener('resize', layoutDlCompleteToast);
+      _dlToastHeaderObserver?.disconnect();
+      _dlToastHeaderObserver = null;
     }
 
     function dlOpenFromSettings() {
