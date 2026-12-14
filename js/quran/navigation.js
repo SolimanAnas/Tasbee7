@@ -11,6 +11,7 @@
       // spread reads like a real mushaf. Snap an even currentPage back to its odd
       // partner so navigating/searching to an even page still keeps odd on the right.
       if (dualPage && window.innerWidth >= 700 && currentPage % 2 === 0 && currentPage > 1) currentPage--;
+      if (currentPage <= 2 && borderZoomState) setBorderZoom(false);
       const formattedPage = currentPage.toString().padStart(3, '0');
       const img = document.getElementById('pageImg');
       const v = getVariantInfo(currentMushafVariant);
@@ -20,11 +21,9 @@
       const _ov = document.getElementById('highlightOverlay');
       _ov.innerHTML = '';
       img.src = getImagePath(currentMushafVariant, formattedPage, v.ext);
-      let sx = cal.imgScaleX, sy = cal.imgScaleY;
-      if (currentMushafVariant === 'mushaf-borderd' || currentMushafVariant === 'mushaf-green') {
-        sx = borderZoomState ? 1.0 : 1.2;
-        sy = borderZoomState ? 1.3 : 1.4;
-      }
+      const sx = cal.imgScaleX;
+      // Preserve the non-zoomed calibration for the two framed scans.
+      const sy = (currentMushafVariant === 'mushaf-borderd' || currentMushafVariant === 'mushaf-green') ? 1.4 : cal.imgScaleY;
       const container2 = document.getElementById('mushafContainer2');
       const img2 = document.getElementById('pageImg2');
       const sep = document.getElementById('dualPageSep');
