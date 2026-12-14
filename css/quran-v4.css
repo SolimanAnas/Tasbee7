@@ -2586,25 +2586,61 @@
 
   /* ===== DOWNLOAD COMPLETION TOAST ===== */
   #dlCompleteToast {
-    position: fixed; bottom: 78px; left: 50%;
-    transform: translateX(-50%) translateY(130px);
-    z-index: 9996; opacity: 0; pointer-events: none; display: flex; flex-direction: column;
-    background: linear-gradient(150deg, #F4FFF8 0%, #EDFAF3 100%);
-    border: 1.5px solid rgba(26,112,64,0.28); border-left: 4px solid #1A7040;
-    border-radius: 16px; overflow: hidden; min-width: 270px; max-width: 340px;
-    box-shadow: 0 10px 36px rgba(0,0,0,0.16); transition: transform 0.48s cubic-bezier(0.22,1,0.36,1), opacity 0.38s ease;
+    position: fixed;
+    top: calc(env(safe-area-inset-top, 0px) + 2px);
+    left: var(--dl-toast-center, 50%);
+    width: var(--dl-toast-width, 188px);
+    min-height: 38px;
+    box-sizing: border-box;
+    transform: translateX(-50%);
+    z-index: 9996;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 3px 9px;
+    pointer-events: none;
+    opacity: 0;
+    border: 1px solid #d6d9c3;
+    border-radius: 14px;
+    background: #fffaf0;
+    color: #254735;
+    box-shadow: 0 3px 11px #463c2220;
+    transition: opacity 160ms ease;
   }
-  #dlCompleteToast.show { transform: translateX(-50%) translateY(0); opacity: 1; pointer-events: all; }
-  .dl-toast-inner { display: flex; align-items: center; gap: 13px; padding: 14px 14px 14px 16px; }
-  .dl-toast-icon { width: 40px; height: 40px; border-radius: 11px; flex-shrink: 0; background: linear-gradient(135deg, #1A7040, #28A858); display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 14px rgba(26,112,64,0.32); }
-  .dl-toast-body { flex: 1; min-width: 0; }
-  .dl-toast-title { font-family: 'Amiri', serif; font-size: 1rem; font-weight: 700; color: #145430; margin: 0 0 3px; }
-  .dl-toast-sub { font-family: 'Tajawal', sans-serif; font-size: 0.76rem; color: #3A7A55; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .dl-toast-x { width: 26px; height: 26px; border-radius: 7px; border: none; flex-shrink: 0; background: rgba(26,112,64,0.10); color: #1A7040; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background 0.15s; align-self: flex-start; }
-  .dl-toast-x:hover { background: rgba(26,112,64,0.22); }
-  .dl-toast-bar { height: 3px; background: rgba(26,112,64,0.10); }
-  .dl-toast-bar-fill { height: 100%; width: 100%; background: #1A7040; animation: dlToastCountdown 5.2s linear forwards; }
-  @keyframes dlToastCountdown { to { width: 0%; } }
+  #dlCompleteToast.show { opacity: 1; }
+  #dlCompleteToast.below-toolbar {
+    top: calc(env(safe-area-inset-top, 0px) + var(--header-h) + 2px);
+  }
+  body:has(#dlCompleteToast.show.below-toolbar) main#swipeArea,
+  body:has(#dlCompleteToast.show.above-ornaments) main#swipeArea {
+    margin-top: 44px;
+  }
+  body:has(#dlCompleteToast.show.above-ornaments) :is(.label-top-left, .label-top-right) {
+    translate: 0 44px;
+  }
+  body:has(#dlCompleteToast.show.needs-clearance) main#swipeArea {
+    padding-top: 44px;
+  }
+  .dl-toast-icon {
+    width: 24px;
+    height: 24px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #e6ede1;
+    color: #386649;
+  }
+  .dl-toast-body { min-width: 0; font-family: 'Tajawal', sans-serif; text-align: start; }
+  .dl-toast-title { font-size: 13px; font-weight: 700; line-height: 1.15; }
+  .dl-toast-sub {
+    font-size: 11px;
+    color: #5d6656;
+    line-height: 1.2;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
 
   /* Progress header with minimize */
   .dl-progress-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px 0; }
@@ -2626,8 +2662,7 @@
    nothing moves or changes size on screen. Taps on a pseudo-element go to its
    element, so handlers see the same event target as before. A control that is
    already 44 px or larger gets no extra area (the min() resolves to 0). */
-.icon-btn::after, .label-box::after, .dl-toast-x::after { content: ""; position: absolute; top: min(0px, calc(50% - 22px)); bottom: min(0px, calc(50% - 22px)); left: min(0px, calc(50% - 22px)); right: min(0px, calc(50% - 22px)); }
-.dl-toast-x { position: relative; }
+.icon-btn::after, .label-box::after { content: ""; position: absolute; top: min(0px, calc(50% - 22px)); bottom: min(0px, calc(50% - 22px)); left: min(0px, calc(50% - 22px)); right: min(0px, calc(50% - 22px)); }
 /* the left toolbar buttons touch each other: grow their tap area up and down only,
    so a neighbour never takes over the edge of a button */
 .header-left .icon-btn::after { left: 0; right: 0; }
