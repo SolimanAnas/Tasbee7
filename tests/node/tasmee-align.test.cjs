@@ -120,4 +120,104 @@ t("the pointer stops at the end of the page", () => {
   assert.strictEqual(r.ptr, FATIHA.length);
 });
 
+// ── Live following: overlap, confirmed skips, finding the place ──────
+const QAMAR = words(54, 7, 27); // mushaf page 529
+const heard = (list) => list.map((w) => w.alt || w.norm);
+
+t("the live window drops words already matched before aligning", () => {
+  const window = heard(FATIHA.slice(0, 5)); // الحمد … الرحمن
+  const fresh = A.trimOverlap(window, FATIHA.slice(0, 3));
+  assert.deepStrictEqual(fresh, heard(FATIHA.slice(3, 5)));
+  const r = A.align(fresh, FATIHA, 3);
+  assert.strictEqual(r.ptr, 5);
+});
+
+t("a window with nothing recited yet is kept whole", () => {
+  const window = heard(FATIHA.slice(0, 3));
+  assert.deepStrictEqual(A.trimOverlap(window, []), window);
+  assert.deepStrictEqual(
+    A.trimOverlap(window, BAQARA.slice(0, 2)),
+    window,
+    "no overlap with what was recited",
+  );
+});
+
+t("a repeated phrase is trimmed at its last copy in the window", () => {
+  // the reciter repeated «رب العالمين» before going on
+  const window = ["الحمد", "لله", "رب", "العالمين", "رب", "العالمين", "الرحمن"];
+  assert.deepStrictEqual(A.trimOverlap(window, FATIHA.slice(0, 3)), [
+    "العالمين",
+    "رب",
+    "العالمين",
+    "الرحمن",
+  ]);
+  assert.deepStrictEqual(A.trimOverlap(window, FATIHA.slice(0, 4)), ["الرحمن"]);
+});
+
+t("an unconfirmed skip at the end of the live window waits", () => {
+  // «ذلك» heard, then «الكتاب» skipped and «لا» … only «ريب» heard so far
+  const live = A.align(["ريب"], BAQARA, 2, { confirmSkips: true });
+  assert.strictEqual(live.ptr, 2, "no mistake counted yet");
+  assert.deepStrictEqual(live.missed, []);
+  const next = A.align(["ريب", "فيه"], BAQARA, 2, { confirmSkips: true });
+  assert.strictEqual(next.ptr, 6);
+  assert.deepStrictEqual(next.missed, [2, 3], "confirmed by the next word");
+});
+
+t("an unconfirmed lookahead hit is treated as noise", () => {
+  const r = A.align(["ريب", "السلام"], BAQARA, 2, { confirmSkips: true });
+  assert.strictEqual(r.ptr, 2);
+  assert.deepStrictEqual(r.missed, []);
+});
+
+t("the reciter is found mid-page from a few words", () => {
+  // start of al-Qamar 10: «فدعا ربه أني مغلوب فانتصر»
+  const start = QAMAR.findIndex((w) => w.norm === "فدعا");
+  assert.ok(start > 0);
+  const loc = A.locate(heard(QAMAR.slice(start, start + 4)), QAMAR, 0);
+  assert.strictEqual(loc.start, start);
+  assert.strictEqual(loc.end, start + 4);
+  assert.strictEqual(loc.ambiguous, false);
+});
+
+t("noise before the recitation does not stop it being found", () => {
+  const start = QAMAR.findIndex((w) => w.norm === "فدعا");
+  const spoken = ["السلام", "عليكم"].concat(
+    heard(QAMAR.slice(start, start + 3)),
+  );
+  assert.strictEqual(A.locate(spoken, QAMAR, 0).start, start);
+});
+
+t("too few words to be sure find nothing", () => {
+  const start = QAMAR.findIndex((w) => w.norm === "فدعا");
+  assert.strictEqual(
+    A.locate(heard(QAMAR.slice(start, start + 2)), QAMAR, 0),
+    null,
+  );
+  assert.strictEqual(A.locate(["السلام", "عليكم", "ورحمه"], QAMAR, 0), null);
+});
+
+t("a phrase repeated on the page is ambiguous until it is unique", () => {
+  // «فكيف كان عذابي ونذر» closes al-Qamar 16, 18 and 21
+  const phrase = ["فكيف", "كان", "عذابي", "ونذر"];
+  const copies = QAMAR.map((w, i) => (w.norm === "فكيف" ? i : -1)).filter(
+    (i) => i >= 0,
+  );
+  assert.strictEqual(copies.length, 3);
+  assert.strictEqual(A.locate(phrase, QAMAR, 0).ambiguous, true);
+  assert.strictEqual(
+    A.locate(phrase, QAMAR, copies[0] + 4).ambiguous,
+    true,
+    "two copies still ahead",
+  );
+  // the copy that starts at the pointer is the one being recited
+  const here = A.locate(phrase, QAMAR, copies[1]);
+  assert.strictEqual(here.ambiguous, false);
+  assert.strictEqual(here.start, copies[1]);
+  // with the words before it, the copy in ayah 18 is unique
+  const lead = A.locate(["كذبت", "عاد"].concat(phrase), QAMAR, 0);
+  assert.strictEqual(lead.ambiguous, false);
+  assert.strictEqual(lead.start, copies[1] - 2);
+});
+
 console.log("\n" + passed + " tests passed");
