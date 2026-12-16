@@ -3,6 +3,7 @@
 ## Quran Speech Recognition (Tarteel)
 
 ### Model
+
 - **Model**: NVIDIA FastConformer Arabic CTC (quantized ONNX, uint8)
 - **Base**: `nvidia/stt_ar_fastconformer_hybrid_large_pcd_v1.0`
 - **Size**: ~131 MB (quantized)
@@ -11,10 +12,12 @@
 - **Original Author**: Yazin Insai ([@yazinsai](https://github.com/yazinsai))
 
 ### Data Files
+
 - `data/vocab.json` — CTC vocabulary (token ID to character mapping)
 - `data/quran.json` — 6,236 Quran verses (uthmani text + cleaned text)
 
 ### Quran text (`data/quran.json`)
+
 - **Text:** Uthmani script, Hafs 'an 'Asim, 6,236 ayahs. `text_uthmani` is identical,
   character for character, to the `quran-uthmani` edition served by
   [alquran.cloud](https://alquran.cloud) (the [Tanzil](https://tanzil.net) Uthmani text),
@@ -28,12 +31,15 @@
   source and re-running the comparison.
 
 ### License Compliance (CC-BY-4.0)
+
 Per the Creative Commons Attribution 4.0 license, you must:
+
 1. **Credit** — Give appropriate credit to the original author
 2. **Link** — Provide a link to the license
 3. **Indicate changes** — State if changes were made
 
 ### How to Credit
+
 When distributing this software, include the following:
 
 ```
@@ -94,6 +100,7 @@ Licensed under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/).
   Arabic and Latin files. All under the SIL Open Font License 1.1; each font's licence is kept
   beside it as `fonts/extra/OFL-<font>.txt`. Declared in `css/tajweed-fonts.css` and served from the
   repo (never from Google Fonts), fetched only when chosen in the page's settings.
+
 ## PDF books (pages/books.html)
 
 - `data/books/risala.json` — 19 books chosen from «رسالة الحرمين» (https://risala.prh.gov.sa), the

@@ -4,7 +4,11 @@ const PUSH_CTX_CACHE = "push-ctx-v1"; // schedule context written by js/notifica
 
 // adhan + the shared schedule builder so periodicsync can rebuild the 30-day
 // push schedule while the app is closed (same code the page runs).
-importScripts("./data/adhan.js", "./js/prayer-service.js", "./js/schedule-builder.js");
+importScripts(
+  "./data/adhan.js",
+  "./js/prayer-service.js",
+  "./js/schedule-builder.js",
+);
 
 // Recitation files are ~1–10 MB each; 120 entries keeps the cache roughly
 // under ~500 MB worst-case instead of growing forever.
@@ -471,7 +475,7 @@ const STATIC_ASSETS = [
   "./img/SVG/wifi.svg",
   "./img/SVG/x.svg",
   "./img/SVG/x-circle.svg",
-  "./img/SVG/zap.svg"
+  "./img/SVG/zap.svg",
 ];
 
 // ===== Optional heavy content (NOT precached on install) =====
@@ -520,7 +524,7 @@ const OPTIONAL_ASSETS = [
   "./assets/media/sleep-zikr/ar_108.mp3",
   "./assets/media/sleep-zikr/ar_109.mp3",
   "./assets/media/sleep-zikr/ar_110.mp3",
-  "./assets/media/sleep-zikr/ar_111.mp3"
+  "./assets/media/sleep-zikr/ar_111.mp3",
 ];
 
 // Everything the "Download for offline" modal pulls: the full app shell plus the
@@ -535,14 +539,16 @@ const FULL_OFFLINE_ASSETS = STATIC_ASSETS.concat(OPTIONAL_ASSETS);
 // from these hosts silently failed offline. We now cache them at runtime
 // (cache-first) so every important page works fully offline after one visit.
 const CACHEABLE_CDN_HOSTS = [
-  "fonts.googleapis.com",   // @font-face CSS (Tajawal / Amiri)
-  "fonts.gstatic.com",      // the actual font files referenced by that CSS
-  "cdnjs.cloudflare.com",   // sql.js (offline Quran / tafsir / mushaf DBs)
-  "cdn.jsdelivr.net"        // hls.js (radio player)
+  "fonts.googleapis.com", // @font-face CSS (Tajawal / Amiri)
+  "fonts.gstatic.com", // the actual font files referenced by that CSS
+  "cdnjs.cloudflare.com", // sql.js (offline Quran / tafsir / mushaf DBs)
+  "cdn.jsdelivr.net", // hls.js (radio player)
 ];
 
 function isCacheableCrossOrigin(url) {
-  return CACHEABLE_CDN_HOSTS.some(h => url.hostname === h || url.hostname.endsWith("." + h));
+  return CACHEABLE_CDN_HOSTS.some(
+    (h) => url.hostname === h || url.hostname.endsWith("." + h),
+  );
 }
 
 const DEEP_LINKS = {
@@ -552,7 +558,7 @@ const DEEP_LINKS = {
   masbaha: "./pages/masbaha.html",
   hisn: "./pages/hisn.html",
   radio: "./pages/radio.html",
-  default: "./index.html"
+  default: "./index.html",
 };
 
 // ===== Install: cache static assets =====
@@ -595,25 +601,40 @@ async function precacheAll(cache, assets) {
   return failed;
 }
 
-self.addEventListener("install", event => {
+self.addEventListener("install", (event) => {
   self.skipWaiting();
   event.waitUntil(
-    caches.open(CACHE_NAME).then(async cache => {
+    caches.open(CACHE_NAME).then(async (cache) => {
       const failed = await precacheAll(cache, STATIC_ASSETS);
-      console.log(`✅ Precache done: ${STATIC_ASSETS.length - failed.length}/${STATIC_ASSETS.length}`);
-    })
+      console.log(
+        `✅ Precache done: ${STATIC_ASSETS.length - failed.length}/${STATIC_ASSETS.length}`,
+      );
+    }),
   );
 });
 
 // ===== Activate: clean old caches =====
-self.addEventListener("activate", event => {
+self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys().then(keys =>
-      Promise.all(
-        keys.filter(key => key !== CACHE_NAME && key !== AUDIO_CACHE && key !== PUSH_CTX_CACHE && !key.startsWith("quran-offline") && !key.startsWith("quran-audio-offline") && !key.startsWith("quran-pages") && !key.startsWith("quran-mushaf") && !key.startsWith("tarteel-model"))
-          .map(key => caches.delete(key))
-      )
-    )
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(
+          keys
+            .filter(
+              (key) =>
+                key !== CACHE_NAME &&
+                key !== AUDIO_CACHE &&
+                key !== PUSH_CTX_CACHE &&
+                !key.startsWith("quran-offline") &&
+                !key.startsWith("quran-audio-offline") &&
+                !key.startsWith("quran-pages") &&
+                !key.startsWith("quran-mushaf") &&
+                !key.startsWith("tarteel-model"),
+            )
+            .map((key) => caches.delete(key)),
+        ),
+      ),
   );
   console.log("✅ SW activated");
   return self.clients.claim();
@@ -639,7 +660,10 @@ async function findCachedAudio(href) {
   if (!hit) {
     // Retry URLs carry a throw-away "_r=" parameter (pages/audio.html).
     const clean = href.replace(/([?&])_r=\d+(&|$)/, (m, a, b) => (b ? a : ""));
-    if (clean !== href) hit = (await audioCache.match(clean, opts)) || (await caches.match(clean, opts));
+    if (clean !== href)
+      hit =
+        (await audioCache.match(clean, opts)) ||
+        (await caches.match(clean, opts));
   }
   // Only a complete, readable body can be sliced.
   return hit && hit.status === 200 && hit.type !== "opaque" ? hit : null;
@@ -649,10 +673,12 @@ async function rangeResponse(full, rangeHeader) {
   const blob = await full.blob();
   const size = blob.size;
   const m = /^bytes=(\d*)-(\d*)$/.exec((rangeHeader || "").trim());
-  if (!m || (m[1] === "" && m[2] === "")) return new Response(blob, { status: 200, headers: full.headers });
+  if (!m || (m[1] === "" && m[2] === ""))
+    return new Response(blob, { status: 200, headers: full.headers });
 
   let start, end;
-  if (m[1] === "") {                       // "bytes=-500": the last 500 bytes
+  if (m[1] === "") {
+    // "bytes=-500": the last 500 bytes
     start = Math.max(0, size - Number(m[2]));
     end = size - 1;
   } else {
@@ -660,7 +686,10 @@ async function rangeResponse(full, rangeHeader) {
     end = m[2] === "" ? size - 1 : Math.min(Number(m[2]), size - 1);
   }
   if (start >= size || start > end) {
-    return new Response("", { status: 416, headers: { "Content-Range": `bytes */${size}` } });
+    return new Response("", {
+      status: 416,
+      headers: { "Content-Range": `bytes */${size}` },
+    });
   }
 
   const type = full.headers.get("Content-Type") || "audio/mpeg";
@@ -671,14 +700,16 @@ async function rangeResponse(full, rangeHeader) {
       "Content-Type": type,
       "Content-Length": String(end - start + 1),
       "Content-Range": `bytes ${start}-${end}/${size}`,
-      "Accept-Ranges": "bytes"
-    }
+      "Accept-Ranges": "bytes",
+    },
   });
 }
 
 // A 206 that starts at byte 0 and runs to the end is the whole file.
 function isWholeFile206(res) {
-  const m = /^bytes 0-(\d+)\/(\d+)$/.exec(res.headers.get("Content-Range") || "");
+  const m = /^bytes 0-(\d+)\/(\d+)$/.exec(
+    res.headers.get("Content-Range") || "",
+  );
   return !!m && Number(m[1]) + 1 === Number(m[2]);
 }
 
@@ -692,7 +723,9 @@ async function storeFullAudio(href, res) {
     // if the download is cut short, so a partial file is never served later.
     await cache.put(href, new Response(res.body, { status: 200, headers }));
     await trimAudioCache(cache);
-  } catch (_) { /* aborted download, quota… — play from the network next time */ }
+  } catch (_) {
+    /* aborted download, quota… — play from the network next time */
+  }
 }
 
 async function handleAudio(event) {
@@ -704,8 +737,11 @@ async function handleAudio(event) {
 
   try {
     const response = await fetch(req);
-    if (response.type !== "opaque" &&
-        (response.status === 200 || (response.status === 206 && isWholeFile206(response)))) {
+    if (
+      response.type !== "opaque" &&
+      (response.status === 200 ||
+        (response.status === 206 && isWholeFile206(response)))
+    ) {
       event.waitUntil(storeFullAudio(req.url, response.clone()));
     }
     return response;
@@ -715,7 +751,7 @@ async function handleAudio(event) {
 }
 
 // ===== Fetch handler =====
-self.addEventListener("fetch", event => {
+self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
 
@@ -725,9 +761,12 @@ self.addEventListener("fetch", event => {
   // Release downloads redirect to short-lived signed URLs on the asset hosts,
   // and the browser then sends range requests to those directly. Answered from
   // the SW they come back opaque (so never cached) and seeking breaks playback.
-  if ((url.hostname === "github.com" && url.pathname.includes("/releases/download/")) ||
-      url.hostname === "release-assets.githubusercontent.com" ||
-      url.hostname === "objects.githubusercontent.com") {
+  if (
+    (url.hostname === "github.com" &&
+      url.pathname.includes("/releases/download/")) ||
+    url.hostname === "release-assets.githubusercontent.com" ||
+    url.hostname === "objects.githubusercontent.com"
+  ) {
     return;
   }
 
@@ -736,15 +775,19 @@ self.addEventListener("fetch", event => {
   // SW every range request came back opaque (never cached), paid the redirect
   // again on each seek and could mix nodes, which browsers refuse for media.
   // The page keeps its own saved copies (quran-offline-tajweed-v1, blob: URLs).
-  if (url.hostname.endsWith("archive.org") &&
-      /\/(qurani-tohfat-alatfal|qurani-matn-al-jazariyyah)\//.test(url.pathname)) {
+  if (
+    url.hostname.endsWith("archive.org") &&
+    /\/(qurani-tohfat-alatfal|qurani-matn-al-jazariyyah)\//.test(url.pathname)
+  ) {
     return;
   }
 
   // --- Audio files: cache-first, byte ranges served from the cached copy ---
-  if (url.pathname.endsWith(".mp3") ||
-      url.hostname.includes("mp3quran") ||
-      url.hostname.includes("archive.org")) {
+  if (
+    url.pathname.endsWith(".mp3") ||
+    url.hostname.includes("mp3quran") ||
+    url.hostname.includes("archive.org")
+  ) {
     event.respondWith(handleAudio(event));
     return;
   }
@@ -752,29 +795,41 @@ self.addEventListener("fetch", event => {
   // --- API calls: network-first, no caching (let client handle) ---
   // Live radio streams never end and can't be cached: let the browser talk to
   // the stream hosts directly instead of piping them through the SW.
-  if (url.hostname === "qurango.net" || url.hostname.endsWith(".qurango.net") ||
-      url.hostname.endsWith(".itworkscdn.net") ||
-      url.hostname === "radiojar.com" || url.hostname.endsWith(".radiojar.com") ||
-      url.hostname === "quran-stream-proxy.solimananas2012.workers.dev") {
+  if (
+    url.hostname === "qurango.net" ||
+    url.hostname.endsWith(".qurango.net") ||
+    url.hostname.endsWith(".itworkscdn.net") ||
+    url.hostname === "radiojar.com" ||
+    url.hostname.endsWith(".radiojar.com") ||
+    url.hostname === "quran-stream-proxy.solimananas2012.workers.dev"
+  ) {
     return;
   }
 
-  if (url.hostname.includes("api.alquran.cloud") ||
-      url.pathname.endsWith(".m3u8") ||
-      url.pathname.endsWith(".onnx")) {
+  if (
+    url.hostname.includes("api.alquran.cloud") ||
+    url.pathname.endsWith(".m3u8") ||
+    url.pathname.endsWith(".onnx")
+  ) {
     return;
   }
 
   // --- HTML pages: stale-while-revalidate ---
-  if (req.mode === "navigate" || req.headers.get("accept")?.includes("text/html")) {
+  if (
+    req.mode === "navigate" ||
+    req.headers.get("accept")?.includes("text/html")
+  ) {
     event.respondWith(
-      caches.open(CACHE_NAME).then(async cache => {
+      caches.open(CACHE_NAME).then(async (cache) => {
         // Pages are static files: "azkar.html?type=morning" and "azkar.html"
         // are the same document. One cache entry per page (keyed without the
         // query) — deep links hit the precached copy offline, and the cache
         // doesn't fill up with a copy per ?surah=/?page= value.
-        const pageKey = url.origin === self.location.origin ? url.origin + url.pathname : req.url;
-        const save = res => {
+        const pageKey =
+          url.origin === self.location.origin
+            ? url.origin + url.pathname
+            : req.url;
+        const save = (res) => {
           if (res && res.ok && !res.redirected) return cache.put(pageKey, res);
         };
 
@@ -783,7 +838,11 @@ self.addEventListener("fetch", event => {
 
         if (cached) {
           // Serve the cached copy immediately; revalidate in the background.
-          event.waitUntil(fetch(req).then(save).catch(() => {}));
+          event.waitUntil(
+            fetch(req)
+              .then(save)
+              .catch(() => {}),
+          );
           return cached;
         }
 
@@ -795,10 +854,16 @@ self.addEventListener("fetch", event => {
           // Offline with nothing cached for this URL — show the styled
           // fallback page (it explains the connection is down) instead of a
           // bare browser error.
-          return (await cache.match("./404.html")) ||
-            new Response("Offline", { status: 503, statusText: "Service Unavailable", headers: { "Content-Type": "text/plain" } });
+          return (
+            (await cache.match("./404.html")) ||
+            new Response("Offline", {
+              status: 503,
+              statusText: "Service Unavailable",
+              headers: { "Content-Type": "text/plain" },
+            })
+          );
         }
-      })
+      }),
     );
     return;
   }
@@ -809,23 +874,38 @@ self.addEventListener("fetch", event => {
     // assets with a cache-busting suffix (e.g. json/audio-01.json?v=169…),
     // which would otherwise never match the precached copy and would fail
     // hard when offline.
-    caches.match(req).then(exact => exact || caches.match(req, { ignoreSearch: true }))
-      .then(cacheRes => cacheRes ||
-      fetch(req).then(networkRes => {
-        // Cache same-origin assets (basic) AND the allow-listed CDN/font
-        // hosts. CDN <script>/<link>/font requests are no-cors, so they come
-        // back "opaque" (status 0) — cache those too so the app's libraries
-        // and web-fonts survive going offline after the first visit.
-        const cacheable = networkRes && (
-          (networkRes.status === 200 && networkRes.type === "basic") ||
-          (isCacheableCrossOrigin(url) && (networkRes.ok || networkRes.type === "opaque")));
-        if (cacheable) {
-          const copy = networkRes.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put(req, copy));
-        }
-        return networkRes;
-      }).catch(() => new Response("Offline", { status: 503, statusText: "Service Unavailable", headers: { "Content-Type": "text/plain" } }))
-    )
+    caches
+      .match(req)
+      .then((exact) => exact || caches.match(req, { ignoreSearch: true }))
+      .then(
+        (cacheRes) =>
+          cacheRes ||
+          fetch(req)
+            .then((networkRes) => {
+              // Cache same-origin assets (basic) AND the allow-listed CDN/font
+              // hosts. CDN <script>/<link>/font requests are no-cors, so they come
+              // back "opaque" (status 0) — cache those too so the app's libraries
+              // and web-fonts survive going offline after the first visit.
+              const cacheable =
+                networkRes &&
+                ((networkRes.status === 200 && networkRes.type === "basic") ||
+                  (isCacheableCrossOrigin(url) &&
+                    (networkRes.ok || networkRes.type === "opaque")));
+              if (cacheable) {
+                const copy = networkRes.clone();
+                caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+              }
+              return networkRes;
+            })
+            .catch(
+              () =>
+                new Response("Offline", {
+                  status: 503,
+                  statusText: "Service Unavailable",
+                  headers: { "Content-Type": "text/plain" },
+                }),
+            ),
+      ),
   );
 });
 
@@ -835,9 +915,9 @@ self.addEventListener("fetch", event => {
 // port so the UI can render a live progress bar. Doing the fetching here keeps
 // the full asset list in one place (sw.js) and lets downloads continue briefly
 // even while the user navigates between the app's pages.
-self.addEventListener("message", event => {
+self.addEventListener("message", (event) => {
   const msg = event.data || {};
-  const reply = m => {
+  const reply = (m) => {
     if (event.ports && event.ports[0]) event.ports[0].postMessage(m);
   };
 
@@ -859,15 +939,26 @@ async function reportCacheStatus(reply) {
   try {
     const cache = await caches.open(CACHE_NAME);
     const results = await Promise.all(
-      FULL_OFFLINE_ASSETS.map(async url => {
-        const m = (await cache.match(url)) || (await cache.match(url, { ignoreSearch: true }));
+      FULL_OFFLINE_ASSETS.map(async (url) => {
+        const m =
+          (await cache.match(url)) ||
+          (await cache.match(url, { ignoreSearch: true }));
         return m ? 1 : 0;
-      })
+      }),
     );
     const cached = results.reduce((a, b) => a + b, 0);
-    reply({ type: "ZAD_CACHE_STATUS_RESULT", cached, total: FULL_OFFLINE_ASSETS.length });
+    reply({
+      type: "ZAD_CACHE_STATUS_RESULT",
+      cached,
+      total: FULL_OFFLINE_ASSETS.length,
+    });
   } catch (e) {
-    reply({ type: "ZAD_CACHE_STATUS_RESULT", cached: 0, total: FULL_OFFLINE_ASSETS.length, error: e.message });
+    reply({
+      type: "ZAD_CACHE_STATUS_RESULT",
+      cached: 0,
+      total: FULL_OFFLINE_ASSETS.length,
+      error: e.message,
+    });
   }
 }
 
@@ -914,7 +1005,7 @@ async function cacheAllOffline(reply) {
 // Wakes ~daily (Chromium, installed PWAs) to re-upload a fresh 30-day schedule
 // from the context the page persisted — so pushes keep flowing even if the
 // user doesn't open the app past the schedule horizon.
-self.addEventListener("periodicsync", event => {
+self.addEventListener("periodicsync", (event) => {
   if (event.tag === "refresh-push-schedule") {
     event.waitUntil(refreshPushSchedule());
   }
@@ -931,8 +1022,10 @@ async function refreshPushSchedule() {
     const subscription = await self.registration.pushManager.getSubscription();
     if (!subscription) return;
 
-    const schedule = (typeof buildNotificationSchedule === "function")
-      ? buildNotificationSchedule(ctx, ctx.scheduleDays || 30) : [];
+    const schedule =
+      typeof buildNotificationSchedule === "function"
+        ? buildNotificationSchedule(ctx, ctx.scheduleDays || 30)
+        : [];
     if (!schedule.length) return; // disabled or no location — nothing to refresh
 
     await fetch(`${ctx.serverUrl}/subscribe`, {
@@ -942,17 +1035,19 @@ async function refreshPushSchedule() {
         subscription,
         userId: ctx.userId,
         tzOffset: new Date().getTimezoneOffset(),
-        schedule
-      })
+        schedule,
+      }),
     });
-    console.log(`🔄 periodicsync: schedule refreshed (${schedule.length} events)`);
+    console.log(
+      `🔄 periodicsync: schedule refreshed (${schedule.length} events)`,
+    );
   } catch (e) {
     console.warn("periodicsync refresh failed:", e.message);
   }
 }
 
 // ===== Push notification receive =====
-self.addEventListener("push", event => {
+self.addEventListener("push", (event) => {
   let data = {};
   try {
     data = event.data ? event.data.json() : {};
@@ -961,14 +1056,18 @@ self.addEventListener("push", event => {
   }
 
   const notificationData = data.data || {};
-  const targetUrl = notificationData.url || DEEP_LINKS[notificationData.type] || DEEP_LINKS.default;
+  const targetUrl =
+    notificationData.url ||
+    DEEP_LINKS[notificationData.type] ||
+    DEEP_LINKS.default;
 
   // Contextual primary action — the schedule tags double as the type
   // (prayer-fajr, pre-asr, azkar-morning, friday-kahf, …).
   const type = notificationData.type || data.tag || "default";
   let openTitle = "فتح";
   if (type.startsWith("azkar")) openTitle = "📿 اقرأ الأذكار";
-  else if (type.startsWith("prayer") || type.startsWith("pre-")) openTitle = "🕌 مواقيت الصلاة";
+  else if (type.startsWith("prayer") || type.startsWith("pre-"))
+    openTitle = "🕌 مواقيت الصلاة";
   else if (type.includes("kahf")) openTitle = "📖 اقرأ سورة الكهف";
 
   const options = {
@@ -980,22 +1079,25 @@ self.addEventListener("push", event => {
     renotify: true,
     data: {
       url: targetUrl,
-      type: type
+      type: type,
     },
     actions: [
       { action: "open", title: openTitle },
-      { action: "dismiss", title: "إغلاق" }
-    ]
+      { action: "dismiss", title: "إغلاق" },
+    ],
   };
 
   console.log("📨 Push received:", data.title);
   event.waitUntil(
-    self.registration.showNotification(data.title || "🔔 Zad Al-Muslim", options)
+    self.registration.showNotification(
+      data.title || "🔔 Zad Al-Muslim",
+      options,
+    ),
   );
 });
 
 // ===== Notification click handler =====
-self.addEventListener("notificationclick", event => {
+self.addEventListener("notificationclick", (event) => {
   event.notification.close();
   if (event.action === "dismiss") return;
 
@@ -1005,17 +1107,19 @@ self.addEventListener("notificationclick", event => {
   console.log("👆 Notification clicked, opening:", fullTargetUrl);
 
   event.waitUntil(
-    clients.matchAll({ type: "window", includeUncontrolled: true }).then(clientList => {
-      const targetPath = new URL(fullTargetUrl).pathname;
-      for (const client of clientList) {
-        const clientPath = new URL(client.url).pathname;
-        if (clientPath === targetPath) {
-          client.navigate(fullTargetUrl);
-          return client.focus();
+    clients
+      .matchAll({ type: "window", includeUncontrolled: true })
+      .then((clientList) => {
+        const targetPath = new URL(fullTargetUrl).pathname;
+        for (const client of clientList) {
+          const clientPath = new URL(client.url).pathname;
+          if (clientPath === targetPath) {
+            client.navigate(fullTargetUrl);
+            return client.focus();
+          }
         }
-      }
-      return clients.openWindow(fullTargetUrl);
-    })
+        return clients.openWindow(fullTargetUrl);
+      }),
   );
 });
 
