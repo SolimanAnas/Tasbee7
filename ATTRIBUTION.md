@@ -2,7 +2,23 @@
 
 ## Quran Speech Recognition (Tarteel)
 
-### Model
+### Models
+
+Tasmee and verse recognition try the models in `js/tasmee-models.js` in order: the
+Quran-tuned model first, the NVIDIA model as the fallback.
+
+#### FastConformer Quran (preferred)
+
+- **Model**: FastConformer Quran, CTC (int8 ONNX made by `scripts/export-tasmee-model.py`)
+- **Source**: [Muno459/fastconformer-quran](https://huggingface.co/Muno459/fastconformer-quran), fine-tuned from the NVIDIA model below
+- **Size**: about 120 MB (int8)
+- **License**: NPL-1.1 (no-profit). It may be used only while the app has no ads, paid
+  tiers, subscriptions, in-app purchases or other monetisation; the author does not grant
+  commercial licences. Before adding anything paid to the app, remove `"quran-fc"` from
+  `ORDER` in `js/tasmee-models.js` so the app falls back to the CC-BY-4.0 model.
+- **Base model credit**: NVIDIA `stt_ar_fastconformer_hybrid_large_pcd_v1.0`, CC-BY-4.0
+
+#### NVIDIA FastConformer Arabic (fallback)
 
 - **Model**: NVIDIA FastConformer Arabic CTC (quantized ONNX, uint8)
 - **Base**: `nvidia/stt_ar_fastconformer_hybrid_large_pcd_v1.0`
@@ -13,7 +29,8 @@
 
 ### Data Files
 
-- `data/vocab.json` — CTC vocabulary (token ID to character mapping)
+- `data/vocab.json` — CTC vocabulary of the NVIDIA model (token ID to character mapping);
+  the Quran model downloads its own (`fastconformer_quran_vocab.json`)
 - `data/quran.json` — 6,236 Quran verses (uthmani text + cleaned text)
 
 ### Quran text (`data/quran.json`)
@@ -46,6 +63,9 @@ When distributing this software, include the following:
 Quran speech recognition powered by NVIDIA FastConformer Arabic CTC model,
 originally developed by Yazin Insai (https://github.com/yazinsai/offline-tarteel).
 Licensed under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/).
+
+Quran recitation recognition powered by FastConformer Quran (Muno459/fastconformer-quran),
+fine-tuned from NVIDIA FastConformer Arabic. Used under NPL-1.1 (no-profit use).
 ```
 
 ## «خاطرة» (video maker): word timings, audio and faces
