@@ -30,6 +30,10 @@ Steps
      fastconformer_ar_ctc_q8.onnx, then set sizeMB in js/tasmee-models.js to the
      size this script prints.
 
+Steps 2 to 4 can also run in the cloud, from a phone: run the "Export tasmee
+model" workflow from the Actions tab. Its header lists the repository secrets it
+needs (.github/workflows/export-tasmee-model.yml).
+
 --check runs a 16 kHz mono WAV through the fp32 and int8 models with the same
 mel features the app computes (a port of computeMelSpec), and prints both
 transcripts. Use a recording of a known ayah from a phone. --mel slaney also

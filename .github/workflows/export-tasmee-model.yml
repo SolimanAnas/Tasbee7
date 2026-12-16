@@ -1,0 +1,206 @@
+# Export the Quran-tuned speech model for tasmee, upload it to the R2 bucket the
+# app downloads models from, and open a pull request that sets its download size.
+#
+# Run it by hand from the Actions tab (also works in the GitHub mobile app).
+# Repository secrets it reads (Settings > Secrets and variables > Actions):
+#   HF_TOKEN              Hugging Face read token, from an account that accepted
+#                         the access conditions of Muno459/fastconformer-quran
+#   R2_ACCOUNT_ID         Cloudflare account ID
+#   R2_ACCESS_KEY_ID      R2 API token: access key ID (Object Read & Write)
+#   R2_SECRET_ACCESS_KEY  R2 API token: secret access key
+#   R2_BUCKET             name of the bucket behind the public r2.dev URL in
+#                         js/tasmee-models.js
+# Licence: the model is NPL-1.1, no-profit only. See ATTRIBUTION.md.
+
+name: Export tasmee model
+
+on:
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: "Upload the exported files to R2 (off = export and check only)"
+        type: boolean
+        default: true
+      onnx_path:
+        description: "ONNX file in the Hugging Face repository"
+        default: "onnx/model.onnx"
+      tokens_path:
+        description: "Tokens file in the Hugging Face repository"
+        default: "onnx/tokens.txt"
+      config_path:
+        description: "Model config in the Hugging Face repository (optional)"
+        default: "model_config.yaml"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: export-tasmee-model
+  cancel-in-progress: false
+
+env:
+  HF_REPO: Muno459/fastconformer-quran
+  MODEL_FILE: fastconformer_quran_int8.onnx
+  VOCAB_FILE: fastconformer_quran_vocab.json
+
+jobs:
+  export:
+    name: Export, upload and set the size
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the secrets are set
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          UPLOAD: ${{ inputs.upload }}
+        run: |
+          missing=""
+          [ -n "$HF_TOKEN" ] || missing="$missing HF_TOKEN"
+          if [ "$UPLOAD" = "true" ]; then
+            for name in R2_ACCOUNT_ID R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY R2_BUCKET; do
+              [ -n "${!name}" ] || missing="$missing $name"
+            done
+          fi
+          if [ -n "$missing" ]; then
+            echo "::error::Add these repository secrets first:$missing"
+            exit 1
+          fi
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install the export tools
+        run: pip install --quiet --upgrade huggingface_hub onnx onnxruntime numpy pyyaml
+
+      - name: List the model repository files
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          python - <<'PY'
+          import os
+          from huggingface_hub import HfApi
+          for name in sorted(HfApi().list_repo_files(os.environ["HF_REPO"], token=os.environ["HF_TOKEN"])):
+              print(name)
+          PY
+
+      - name: Download the model
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          ONNX_PATH: ${{ inputs.onnx_path }}
+          TOKENS_PATH: ${{ inputs.tokens_path }}
+          CONFIG_PATH: ${{ inputs.config_path }}
+        run: |
+          hf download "$HF_REPO" "$ONNX_PATH" "$TOKENS_PATH" --local-dir fc-quran
+          if [ -n "$CONFIG_PATH" ]; then
+            hf download "$HF_REPO" "$CONFIG_PATH" --local-dir fc-quran \
+              || echo "::warning::$CONFIG_PATH not found; the feature check is skipped."
+          fi
+
+      - name: Export to int8
+        env:
+          ONNX_PATH: ${{ inputs.onnx_path }}
+          TOKENS_PATH: ${{ inputs.tokens_path }}
+          CONFIG_PATH: ${{ inputs.config_path }}
+        run: |
+          args=(--onnx "fc-quran/$ONNX_PATH" --tokens "fc-quran/$TOKENS_PATH" --out dist-model)
+          if [ -n "$CONFIG_PATH" ] && [ -f "fc-quran/$CONFIG_PATH" ]; then
+            args+=(--config "fc-quran/$CONFIG_PATH")
+          fi
+          python scripts/export-tasmee-model.py "${args[@]}"
+          bytes=$(stat -c %s "dist-model/$MODEL_FILE")
+          size_mb=$(( (bytes + 524288) / 1048576 ))
+          echo "SIZE_MB=$size_mb" >> "$GITHUB_ENV"
+          echo "Model size: $size_mb MB ($bytes bytes)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload to R2
+        if: inputs.upload
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+        run: |
+          endpoint="https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
+          aws s3 cp "dist-model/$VOCAB_FILE" "s3://$R2_BUCKET/$VOCAB_FILE" \
+            --endpoint-url "$endpoint" --content-type application/json --only-show-errors
+          aws s3 cp "dist-model/$MODEL_FILE" "s3://$R2_BUCKET/$MODEL_FILE" \
+            --endpoint-url "$endpoint" --content-type application/octet-stream --only-show-errors
+
+      - name: Check the public download
+        if: inputs.upload
+        run: |
+          host=$(sed -n 's/^const HOST = "\(.*\)";$/\1/p' js/tasmee-models.js)
+          for file in "$MODEL_FILE" "$VOCAB_FILE"; do
+            want=$(stat -c %s "dist-model/$file")
+            got=$(curl -sfIL "$host$file" | tr -d '\r' | awk 'tolower($1)=="content-length:" {n=$2} END {print n}')
+            if [ "$got" != "$want" ]; then
+              echo "::error::$host$file serves $got bytes, expected $want. Check that R2_BUCKET is the bucket behind that URL."
+              exit 1
+            fi
+            echo "$file is live at $host$file" >> "$GITHUB_STEP_SUMMARY"
+          done
+
+      - name: Open a pull request with the download size
+        if: inputs.upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY'
+          import os, re
+          size = int(os.environ["SIZE_MB"])
+
+          path = "js/tasmee-models.js"
+          src = open(path, encoding="utf-8").read()
+          new, n = re.subn(
+              r'(file: "fastconformer_quran_int8\.onnx",\n\s+vocab: "[^"]+",\n\s+sizeMB: )\d+',
+              lambda m: m.group(1) + str(size),
+              src,
+          )
+          if n != 1:
+              raise SystemExit("sizeMB for quran-fc not found in " + path)
+          if new == src:
+              print("sizeMB is already %d MB" % size)
+              raise SystemExit(0)
+          open(path, "w", encoding="utf-8").write(new)
+
+          path = "sw.js"
+          src = open(path, encoding="utf-8").read()
+          m = re.search(r'const CACHE_NAME = "zad-muslim-v(\d+)"; // ', src)
+          if not m:
+              raise SystemExit("CACHE_NAME not found in " + path)
+          v = int(m.group(1)) + 1
+          note = "v%d: tasmee — exact download size of the Quran speech model;  " % v
+          src = src[: m.start()] + 'const CACHE_NAME = "zad-muslim-v%d"; // %s' % (v, note) + src[m.end() :]
+          open(path, "w", encoding="utf-8").write(src)
+          PY
+          if git diff --quiet; then
+            echo "The download size was already right; nothing to change." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          branch="chore/tasmee-model-size-${{ github.run_number }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git commit -am "chore(tasmee): set the Quran model download size to $SIZE_MB MB" \
+            -m "The exported int8 model is $SIZE_MB MB, so the download button and settings show the real size. Bumps the app cache because js/tasmee-models.js is precached."
+          git push -u origin "$branch"
+          if gh pr create --base main --head "$branch" \
+            --title "chore(tasmee): set the Quran model download size to $SIZE_MB MB" \
+            --body "The Quran speech model is now on R2. This sets its download size to the exported file's $SIZE_MB MB and bumps the app cache."; then
+            echo "Pull request opened for the $SIZE_MB MB download size." >> "$GITHUB_STEP_SUMMARY"
+          else
+            url="https://github.com/${{ github.repository }}/compare/main...$branch?expand=1"
+            echo "::warning::Could not open the pull request automatically. Open it here: $url"
+            echo "Open the size pull request here: $url" >> "$GITHUB_STEP_SUMMARY"
+          fi
