@@ -2,7 +2,24 @@
 
 ## Quran Speech Recognition (Tarteel)
 
-### Model
+### Models
+
+Tasmee and verse recognition try the models in `js/tasmee-models.js` in order: the
+Quran-tuned model first, the NVIDIA model as the fallback.
+
+#### FastConformer Quran (preferred)
+
+- **Model**: FastConformer Quran, CTC (int8 ONNX made by `scripts/export-tasmee-model.py`)
+- **Source**: [Muno459/fastconformer-quran](https://huggingface.co/Muno459/fastconformer-quran), fine-tuned from the NVIDIA model below
+- **Size**: about 120 MB (int8)
+- **License**: NPL-1.1 (no-profit). It may be used only while the app has no ads, paid
+  tiers, subscriptions, in-app purchases or other monetisation; the author does not grant
+  commercial licences. Before adding anything paid to the app, remove `"quran-fc"` from
+  `ORDER` in `js/tasmee-models.js` so the app falls back to the CC-BY-4.0 model.
+- **Base model credit**: NVIDIA `stt_ar_fastconformer_hybrid_large_pcd_v1.0`, CC-BY-4.0
+
+#### NVIDIA FastConformer Arabic (fallback)
+
 - **Model**: NVIDIA FastConformer Arabic CTC (quantized ONNX, uint8)
 - **Base**: `nvidia/stt_ar_fastconformer_hybrid_large_pcd_v1.0`
 - **Size**: ~131 MB (quantized)
@@ -11,10 +28,13 @@
 - **Original Author**: Yazin Insai ([@yazinsai](https://github.com/yazinsai))
 
 ### Data Files
-- `data/vocab.json` — CTC vocabulary (token ID to character mapping)
+
+- `data/vocab.json` — CTC vocabulary of the NVIDIA model (token ID to character mapping);
+  the Quran model downloads its own (`fastconformer_quran_vocab.json`)
 - `data/quran.json` — 6,236 Quran verses (uthmani text + cleaned text)
 
 ### Quran text (`data/quran.json`)
+
 - **Text:** Uthmani script, Hafs 'an 'Asim, 6,236 ayahs. `text_uthmani` is identical,
   character for character, to the `quran-uthmani` edition served by
   [alquran.cloud](https://alquran.cloud) (the [Tanzil](https://tanzil.net) Uthmani text),
@@ -28,18 +48,24 @@
   source and re-running the comparison.
 
 ### License Compliance (CC-BY-4.0)
+
 Per the Creative Commons Attribution 4.0 license, you must:
+
 1. **Credit** — Give appropriate credit to the original author
 2. **Link** — Provide a link to the license
 3. **Indicate changes** — State if changes were made
 
 ### How to Credit
+
 When distributing this software, include the following:
 
 ```
 Quran speech recognition powered by NVIDIA FastConformer Arabic CTC model,
 originally developed by Yazin Insai (https://github.com/yazinsai/offline-tarteel).
 Licensed under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/).
+
+Quran recitation recognition powered by FastConformer Quran (Muno459/fastconformer-quran),
+fine-tuned from NVIDIA FastConformer Arabic. Used under NPL-1.1 (no-profit use).
 ```
 
 ## «خاطرة» (video maker): word timings, audio and faces
@@ -94,6 +120,7 @@ Licensed under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/).
   Arabic and Latin files. All under the SIL Open Font License 1.1; each font's licence is kept
   beside it as `fonts/extra/OFL-<font>.txt`. Declared in `css/tajweed-fonts.css` and served from the
   repo (never from Google Fonts), fetched only when chosen in the page's settings.
+
 ## PDF books (pages/books.html)
 
 - `data/books/risala.json` — 19 books chosen from «رسالة الحرمين» (https://risala.prh.gov.sa), the
