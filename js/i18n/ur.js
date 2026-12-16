@@ -30,6 +30,7 @@ export default {
   'card_radio': 'قرآن ریڈیو',
   'card_memorization': 'حفظ',
   'card_tasmee': 'تقریر رپورٹ',
+  'card_tasmee_live': 'تسمیع',
   'card_ruqyah': 'رقیہ شرعیہ',
 
   'section_azkar': 'اذکار و دعائیں',

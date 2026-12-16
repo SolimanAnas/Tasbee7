@@ -1,0 +1,122 @@
+// Home: the «تسميع» card opens the image mushaf straight into tasmee
+// (pages/quran.html?tasmee=1): the speech model sheet opens, and the tasmee
+// panel follows once the model is ready.
+const { test, expect } = require("@playwright/test");
+
+const BASE_URL = "http://localhost:8080";
+test.use({ serviceWorkers: "block" });
+
+test.beforeEach(async ({ page }) => {
+  await page.route(
+    (url) => !url.href.startsWith(BASE_URL),
+    (route) => route.abort(),
+  );
+  await page.addInitScript(() => {
+    try {
+      localStorage.setItem("zad_lang", "ar");
+      localStorage.setItem("zad_lang_chosen", "1");
+    } catch {
+      /* storage blocked */
+    }
+  });
+});
+
+async function openTasmeeLink(page) {
+  await page.goto(`${BASE_URL}/pages/quran.html?page=287&tasmee=1`, {
+    waitUntil: "domcontentloaded",
+    timeout: 20000,
+  });
+  await page.evaluate(() => {
+    try {
+      dlSkip();
+    } catch (e) {
+      /* no download prompt */
+    }
+    const dl = document.getElementById("dlModal");
+    if (dl) dl.style.display = "none";
+  });
+}
+
+test("the تسميع card sits after التحفيظ in «القرآن والتلاوة» and links to tasmee", async ({
+  page,
+}) => {
+  await page.goto(`${BASE_URL}/index.html`, { waitUntil: "load" });
+  const keys = await page.evaluate(() => {
+    const t = [...document.querySelectorAll(".section-title")].find(
+      (x) => x.dataset.i18n === "section_quran",
+    );
+    return [
+      ...t.parentElement.nextElementSibling.querySelectorAll(".fc-text"),
+    ].map((x) => x.dataset.i18n);
+  });
+  expect(keys.indexOf("card_tasmee_live")).toBe(
+    keys.indexOf("card_memorization") + 1,
+  );
+  const card = page.locator(".feature-card", {
+    has: page.locator('[data-i18n="card_tasmee_live"]'),
+  });
+  await expect(card.locator(".fc-text")).toHaveText("تسميع");
+  await expect(card).toHaveAttribute(
+    "onclick",
+    "go('pages/quran.html?tasmee=1')",
+  );
+  const loaded = await card
+    .locator("img.home-ic")
+    .evaluate((img) => img.complete && img.naturalWidth > 0);
+  expect(loaded).toBe(true);
+});
+
+test("?tasmee=1 opens the speech model sheet and drops the parameter", async ({
+  page,
+}) => {
+  await openTasmeeLink(page);
+  await expect(page.locator("#tarteelSheet")).toHaveClass(/visible/, {
+    timeout: 25000,
+  });
+  expect(new URL(page.url()).searchParams.get("tasmee")).toBeNull();
+  expect(new URL(page.url()).searchParams.get("page")).toBe("287");
+  await expect(page.locator("#tasmeeProPanel")).toBeHidden();
+});
+
+test("the tasmee panel opens once the speech model is ready", async ({
+  page,
+}) => {
+  await openTasmeeLink(page);
+  await expect(page.locator("#tarteelSheet")).toHaveClass(/visible/, {
+    timeout: 25000,
+  });
+  // the worker reports a loaded model
+  await page.evaluate(() => _tarteelOnMsg({ data: { type: "ready" } }));
+  await expect(page.locator("#tasmeeProPanel")).toBeVisible();
+  await expect(page.locator("#tarteelSheet")).not.toHaveClass(/visible/);
+  await page.waitForFunction(
+    () => window._tpv2 && _tpv2.words.length > 0 && _tpv2.page === 287,
+    null,
+    { timeout: 15000 },
+  );
+});
+
+test("closing the sheet before the model is ready keeps the plain mushaf", async ({
+  page,
+}) => {
+  await openTasmeeLink(page);
+  await expect(page.locator("#tarteelSheet")).toHaveClass(/visible/, {
+    timeout: 25000,
+  });
+  await page.evaluate(() => closeTarteelSheet());
+  await page.evaluate(() => _tarteelOnMsg({ data: { type: "ready" } }));
+  await expect(page.locator("#tasmeeProPanel")).toBeHidden();
+});
+
+test("the plain mushaf address does not open the sheet", async ({ page }) => {
+  await page.goto(`${BASE_URL}/pages/quran.html?page=287`, {
+    waitUntil: "load",
+  });
+  await page.waitForFunction(
+    () => typeof dbReady !== "undefined" && dbReady,
+    null,
+    { timeout: 20000 },
+  );
+  await page.waitForTimeout(500);
+  await expect(page.locator("#tarteelSheet")).not.toHaveClass(/visible/);
+});

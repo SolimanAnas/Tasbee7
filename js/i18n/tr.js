@@ -30,6 +30,7 @@ export default {
   'card_radio': 'Kuran Radyosu',
   'card_memorization': 'Hafıza',
   'card_tasmee': 'Tasmee Raporu',
+  'card_tasmee_live': 'Tasmee',
   'card_ruqyah': 'Ruqyah (İslami Şifa)',
 
   'section_azkar': 'Zikirler ve Dualar',

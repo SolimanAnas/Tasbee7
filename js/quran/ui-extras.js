@@ -7,6 +7,53 @@ let _tarteelResult = null;
 let _tarteelStream = null;
 let _tarteelRecorder = null;
 
+// ── Opened from home's «تسميع» card (pages/quran.html?tasmee=1) ───────────
+// The speech model sheet opens (a model saved on the device loads by itself,
+// otherwise it offers the download) and the tasmee panel follows once the
+// model is ready. The parameter is dropped from the address straight away, so
+// a reload or a step back opens the plain mushaf.
+let _tarteelOpenTasmee = false;
+const _tasmeeFromLink = (() => {
+  try {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("tasmee") !== "1") return false;
+    url.searchParams.delete("tasmee");
+    history.replaceState(
+      history.state,
+      "",
+      url.pathname + url.search + url.hash,
+    );
+    return true;
+  } catch (e) {
+    return false;
+  }
+})();
+
+function _tasmeeOpenFromLink() {
+  if (_tarteelReady) {
+    _v2Open(currentPage);
+    return;
+  }
+  _tarteelOpenTasmee = true;
+  openTarteelSheet();
+}
+
+if (_tasmeeFromLink) {
+  // the tasmee panel reads the page from the mushaf database: wait for it
+  window.addEventListener("load", () => {
+    const started = Date.now();
+    const wait = setInterval(() => {
+      if (typeof dbReady !== "undefined" && dbReady) {
+        clearInterval(wait);
+        _tasmeeOpenFromLink();
+      } else if (Date.now() - started > 20000) {
+        clearInterval(wait);
+        openTarteelSheet();
+      }
+    }, 100);
+  });
+}
+
 // ── Speech models (js/tasmee-models.js, shared with the worker) ───────────
 let _tarteelModelId = null; // model running in the worker
 let _tarteelAutoInit = false; // loading a model already saved on the device
@@ -170,6 +217,7 @@ function tarteelSnoozeUpgrade() {
 }
 
 function closeTarteelSheet() {
+  _tarteelOpenTasmee = false;
   document.getElementById("tarteelSheet").classList.remove("visible");
   document.getElementById("tarteelBackdrop").classList.remove("visible");
   if (_tarteelRecording) _tarteelStopCapture();
@@ -290,6 +338,8 @@ function _tarteelSetReady() {
   document.getElementById("tarteelRecordArea").style.display = "block";
   document.getElementById("tarteelStartTasmeeRow").style.display = "flex";
   _tarteelReady = true;
+  if (_tarteelOpenTasmee && dbReady) startAITasmee();
+  _tarteelOpenTasmee = false;
 }
 
 function _tarteelSetProcessing() {

@@ -34,6 +34,7 @@ export default {
   'card_radio': 'رادیۆی قورئان',
   'card_memorization': 'خۆشەویستن',
   'card_tasmee': 'ڕاپۆرتی تسمیع',
+  'card_tasmee_live': 'تەسمیع',
   'card_ruqyah': 'ڕوکیەی شەرعی',
 
   'section_azkar': 'ئێکار و دوعاکان',

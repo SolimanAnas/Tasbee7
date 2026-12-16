@@ -34,6 +34,7 @@ export default {
   'card_radio': 'Quran Radio',
   'card_memorization': 'Memorization',
   'card_tasmee': 'Tasmee Report',
+  'card_tasmee_live': 'Tasmee',
   'card_ruqyah': 'Ruqyah (Islamic Healing)',
 
   'section_azkar': 'Adhkar & Supplications',

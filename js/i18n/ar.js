@@ -34,6 +34,7 @@ export default {
   'card_radio': 'إذاعة القرآن',
   'card_memorization': 'التحفيظ',
   'card_tasmee': 'تقرير التسميع',
+  'card_tasmee_live': 'تسميع',
   'card_ruqyah': 'الرقية الشرعية',
 
   'section_azkar': 'الأذكار والأدعية',
