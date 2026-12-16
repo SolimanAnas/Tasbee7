@@ -7,10 +7,166 @@ let _tarteelResult = null;
 let _tarteelStream = null;
 let _tarteelRecorder = null;
 
+// ── Speech models (js/tasmee-models.js, shared with the worker) ───────────
+let _tarteelModelId = null; // model running in the worker
+let _tarteelAutoInit = false; // loading a model already saved on the device
+let _tarteelUpgrading = false; // downloading a better model in the background
+let _tarteelRegistryP = null;
+const _TARTEEL_ROOT = new URL("../", document.baseURI).href;
+
+function _tarteelRegistry() {
+  if (!_tarteelRegistryP)
+    _tarteelRegistryP = import(
+      new URL("../js/tasmee-models.js", document.baseURI).href
+    );
+  return _tarteelRegistryP;
+}
+
 function openTarteelSheet() {
   document.getElementById("tarteelSheet").classList.add("visible");
   document.getElementById("tarteelBackdrop").classList.add("visible");
   if (!_tarteelWorker) _tarteelInitWorker();
+  _tarteelPrepareSheet();
+}
+
+// A model saved earlier loads straight away: no download button to tap again.
+// Otherwise the button says how big the one-time download is.
+async function _tarteelPrepareSheet() {
+  if (_tarteelReady) {
+    _tarteelMaybeOfferUpgrade();
+    return;
+  }
+  if (_tarteelAutoInit) return;
+  try {
+    const reg = await _tarteelRegistry();
+    const saved = await reg.savedModels(_TARTEEL_ROOT);
+    if (saved.length) {
+      _tarteelAutoInit = true;
+      document.getElementById("tarteelDownloadBtn").disabled = true;
+      _tarteelWorker.postMessage({
+        type: "init",
+        models: saved,
+        download: false,
+      });
+    } else {
+      const mb = Math.max(...reg.ORDER.map((id) => reg.MODELS[id].sizeMB));
+      _tarteelLabelDownload(mb);
+    }
+  } catch (e) {
+    // registry unavailable (very old browser): the download button still works
+  }
+}
+
+function _tarteelLabelDownload(mb) {
+  const btn = document.getElementById("tarteelDownloadBtn");
+  const label = [...btn.childNodes]
+    .reverse()
+    .find((n) => n.nodeType === 3 && n.textContent.trim());
+  if (label)
+    label.textContent =
+      " تحميل النموذج (حتى " + _tpArabicNum(mb) + " م.ب، مرة واحدة) ";
+}
+
+// Worker messages are English or technical; say what happened in Arabic.
+function _tarteelFriendlyError(msg) {
+  const m = String(msg || "");
+  if (/[\u0600-\u06FF]/.test(m)) return m; // already Arabic
+  if (/quota|space|storage/i.test(m))
+    return "لا توجد مساحة كافية على الجهاز لحفظ النموذج";
+  if (/fetch|network|HTTP|load failed|cut off|abort/i.test(m))
+    return "تعذر التحميل — تحقق من الاتصال بالإنترنت وأعد المحاولة";
+  return "تعذر تشغيل النموذج — أعد المحاولة";
+}
+
+// getUserMedia errors arrive in English; say what to do in Arabic.
+function _tarteelMicErrorText(err) {
+  const name = (err && err.name) || "";
+  if (name === "NotAllowedError" || name === "SecurityError")
+    return "لم يُسمح باستخدام الميكروفون — فعّل إذن الميكروفون للتطبيق من الإعدادات";
+  if (name === "NotFoundError" || name === "OverconstrainedError")
+    return "لم يُعثر على ميكروفون في الجهاز";
+  if (name === "NotReadableError" || name === "AbortError")
+    return "الميكروفون مستخدم في تطبيق آخر — أغلقه وأعد المحاولة";
+  return "تعذر تشغيل الميكروفون — أعد المحاولة";
+}
+
+// ── Upgrade offer: only the general model is saved, the Quran model is online ─
+const _TARTEEL_UPGRADE_KEY = "tarteel_upgrade";
+
+function _tarteelUpgradeState() {
+  try {
+    return JSON.parse(localStorage.getItem(_TARTEEL_UPGRADE_KEY) || "{}");
+  } catch (e) {
+    return {};
+  }
+}
+
+async function _tarteelMaybeOfferUpgrade() {
+  if (_tarteelUpgrading || !_tarteelModelId || !navigator.onLine) return;
+  let reg;
+  try {
+    reg = await _tarteelRegistry();
+  } catch (e) {
+    return;
+  }
+  const best = reg.ORDER[0];
+  if (_tarteelModelId === best) return;
+  const st = _tarteelUpgradeState();
+  const now = Date.now();
+  if (st.snoozeUntil && now < st.snoozeUntil) return;
+  // ask the host at most once a day whether the better model is up yet
+  if (!st.checkedAt || now - st.checkedAt > 864e5) {
+    st.hosted = await reg.isHosted(best);
+    st.checkedAt = now;
+    localStorage.setItem(_TARTEEL_UPGRADE_KEY, JSON.stringify(st));
+  }
+  if (st.hosted) _tarteelShowUpgradeRow(reg.MODELS[best]);
+}
+
+function _tarteelShowUpgradeRow(model) {
+  let row = document.getElementById("tarteelUpgradeRow");
+  if (!row) {
+    row = document.createElement("div");
+    row.id = "tarteelUpgradeRow";
+    row.className = "tarteel-upgrade";
+    row.innerHTML =
+      '<div class="tarteel-upgrade-text" id="tarteelUpgradeText"></div>' +
+      '<div class="tarteel-btn-row">' +
+      '<button class="tarteel-action-btn primary" id="tarteelUpgradeBtn" onclick="tarteelUpgrade()">تحديث النموذج</button>' +
+      '<button class="tarteel-action-btn secondary" onclick="tarteelSnoozeUpgrade()">لاحقاً</button>' +
+      "</div>";
+    document.getElementById("tarteelStatusRow").after(row);
+  }
+  document.getElementById("tarteelUpgradeText").textContent =
+    "يتوفر " +
+    model.name +
+    ": تعرّف أدق على التلاوة، خاصة بميكروفون الهاتف. تحميل مرة واحدة بحجم " +
+    _tpArabicNum(model.sizeMB) +
+    " م.ب تقريباً.";
+  document.getElementById("tarteelUpgradeBtn").disabled = false;
+  row.style.display = "";
+}
+
+function _tarteelHideUpgradeRow() {
+  const row = document.getElementById("tarteelUpgradeRow");
+  if (row) row.style.display = "none";
+}
+
+async function tarteelUpgrade() {
+  const reg = await _tarteelRegistry();
+  _tarteelUpgrading = true;
+  document.getElementById("tarteelUpgradeBtn").disabled = true;
+  document.getElementById("tarteelUpgradeText").textContent =
+    "جاري تحميل النموذج المتخصص... يمكنك الاستمرار في الاستخدام";
+  // the current model keeps working until the new one is ready
+  _tarteelWorker.postMessage({ type: "init", models: [reg.ORDER[0]] });
+}
+
+function tarteelSnoozeUpgrade() {
+  const st = _tarteelUpgradeState();
+  st.snoozeUntil = Date.now() + 7 * 864e5;
+  localStorage.setItem(_TARTEEL_UPGRADE_KEY, JSON.stringify(st));
+  _tarteelHideUpgradeRow();
 }
 
 function closeTarteelSheet() {
@@ -34,9 +190,25 @@ function _tarteelInitWorker() {
 
 function _tarteelOnMsg(e) {
   const { type, progress, status, result, message } = e.data;
-  if (type === "loading") _tarteelSetLoading(progress, status);
-  else if (type === "ready") _tarteelSetReady();
-  else if (type === "processing") {
+  if (type === "loading") {
+    if (_tarteelUpgrading) {
+      const t = document.getElementById("tarteelUpgradeText");
+      if (t) t.textContent = "جاري تحميل النموذج المتخصص: " + (status || "");
+    } else _tarteelSetLoading(progress, status);
+  } else if (type === "ready") {
+    _tarteelModelId = e.data.model || null;
+    _tarteelAutoInit = false;
+    if (_tarteelUpgrading) {
+      _tarteelUpgrading = false;
+      _tarteelHideUpgradeRow();
+      showCustomToast("✓ تم التحديث إلى النموذج المتخصص في التلاوة");
+    }
+    _tarteelSetReady();
+    tarteelUpdateSettingsRow();
+    _tarteelMaybeOfferUpgrade();
+  } else if (type === "error" && e.data.during === "init") {
+    _tarteelInitFailed(e.data);
+  } else if (type === "processing") {
     if (_tarteelTasmeeMode) _aiSetProcessing();
     else _tarteelSetProcessing();
   } else if (type === "result") {
@@ -50,12 +222,38 @@ function _tarteelOnMsg(e) {
   } else if (type === "error") {
     if (_tarteelTasmeeMode) {
       _tarteelTasmeeMode = false;
-      _tpShowError(message);
-    } else _tarteelShowError(message);
+      _tpShowError(_tarteelFriendlyError(message));
+    } else _tarteelShowError(_tarteelFriendlyError(message));
   }
 }
 
+function _tarteelInitFailed(data) {
+  if (_tarteelUpgrading) {
+    // the current model is still loaded and keeps working
+    _tarteelUpgrading = false;
+    _tarteelHideUpgradeRow();
+    showCustomToast(
+      "تعذر تحميل النموذج المتخصص — النموذج الحالي ما زال يعمل. " +
+        _tarteelFriendlyError(data.message),
+    );
+    return;
+  }
+  if (data.model) return; // an earlier model is still running
+  if (_tarteelAutoInit) {
+    // the saved copy could not be used: offer a fresh download instead
+    _tarteelAutoInit = false;
+    document.getElementById("tarteelDot").className = "tarteel-status-dot";
+    document.getElementById("tarteelStatusText").textContent =
+      "يلزم تحميل النموذج من جديد";
+    document.getElementById("tarteelProgressBar").style.display = "none";
+    document.getElementById("tarteelDownloadBtn").disabled = false;
+    return;
+  }
+  _tarteelShowError(_tarteelFriendlyError(data.message));
+}
+
 function tarteelDownload() {
+  _tarteelAutoInit = false;
   document.getElementById("tarteelDownloadBtn").disabled = true;
   document.getElementById("tarteelProgressBar").style.display = "block";
   _tarteelWorker.postMessage({ type: "init" });
@@ -70,9 +268,23 @@ function _tarteelSetLoading(pct, status) {
   document.getElementById("tarteelProgressFill").style.width = pct + "%";
 }
 
+function _tarteelReadyText() {
+  return "جاهز — يعمل بدون إنترنت";
+}
+
 function _tarteelSetReady() {
   document.getElementById("tarteelDot").className = "tarteel-status-dot ready";
-  document.getElementById("tarteelStatusText").textContent = "النموذج جاهز";
+  document.getElementById("tarteelStatusText").textContent =
+    _tarteelReadyText();
+  if (_tarteelModelId)
+    _tarteelRegistry()
+      .then((reg) => {
+        const m = reg.MODELS[_tarteelModelId];
+        if (m && _tarteelReady && !_tarteelProcessing && !_tarteelRecording)
+          document.getElementById("tarteelStatusText").textContent =
+            _tarteelReadyText() + " · " + m.name;
+      })
+      .catch(() => {});
   document.getElementById("tarteelProgressBar").style.display = "none";
   document.getElementById("tarteelDownloadRow").style.display = "none";
   document.getElementById("tarteelRecordArea").style.display = "block";
@@ -96,7 +308,8 @@ function _tarteelShowResult(result) {
   _tarteelResult = result;
 
   document.getElementById("tarteelDot").className = "tarteel-status-dot ready";
-  document.getElementById("tarteelStatusText").textContent = "النموذج جاهز";
+  document.getElementById("tarteelStatusText").textContent =
+    _tarteelReadyText();
   document.getElementById("tarteelRecordCircle").classList.remove("processing");
   document.getElementById("tarteelRecordCircle").disabled = false;
   document.getElementById("tarteelRecordLabel").textContent = "اضغط للتسجيل";
@@ -228,7 +441,7 @@ async function _tarteelStartCapture() {
     document.getElementById("tarteelResultCard").classList.remove("visible");
     document.getElementById("tarteelRetryRow").style.display = "none";
   } catch (err) {
-    _tarteelShowError("تعذر الوصول للميكروفون: " + err.message);
+    _tarteelShowError(_tarteelMicErrorText(err));
   }
 }
 
@@ -263,24 +476,24 @@ function tarteelNavigate() {
   }
 }
 
-// ── Settings row: check model cache status and update label ──────────────
-const _TARTEEL_MODEL_URL = "./models/fastconformer_ar_ctc_q8.onnx";
-const _TARTEEL_CACHE_NAME = "tarteel-model-v1";
-
+// ── Settings row: is a speech model saved on this device? ───────────────
+// (The old check looked up "./models/…" relative to pages/, a key the worker
+// never used, so the row never saw a saved model.)
 async function tarteelUpdateSettingsRow() {
   const statusEl = document.getElementById("tarteelEngineStatus");
   const chevronEl = document.getElementById("tarteelEngineChevron");
   if (!statusEl) return;
   try {
-    const cache = await caches.open(_TARTEEL_CACHE_NAME);
-    const cached = await cache.match(_TARTEEL_MODEL_URL);
-    if (cached) {
-      statusEl.textContent = "جاهز — النموذج مدمج في التطبيق";
+    const reg = await _tarteelRegistry();
+    const saved = await reg.savedModels(_TARTEEL_ROOT);
+    if (saved.length) {
+      statusEl.textContent =
+        "جاهز — يعمل بدون إنترنت · " + reg.MODELS[saved[0]].name;
       statusEl.style.color = "var(--accent)";
       chevronEl.innerHTML =
         '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>';
     } else {
-      statusEl.textContent = "جاهز — اضغط للإعداد";
+      statusEl.textContent = "غير محمّل — اضغط للتحميل مرة واحدة";
       statusEl.style.color = "";
       chevronEl.innerHTML =
         '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>';
@@ -743,7 +956,7 @@ async function tpToggleRecord() {
       document.getElementById("tpStopIcon").style.display = "";
       document.getElementById("tpRecDot").className = "tp-rec-dot recording";
     } catch (err) {
-      _tpShowError(err.message);
+      _tpShowError(_tarteelMicErrorText(err));
     }
   }
 }
