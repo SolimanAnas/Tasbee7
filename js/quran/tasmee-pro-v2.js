@@ -24,6 +24,11 @@ const _v2 = {
   fitRaf: null,
   completeShown: false, // the "page complete" toast shows once per page
   wakeLock: null,
+  // live following
+  heard: 0, // words matched since recording started (0 = still finding the place)
+  stall: 0, // live windows in a row that heard words but matched none
+  carry: [], // last words of the previous page, so a turn doesn't re-match them
+  turnTimer: null,
 };
 
 // Word alignment lives in js/quran/tasmee-align.js (DOM-free, unit-tested).
@@ -38,9 +43,9 @@ const _v2 = {
   document.head.appendChild(s);
 })();
 
-function _v2Align(spoken, ptr) {
+function _v2Align(spoken, ptr, opts) {
   if (window.TasmeeAlign)
-    return window.TasmeeAlign.align(spoken, _v2.words, ptr);
+    return window.TasmeeAlign.align(spoken, _v2.words, ptr, opts);
   let p = ptr;
   let matched = 0;
   for (const raw of spoken) {
@@ -322,10 +327,15 @@ function _v2UpdateRules() {
     );
 }
 
-function _v2RevealWord(i, missed) {
+function _v2RevealWord(i, missed, context) {
   const w = _v2.words[i];
   if (!w || !w.span.classList.contains("masked")) return;
   w.span.classList.remove("masked", "expected");
+  if (context) {
+    // shown so the page reads naturally, but it was not recited
+    w.span.classList.add("context");
+    return;
+  }
   w.span.classList.add("just-revealed");
   if (missed) w.span.classList.add("missed");
   setTimeout(() => w.span.classList.remove("just-revealed"), 650);
@@ -339,20 +349,45 @@ function _v2MaskWord(i) {
   const w = _v2.words[i];
   if (!w) return;
   w.span.classList.add("masked");
-  w.span.classList.remove("missed", "just-revealed", "expected");
+  w.span.classList.remove(
+    "missed",
+    "just-revealed",
+    "expected",
+    "context",
+    "current",
+  );
   const key = w.surah + "_" + w.ayah;
   if (_v2.markers[key]) _v2.markers[key].classList.remove("lit");
 }
 
 function _v2MarkExpected() {
   document
-    .querySelectorAll("#tpv2PageHost .tpv2-word.expected")
-    .forEach((el) => el.classList.remove("expected"));
+    .querySelectorAll(
+      "#tpv2PageHost .tpv2-word.expected, #tpv2PageHost .tpv2-word.current",
+    )
+    .forEach((el) => el.classList.remove("expected", "current"));
   const w = _v2.words[_v2.ptr];
   if (w) w.span.classList.add("expected");
+  // the word just recited stays highlighted until the next one is heard
+  const last = _v2.words[_v2.ptr - 1];
+  if (last && !last.span.classList.contains("context"))
+    last.span.classList.add("current");
   _v2UpdateRules();
   const done = _v2.ptr >= _v2.words.length && _v2.words.length > 0;
   document.getElementById("tasmeeProPanel").classList.toggle("complete", done);
+  // While reciting, a finished page turns to the next one and following goes on.
+  if (done && _tp.recording && _v2.page < 604) {
+    if (!_v2.turnTimer) {
+      showCustomToast(
+        "✓ أتممت الصفحة " + _v2Digits(_v2.page) + " — ننتقل إلى التالية",
+      );
+      _v2.turnTimer = setTimeout(() => {
+        _v2.turnTimer = null;
+        if (_tp.recording && _v2.ptr >= _v2.words.length) _v2TurnPage();
+      }, 900);
+    }
+    return;
+  }
   if (done && !_v2.completeShown) {
     _v2.completeShown = true;
     const n = _v2.errors;
@@ -438,10 +473,27 @@ function _tpHandleStreamResult(data) {
     strip.appendChild(sp);
   });
 
-  // The worker transcribes only the last ~7s, so the transcript is a
-  // sliding window: TasmeeAlign anchors at the CURRENT pointer, so words
-  // already matched (or noise) are skipped and new words advance it.
-  _v2ApplyAlignment(_v2Align(spoken, _v2.ptr));
+  // The worker transcribes only the last ~7s, so the transcript is a sliding
+  // window. Drop its start where it repeats words already matched, then align
+  // the rest from the CURRENT pointer. A skip waits for the next heard word to
+  // confirm it, so the window ending mid-phrase never counts a false mistake.
+  const A = window.TasmeeAlign;
+  const fresh = A ? A.trimOverlap(spoken, _v2Recited()) : spoken;
+  if (_v2ApplyAlignment(_v2Align(fresh, _v2.ptr, { confirmSkips: true }))) {
+    _v2.stall = 0;
+    return;
+  }
+  if (fresh.length >= 3) _v2.stall++;
+  // Not following yet (the reciter began somewhere other than the pointer),
+  // or lost for two windows in a row: find the place on the page.
+  if (_v2.heard === 0 || _v2.stall >= 2) _v2Relocate(spoken);
+}
+
+// What was already matched, oldest first: the tail of this page, after the
+// last words of the previous page when the page has just turned.
+function _v2Recited() {
+  const mine = _v2.words.slice(Math.max(0, _v2.ptr - 12), _v2.ptr);
+  return mine.length >= 2 ? mine : _v2.carry.concat(mine);
 }
 
 // Reveal what was recited; every skipped word is a mistake.
@@ -449,9 +501,79 @@ function _v2ApplyAlignment(r) {
   if (r.ptr <= _v2.ptr) return false;
   for (let i = _v2.ptr; i < r.ptr; i++) _v2RevealWord(i, r.missed.includes(i));
   _v2.ptr = r.ptr;
+  _v2.heard += r.matched;
   if (r.missed.length) _v2CountError(r.missed.length);
   _v2MarkExpected();
   return true;
+}
+
+// Find where the reciter is on the page and follow from there. At the start
+// of a recording the words before that place are shown as context (the
+// reciter chose where to begin); later, jumping ahead skips words, and those
+// count as mistakes. Going back to repeat a passage is never a mistake.
+function _v2Relocate(spoken) {
+  const A = window.TasmeeAlign;
+  if (!A || !_v2.words.length) return;
+  const starting = _v2.heard === 0;
+  const loc = A.locate(spoken, _v2.words, _v2.ptr, {
+    minRun: starting ? 3 : 4,
+  });
+  if (!loc || loc.ambiguous || loc.end <= _v2.ptr) return;
+  const skipped = Math.max(0, loc.start - _v2.ptr);
+  for (let i = _v2.ptr; i < loc.start; i++)
+    _v2RevealWord(i, !starting, starting);
+  for (let i = Math.max(_v2.ptr, loc.start); i < loc.end; i++) _v2RevealWord(i);
+  _v2.ptr = loc.end;
+  _v2.heard += loc.length;
+  _v2.stall = 0;
+  const w = _v2.words[loc.start];
+  if (skipped && starting) {
+    showCustomToast("بدأتَ من الآية " + _v2Digits(w.ayah) + " — أتابع معك");
+  } else if (skipped) {
+    _v2CountError(skipped);
+    showCustomToast("انتقلت إلى آية متقدمة — راجع الكلمات الملوّنة قبلها");
+  }
+  _v2MarkExpected();
+}
+
+// The page is done while reciting: render the next page and keep following.
+function _v2TurnPage() {
+  if (_v2.page >= 604) return;
+  _v2.carry = _v2.words.slice(-12).map((w) => ({ norm: w.norm, alt: w.alt }));
+  const next = _v2.page + 1;
+  _v2.page = next;
+  _v2.completeShown = false;
+  _v2SetHeader(next);
+  _v2RenderPage(next);
+  // keep the mushaf behind the panel on the same page
+  if (typeof goToPage === "function") goToPage(next);
+}
+
+// Header: surah name and page number.
+function _v2SetHeader(pageNumber) {
+  document.getElementById("tpPageLabel").textContent =
+    "صفحة " + _v2Digits(pageNumber);
+  const surah =
+    typeof SURAH_MAP !== "undefined" &&
+    [...SURAH_MAP].reverse().find((s) => pageNumber >= s.page);
+  document.getElementById("tpv2Surah").textContent = surah
+    ? "سورة " + surah.name
+    : "";
+}
+
+// The page where an ayah starts, from the mushaf layout database.
+function _v2PageOfAyah(surah, ayah) {
+  try {
+    const stmt = db.prepare(
+      "SELECT MIN(page) p FROM ayarects WHERE soraid = ? AND ayaid = ?",
+    );
+    stmt.bind([surah, ayah]);
+    const p = stmt.step() ? stmt.getAsObject().p : null;
+    stmt.free();
+    return p || null;
+  } catch {
+    return null;
+  }
 }
 
 // ── Final chunk result (worker 'result' → _tarteelOnMsg) ─────────────
@@ -465,7 +587,15 @@ function _aiHandleResult(result) {
     .filter(Boolean);
 
   // 1. Word by word from the pointer: reveals only what was actually recited.
-  if (spoken.length && _v2ApplyAlignment(_v2Align(spoken, _v2.ptr))) return;
+  const A = window.TasmeeAlign;
+  const fresh = A ? A.trimOverlap(spoken, _v2Recited()) : spoken;
+  if (fresh.length && _v2ApplyAlignment(_v2Align(fresh, _v2.ptr))) return;
+  // Nothing followed yet: the reciter may have begun elsewhere on the page.
+  if (spoken.length && _v2.heard === 0) {
+    const before = _v2.ptr;
+    _v2Relocate(spoken);
+    if (_v2.ptr !== before) return;
+  }
 
   // 2. Nothing new matched word by word. A failed recognition is not the
   //    reciter's mistake, so it is never counted as one.
@@ -478,6 +608,35 @@ function _aiHandleResult(result) {
   }
   const key = result.surah + "_" + result.ayah;
   const range = _v2.ayahRanges[key];
+  // Nothing followed on this page yet and the recitation is clearly from
+  // another page: open that page there instead of calling it a mistake.
+  const elsewhere =
+    !range && _v2.heard === 0 && (result.score || 0) >= 0.75
+      ? _v2PageOfAyah(result.surah, result.ayah)
+      : null;
+  if (elsewhere && elsewhere !== _v2.page) {
+    _v2.page = elsewhere;
+    _v2.carry = [];
+    _v2.completeShown = false;
+    _v2SetHeader(elsewhere);
+    _v2RenderPage(elsewhere);
+    if (typeof goToPage === "function") goToPage(elsewhere);
+    const r = _v2.ayahRanges[key];
+    if (r) {
+      for (let i = 0; i < r.start; i++) _v2RevealWord(i, false, true);
+      _v2.ptr = r.start;
+      _v2SetPtr(r.end + 1);
+      _v2.heard = r.end + 1 - r.start;
+    }
+    showCustomToast(
+      "الآية " +
+        _v2Digits(result.ayah) +
+        " في الصفحة " +
+        _v2Digits(elsewhere) +
+        " — انتقلتُ إليها، تابع التلاوة",
+    );
+    return;
+  }
   if (!range) {
     showCustomToast(
       (result.surahName || "سورة") +
@@ -531,19 +690,15 @@ async function _v2Open(pageNumber) {
   _v2.errors = 0;
   _v2.peek = false;
   _v2.completeShown = false;
+  _v2.heard = 0;
+  _v2.stall = 0;
+  _v2.carry = [];
 
-  document.getElementById("tpPageLabel").textContent =
-    "صفحة " + _v2Digits(pageNumber);
+  _v2SetHeader(pageNumber);
   const badge = document.getElementById("tpErrorBadge");
   badge.textContent = "٠ أخطاء";
   badge.setAttribute("aria-live", "polite");
   document.getElementById("tpErrorPill").textContent = "أخطاء ٠";
-  const surah =
-    typeof SURAH_MAP !== "undefined" &&
-    [...SURAH_MAP].reverse().find((s) => pageNumber >= s.page);
-  document.getElementById("tpv2Surah").textContent = surah
-    ? "سورة " + surah.name
-    : "";
 
   const mb = document.getElementById("tpMicBtn");
   mb.className = "tp-mic-btn";
@@ -574,6 +729,8 @@ async function startAITasmee() {
 function closeTasmeePro() {
   _tarteelTasmeeMode = false;
   _tp.recording = false;
+  clearTimeout(_v2.turnTimer);
+  _v2.turnTimer = null;
   _v2ReleaseWakeLock();
   clearInterval(_tp.timerInterval);
   clearInterval(_tpStreamTimer);
@@ -731,6 +888,9 @@ async function tpToggleRecord() {
       src.connect(_tpScriptProc);
       _tpScriptProc.connect(_tpAudioCtx.destination);
       _tp.recording = true;
+      _v2.heard = 0; // find the place again: the reciter may start anywhere
+      _v2.stall = 0;
+      _v2.carry = [];
       _tp.timerStart = Date.now();
       _tp.timerInterval = setInterval(() => {
         const s = Math.floor((Date.now() - _tp.timerStart) / 1000);

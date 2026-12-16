@@ -10,6 +10,10 @@
  *   TasmeeAlign.prepare("ٱلْعَٰلَمِينَ")        -> { norm: "العلمين", alt: "العالمين" }
  *   TasmeeAlign.align(["الحمد", "لله"], expected, ptr)
  *     -> { ptr, missed: [indices skipped], matched: words matched }
+ *   TasmeeAlign.trimOverlap(spoken, recited)
+ *     -> spoken without the words at its start that were already matched
+ *   TasmeeAlign.locate(spoken, expected, ptr)
+ *     -> { start, end, length, ambiguous } where the recitation is, or null
  */
 /* global module */
 (function (global) {
@@ -97,8 +101,12 @@
   // short words like «من» or «في» recur every few words.
   const MIN_SKIP_LEN = 3;
 
+  // opts.confirmSkips: a skip is only taken when the next heard word matches
+  // the word after the skipped ones. The live window often ends mid-phrase, so
+  // an unconfirmed skip waits for the next window instead of counting a mistake.
   function align(spoken, expected, ptr, opts) {
     const lookahead = (opts && opts.lookahead) || LOOKAHEAD;
+    const confirmSkips = !!(opts && opts.confirmSkips);
     let p = Math.max(0, ptr | 0);
     const missed = [];
     let matched = 0;
@@ -133,23 +141,96 @@
         continue;
       }
       if (tw.length < MIN_SKIP_LEN) continue;
+      let pending = false;
       for (
         let ahead = 1;
         ahead <= lookahead && p + ahead < expected.length;
         ahead++
       ) {
-        if (matches(tw, expected[p + ahead])) {
-          for (let m = 0; m < ahead; m++) missed.push(p + m);
-          p += ahead + 1;
-          matched++;
-          break;
+        if (!matches(tw, expected[p + ahead])) continue;
+        if (confirmSkips && p + ahead + 1 < expected.length) {
+          if (k + 1 >= words.length) {
+            pending = true; // the next window will tell
+            break;
+          }
+          if (!matches(words[k + 1], expected[p + ahead + 1])) continue;
         }
+        for (let m = 0; m < ahead; m++) missed.push(p + m);
+        p += ahead + 1;
+        matched++;
+        break;
       }
+      if (pending) break;
     }
     return { ptr: p, missed, matched };
   }
 
-  const api = { norm, altNorm, prepare, fuzzyEq, align };
+  // The live window repeats the last few seconds, so its first words were
+  // usually matched by the previous window. Find where the recited words
+  // (the tail of what was already matched, oldest first) end inside the
+  // window and keep only what comes after. Needs two words in a row to agree,
+  // or one long word at the very end of the recited tail, so a short common
+  // word cannot cut the window by accident.
+  function trimOverlap(spoken, recited) {
+    const words = (spoken || []).filter((w) => norm(w));
+    const tail = recited || [];
+    if (!words.length || !tail.length) return words;
+    const n = words.map(norm);
+    const last = tail[tail.length - 1];
+    const prev = tail.length > 1 ? tail[tail.length - 2] : null;
+    for (let k = n.length - 1; k >= 0; k--) {
+      if (!matches(n[k], last)) continue;
+      const confirmed =
+        (k > 0 && prev && matches(n[k - 1], prev)) ||
+        (n[k].length >= 4 && k === n.length - 1);
+      if (confirmed) return words.slice(k + 1);
+    }
+    return words;
+  }
+
+  // Where on the page is the reciter? Finds the longest run of heard words
+  // that match consecutive page words (from any heard word, at any page
+  // word). Returns the run as page indices [start, end), or null when no run
+  // reaches minRun. A run found more than once (a repeated phrase, common in
+  // sūrat al-Qamar or ar-Raḥmān) is marked ambiguous unless one copy starts
+  // at or after the pointer and is the nearest to it.
+  function locate(spoken, expected, ptr, opts) {
+    const minRun = (opts && opts.minRun) || 3;
+    const n = (spoken || []).map(norm).filter(Boolean);
+    const from = Math.max(0, ptr | 0);
+    let best = 0;
+    let hits = [];
+    for (let k = 0; k < n.length; k++) {
+      for (let s = 0; s < expected.length; s++) {
+        let L = 0;
+        while (
+          k + L < n.length &&
+          s + L < expected.length &&
+          matches(n[k + L], expected[s + L])
+        )
+          L++;
+        if (L < minRun || L < best) continue;
+        if (L > best) {
+          best = L;
+          hits = [];
+        }
+        if (!hits.includes(s)) hits.push(s);
+      }
+    }
+    if (!best) return null;
+    let start = hits[0];
+    let ambiguous = hits.length > 1;
+    if (ambiguous) {
+      const ahead = hits.filter((s) => s >= from).sort((a, b) => a - b);
+      if (ahead.length) {
+        start = ahead[0];
+        ambiguous = ahead.length > 1 && ahead[0] !== from;
+      }
+    }
+    return { start, end: start + best, length: best, ambiguous };
+  }
+
+  const api = { norm, altNorm, prepare, fuzzyEq, align, trimOverlap, locate };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else global.TasmeeAlign = api;
 })(typeof self !== "undefined" ? self : this);
