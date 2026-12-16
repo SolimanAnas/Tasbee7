@@ -119,7 +119,7 @@ test("final result reveals through the ayah; wrong ayah counts an error", async 
 }) => {
   await openPanel(page, 287);
   const r = await page.evaluate(() => {
-    _aiHandleResult({ surah: 17, ayah: 50, surahName: "الإسراء" });
+    _aiHandleResult({ surah: 17, ayah: 50, surahName: "الإسراء", score: 0.9 });
     const afterOk = { ptr: _tpv2.ptr, errors: _tpv2.errors };
     _aiHandleResult({ surah: 18, ayah: 1, surahName: "الكهف" }); // not on page
     return { afterOk, errorsAfterWrong: _tpv2.errors };
@@ -127,6 +127,58 @@ test("final result reveals through the ayah; wrong ayah counts an error", async 
   expect(r.afterOk.ptr).toBeGreaterThan(0);
   expect(r.afterOk.errors).toBe(0);
   expect(r.errorsAfterWrong).toBe(1);
+});
+
+test("final result reveals only the words recited; a failed recognition is not an error", async ({
+  page,
+}) => {
+  await openPanel(page, 287);
+  const r = await page.evaluate(() => {
+    // half of 17:50 recited: the verse match names the ayah, but only the
+    // recited words are revealed
+    _aiHandleResult({
+      surah: 17,
+      ayah: 50,
+      surahName: "الإسراء",
+      score: 0.6,
+      transcript: "قل كونوا حجارة",
+    });
+    const partial = { ptr: _tpv2.ptr, errors: _tpv2.errors };
+    // nothing recognised at all
+    _aiHandleResult({ transcript: "" });
+    // a low-confidence verse guess with no matching words reveals nothing
+    _aiHandleResult({ surah: 17, ayah: 51, score: 0.5, transcript: "" });
+    return { partial, after: { ptr: _tpv2.ptr, errors: _tpv2.errors } };
+  });
+  expect(r.partial.ptr).toBe(3);
+  expect(r.partial.errors).toBe(0);
+  expect(r.after.ptr).toBe(3);
+  expect(r.after.errors).toBe(0);
+});
+
+test("skipped words count as errors and the completion toast shows once", async ({
+  page,
+}) => {
+  await openPanel(page, 2);
+  const r = await page.evaluate(() => {
+    const toasts = [];
+    const orig = window.showCustomToast;
+    window.showCustomToast = (m) => toasts.push(m);
+    _tpHandleStreamResult({ transcript: "الم ذلك الكتاب لا فيه هدى للمتقين" });
+    const errors = _tpv2.errors;
+    _v2SetPtr(_tpv2.words.length);
+    _v2MarkExpected();
+    _v2MarkExpected();
+    window.showCustomToast = orig;
+    return {
+      errors,
+      done: toasts.filter((m) => m.includes("أتممت")).length,
+      live: document.getElementById("tpErrorBadge").getAttribute("aria-live"),
+    };
+  });
+  expect(r.errors).toBe(1); // «ريب» skipped
+  expect(r.done).toBe(1);
+  expect(r.live).toBe("polite");
 });
 
 test("surah headers and basmalas render on multi-surah page (p604)", async ({

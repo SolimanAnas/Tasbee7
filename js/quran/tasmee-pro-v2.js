@@ -22,7 +22,36 @@ const _v2 = {
   peek: false,
   quranIndex: null, // "s_a" -> {words:[], surahName}
   fitRaf: null,
+  completeShown: false, // the "page complete" toast shows once per page
+  wakeLock: null,
 };
+
+// Word alignment lives in js/quran/tasmee-align.js (DOM-free, unit-tested).
+// Loaded from here so quran.html needs no extra tag; it is precached, so it
+// arrives long before the first word is recited. _v2Align falls back to a
+// plain in-order match if it ever fails to load.
+(function _v2LoadAlign() {
+  if (window.TasmeeAlign || !document.currentScript) return;
+  const s = document.createElement("script");
+  s.src = new URL("tasmee-align.js", document.currentScript.src).href;
+  s.async = true;
+  document.head.appendChild(s);
+})();
+
+function _v2Align(spoken, ptr) {
+  if (window.TasmeeAlign)
+    return window.TasmeeAlign.align(spoken, _v2.words, ptr);
+  let p = ptr;
+  let matched = 0;
+  for (const raw of spoken) {
+    if (p >= _v2.words.length) break;
+    if (_v2FuzzyEq(_v2Norm(raw), _v2.words[p].norm)) {
+      p++;
+      matched++;
+    }
+  }
+  return { ptr: p, missed: [], matched };
+}
 
 const _V2_BASMALA_WORDS = 4;
 const _V2_DIACS = /[ً-ٰٟـۖ-ۜ۟-۪ۨ-ࣰۭ-ࣿ﻿]/g;
@@ -225,6 +254,8 @@ function _v2RenderPage(pageNumber) {
         ayah: rect.ayah,
         word: rect.word,
         norm,
+        // second spelling with the dagger alef read as a full alef
+        alt: window.TasmeeAlign ? window.TasmeeAlign.prepare(text).alt : "",
         row,
       });
     });
@@ -322,7 +353,18 @@ function _v2MarkExpected() {
   _v2UpdateRules();
   const done = _v2.ptr >= _v2.words.length && _v2.words.length > 0;
   document.getElementById("tasmeeProPanel").classList.toggle("complete", done);
-  if (done) showCustomToast("🎉 أتممت تسميع الصفحة كاملة — أحسنت!");
+  if (done && !_v2.completeShown) {
+    _v2.completeShown = true;
+    const n = _v2.errors;
+    showCustomToast(
+      n === 0
+        ? "🎉 أتممت تسميع الصفحة كاملة بلا أخطاء — أحسنت!"
+        : "🎉 أتممت تسميع الصفحة — " +
+            _v2Digits(n) +
+            " أخطاء، راجع الكلمات الملوّنة",
+    );
+  }
+  if (!done) _v2.completeShown = false;
 }
 
 function _v2SetPtr(p) {
@@ -338,8 +380,9 @@ function _v2SetPtr(p) {
   _v2MarkExpected();
 }
 
-function _v2CountError() {
-  _v2.errors++;
+function _v2CountError(n) {
+  _v2.errors += n || 1;
+  if (navigator.vibrate) navigator.vibrate(60);
   const badge = document.getElementById("tpErrorBadge");
   badge.textContent = _v2Digits(_v2.errors) + " أخطاء";
   badge.classList.remove("bump");
@@ -396,33 +439,19 @@ function _tpHandleStreamResult(data) {
   });
 
   // The worker transcribes only the last ~7s, so the transcript is a
-  // sliding window: anchor at the CURRENT pointer. Window words that were
-  // already matched (or noise) simply fail against expected[p] and are
-  // skipped; new words advance the pointer.
-  let p = _v2.ptr;
-  const missed = [];
-  for (const raw of spoken) {
-    if (p >= _v2.words.length) break;
-    const tw = _v2Norm(raw);
-    if (!tw) continue;
-    if (_v2FuzzyEq(tw, _v2.words[p].norm)) {
-      p++;
-      continue;
-    }
-    // lookahead: reciter skipped up to 3 words (or ASR garbled them)
-    for (let ahead = 1; ahead <= 3 && p + ahead < _v2.words.length; ahead++) {
-      if (_v2FuzzyEq(tw, _v2.words[p + ahead].norm)) {
-        for (let m = 0; m < ahead; m++) missed.push(p + m);
-        p += ahead + 1;
-        break;
-      }
-    }
-  }
-  if (p > _v2.ptr) {
-    for (let i = _v2.ptr; i < p; i++) _v2RevealWord(i, missed.includes(i));
-    _v2.ptr = p;
-    _v2MarkExpected();
-  }
+  // sliding window: TasmeeAlign anchors at the CURRENT pointer, so words
+  // already matched (or noise) are skipped and new words advance it.
+  _v2ApplyAlignment(_v2Align(spoken, _v2.ptr));
+}
+
+// Reveal what was recited; every skipped word is a mistake.
+function _v2ApplyAlignment(r) {
+  if (r.ptr <= _v2.ptr) return false;
+  for (let i = _v2.ptr; i < r.ptr; i++) _v2RevealWord(i, r.missed.includes(i));
+  _v2.ptr = r.ptr;
+  if (r.missed.length) _v2CountError(r.missed.length);
+  _v2MarkExpected();
+  return true;
 }
 
 // ── Final chunk result (worker 'result' → _tarteelOnMsg) ─────────────
@@ -431,9 +460,20 @@ function _aiHandleResult(result) {
   document.getElementById("tpMicBtn").className = "tp-mic-btn";
   document.getElementById("tpRecTimer").textContent = "00:00";
   document.getElementById("tpLiveStrip").classList.remove("active");
+  const spoken = ((result && result.transcript) || "")
+    .split(/\s+/)
+    .filter(Boolean);
+
+  // 1. Word by word from the pointer: reveals only what was actually recited.
+  if (spoken.length && _v2ApplyAlignment(_v2Align(spoken, _v2.ptr))) return;
+
+  // 2. Nothing new matched word by word. A failed recognition is not the
+  //    reciter's mistake, so it is never counted as one.
   if (!result || !result.surah) {
-    showCustomToast("لم يُتعرَّف على التلاوة — حاول مجدداً");
-    _v2CountError();
+    if (spoken.length || _v2.ptr < _v2.words.length)
+      showCustomToast(
+        "لم أتعرّف على التلاوة بوضوح — اقترب من الميكروفون وأعد المحاولة",
+      );
     return;
   }
   const key = result.surah + "_" + result.ayah;
@@ -445,18 +485,33 @@ function _aiHandleResult(result) {
         _v2Digits(result.ayah) +
         " ليست في هذه الصفحة",
     );
-    _v2CountError();
+    _v2CountError(); // a different passage was recited
     return;
   }
-  // wrong place? expected pointer should sit inside/before this ayah
-  if (_v2.ptr < range.start) {
-    // reciter jumped ahead: words in between were skipped
-    showCustomToast("انتقلت إلى آية متقدمة — راجع ما قبلها");
-    _v2CountError();
+  if (_v2.ptr > range.end) return; // already recited, nothing to add
+  // 3. The verse match is a whole-ayah guess: trust it to reveal the ayah only
+  //    when it is close, otherwise point the reciter back to where they are.
+  if ((result.score || 0) < 0.75) {
+    showCustomToast(
+      "سمعتُ الآية " +
+        _v2Digits(result.ayah) +
+        " بشكل جزئي — تابع من الكلمة المظلّلة",
+    );
+    return;
   }
-  _v2SetPtr(Math.max(_v2.ptr, range.end + 1));
+  if (_v2.ptr < range.start) {
+    const skipped = range.start - _v2.ptr;
+    for (let i = _v2.ptr; i < range.start; i++) _v2RevealWord(i, true);
+    _v2.ptr = range.start;
+    _v2CountError(skipped);
+    showCustomToast("انتقلت إلى آية متقدمة — راجع الكلمات الملوّنة قبلها");
+  }
+  _v2SetPtr(range.end + 1);
   showCustomToast(
-    "✓ " + (result.surahName || "") + " — الآية " + _v2Digits(result.ayah),
+    "✓ " +
+      (result.surahName ? result.surahName + " — " : "") +
+      "الآية " +
+      _v2Digits(result.ayah),
   );
 }
 
@@ -475,10 +530,13 @@ async function _v2Open(pageNumber) {
   _v2.page = pageNumber;
   _v2.errors = 0;
   _v2.peek = false;
+  _v2.completeShown = false;
 
   document.getElementById("tpPageLabel").textContent =
     "صفحة " + _v2Digits(pageNumber);
-  document.getElementById("tpErrorBadge").textContent = "٠ أخطاء";
+  const badge = document.getElementById("tpErrorBadge");
+  badge.textContent = "٠ أخطاء";
+  badge.setAttribute("aria-live", "polite");
   document.getElementById("tpErrorPill").textContent = "أخطاء ٠";
   const surah =
     typeof SURAH_MAP !== "undefined" &&
@@ -516,6 +574,7 @@ async function startAITasmee() {
 function closeTasmeePro() {
   _tarteelTasmeeMode = false;
   _tp.recording = false;
+  _v2ReleaseWakeLock();
   clearInterval(_tp.timerInterval);
   clearInterval(_tpStreamTimer);
   if (_tp.stream) {
@@ -593,10 +652,26 @@ function _v2MergeBuffer() {
   return merged;
 }
 
+// Keep the screen on while reciting: the page is the only prompt the reciter has.
+async function _v2KeepAwake() {
+  try {
+    if ("wakeLock" in navigator && !_v2.wakeLock)
+      _v2.wakeLock = await navigator.wakeLock.request("screen");
+  } catch (e) {
+    _v2.wakeLock = null; // not allowed (battery saver, hidden tab): not an error
+  }
+}
+
+function _v2ReleaseWakeLock() {
+  if (_v2.wakeLock) _v2.wakeLock.release().catch(() => {});
+  _v2.wakeLock = null;
+}
+
 async function tpToggleRecord() {
   if (!_tarteelReady) return;
   if (_tp.recording) {
     _tp.recording = false;
+    _v2ReleaseWakeLock();
     clearInterval(_tp.timerInterval);
     clearInterval(_tpStreamTimer);
     document.getElementById("tpLiveStrip").classList.remove("active");
@@ -621,9 +696,16 @@ async function tpToggleRecord() {
       _v2BufferLen = 0;
       _tarteelTasmeeMode = true;
       document.getElementById("tpMicBtn").className = "tp-mic-btn processing";
-      _tarteelWorker.postMessage({ type: "recognize", audio: merged }, [
-        merged.buffer,
-      ]);
+      // limit the verse match to this page's ayahs: faster, and a page
+      // recitation can't be mistaken for a similar ayah elsewhere
+      _tarteelWorker.postMessage(
+        {
+          type: "recognize",
+          audio: merged,
+          candidates: Object.keys(_v2.ayahRanges),
+        },
+        [merged.buffer],
+      );
     } else {
       _tpAllSamples = [];
       _v2BufferLen = 0;
@@ -668,8 +750,9 @@ async function tpToggleRecord() {
       document.getElementById("tpMicIcon").style.display = "none";
       document.getElementById("tpStopIcon").style.display = "";
       document.getElementById("tpRecDot").className = "tp-rec-dot recording";
+      _v2KeepAwake();
     } catch (err) {
-      _tpShowError(err.message);
+      _tpShowError(_tarteelMicErrorText(err));
     }
   }
 }
