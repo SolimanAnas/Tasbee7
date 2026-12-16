@@ -140,7 +140,7 @@ export default [
   },
   {
     // Real ES modules: locale dictionaries (export default) + the ONNX worker (imports).
-    files: ["js/i18n/**/*.js", "js/tarteel-worker.js"],
+    files: ["js/i18n/**/*.js", "js/tarteel-worker.js", "js/tasmee-models.js"],
     languageOptions: {
       ecmaVersion: 2022,
       sourceType: "module",

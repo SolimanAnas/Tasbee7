@@ -1,23 +1,27 @@
 // tarteel-worker.js - ES module Web Worker
-// Pipeline: 16kHz audio -> mel spectrogram -> ONNX CTC -> Levenshtein -> surah:ayah
+// Pipeline: 16 kHz audio -> mel spectrogram -> ONNX CTC -> text
+//   'recognize': full utterance -> verse match (whole Quran, or the candidate
+//                verses the page sends, e.g. the ayat of the page being recited)
+//   'stream':    last ~7 s -> transcript only (the page aligns it word by word)
 //
-// Model: NVIDIA FastConformer Arabic CTC (CC-BY-4.0)
-// Original: https://github.com/yazinsai/offline-tarteel (by Yazin Insai)
-// See ATTRIBUTION.md for license compliance.
+// Models: see js/tasmee-models.js (FastConformer Quran first, NVIDIA FastConformer
+// Arabic as the fallback). Pipeline originally from
+// https://github.com/yazinsai/offline-tarteel (by Yazin Insai).
+// See ATTRIBUTION.md for licences.
 
 import * as ort from "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.24.2/dist/ort.wasm.bundle.min.mjs";
+import {
+  MODELS,
+  ORDER,
+  MODEL_CACHE,
+  modelKey,
+  vocabKey,
+} from "./tasmee-models.js";
 
+// Single thread: no SharedArrayBuffer, so no cross-origin isolation headers needed.
 ort.env.wasm.numThreads = 1;
-ort.env.wasm.numThreads = 1; // single-thread avoids SharedArrayBuffer / CORP headers
 
-const MODEL_URL = new URL(
-  "../models/fastconformer_ar_ctc_q8.onnx",
-  self.location.href,
-).href;
-const MODEL_FALLBACKS = [
-  "https://pub-cc0cb21aa3184d36978638448759d480.r2.dev/fastconformer_ar_ctc_q8.onnx",
-];
-const CACHE_NAME = "tarteel-model-v1";
+const APP_ROOT = new URL("../", self.location.href).href;
 
 // Mel spectrogram constants (NeMo-compatible)
 const SR = 16000,
@@ -30,9 +34,14 @@ const PREEMPH = 0.97,
   LOG_GUARD = 1e-5;
 
 let session = null;
-let vocab = null;
-let quranVerses = null;
+let modelId = null; // model of the running session
+let tryingId = null; // model being loaded (for progress messages)
+let vocab = null; // token strings indexed by id
 let blankId = 1024;
+let quranVerses = null;
+let verseNorm = null; // normalised text_clean, same order as quranVerses
+let verseIndex = null; // "surah_ayah" -> index into quranVerses
+let initPromise = null;
 
 // ── FFT (Cooley-Tukey radix-2, iterative) ────────────────────────────────────
 function fft(re, im) {
@@ -82,10 +91,11 @@ function makeHannWindow(n) {
 }
 
 // ── Mel filter bank (HTK mel scale, Slaney normalization) ────────────────────
+// Each triangle covers only a few FFT bins, so keep [lo, hi) per filter and skip
+// the zeros: about 10x less work per frame than a dense 80 x 257 product.
 function makeMelFilters() {
   const hzToMel = (f) => 2595 * Math.log10(1 + f / 700);
   const melToHz = (m) => 700 * (Math.pow(10, m / 2595) - 1);
-  const nBins = N_FFT / 2 + 1;
   const melMin = hzToMel(0),
     melMax = hzToMel(8000);
 
@@ -95,22 +105,24 @@ function makeMelFilters() {
   }
   const bins = hzPts.map((f) => Math.floor(((N_FFT + 1) * f) / SR));
 
-  const filters = new Float32Array(N_MELS * nBins);
+  const filters = [];
   for (let m = 0; m < N_MELS; m++) {
     const norm = 2.0 / (hzPts[m + 2] - hzPts[m]);
     const lo = bins[m],
       mid = bins[m + 1],
       hi = bins[m + 2];
-    for (let k = lo; k < mid; k++)
-      filters[m * nBins + k] = (norm * (k - lo)) / (mid - lo);
-    for (let k = mid; k < hi; k++)
-      filters[m * nBins + k] = (norm * (hi - k)) / (hi - mid);
+    const w = new Float32Array(Math.max(0, hi - lo));
+    for (let k = lo; k < mid; k++) w[k - lo] = (norm * (k - lo)) / (mid - lo);
+    for (let k = mid; k < hi; k++) w[k - lo] = (norm * (hi - k)) / (hi - mid);
+    filters.push({ lo, w });
   }
   return filters;
 }
 
 const hannWin = makeHannWindow(WIN);
 const melFilters = makeMelFilters();
+const fftRe = new Float32Array(N_FFT);
+const fftIm = new Float32Array(N_FFT);
 
 // ── Compute mel spectrogram ───────────────────────────────────────────────────
 function computeMelSpec(audio) {
@@ -121,9 +133,10 @@ function computeMelSpec(audio) {
 
   const nFrames = Math.max(1, Math.floor((a.length - WIN) / HOP) + 1);
   const nBins = N_FFT / 2 + 1;
-  const re = new Float32Array(N_FFT);
-  const im = new Float32Array(N_FFT);
-  const power = new Float32Array(nFrames * nBins);
+  const re = fftRe,
+    im = fftIm;
+  const mel = new Float32Array(N_MELS * nFrames);
+  const sums = new Float64Array(N_MELS); // summed before float32 rounding, as before
 
   for (let f = 0; f < nFrames; f++) {
     re.fill(0);
@@ -132,35 +145,37 @@ function computeMelSpec(audio) {
     for (let j = 0; j < WIN && start + j < a.length; j++)
       re[j] = a[start + j] * hannWin[j];
     fft(re, im);
-    for (let k = 0; k < nBins; k++)
-      power[f * nBins + k] = re[k] * re[k] + im[k] * im[k];
+    for (let k = 0; k < nBins; k++) re[k] = re[k] * re[k] + im[k] * im[k];
+    for (let m = 0; m < N_MELS; m++) {
+      const { lo, w } = melFilters[m];
+      let v = 0;
+      for (let k = 0; k < w.length; k++) v += w[k] * re[lo + k];
+      v = Math.log(v + LOG_GUARD);
+      mel[m * nFrames + f] = v;
+      sums[m] += v;
+    }
   }
 
-  const mel = new Float32Array(N_MELS * nFrames);
+  // per-feature normalisation (NeMo normalize: per_feature)
   for (let m = 0; m < N_MELS; m++) {
-    let sum = 0;
-    for (let t = 0; t < nFrames; t++) {
-      let v = 0;
-      for (let k = 0; k < nBins; k++)
-        v += melFilters[m * nBins + k] * power[t * nBins + k];
-      v = Math.log(v + LOG_GUARD);
-      mel[m * nFrames + t] = v;
-      sum += v;
-    }
-    const mean = sum / nFrames;
+    const off = m * nFrames;
+    const mean = sums[m] / nFrames;
     let sumSq = 0;
-    for (let t = 0; t < nFrames; t++)
-      sumSq += (mel[m * nFrames + t] - mean) * (mel[m * nFrames + t] - mean);
+    for (let t = 0; t < nFrames; t++) {
+      const d = mel[off + t] - mean;
+      sumSq += d * d;
+    }
     const std = Math.sqrt(sumSq / nFrames) || 1e-10;
     for (let t = 0; t < nFrames; t++)
-      mel[m * nFrames + t] = (mel[m * nFrames + t] - mean) / std;
+      mel[off + t] = (mel[off + t] - mean) / std;
   }
 
   return { features: mel, timeFrames: nFrames };
 }
 
 // ── CTC greedy decoder ────────────────────────────────────────────────────────
-function ctcDecode(logprobs, T) {
+// voc/blank are passed in: an upgrade can swap the model while a chunk is running.
+function ctcDecode(logprobs, T, voc, blank) {
   const vocabSize = logprobs.length / T;
   const tokens = [];
   let prev = -1;
@@ -174,12 +189,12 @@ function ctcDecode(logprobs, T) {
         maxIdx = v;
       }
     }
-    if (maxIdx !== prev && maxIdx !== blankId) tokens.push(maxIdx);
+    if (maxIdx !== prev && maxIdx !== blank) tokens.push(maxIdx);
     prev = maxIdx;
   }
   // U+2581 is the word-boundary token used in BPE
   return tokens
-    .map((id) => vocab[String(id)] || "")
+    .map((id) => voc[id] || "")
     .join("")
     .replace(/▁/g, " ")
     .trim();
@@ -227,34 +242,47 @@ function levenshtein(a, b) {
 }
 
 // ── Verse matching ────────────────────────────────────────────────────────────
-function matchVerse(transcript) {
+// candidates: optional ["surah_ayah", ...] to search (the page being recited);
+// otherwise the whole Quran.
+function matchVerse(transcript, candidates) {
   const normT = normalizeArabic(transcript);
+  if (!normT) return null;
+  let pool = null;
+  if (Array.isArray(candidates) && candidates.length) {
+    pool = candidates.map((k) => verseIndex[k]).filter((i) => i !== undefined);
+  }
   let bestScore = -1,
-    bestVerse = null;
-  for (const v of quranVerses) {
-    const normV = normalizeArabic(v.text_clean || "");
+    best = -1;
+  const n = pool ? pool.length : quranVerses.length;
+  for (let p = 0; p < n; p++) {
+    const i = pool ? pool[p] : p;
+    const normV = verseNorm[i];
     const maxLen = Math.max(normT.length, normV.length);
     if (maxLen === 0) continue;
+    // cheap bound: the length difference alone already caps the score
+    if (1 - Math.abs(normT.length - normV.length) / maxLen <= bestScore)
+      continue;
     const score = 1 - levenshtein(normT, normV) / maxLen;
     if (score > bestScore) {
       bestScore = score;
-      bestVerse = v;
+      best = i;
     }
   }
-  return bestVerse
-    ? {
-        surah: bestVerse.surah,
-        ayah: bestVerse.ayah,
-        text: bestVerse.text_uthmani,
-        surahName: String(bestVerse.surah_name || "")
-          .replace(/\u06E1/g, "\u0652")
-          .replace(/\u0671/g, "\u0627"), // UI font (Tajawal) has neither the Uthmani sukun nor the wasla
-        score: bestScore,
-      }
-    : null;
+  if (best < 0) return null;
+  const v = quranVerses[best];
+  return {
+    surah: v.surah,
+    ayah: v.ayah,
+    text: v.text_uthmani,
+    // UI font (Tajawal) has neither the Uthmani sukun nor the wasla
+    surahName: String(v.surah_name || "")
+      .replace(/\u06E1/g, "\u0652")
+      .replace(/\u0671/g, "\u0627"),
+    score: bestScore,
+  };
 }
 
-// ── Model download with progress ──────────────────────────────────────────────
+// ── Downloads ─────────────────────────────────────────────────────────────────
 async function fetchWithProgress(url, onProgress) {
   const resp = await fetch(url, { redirect: "follow" });
   if (!resp.ok) throw new Error("HTTP " + resp.status + " when fetching model");
@@ -267,8 +295,9 @@ async function fetchWithProgress(url, onProgress) {
     if (done) break;
     chunks.push(value);
     received += value.length;
-    if (total > 0) onProgress(Math.round((received / total) * 100));
+    if (total > 0) onProgress(Math.round((received / total) * 100), received);
   }
+  if (total > 0 && received < total) throw new Error("Download cut off");
   const buf = new Uint8Array(received);
   let pos = 0;
   for (const c of chunks) {
@@ -278,175 +307,245 @@ async function fetchWithProgress(url, onProgress) {
   return buf.buffer;
 }
 
-async function loadModel() {
-  const cache = await caches.open(CACHE_NAME);
-  const cached = await cache.match(MODEL_URL);
-  if (cached) {
-    self.postMessage({
-      type: "loading",
-      progress: 95,
-      status: "جاري التهيئة من الكاش...",
-    });
-    return await cached.arrayBuffer();
+function post(type, extra) {
+  self.postMessage(Object.assign({ type }, extra));
+}
+
+function loading(progress, status) {
+  post("loading", { progress, status, model: tryingId });
+}
+
+// Vocabulary: a {"id": "token"} object (data/vocab.json format) or a sherpa-style
+// tokens.txt converted by scripts/export-tasmee-model.py. Returned as an array.
+function toVocabArray(obj) {
+  const ids = Object.keys(obj).map(Number);
+  const arr = new Array(Math.max.apply(null, ids) + 1).fill("");
+  for (const id of ids) arr[id] = obj[id];
+  return arr;
+}
+
+async function loadVocab(id, cache) {
+  const key = vocabKey(id, APP_ROOT);
+  const m = MODELS[id];
+  if (!m.vocab) {
+    const r = await fetch(key);
+    if (!r.ok) throw new Error("vocab.json not found (" + r.status + ")");
+    return toVocabArray(await r.json());
   }
-  // Try local model first, then fallback URLs
-  const urls = [MODEL_URL, ...MODEL_FALLBACKS];
-  let lastError = null;
-  for (const url of urls) {
+  const hit = await cache.match(key);
+  if (hit) return toVocabArray(await hit.json());
+  let lastErr = null;
+  for (const url of m.vocabUrls) {
     try {
-      self.postMessage({
-        type: "loading",
-        progress: 0,
-        status: "جاري تحميل النموذج...",
-      });
-      const buf = await fetchWithProgress(url, (pct) =>
-        self.postMessage({
-          type: "loading",
-          progress: Math.round(pct * 0.92),
-          status: pct + "%",
-        }),
+      const r = await fetch(url);
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      const text = await r.text();
+      const parsed = JSON.parse(text);
+      await cache.put(
+        key,
+        new Response(text, { headers: { "Content-Type": "application/json" } }),
+      );
+      return toVocabArray(parsed);
+    } catch (e) {
+      lastErr = e;
+    }
+  }
+  throw lastErr || new Error("vocabulary not available");
+}
+
+// Model bytes from the device cache, or downloaded (when allowed) and saved.
+async function loadModelBytes(id, cache, allowDownload) {
+  const key = modelKey(id, APP_ROOT);
+  const hit = await cache.match(key);
+  if (hit) {
+    loading(95, "جاري التهيئة من الذاكرة...");
+    return await hit.arrayBuffer();
+  }
+  if (!allowDownload) return null;
+  let lastErr = null;
+  for (const url of MODELS[id].urls) {
+    try {
+      loading(0, "جاري تحميل النموذج...");
+      const buf = await fetchWithProgress(url, (pct, bytes) =>
+        loading(
+          Math.round(pct * 0.92),
+          pct + "% · " + Math.round(bytes / 1048576) + " م.ب",
+        ),
       );
       await cache.put(
-        MODEL_URL,
+        key,
         new Response(new Uint8Array(buf), {
           headers: { "Content-Type": "application/octet-stream" },
         }),
       );
       return buf;
     } catch (e) {
-      lastError = e;
-      continue;
+      lastErr = e;
     }
   }
-  throw lastError || new Error("Failed to fetch model from all sources");
+  throw lastErr || new Error("Failed to fetch model from all sources");
+}
+
+async function loadQuran() {
+  if (quranVerses) return;
+  const r = await fetch(new URL("data/quran.json", APP_ROOT).href);
+  if (!r.ok) throw new Error("quran.json not found (" + r.status + ")");
+  quranVerses = await r.json();
+  verseNorm = quranVerses.map((v) => normalizeArabic(v.text_clean || ""));
+  verseIndex = {};
+  quranVerses.forEach((v, i) => {
+    verseIndex[v.surah + "_" + v.ayah] = i;
+  });
 }
 
 // ── Init ──────────────────────────────────────────────────────────────────────
-async function initModel() {
+// models: ids to try, best first (default: every model in ORDER).
+// download: false = only use a model already saved on the device.
+// For each model: saved copy, else download; on failure, the next one.
+async function initModel(opts) {
+  const want = (opts && opts.models) || ORDER;
+  const allowDownload = !(opts && opts.download === false);
   try {
-    self.postMessage({
-      type: "loading",
-      progress: 0,
-      status: "جاري تحميل البيانات...",
-    });
-    const base = self.location.href.replace(/\/js\/[^/]+$/, "/");
-    const [vRes, qRes] = await Promise.all([
-      fetch(base + "data/vocab.json"),
-      fetch(base + "data/quran.json"),
-    ]);
-    if (!vRes.ok) throw new Error("vocab.json not found (" + vRes.status + ")");
-    if (!qRes.ok) throw new Error("quran.json not found (" + qRes.status + ")");
-    vocab = await vRes.json();
-    quranVerses = await qRes.json();
-    blankId = Math.max.apply(null, Object.keys(vocab).map(Number));
-
-    const modelBuf = await loadModel();
-    self.postMessage({
-      type: "loading",
-      progress: 98,
-      status: "جاري إعداد النموذج...",
-    });
-
-    session = await ort.InferenceSession.create(modelBuf, {
-      executionProviders: ["wasm"],
-    });
-    self.postMessage({ type: "ready" });
+    loading(0, "جاري تحميل البيانات...");
+    await loadQuran();
+    const cache = await caches.open(MODEL_CACHE);
+    let lastErr = null;
+    for (const id of want) {
+      if (!MODELS[id]) continue;
+      try {
+        tryingId = id;
+        const bytes = await loadModelBytes(id, cache, allowDownload);
+        if (!bytes) continue;
+        const v = await loadVocab(id, cache);
+        loading(98, "جاري إعداد النموذج...");
+        let next;
+        try {
+          next = await ort.InferenceSession.create(bytes, {
+            executionProviders: ["wasm"],
+            graphOptimizationLevel: "all",
+          });
+        } catch (err) {
+          // a saved file that no longer loads is dropped, so the next try downloads it
+          await cache.delete(modelKey(id, APP_ROOT));
+          throw err;
+        }
+        // the old model may still be finishing a chunk: release it a bit later
+        const old = session;
+        if (old && old.release)
+          setTimeout(() => old.release().catch(() => {}), 30000);
+        session = next;
+        modelId = id;
+        vocab = v;
+        blankId = v.length - 1;
+        post("ready", { model: id });
+        return;
+      } catch (e) {
+        lastErr = e;
+      }
+    }
+    throw lastErr || new Error("لا يوجد نموذج محفوظ على الجهاز");
   } catch (e) {
-    self.postMessage({ type: "error", message: e.message || String(e) });
+    post("error", {
+      message: (e && e.message) || String(e),
+      during: "init",
+      model: modelId, // still running, if an earlier model was loaded
+    });
   }
 }
 
-// ── Recognize ─────────────────────────────────────────────────────────────────
-async function recognize(audio) {
+// ── Inference ─────────────────────────────────────────────────────────────────
+async function transcribe(audio) {
+  const { features, timeFrames } = computeMelSpec(audio);
+  const inputTensor = new ort.Tensor("float32", features, [
+    1,
+    N_MELS,
+    timeFrames,
+  ]);
+  const lenTensor = new ort.Tensor(
+    "int64",
+    BigInt64Array.from([BigInt(timeFrames)]),
+    [1],
+  );
+  // one model for the whole chunk, even if an upgrade lands meanwhile
+  const s = session;
+  const voc = vocab;
+  const blank = blankId;
+  const out = await s.run({
+    [s.inputNames[0]]: inputTensor,
+    [s.inputNames[1]]: lenTensor,
+  });
+  const logprobs = out[s.outputNames[0]];
+  const T = logprobs.dims[1];
+  const vocabSize = logprobs.dims[2];
+  return ctcDecode(logprobs.data.subarray(0, T * vocabSize), T, voc, blank);
+}
+
+async function recognize(audio, candidates) {
   try {
-    self.postMessage({ type: "processing" });
-    const { features, timeFrames } = computeMelSpec(audio);
-
-    const inputTensor = new ort.Tensor("float32", features, [
-      1,
-      N_MELS,
-      timeFrames,
-    ]);
-    const lenTensor = new ort.Tensor(
-      "int64",
-      BigInt64Array.from([BigInt(timeFrames)]),
-      [1],
-    );
-
-    const out = await session.run({
-      [session.inputNames[0]]: inputTensor,
-      [session.inputNames[1]]: lenTensor,
-    });
-
-    const logprobs = out[session.outputNames[0]];
-    const T = logprobs.dims[1];
-    const vocabSize = logprobs.dims[2];
-    const data = logprobs.data.subarray(0, T * vocabSize);
-
-    const transcript = ctcDecode(data, T);
-    const match = matchVerse(transcript);
-    self.postMessage({
-      type: "result",
-      result: Object.assign({}, match, { transcript: transcript }),
+    post("processing");
+    const t0 = performance.now();
+    const transcript = await transcribe(audio);
+    const match = matchVerse(transcript, candidates);
+    post("result", {
+      result: Object.assign({}, match, { transcript }),
+      ms: Math.round(performance.now() - t0),
+      seconds: +(audio.length / SR).toFixed(1),
     });
   } catch (e) {
-    self.postMessage({ type: "error", message: e.message || String(e) });
+    post("error", { message: (e && e.message) || String(e) });
   }
 }
 
-// ── Stream recognition (no processing/error messages, silent partial results) ──
+// ── Stream recognition (silent partial results, last ~7 s only) ───────────────
 let _streamBusy = false;
-const STREAM_MAX_SAMPLES = 16000 * 7; // cap at 7s for speed
+const STREAM_MAX_SAMPLES = SR * 7;
 
 async function recognizeStream(audio) {
   if (!session || _streamBusy) return;
   _streamBusy = true;
   try {
-    // Use last N seconds if audio is very long
     const slice =
       audio.length > STREAM_MAX_SAMPLES
         ? audio.subarray(audio.length - STREAM_MAX_SAMPLES)
         : audio;
-    const { features, timeFrames } = computeMelSpec(slice);
-    const inputTensor = new ort.Tensor("float32", features, [
-      1,
-      N_MELS,
-      timeFrames,
-    ]);
-    const lenTensor = new ort.Tensor(
-      "int64",
-      BigInt64Array.from([BigInt(timeFrames)]),
-      [1],
-    );
-    const out = await session.run({
-      [session.inputNames[0]]: inputTensor,
-      [session.inputNames[1]]: lenTensor,
+    const t0 = performance.now();
+    const transcript = await transcribe(slice);
+    // No verse match here: the page aligns the words against the EXPECTED text.
+    post("stream_result", {
+      transcript,
+      ms: Math.round(performance.now() - t0),
     });
-    const logprobs = out[session.outputNames[0]];
-    const T = logprobs.dims[1];
-    const vocabSize = logprobs.dims[2];
-    const rawData = logprobs.data.subarray(0, T * vocabSize);
-    const transcript = ctcDecode(rawData, T);
-    // No matchVerse() here: word-level alignment against the EXPECTED text is
-    // done on the page (TasmeeMatcher). Scanning all 6,236 verses per 1.5s
-    // tick was pure waste — no live consumer ever read the stream `match`.
-    self.postMessage({ type: "stream_result", transcript });
-  } catch (_) {
+  } catch {
     /* silent */
   }
   _streamBusy = false;
 }
 
 // ── Message handler ───────────────────────────────────────────────────────────
+// Messages are queued behind init, so a 'recognize' sent right after 'init'
+// waits for the model instead of failing. Once a model is running, they run at
+// once, also while an upgrade to a better model downloads in the background.
 self.onmessage = function (e) {
-  if (e.data.type === "init") initModel();
-  if (e.data.type === "recognize") recognize(e.data.audio);
-  if (e.data.type === "stream") recognizeStream(e.data.audio);
+  const d = e.data || {};
+  if (d.type === "init") {
+    initPromise = initModel(d);
+    return;
+  }
+  const run = () => {
+    if (!session) {
+      if (d.type === "recognize")
+        post("error", { message: "النموذج غير جاهز بعد" });
+      return;
+    }
+    if (d.type === "recognize") recognize(d.audio, d.candidates);
+    if (d.type === "stream") recognizeStream(d.audio);
+  };
+  if (session || !initPromise) run();
+  else initPromise.then(run);
 };
 
 self.addEventListener("unhandledrejection", (e) => {
-  self.postMessage({
-    type: "error",
+  post("error", {
     message: (e.reason && e.reason.message) || String(e.reason),
   });
 });
