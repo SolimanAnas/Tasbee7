@@ -17,13 +17,13 @@ Steps
        pip install -U "huggingface_hub[cli]" onnx onnxruntime numpy pyyaml soundfile
        huggingface-cli login
        huggingface-cli download Muno459/fastconformer-quran \\
-           onnx/model.onnx onnx/tokens.txt model_config.yaml --local-dir fc-quran
+           onnx/model.onnx tokens.txt model_config.yaml --local-dir fc-quran
      (File names can change between revisions: list them with
       `huggingface-cli download Muno459/fastconformer-quran --dry-run` or on the
       repository's Files tab, and pass the paths below.)
   3. Export:
        python scripts/export-tasmee-model.py \\
-           --onnx fc-quran/onnx/model.onnx --tokens fc-quran/onnx/tokens.txt \\
+           --onnx fc-quran/onnx/model.onnx --tokens fc-quran/tokens.txt \\
            --config fc-quran/model_config.yaml --out dist-model \\
            --check my-recitation.wav
   4. Upload both files from dist-model/ to the same R2 bucket and CORS rules as
@@ -231,7 +231,7 @@ def load_wav(path):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--onnx", required=True, help="fp32 ONNX export (onnx/model.onnx)")
-    ap.add_argument("--tokens", required=True, help="tokens.txt from the same export")
+    ap.add_argument("--tokens", required=True, help="tokens.txt from the same repository")
     ap.add_argument("--config", help="model_config.yaml, to compare its features with the worker's")
     ap.add_argument("--out", default="dist-model", help="output folder")
     ap.add_argument("--check", nargs="*", default=[], help="16 kHz mono WAV files to transcribe")
@@ -246,9 +246,7 @@ def main():
 
     print("1. vocabulary")
     vocab = read_tokens(args.tokens)
-    print("  %d tokens, last (blank) = %r" % (len(vocab), vocab[-1]))
-    with open(vocab_out, "w", encoding="utf-8") as fh:
-        json.dump({str(i): t for i, t in enumerate(vocab)}, fh, ensure_ascii=False, indent=0)
+    print("  %d tokens, last = %r" % (len(vocab), vocab[-1]))
     here = os.path.dirname(os.path.abspath(__file__))
     nvidia = os.path.join(here, "..", "data", "vocab.json")
     if os.path.isfile(nvidia):
@@ -269,8 +267,15 @@ def main():
     if len(ins) != 2:
         die("the worker expects two inputs (audio_signal [B,80,T], length [B])")
     last_dim = outs[0][1][-1] if outs and outs[0][1] else None
+    if isinstance(last_dim, int) and last_dim == len(vocab) + 1:
+        # tokens.txt may list only the BPE pieces: CTC's blank is the extra last
+        # class, which the worker reads as the vocabulary's last entry.
+        vocab.append("<blank>")
+        print("  added the CTC blank as token %d, as in data/vocab.json" % (len(vocab) - 1))
     if isinstance(last_dim, int) and last_dim != len(vocab):
         die("model emits %d classes but the vocabulary has %d tokens" % (last_dim, len(vocab)))
+    with open(vocab_out, "w", encoding="utf-8") as fh:
+        json.dump({str(i): t for i, t in enumerate(vocab)}, fh, ensure_ascii=False, indent=0)
 
     if args.check:
         import onnxruntime as ort

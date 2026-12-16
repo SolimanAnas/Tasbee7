@@ -26,7 +26,7 @@ on:
         default: "onnx/model.onnx"
       tokens_path:
         description: "Tokens file in the Hugging Face repository"
-        default: "onnx/tokens.txt"
+        default: "tokens.txt"
       config_path:
         description: "Model config in the Hugging Face repository (optional)"
         default: "model_config.yaml"
@@ -78,7 +78,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install the export tools
-        run: pip install --quiet --upgrade huggingface_hub onnx onnxruntime numpy pyyaml
+        run: pip install --quiet --upgrade huggingface_hub onnx onnxruntime numpy pyyaml soundfile
 
       - name: List the model repository files
         env:
@@ -99,10 +99,18 @@ jobs:
           CONFIG_PATH: ${{ inputs.config_path }}
         run: |
           hf download "$HF_REPO" "$ONNX_PATH" "$TOKENS_PATH" --local-dir fc-quran
+          for file in "$ONNX_PATH" "$TOKENS_PATH"; do
+            if [ ! -f "fc-quran/$file" ]; then
+              echo "::error::$file is not in $HF_REPO. Pick a path from the list in the step above."
+              exit 1
+            fi
+          done
           if [ -n "$CONFIG_PATH" ]; then
             hf download "$HF_REPO" "$CONFIG_PATH" --local-dir fc-quran \
               || echo "::warning::$CONFIG_PATH not found; the feature check is skipped."
           fi
+          hf download "$HF_REPO" --include "demo/*.wav" --local-dir fc-quran \
+            || echo "::warning::No demo recitations; the transcript check is skipped."
 
       - name: Export to int8
         env:
@@ -114,7 +122,30 @@ jobs:
           if [ -n "$CONFIG_PATH" ] && [ -f "fc-quran/$CONFIG_PATH" ]; then
             args+=(--config "fc-quran/$CONFIG_PATH")
           fi
-          python scripts/export-tasmee-model.py "${args[@]}"
+          mkdir -p demo-16k
+          if ls fc-quran/demo/*.wav >/dev/null 2>&1 && ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          fi
+          wavs=()
+          for wav in fc-quran/demo/*.wav; do
+            [ -f "$wav" ] || continue
+            out="demo-16k/$(basename "$wav")"
+            ffmpeg -loglevel error -y -i "$wav" -ar 16000 -ac 1 "$out"
+            wavs+=("$out")
+          done
+          if [ ${#wavs[@]} -gt 0 ]; then
+            args+=(--check "${wavs[@]}")
+          fi
+          set -o pipefail
+          python scripts/export-tasmee-model.py "${args[@]}" | tee export.log
+          if grep -q "int8:" export.log; then
+            {
+              echo "### Transcripts of the model's demo recitations"
+              echo '```'
+              grep -B1 "int8:" export.log | grep -v "^--$"
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
           bytes=$(stat -c %s "dist-model/$MODEL_FILE")
           size_mb=$(( (bytes + 524288) / 1048576 ))
           echo "SIZE_MB=$size_mb" >> "$GITHUB_ENV"
