@@ -28,7 +28,7 @@ export const MODELS = {
     nameEn: "FastConformer Quran",
     file: "fastconformer_quran_int8.onnx",
     vocab: "fastconformer_quran_vocab.json",
-    sizeMB: 120, // update from the export script's output
+    sizeMB: 126, // update from the export script's output
     urls: [HOST + "fastconformer_quran_int8.onnx"],
     vocabUrls: [HOST + "fastconformer_quran_vocab.json"],
   },
