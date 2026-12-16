@@ -123,6 +123,9 @@ jobs:
             args+=(--config "fc-quran/$CONFIG_PATH")
           fi
           mkdir -p demo-16k
+          if ls fc-quran/demo/*.wav >/dev/null 2>&1 && ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          fi
           wavs=()
           for wav in fc-quran/demo/*.wav; do
             [ -f "$wav" ] || continue
