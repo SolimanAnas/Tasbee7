@@ -879,8 +879,11 @@ function _tpFlashErrorMask(surah, ayah) {
 }
 
 function _tpUpdateErrorPill() {
-  document.getElementById("tpErrorPill").textContent =
-    "أخطاء " + _tpArabicNum(_tp.errors);
+  const count = document.getElementById("tpErrCount");
+  if (count) count.textContent = _tpArabicNum(_tp.errors);
+  else
+    document.getElementById("tpErrorPill").textContent =
+      "أخطاء " + _tpArabicNum(_tp.errors);
   document.getElementById("tpErrorBadge").textContent =
     _tpArabicNum(_tp.errors) + " أخطاء";
 }
@@ -1079,6 +1082,7 @@ function _aiHandleResult(result) {
 
 function _aiSetProcessing() {
   _tarteelProcessing = true;
+  if (typeof _v2SetMic === "function") return _v2SetMic("processing");
   document.getElementById("tpMicBtn").className = "tp-mic-btn processing";
 }
 
@@ -1099,9 +1103,13 @@ function _tpShowError(msg) {
     _tpAudioCtx.close().catch(() => {});
     _tpAudioCtx = null;
   }
-  document.getElementById("tpMicBtn").className = "tp-mic-btn";
-  document.getElementById("tpMicIcon").style.display = "";
-  document.getElementById("tpStopIcon").style.display = "none";
+  if (typeof _v2SetMic === "function") {
+    _v2SetMic("ready");
+  } else {
+    document.getElementById("tpMicBtn").className = "tp-mic-btn";
+    document.getElementById("tpMicIcon").style.display = "";
+    document.getElementById("tpStopIcon").style.display = "none";
+  }
   document.getElementById("tpRecDot").className = "tp-rec-dot";
   document.getElementById("tpRecTimer").textContent = "00:00";
   document.getElementById("tpLiveStrip").classList.remove("active");

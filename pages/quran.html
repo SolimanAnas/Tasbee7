@@ -1410,36 +1410,39 @@
 
     <!-- Control dock: one flex bar, safe-area aware, can never overlap -->
     <div class="tpv2-dock" dir="rtl">
-      <button class="tpv2-dock-btn" id="tpEyeBtn" onclick="tpToggleText()" title="اختلاس النظر" aria-label="إظهار/إخفاء النص">
-        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-          <circle cx="12" cy="12" r="3"/>
+      <button type="button" class="tpv2-dbtn tpv2-main is-idle" id="tpMicBtn" onclick="tpToggleRecord()" aria-label="ابدأ التسميع">
+        <svg id="tpMicIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/>
+          <path d="M19 10v1a7 7 0 0 1-14 0v-1"/>
+          <line x1="12" y1="19" x2="12" y2="22"/>
         </svg>
+        <svg id="tpStopIcon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="display:none">
+          <rect x="5" y="3" width="4.5" height="18" rx="1.4"/>
+          <rect x="14.5" y="3" width="4.5" height="18" rx="1.4"/>
+        </svg>
+        <svg id="tpPlayIcon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="display:none">
+          <path d="M5.5 4.2v15.6a1 1 0 0 0 1.55.83l11.55-7.8a1 1 0 0 0 0-1.66L7.05 3.37A1 1 0 0 0 5.5 4.2z"/>
+        </svg>
+        <span class="tpv2-dbtn-label" id="tpMicLabel">ابدأ</span>
       </button>
-      <button class="tpv2-dock-btn" onclick="tpSkipBack()" title="إعادة الآية السابقة" aria-label="إعادة الآية السابقة">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <button type="button" class="tpv2-dbtn" onclick="tpSkipBack()" aria-label="أعد الآية السابقة">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <polyline points="1 4 1 10 7 10"/>
           <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
         </svg>
+        <span class="tpv2-dbtn-label">أعِد</span>
       </button>
-      <div class="tpv2-mic-wrap">
-        <button class="tp-mic-btn" id="tpMicBtn" onclick="tpToggleRecord()" title="تسجيل" aria-label="بدء/إيقاف التسجيل">
-          <svg id="tpMicIcon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/>
-            <path d="M19 10v1a7 7 0 0 1-14 0v-1"/>
-            <line x1="12" y1="19" x2="12" y2="22"/>
-          </svg>
-          <svg id="tpStopIcon" width="20" height="20" viewBox="0 0 24 24" fill="white" style="display:none">
-            <rect x="3" y="3" width="18" height="18" rx="3"/>
-          </svg>
-        </button>
-      </div>
-      <button class="tpv2-dock-btn" onclick="tpPrev()" title="إخفاء آخر كلمة" aria-label="تراجع كلمة">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="15 18 9 12 15 6"/>
+      <button type="button" class="tpv2-dbtn" id="tpEyeBtn" onclick="tpToggleText()" aria-label="إظهار النص" aria-pressed="false">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true">
+          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+          <circle cx="12" cy="12" r="3"/>
         </svg>
+        <span class="tpv2-dbtn-label" id="tpEyeLabel">أظهر</span>
       </button>
-      <button type="button" class="tpv2-pill" id="tpErrorPill" onclick="tpShowErrors()" aria-haspopup="dialog" aria-controls="tpErrSheet" aria-label="لا أخطاء">أخطاء ٠</button>
+      <button type="button" class="tpv2-dbtn tpv2-pill" id="tpErrorPill" onclick="tpShowErrors()" aria-haspopup="dialog" aria-controls="tpErrSheet" aria-label="لا أخطاء">
+        <span class="tpv2-pill-n" id="tpErrCount">٠</span>
+        <span class="tpv2-dbtn-label">الأخطاء</span>
+      </button>
     </div>
 
     <!-- Mistakes list, opened from either mistakes count -->

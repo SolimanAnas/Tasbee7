@@ -366,8 +366,9 @@ function _v2LineRatio(host) {
 
 const _V2_PROBE_PX = 20;
 const _V2_MAX_PX = 64;
-// glyphs with their marks need about this much of a row; more is empty space
-const _V2_ROW_EM = 1.9;
+// rows spread out to fill the page height, up to this many ems apart; past
+// that (short pages, wide screens) the page closes up and is centred
+const _V2_ROW_EM = 2.6;
 
 function _v2FitFont() {
   const host = document.getElementById("tpv2PageHost");
@@ -388,8 +389,8 @@ function _v2FitFont() {
     fs = Math.max(10, fs / (worst * 1.01));
     host.style.fontSize = fs + "px";
   }
-  // short pages (or wide screens) would leave big gaps between lines
-  if (rowH > fs * _V2_ROW_EM * 1.08) {
+  // short pages (or wide screens) would leave very big gaps between lines
+  if (rowH > fs * _V2_ROW_EM) {
     host.style.setProperty("--tpv2-row", fs * _V2_ROW_EM + "px");
     host.classList.add("compact");
   }
@@ -557,8 +558,9 @@ function _v2ShowErrorCount(bump) {
     badge.classList.add("bump");
   }
   const pill = document.getElementById("tpErrorPill");
-  pill.textContent = "أخطاء " + n;
+  document.getElementById("tpErrCount").textContent = n;
   pill.setAttribute("aria-label", label);
+  pill.classList.toggle("has-errors", _v2.errors > 0);
   const sheet = document.getElementById("tpErrSheet");
   if (sheet && !sheet.hidden) _v2FillErrors();
 }
@@ -900,7 +902,7 @@ function _v2PageOfAyah(surah, ayah) {
 // ── Final chunk result (worker 'result' → _tarteelOnMsg) ─────────────
 function _aiHandleResult(result) {
   _tarteelProcessing = false;
-  document.getElementById("tpMicBtn").className = "tp-mic-btn";
+  _v2SetMic("ready");
   document.getElementById("tpRecTimer").textContent = "00:00";
   document.getElementById("tpLiveStrip").classList.remove("active");
   const spoken = ((result && result.transcript) || "")
@@ -1026,11 +1028,9 @@ async function _v2Open(pageNumber) {
   _v2ShowErrorCount(false);
   tpCloseErrors();
 
-  const mb = document.getElementById("tpMicBtn");
-  mb.className = "tp-mic-btn";
-  document.getElementById("tpMicIcon").style.display = "";
-  document.getElementById("tpStopIcon").style.display = "none";
-  document.getElementById("tpEyeBtn").classList.remove("active");
+  _v2.started = false;
+  _v2SetMic("idle");
+  _v2SetEye();
   document.getElementById("tasmeeProPanel").classList.remove("complete");
 
   document.getElementById("tasmeeProPanel").style.display = "flex";
@@ -1090,8 +1090,40 @@ function closeTasmeePro() {
 // ── Dock actions ──────────────────────────────────────────────────────
 function tpToggleText() {
   _v2.peek = !_v2.peek;
-  document.getElementById("tpEyeBtn").classList.toggle("active", _v2.peek);
+  _v2SetEye();
   document.getElementById("tpv2PageHost").classList.toggle("peek", _v2.peek);
+}
+
+// «أظهر» while the text is hidden, «أخفِ» while it shows
+function _v2SetEye() {
+  const btn = document.getElementById("tpEyeBtn");
+  btn.classList.toggle("active", _v2.peek);
+  btn.setAttribute("aria-pressed", String(_v2.peek));
+  btn.setAttribute("aria-label", _v2.peek ? "إخفاء النص" : "إظهار النص");
+  document.getElementById("tpEyeLabel").textContent = _v2.peek
+    ? "أخفِ"
+    : "أظهر";
+}
+
+// The main dock button. "ready" means idle before the first recording
+// of this page and paused after it.
+const _V2_MIC = {
+  idle: ["ابدأ", "ابدأ التسميع", "tpMicIcon"],
+  recording: ["توقّف مؤقت", "إيقاف التسميع مؤقتًا", "tpStopIcon"],
+  processing: ["لحظة…", "جارٍ تحليل التلاوة", ""],
+  paused: ["استئناف", "استئناف التسميع", "tpPlayIcon"],
+};
+function _v2SetMic(state) {
+  if (state === "ready") state = _v2.started ? "paused" : "idle";
+  const btn = document.getElementById("tpMicBtn");
+  if (!btn || !_V2_MIC[state]) return;
+  const [label, aria, icon] = _V2_MIC[state];
+  btn.className = "tpv2-dbtn tpv2-main is-" + state;
+  btn.setAttribute("aria-label", aria);
+  document.getElementById("tpMicLabel").textContent = label;
+  for (const id of ["tpMicIcon", "tpStopIcon", "tpPlayIcon"]) {
+    document.getElementById(id).style.display = id === icon ? "" : "none";
+  }
 }
 
 function tpPrev() {
@@ -1197,15 +1229,13 @@ async function tpToggleRecord() {
       _tpAudioCtx.close().catch(() => {});
       _tpAudioCtx = null;
     }
-    document.getElementById("tpMicIcon").style.display = "";
-    document.getElementById("tpStopIcon").style.display = "none";
     document.getElementById("tpRecDot").className = "tp-rec-dot";
     if (_v2BufferLen > 16000 * 0.8) {
       const merged = _v2MergeBuffer();
       _tpAllSamples = [];
       _v2BufferLen = 0;
       _tarteelTasmeeMode = true;
-      document.getElementById("tpMicBtn").className = "tp-mic-btn processing";
+      _v2SetMic("processing");
       // limit the verse match to this page's ayahs: faster, and a page
       // recitation can't be mistaken for a similar ayah elsewhere
       _tarteelWorker.postMessage(
@@ -1219,7 +1249,7 @@ async function tpToggleRecord() {
     } else {
       _tpAllSamples = [];
       _v2BufferLen = 0;
-      document.getElementById("tpMicBtn").className = "tp-mic-btn";
+      _v2SetMic("ready");
       document.getElementById("tpRecTimer").textContent = "00:00";
     }
   } else {
@@ -1263,9 +1293,8 @@ async function tpToggleRecord() {
       document.getElementById("tpLiveStrip").classList.add("active");
       document.getElementById("tpLiveStrip").innerHTML =
         '<span class="tp-live-word" style="opacity:0.6;animation:none">جاري الاستماع...</span>';
-      document.getElementById("tpMicBtn").className = "tp-mic-btn recording";
-      document.getElementById("tpMicIcon").style.display = "none";
-      document.getElementById("tpStopIcon").style.display = "";
+      _v2.started = true;
+      _v2SetMic("recording");
       document.getElementById("tpRecDot").className = "tp-rec-dot recording";
       _v2KeepAwake();
     } catch (err) {
