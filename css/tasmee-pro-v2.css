@@ -13,9 +13,9 @@
   font-display: block;
 }
 
-/* Quran body/word text. data/quran.json is KFGQPC "Mushaf al-Madinah" encoding,
-   so it must render in the matching KFGQPC font — same approach as quran-text.html
-   (which pairs text_qpc_hafs with this font). Plain UthmanicHafs_V20 (not the
+/* Quran body/word text, drawn from data/quran-qpc.json (KFGQPC "QPC Hafs"
+   encoding), the encoding this KFGQPC font is made for — same approach as
+   quran-text.html and takrar.html (tasmee-pro-v2.js, _v2AddQpc). Plain UthmanicHafs_V20 (not the
    colored variant) so the masked/revealed/missed CSS color states apply. block to
    avoid a flash of the KFGQPC marks mis-rendered in a fallback font (it's precached). */
 @font-face {
@@ -117,6 +117,24 @@
   font-variant-numeric: tabular-nums;
   transition: transform var(--transition-fast);
 }
+button.tpv2-badge,
+button.tpv2-pill {
+  border: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+button.tpv2-pill {
+  border: 1px solid rgba(217, 64, 64, 0.25);
+}
+button.tpv2-badge:active,
+button.tpv2-pill:active {
+  transform: scale(0.95);
+}
+button.tpv2-badge:focus-visible,
+button.tpv2-pill:focus-visible {
+  outline: 2px solid var(--danger);
+  outline-offset: 2px;
+}
 .tpv2-badge.bump {
   animation: tpv2-bump 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
@@ -135,7 +153,7 @@
   display: flex;
   align-items: stretch;
   justify-content: center;
-  padding: 10px clamp(8px, 3vw, 28px) calc(108px + env(safe-area-inset-bottom)); /* room for dock */
+  padding: 8px clamp(4px, 1.6vw, 28px) calc(108px + env(safe-area-inset-bottom)); /* room for dock */
 }
 .tpv2-page {
   width: 100%;
@@ -143,7 +161,7 @@
   display: flex;
   flex-direction: column;
   direction: rtl;
-  padding: clamp(8px, 2vh, 20px) clamp(10px, 3vw, 26px);
+  padding: clamp(6px, 1.4vh, 20px) clamp(7px, 2.2vw, 26px);
   border-radius: var(--radius-lg);
   background: linear-gradient(
     175deg,
@@ -156,6 +174,16 @@
     0 14px 34px -18px var(--glass-shadow);
 }
 
+/* rows close up when the page is taller than the text needs (_v2FitFont) */
+.tpv2-stage .tpv2-page.compact {
+  align-self: center;
+  height: auto;
+  max-height: none;
+}
+.tpv2-stage .tpv2-page.compact .tpv2-line {
+  flex: 0 0 var(--tpv2-row);
+}
+
 /* one mushaf line */
 .tpv2-line {
   position: relative;
@@ -164,7 +192,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.18em;
+  gap: 0.14em;
   white-space: nowrap;
   font-family: "UthmanicHafs", serif;
   color: var(--text-primary);
@@ -262,6 +290,21 @@
   }
   50% {
     opacity: 0.75;
+  }
+}
+/* a word picked in the mistakes list */
+.tpv2-word.found {
+  animation: tpv2-found 0.8s ease 3;
+  border-radius: 4px;
+}
+@keyframes tpv2-found {
+  0%,
+  100% {
+    background: transparent;
+  }
+  40% {
+    background: rgba(197, 106, 0, 0.28);
+    box-shadow: 0 0 0 3px rgba(197, 106, 0, 0.18);
   }
 }
 /* wrong-ayah flash on the expected word */
@@ -594,4 +637,130 @@
 }
 .tarteel-upgrade .tarteel-btn-row {
   margin-bottom: 12px;
+}
+
+/* ── Mistakes list (opened from the mistakes count) ─────────────── */
+.tpv2-errsheet {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.tpv2-errsheet[hidden] {
+  display: none;
+}
+.tpv2-errsheet-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.32);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.tpv2-errsheet-card {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  max-height: 72vh;
+  display: flex;
+  flex-direction: column;
+  padding: 14px 16px calc(16px + env(safe-area-inset-bottom));
+  border-radius: 22px 22px 0 0;
+  background: var(--bg-page);
+  color: var(--text-primary);
+  box-shadow: 0 -12px 40px -16px rgba(0, 0, 0, 0.35);
+  transform: translateY(100%);
+  transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.tpv2-errsheet.open .tpv2-errsheet-backdrop {
+  opacity: 1;
+}
+.tpv2-errsheet.open .tpv2-errsheet-card {
+  transform: none;
+}
+.tpv2-errsheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.tpv2-errsheet-title {
+  margin: 0;
+  font-family: "Tajawal", sans-serif;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--danger);
+}
+.tpv2-errsheet-close {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--glass-bg);
+  color: var(--text-secondary, var(--text-primary));
+  cursor: pointer;
+}
+.tpv2-errsheet-sum {
+  margin: 6px 0 10px;
+  font-family: "Tajawal", sans-serif;
+  font-size: 0.84rem;
+  color: var(--text-secondary, var(--text-primary));
+}
+.tpv2-errlist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.tpv2-err-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 0;
+  border-top: 1px solid var(--glass-border);
+}
+.tpv2-err-where {
+  font-family: "Tajawal", sans-serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-hint, var(--text-primary));
+}
+.tpv2-err-page {
+  font-weight: 500;
+}
+.tpv2-err-note {
+  font-family: "Tajawal", sans-serif;
+  font-size: 0.86rem;
+}
+.tpv2-err-words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tpv2-err-word {
+  font-family: "UthmanicHafs", serif;
+  font-size: 1.35rem;
+  line-height: 1.6;
+  padding: 0 12px;
+  border: 1px solid rgba(197, 106, 0, 0.3);
+  border-radius: 12px;
+  background: rgba(197, 106, 0, 0.08);
+  color: #c56a00;
+  cursor: pointer;
+}
+.tpv2-err-word:active {
+  transform: scale(0.96);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tpv2-errsheet-card,
+  .tpv2-errsheet-backdrop {
+    transition: none;
+  }
+  .tpv2-word.found {
+    animation-duration: 0.01s;
+  }
 }

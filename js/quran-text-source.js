@@ -27,24 +27,28 @@
  */
 (function (root, factory) {
   const api = factory();
-  if (typeof module === 'object' && module.exports) module.exports = api;
+  if (typeof module === "object" && module.exports) module.exports = api;
   else root.QuranTextSource = api;
-})(typeof self !== 'undefined' ? self : this, function () {
-  'use strict';
+})(typeof self !== "undefined" ? self : this, function () {
+  "use strict";
 
   const DAGGER_ALEF = 0x0670;
   const HAMZA = 0x0621;
   const TATWEEL = 0x0640;
   const ALEF = 0x0627;
-  const YEH = 0x064A;
+  const YEH = 0x064a;
   const ALEF_MAQSURA = 0x0649;
   // Carrier forms folded to the letter they are written on, so that two
   // spellings of the same word in different Unicode encodings compare equal.
   const FOLD = {
-    0x0622: ALEF, 0x0623: ALEF, 0x0625: ALEF, 0x0671: ALEF, // آ أ إ ٱ
-    0x0649: YEH, 0x0626: YEH,                               // ى ئ
-    0x0624: 0x0648,                                         // ؤ
-    0x0629: 0x0647                                          // ة
+    0x0622: ALEF,
+    0x0623: ALEF,
+    0x0625: ALEF,
+    0x0671: ALEF, // آ أ إ ٱ
+    0x0649: YEH,
+    0x0626: YEH, // ى ئ
+    0x0624: 0x0648, // ؤ
+    0x0629: 0x0647, // ة
   };
 
   /**
@@ -62,13 +66,14 @@
    *     and 12:41), which other encodings write without the carrier.
    */
   function letters(text) {
-    const s = String(text == null ? '' : text);
-    let out = '';
+    const s = String(text == null ? "" : text);
+    let out = "";
     for (let i = 0; i < s.length; i++) {
       const c = s.charCodeAt(i);
       if (c === HAMZA || c === TATWEEL) continue;
       if (c === ALEF_MAQSURA && s.charCodeAt(i + 1) === DAGGER_ALEF) continue;
-      if ((c >= 0x0621 && c <= 0x064A) || c === 0x0671) out += String.fromCharCode(FOLD[c] || c);
+      if ((c >= 0x0621 && c <= 0x064a) || c === 0x0671)
+        out += String.fromCharCode(FOLD[c] || c);
     }
     return out;
   }
@@ -80,10 +85,11 @@
    * (Latin letters, markup, control characters) is not Quran text.
    */
   function isQuranScript(text) {
-    if (typeof text !== 'string' || !text) return false;
+    if (typeof text !== "string" || !text) return false;
     for (let i = 0; i < text.length; i++) {
       const c = text.charCodeAt(i);
-      if (!((c >= 0x0600 && c <= 0x06FF) || c === 0x0020 || c === 0x00A0)) return false;
+      if (!((c >= 0x0600 && c <= 0x06ff) || c === 0x0020 || c === 0x00a0))
+        return false;
     }
     return true;
   }
@@ -92,10 +98,12 @@
 
   /** data/quran.json text of an ayah, without the prefixed basmala. */
   function ayahOwnText(entry) {
-    const text = String(entry.text_uthmani || '').trim();
+    const text = String(entry.text_uthmani || "").trim();
     if (entry.ayah !== 1 || entry.surah === 1 || entry.surah === 9) return text;
     const words = text.split(/\s+/);
-    return words.length > BASMALA_WORDS ? words.slice(BASMALA_WORDS).join(' ') : text;
+    return words.length > BASMALA_WORDS
+      ? words.slice(BASMALA_WORDS).join(" ")
+      : text;
   }
 
   /**
@@ -104,20 +112,27 @@
    * @param {{pages:number[][], medinan:number[]}} pageMap  data/quran-pages.json
    */
   function createIndex(quran, pageMap) {
-    if (!Array.isArray(quran) || quran.length !== 6236) throw new Error('quran.json: unexpected content');
-    if (!pageMap || !Array.isArray(pageMap.pages) || pageMap.pages.length !== 604) throw new Error('quran-pages.json: unexpected content');
+    if (!Array.isArray(quran) || quran.length !== 6236)
+      throw new Error("quran.json: unexpected content");
+    if (
+      !pageMap ||
+      !Array.isArray(pageMap.pages) ||
+      pageMap.pages.length !== 604
+    )
+      throw new Error("quran-pages.json: unexpected content");
 
     const indexOf = new Map(); // "surah:ayah" → position in quran[]
     const surahAyahs = {};
     for (let i = 0; i < quran.length; i++) {
       const v = quran[i];
-      indexOf.set(v.surah + ':' + v.ayah, i);
+      indexOf.set(v.surah + ":" + v.ayah, i);
       surahAyahs[v.surah] = v.ayah; // entries are in order, so the last one wins
     }
     const medinan = new Set(pageMap.medinan || []);
     const starts = pageMap.pages.map(([s, a]) => {
-      const i = indexOf.get(s + ':' + a);
-      if (i === undefined) throw new Error('quran-pages.json: unknown ayah ' + s + ':' + a);
+      const i = indexOf.get(s + ":" + a);
+      if (i === undefined)
+        throw new Error("quran-pages.json: unknown ayah " + s + ":" + a);
       return i;
     });
 
@@ -130,14 +145,14 @@
       for (let i = from; i < to; i++) {
         const v = quran[i];
         list.push({
-          key: v.surah + ':' + v.ayah,
-          number: i + 1,                 // position in the whole mushaf, 1…6236
+          key: v.surah + ":" + v.ayah,
+          number: i + 1, // position in the whole mushaf, 1…6236
           surah: v.surah,
           numberInSurah: v.ayah,
           surahName: v.surah_name,
           numberOfAyahs: surahAyahs[v.surah],
           meccan: !medinan.has(v.surah),
-          text: ayahOwnText(v)
+          text: ayahOwnText(v),
         });
       }
       return list;
@@ -145,12 +160,14 @@
 
     /** The page an ayah begins on (1…604), from the page map; 0 if unknown. */
     function pageOf(surah, ayah) {
-      const i = indexOf.get(surah + ':' + ayah);
+      const i = indexOf.get(surah + ":" + ayah);
       if (i === undefined) return 0;
-      let lo = 0, hi = starts.length - 1;          // last page whose first ayah is at or before i
+      let lo = 0,
+        hi = starts.length - 1; // last page whose first ayah is at or before i
       while (lo < hi) {
         const mid = (lo + hi + 1) >> 1;
-        if (starts[mid] <= i) lo = mid; else hi = mid - 1;
+        if (starts[mid] <= i) lo = mid;
+        else hi = mid - 1;
       }
       return lo + 1;
     }
@@ -158,8 +175,12 @@
     /** Every ayah of the mushaf, in order — for searching the local text. */
     function allAyahs() {
       return quran.map((v, i) => ({
-        key: v.surah + ':' + v.ayah, number: i + 1, surah: v.surah, numberInSurah: v.ayah,
-        surahName: v.surah_name, text: ayahOwnText(v)
+        key: v.surah + ":" + v.ayah,
+        number: i + 1,
+        surah: v.surah,
+        numberInSurah: v.ayah,
+        surahName: v.surah_name,
+        text: ayahOwnText(v),
       }));
     }
 
@@ -186,7 +207,10 @@
     if (useRemote) {
       for (const a of localAyahs) {
         const candidate = textByKey[a.key];
-        if (!isQuranScript(candidate) || letters(candidate) !== letters(a.text)) {
+        if (
+          !isQuranScript(candidate) ||
+          letters(candidate) !== letters(a.text)
+        ) {
           useRemote = false;
           rejected = a.key;
           break;
@@ -195,10 +219,14 @@
     }
 
     return {
-      ayahs: localAyahs.map(a => Object.assign({}, a, { text: useRemote ? textByKey[a.key] : a.text })),
-      audio: localAyahs.map(a => (typeof audioByKey[a.key] === 'string' ? audioByKey[a.key] : null)),
-      source: useRemote ? 'remote' : 'local',
-      rejected: rejected
+      ayahs: localAyahs.map((a) =>
+        Object.assign({}, a, { text: useRemote ? textByKey[a.key] : a.text }),
+      ),
+      audio: localAyahs.map((a) =>
+        typeof audioByKey[a.key] === "string" ? audioByKey[a.key] : null,
+      ),
+      source: useRemote ? "remote" : "local",
+      rejected: rejected,
     };
   }
 
@@ -218,7 +246,68 @@
       if (!isQuranScript(t) || letters(t) !== letters(a.text)) return result;
       texts.push(t);
     }
-    return Object.assign({}, result, { ayahs: result.ayahs.map((a, i) => Object.assign({}, a, { text: texts[i] })) });
+    return Object.assign({}, result, {
+      ayahs: result.ayahs.map((a, i) =>
+        Object.assign({}, a, { text: texts[i] }),
+      ),
+    });
+  }
+
+  /**
+   * The QPC Hafs spelling of each word of an ayah, one for each token of the
+   * local (Tanzil) text, for pages that keep the local tokens for matching but
+   * draw the words in the Madinah font.
+   * @param {string[]} tokens  the local ayah split on spaces (pause marks stand
+   *   alone there; the QPC text writes them on the word before)
+   * @param {string} qpcText  the same ayah from data/quran-qpc.json
+   * @returns {string[]|null} one string per token: the QPC word for a word,
+   *   the QPC ornament (۞) for an ornament, '' for a pause mark the QPC text
+   *   carries on its word and for the second of two local words the QPC text
+   *   writes as one; null when any word's letters differ or anything is
+   *   left over, so the caller keeps the local text.
+   */
+  function qpcTokens(tokens, qpcText) {
+    if (!Array.isArray(tokens) || !isQuranScript(qpcText)) return null;
+    const q = qpcText.trim().split(/\s+/);
+    const out = [];
+    let j = 0;
+    let joined = false; // the last word took this token's letters too
+    for (let i = 0; i < tokens.length; i++) {
+      const t = tokens[i];
+      const lt = letters(t);
+      if (lt) {
+        if (joined) {
+          joined = false;
+          out.push("");
+          continue;
+        }
+        const lq = j < q.length ? letters(q[j]) : "";
+        if (lq === lt) {
+          out.push(q[j++]);
+          continue;
+        }
+        // the two texts split a few words differently (بعدما / بعد ما,
+        // ما لي / مالي): one QPC word for two local ones, or the reverse
+        let k = i + 1;
+        while (k < tokens.length && !letters(tokens[k])) k++;
+        if (k < tokens.length && lq === lt + letters(tokens[k])) {
+          out.push(q[j++]);
+          joined = true;
+          continue;
+        }
+        if (j + 1 < q.length && lt === lq + letters(q[j + 1])) {
+          out.push(q[j] + " " + q[j + 1]);
+          j += 2;
+          continue;
+        }
+        return null;
+      } else if (j < q.length && !letters(q[j])) {
+        out.push(q[j++]);
+      } else {
+        out.push("");
+      }
+    }
+    return j === q.length ? out : null;
   }
 
   // ---- browser side: loading -------------------------------------------------
@@ -228,13 +317,18 @@
   /** Loads and indexes the local files once. Rejects if they can't be read. */
   function loadIndex(base) {
     if (!indexPromise) {
-      const get = name => fetch((base || '../') + 'data/' + name).then(r => {
-        if (!r.ok) throw new Error(name + ': HTTP ' + r.status);
-        return r.json();
-      });
-      indexPromise = Promise.all([get('quran.json'), get('quran-pages.json')])
-        .then(([quran, pageMap]) => createIndex(quran, pageMap));
-      indexPromise.catch(() => { indexPromise = null; }); // allow a later retry
+      const get = (name) =>
+        fetch((base || "../") + "data/" + name).then((r) => {
+          if (!r.ok) throw new Error(name + ": HTTP " + r.status);
+          return r.json();
+        });
+      indexPromise = Promise.all([
+        get("quran.json"),
+        get("quran-pages.json"),
+      ]).then(([quran, pageMap]) => createIndex(quran, pageMap));
+      indexPromise.catch(() => {
+        indexPromise = null;
+      }); // allow a later retry
     }
     return indexPromise;
   }
@@ -242,21 +336,28 @@
   let qpcPromise = null;
   function loadLocalQpc(base) {
     if (!qpcPromise) {
-      qpcPromise = fetch((base || '../') + 'data/quran-qpc.json').then(r => {
-        if (!r.ok) throw new Error('quran-qpc.json: HTTP ' + r.status);
+      qpcPromise = fetch((base || "../") + "data/quran-qpc.json").then((r) => {
+        if (!r.ok) throw new Error("quran-qpc.json: HTTP " + r.status);
         return r.json();
       });
-      qpcPromise.catch(() => { qpcPromise = null; });
+      qpcPromise.catch(() => {
+        qpcPromise = null;
+      });
     }
     return qpcPromise;
   }
 
   function fetchJson(url, timeoutMs) {
-    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    const timer = controller ? setTimeout(() => controller.abort(), timeoutMs || 12000) : null;
+    const controller =
+      typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = controller
+      ? setTimeout(() => controller.abort(), timeoutMs || 12000)
+      : null;
     return fetch(url, controller ? { signal: controller.signal } : undefined)
-      .then(r => r.json())
-      .finally(() => { if (timer) clearTimeout(timer); });
+      .then((r) => r.json())
+      .finally(() => {
+        if (timer) clearTimeout(timer);
+      });
   }
 
   /**
@@ -265,43 +366,86 @@
    * @param {'qpc'|'uthmani'} encoding  which text the chosen font needs
    */
   function fetchRemote(page, reciter, encoding) {
-    if (typeof navigator !== 'undefined' && navigator.onLine === false) return Promise.resolve(null);
+    if (typeof navigator !== "undefined" && navigator.onLine === false)
+      return Promise.resolve(null);
 
-    const text = fetchJson('https://api.quran.com/api/v4/verses/by_page/' + page +
-      '?words=false&fields=text_qpc_hafs,text_uthmani&per_page=50').then(data => {
-      if (!data || !Array.isArray(data.verses)) return null;
-      const byKey = {};
-      for (const v of data.verses) {
-        const t = encoding === 'qpc' ? (v.text_qpc_hafs || v.text_uthmani) : v.text_uthmani;
-        if (v && typeof v.verse_key === 'string' && typeof t === 'string') byKey[v.verse_key] = t;
-      }
-      return byKey;
-    }).catch(() => null);
-
-    const audio = fetchJson('https://api.alquran.cloud/v1/page/' + page + '/' + encodeURIComponent(reciter)).then(data => {
-      if (!data || data.code !== 200 || !data.data || !Array.isArray(data.data.ayahs)) return null;
-      const byKey = {};
-      for (const a of data.data.ayahs) {
-        if (a && a.surah && typeof a.audio === 'string' && /^https:\/\//.test(a.audio)) {
-          byKey[a.surah.number + ':' + a.numberInSurah] = a.audio;
+    const text = fetchJson(
+      "https://api.quran.com/api/v4/verses/by_page/" +
+        page +
+        "?words=false&fields=text_qpc_hafs,text_uthmani&per_page=50",
+    )
+      .then((data) => {
+        if (!data || !Array.isArray(data.verses)) return null;
+        const byKey = {};
+        for (const v of data.verses) {
+          const t =
+            encoding === "qpc"
+              ? v.text_qpc_hafs || v.text_uthmani
+              : v.text_uthmani;
+          if (v && typeof v.verse_key === "string" && typeof t === "string")
+            byKey[v.verse_key] = t;
         }
-      }
-      return byKey;
-    }).catch(() => null);
+        return byKey;
+      })
+      .catch(() => null);
+
+    const audio = fetchJson(
+      "https://api.alquran.cloud/v1/page/" +
+        page +
+        "/" +
+        encodeURIComponent(reciter),
+    )
+      .then((data) => {
+        if (
+          !data ||
+          data.code !== 200 ||
+          !data.data ||
+          !Array.isArray(data.data.ayahs)
+        )
+          return null;
+        const byKey = {};
+        for (const a of data.data.ayahs) {
+          if (
+            a &&
+            a.surah &&
+            typeof a.audio === "string" &&
+            /^https:\/\//.test(a.audio)
+          ) {
+            byKey[a.surah.number + ":" + a.numberInSurah] = a.audio;
+          }
+        }
+        return byKey;
+      })
+      .catch(() => null);
 
     return Promise.all([text, audio]).then(([textByKey, audioByKey]) =>
-      (textByKey || audioByKey) ? { textByKey: textByKey, audioByKey: audioByKey || {} } : null);
+      textByKey || audioByKey
+        ? { textByKey: textByKey, audioByKey: audioByKey || {} }
+        : null,
+    );
   }
 
   /** A page ready to render: local layout, verified text, audio when available. */
   function getPage(page, reciter, encoding, base) {
-    return Promise.all([loadIndex(base), fetchRemote(page, reciter, encoding)]).then(([index, remote]) => {
+    return Promise.all([
+      loadIndex(base),
+      fetchRemote(page, reciter, encoding),
+    ]).then(([index, remote]) => {
       const result = composePage(index.pageAyahs(page), remote);
-      if (result.rejected && typeof console !== 'undefined') {
-        console.warn('Quran text: fetched text for ' + result.rejected + ' did not match the local text — page ' + page + ' shown from the local copy.');
+      if (result.rejected && typeof console !== "undefined") {
+        console.warn(
+          "Quran text: fetched text for " +
+            result.rejected +
+            " did not match the local text — page " +
+            page +
+            " shown from the local copy.",
+        );
       }
-      if (encoding !== 'qpc' || result.source !== 'local') return result;
-      return loadLocalQpc(base).then(qpc => withLocalQpc(result, qpc), () => result);
+      if (encoding !== "qpc" || result.source !== "local") return result;
+      return loadLocalQpc(base).then(
+        (qpc) => withLocalQpc(result, qpc),
+        () => result,
+      );
     });
   }
 
@@ -312,7 +456,9 @@
     createIndex: createIndex,
     composePage: composePage,
     withLocalQpc: withLocalQpc,
+    qpcTokens: qpcTokens,
+    loadLocalQpc: loadLocalQpc,
     loadIndex: loadIndex,
-    getPage: getPage
+    getPage: getPage,
   };
 });
