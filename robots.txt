@@ -1,18 +1,18 @@
 User-agent: *
 Allow: /
 
-# Note: /js/ and /css/ are intentionally NOT disallowed — Google needs them to
-# render pages; blocking them degrades mobile-friendliness assessment.
-Disallow: /data/
-Disallow: /db/
-Disallow: /json/
-Disallow: /assets/
-Disallow: /icons/
-Disallow: /fonts/
-Disallow: /images/
-Disallow: /models/
-Disallow: /node_modules/
+# Search engines render a page before they index it, so everything a page needs
+# to draw stays open: /js/ and /css/, the text the pages load from /assets/,
+# /data/ and /json/ (adhkar, Hisn al-Muslim, hadith, du'a, the Quran text) and
+# the /fonts/, /icons/ and /images/ they draw with. Blocking those left the
+# indexed pages empty and kept the app icon out of search results.
+#
+# Closed: folders no page needs to render, the large tafsir databases and the
+# audio files.
 Disallow: /archive/
 Disallow: /tests/
+Disallow: /node_modules/
+Disallow: /db/
+Disallow: /assets/media/
 
 Sitemap: https://solimananas.github.io/Tasbee7/sitemap.xml
