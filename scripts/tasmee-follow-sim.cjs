@@ -379,4 +379,7 @@ function main() {
     );
   }
 }
-main();
+// Run as a script; required, it lends the two pipelines and the scoring to
+// other harnesses (a replay of real recordings through the real model).
+if (require.main === module) main();
+else module.exports = { oldPipe, newPipe, score, pageWords };
