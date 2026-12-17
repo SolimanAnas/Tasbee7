@@ -470,7 +470,7 @@ function _v2MarkExpected() {
       _v2.turnTimer = setTimeout(() => {
         _v2.turnTimer = null;
         if (_tp.recording && _v2.ptr >= _v2.words.length) _v2TurnPage();
-      }, 900);
+      }, 250);
     }
     return;
   }
@@ -1195,9 +1195,9 @@ let _v2BufferLen = 0;
 
 // Live windows go back to back: the next one is sent as soon as the worker
 // returns the last, instead of on a fixed 1.5 s timer that dropped every tick
-// landing while the model was busy. A shorter window (5 s) is quicker to run
+// landing while the model was busy. A shorter window (3.5 s) is quicker to run
 // and still holds a few words of overlap with the one before.
-const _V2_STREAM_SAMPLES = 16000 * 5;
+const _V2_STREAM_SAMPLES = 16000 * 3.5;
 const _V2_STREAM_MIN_NEW = 16000 * 0.3; // wait for a little new audio
 const _V2_STREAM_MIN_AUDIO = 16000 * 1.0;
 const _V2_STREAM_TIMEOUT_MS = 8000; // the worker dropped one: send again
@@ -1291,7 +1291,7 @@ async function tpToggleRecord() {
       _tp.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       _tpAudioCtx = new AudioContext({ sampleRate: 16000 });
       const src = _tpAudioCtx.createMediaStreamSource(_tp.stream);
-      _tpScriptProc = _tpAudioCtx.createScriptProcessor(4096, 1, 1);
+      _tpScriptProc = _tpAudioCtx.createScriptProcessor(1024, 1, 1);
       _tpAllSamples = [];
       _v2BufferLen = 0;
       _v2TotalSamples = 0;
@@ -1300,11 +1300,12 @@ async function tpToggleRecord() {
       _tpScriptProc.onaudioprocess = (ev) => {
         if (!_tp.recording) return;
         _tpAllSamples.push(new Float32Array(ev.inputBuffer.getChannelData(0)));
-        _v2BufferLen += 4096;
-        _v2TotalSamples += 4096;
+        _v2BufferLen += ev.inputBuffer.length;
+        _v2TotalSamples += ev.inputBuffer.length;
         while (_v2BufferLen > _V2_BUFFER_SAMPLES && _tpAllSamples.length > 1) {
           _v2BufferLen -= _tpAllSamples.shift().length;
         }
+        _v2StreamNext();
       };
       src.connect(_tpScriptProc);
       _tpScriptProc.connect(_tpAudioCtx.destination);
@@ -1313,8 +1314,7 @@ async function tpToggleRecord() {
       _v2.stall = 0;
       _v2.carry = [];
       _v2.follow = null;
-      // starts the first window, and the next one whenever the worker
-      // is idle but a result did not arrive to start it
+      // Watchdog for a missing result. Audio callbacks normally start the stream.
       _tpStreamTimer = setInterval(_v2StreamNext, 250);
       document.getElementById("tpLiveStrip").classList.add("active");
       document.getElementById("tpLiveStrip").innerHTML =
