@@ -73,9 +73,15 @@ test("the تسميع card closes «القرآن والتلاوة» and links to 
   await expect(card.locator(".fw-sub")).toHaveText("اختبر حفظك وراجع تلاوتك");
   await expect(card).toHaveClass(/feature-wide/);
   const fit = await card.evaluate((el) => {
+    // compare with the grid's inner width: the grid has side padding
     const c = el.getBoundingClientRect();
-    const g = el.parentElement.getBoundingClientRect();
-    return { width: c.width / g.width, height: c.height };
+    const grid = el.parentElement;
+    const cs = getComputedStyle(grid);
+    const inner =
+      grid.clientWidth -
+      parseFloat(cs.paddingLeft) -
+      parseFloat(cs.paddingRight);
+    return { width: c.width / inner, height: c.height };
   });
   expect(fit.width).toBeGreaterThan(0.98);
   expect(fit.height).toBeLessThan(56);
