@@ -622,6 +622,7 @@ let _tp = {
   recorder: null,
   timerInterval: null,
   timerStart: 0,
+  timerAcc: 0,
   masksByAyah: {}, // {surah_ayah: [maskDiv, ...]} — word-level masks
   revealedMasks: new Set(), // mask divs that have been revealed
   peekMode: false,
@@ -666,7 +667,8 @@ async function startAITasmee() {
 
   document.getElementById("tpPageLabel").textContent =
     `صفحة ${_tpArabicNum(currentPage)}`;
-  document.getElementById("tpErrorBadge").textContent = "٠ أخطاء";
+  const badge = document.getElementById("tpErrorBadge");
+  if (badge) badge.textContent = "٠ أخطاء";
   document.getElementById("tpErrorPill").textContent = "أخطاء ٠";
 
   const mb = document.getElementById("tpMicBtn");
@@ -884,8 +886,8 @@ function _tpUpdateErrorPill() {
   else
     document.getElementById("tpErrorPill").textContent =
       "أخطاء " + _tpArabicNum(_tp.errors);
-  document.getElementById("tpErrorBadge").textContent =
-    _tpArabicNum(_tp.errors) + " أخطاء";
+  const badge = document.getElementById("tpErrorBadge");
+  if (badge) badge.textContent = _tpArabicNum(_tp.errors) + " أخطاء";
 }
 
 function _tpSelectAyah(idx) {
