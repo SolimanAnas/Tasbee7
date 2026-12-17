@@ -1,6 +1,6 @@
-// Home: «تسميع» is hidden from home for now. The mushaf link
-// (pages/quran.html?tasmee=1) still opens the speech model sheet, and the
-// tasmee panel follows once the model is ready.
+// Home: «تسميع» is a thin banner at the end of «القرآن والتلاوة» that opens
+// the mushaf straight into tasmee (pages/quran.html?tasmee=1): the speech
+// model sheet first, then the tasmee panel once the model is ready.
 const { test, expect } = require("@playwright/test");
 
 const BASE_URL = "http://localhost:8080";
@@ -45,7 +45,7 @@ async function openTasmeeLink(page) {
   });
 }
 
-test("تسميع is hidden from home for now and «القرآن والتلاوة» ends with تعلم التجويد", async ({
+test("«القرآن والتلاوة» ends with the تسميع banner after تعلم التجويد", async ({
   page,
 }) => {
   await page.goto(`${BASE_URL}/index.html`, { waitUntil: "load" });
@@ -64,10 +64,40 @@ test("تسميع is hidden from home for now and «القرآن والتلاوة
     "card_ruqyah",
     "card_khatma",
     "card_tajweed",
+    "card_tasmee_live",
   ]);
-  await expect(page.locator('[data-i18n="card_tasmee_live"]')).toHaveCount(0);
-  await expect(page.locator('[onclick*="tasmee=1"]')).toHaveCount(0);
+  const banner = page.locator('.feature-wide[onclick*="tasmee=1"]');
+  await expect(banner).toHaveCount(1);
+  await expect(banner).toBeVisible();
   await expect(page.locator(".new-badge")).toHaveCount(0);
+});
+
+test("the تسميع banner takes its colours from each theme", async ({ page }) => {
+  await page.goto(`${BASE_URL}/index.html`, { waitUntil: "load" });
+  const looks = await page.evaluate(() => {
+    const el = document.querySelector(".feature-wide");
+    const out = {};
+    for (const t of ["dark", "light", "sepia", "plain-dark"]) {
+      document.documentElement.setAttribute("data-theme", t);
+      const cs = getComputedStyle(el);
+      out[t] = {
+        bg: cs.backgroundImage,
+        edge: cs.borderTopColor,
+        height: el.getBoundingClientRect().height,
+        width: el.getBoundingClientRect().width,
+        grid: el.parentElement.getBoundingClientRect().width,
+      };
+    }
+    return out;
+  });
+  const bgs = new Set(Object.values(looks).map((l) => l.bg));
+  const edges = new Set(Object.values(looks).map((l) => l.edge));
+  expect(bgs.size).toBe(4);
+  expect(edges.size).toBe(4);
+  for (const l of Object.values(looks)) {
+    expect(l.height).toBeLessThan(46); // a thin bar, not a card
+    expect(Math.abs(l.width - l.grid)).toBeLessThan(2); // full width
+  }
 });
 
 test("?tasmee=1 opens the speech model sheet and drops the parameter", async ({

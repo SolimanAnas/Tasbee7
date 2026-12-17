@@ -1309,28 +1309,72 @@ body.home-compact .grid > .feature-card:last-child:nth-child(3n+1):not(.feature-
   [data-theme="dark"] .bottom-nav { --nav-bg: rgba(29, 34, 62, 0.94); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 
-/* a thin full-width bar (تسميع القرآن), drawn like the banner in every theme */
+/* a thin full-width bar (تسميع القرآن) in each theme's own colours:
+   purple — violet to indigo; light — sky blue; sepia — honey; black — dark glass with an emerald edge */
+.feature-wide {
+  --fw-from: rgba(92, 62, 146, 0.92); --fw-mid: rgba(56, 66, 132, 0.9); --fw-to: rgba(30, 118, 142, 0.9);
+  --fw-edge: rgba(190, 172, 240, 0.55);
+  --fw-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+  --fw-ink: #ffffff; --fw-sub: #dccff8; --fw-chev: #d6c8f5;
+  --fw-ic-bg: rgba(255, 255, 255, 0.1); --fw-ic-edge: rgba(255, 255, 255, 0.18);
+  --fw-dot-ring: rgba(11, 16, 32, 0.55);
+}
+[data-theme="dark"] .feature-wide {
+  --fw-from: rgba(124, 77, 214, 0.92); --fw-mid: rgba(88, 62, 176, 0.9); --fw-to: rgba(52, 44, 128, 0.9);
+  --fw-edge: rgba(196, 181, 253, 0.55);
+  --fw-shadow: 0 6px 16px -6px rgba(10, 0, 40, 0.6);
+}
+[data-theme="light"] .feature-wide {
+  --fw-from: rgba(90, 176, 245, 0.96); --fw-mid: rgba(30, 136, 229, 0.95); --fw-to: rgba(21, 101, 192, 0.95);
+  --fw-edge: rgba(255, 255, 255, 0.75);
+  --fw-shadow: 0 6px 16px -6px rgba(20, 70, 140, 0.45);
+  --fw-sub: #e4f2ff; --fw-chev: #e4f2ff;
+  --fw-ic-bg: rgba(255, 255, 255, 0.2); --fw-ic-edge: rgba(255, 255, 255, 0.35);
+  --fw-dot-ring: rgba(255, 255, 255, 0.85);
+}
+[data-theme="sepia"] .feature-wide {
+  --fw-from: rgba(226, 176, 79, 0.96); --fw-mid: rgba(186, 133, 52, 0.95); --fw-to: rgba(122, 78, 23, 0.95);
+  --fw-edge: rgba(255, 244, 220, 0.7);
+  --fw-shadow: 0 6px 16px -6px rgba(110, 70, 20, 0.5);
+  --fw-ink: #fffaf0; --fw-sub: #fbeccd; --fw-chev: #fbeccd;
+  --fw-ic-bg: rgba(255, 248, 232, 0.22); --fw-ic-edge: rgba(255, 248, 232, 0.4);
+  --fw-dot-ring: rgba(255, 248, 236, 0.85);
+}
+[data-theme="plain-dark"] .feature-wide {
+  --fw-from: rgba(5, 150, 105, 0.34); --fw-mid: rgba(255, 255, 255, 0.07); --fw-to: rgba(255, 255, 255, 0.05);
+  --fw-edge: rgba(52, 211, 153, 0.5);
+  --fw-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.9);
+  --fw-ink: #f1f5f9; --fw-sub: #a7f3d0; --fw-chev: #6ee7b7;
+  --fw-ic-bg: rgba(52, 211, 153, 0.12); --fw-ic-edge: rgba(52, 211, 153, 0.3);
+  --fw-dot-ring: rgba(0, 0, 0, 0.7);
+}
 .grid > .feature-card.feature-wide,
 body.home-compact .grid > .feature-card.feature-wide {
   grid-column: 1 / -1; justify-self: stretch; width: auto;
   flex-direction: row; align-items: center; justify-content: flex-start;
-  height: auto; min-height: 0; padding: 3px 14px 3px 10px; gap: 8px; border-radius: 16px;
-  background: linear-gradient(to left, rgba(92, 62, 146, 0.92), rgba(56, 66, 132, 0.9) 50%, rgba(30, 118, 142, 0.9));
-  border: 1.5px solid rgba(190, 172, 240, 0.55);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 4px 14px rgba(0, 0, 0, 0.16);
+  height: auto; min-height: 0; padding: 2px 12px 2px 6px; gap: 9px; border-radius: 14px;
+  background: linear-gradient(to left, var(--fw-from), var(--fw-mid) 55%, var(--fw-to));
+  border: 1.5px solid var(--fw-edge);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), var(--fw-shadow);
 }
 [dir="ltr"] .grid > .feature-card.feature-wide {
-  padding: 3px 10px 3px 14px;
-  background: linear-gradient(to right, rgba(92, 62, 146, 0.92), rgba(56, 66, 132, 0.9) 50%, rgba(30, 118, 142, 0.9));
+  padding: 2px 6px 2px 12px;
+  background: linear-gradient(to right, var(--fw-from), var(--fw-mid) 55%, var(--fw-to));
 }
-.grid > .feature-card.feature-wide:active { transform: scale(0.98); }
-.feature-wide .fc-icon-wrap, body.home-compact .feature-wide .fc-icon-wrap { width: 42px; height: 42px; background: none; box-shadow: none; }
+.grid > .feature-card.feature-wide:active { transform: scale(0.98); filter: brightness(0.96); }
+.feature-wide .fc-icon-wrap, body.home-compact .feature-wide .fc-icon-wrap {
+  width: 32px; height: 32px; padding: 2px; flex: none; border-radius: 50%;
+  background: var(--fw-ic-bg) !important; box-shadow: inset 0 0 0 1px var(--fw-ic-edge);
+}
 .fw-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0; text-align: start; }
-.feature-wide .fc-text, body.home-compact .feature-wide .fc-text { flex: none; width: auto; text-align: start; font-size: 0.95rem; font-weight: 800; line-height: 1.2; color: #ffffff; white-space: nowrap; }
-.fw-sub { min-width: 0; font-size: 0.75rem; font-weight: 500; line-height: 1.25; color: #dccff8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.fw-chev { width: 20px; height: 20px; flex: none; color: #d6c8f5; opacity: 0.9; }
+.feature-wide .fc-text, body.home-compact .feature-wide .fc-text { flex: none; width: auto; text-align: start; font-size: 0.92rem; font-weight: 800; line-height: 1.15; color: var(--fw-ink); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.18); white-space: nowrap; }
+.fw-sub { min-width: 0; font-size: 0.72rem; font-weight: 500; line-height: 1.15; color: var(--fw-sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fw-chev { width: 18px; height: 18px; flex: none; color: var(--fw-chev); opacity: 0.95; }
 [dir="ltr"] .fw-chev { transform: scaleX(-1); }
-.feature-wide .new-dot { top: 4px; }
+.feature-wide .new-dot { top: 3px; box-shadow: 0 0 0 2px var(--fw-dot-ring); }
+@media (prefers-reduced-transparency: reduce) {
+  [data-theme="plain-dark"] .feature-wide { --fw-mid: #12201b; --fw-to: #161616; }
+}
 
 /* the الأذكار tab opens a small sheet of the azkar */
 #azkarSheet .azk-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
@@ -1532,7 +1576,7 @@ try { if (localStorage.getItem('homeGridView') !== 'list') document.body.classLi
       <div class="fc-icon-wrap"><img class="home-ic" src="icons/home/tajweed.webp" alt="" width="192" height="192" decoding="async"></div>
       <div class="fc-text" data-i18n="card_tajweed">تعلم التجويد</div>
     </div>
-    <!-- «تسميع القرآن» is hidden from home until recognition is reliable; it stays in the mushaf.
+    <!-- «تسميع القرآن»: a thin banner that opens the mushaf straight into tasmee -->
     <div class="feature-card glass-panel feature-wide" onclick="go('pages/quran.html?tasmee=1')">
       <div class="fc-icon-wrap"><img class="home-ic" src="icons/home/tasmee.webp" alt="" width="192" height="192" decoding="async"></div>
       <div class="fw-text">
@@ -1542,7 +1586,6 @@ try { if (localStorage.getItem('homeGridView') !== 'list') document.body.classLi
       <svg class="fw-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"/></svg>
       <span class="new-dot" data-new="tasmee_live" aria-hidden="true"></span>
     </div>
-    -->
   </div>
   <!-- تقرير التسميع (pages/tasmee-dashboard.html) is hidden for now -->
 
