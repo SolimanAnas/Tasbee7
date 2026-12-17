@@ -4,10 +4,9 @@ What changed on `index.html`, and why.
 
 ## Background
 
-- The purple dark theme draws a vibrant CSS mesh gradient (magenta on the left,
-  violet at the top, cyan at the bottom, deep navy corners) in place of
-  `images/Background-dark.webp`.
-  It has no image to download and no animation, and stays fixed while the page scrolls.
+- The purple dark theme keeps its bubble background, `images/Background-dark.webp`,
+  under the frosted cards. (A CSS mesh gradient replaced it for a day and was taken
+  back out.)
 - `--bg-base` stays `#0F172A`, so the first paint is unchanged.
 - Light, sepia and black keep their own backgrounds and cards.
 
@@ -18,11 +17,10 @@ What changed on `index.html`, and why.
   the choice is saved under a new key, `homeGridView`, so a list view saved by the
   earlier layout doesn't carry over. In the 2-per-row list, الأربعون القدسية is hidden
   since الحديث الشريف holds it.
-- تسميع القرآن is a thin bar across the whole row under the six Quran cards, drawn
-  like a banner in every theme (a light teal to indigo to violet gradient, a lavender edge), with a
-  large gold microphone (`icons/home/tasmee.webp`), the line «اختبر حفظك وراجع
-  تلاوتك» and a chevron. Any other card left alone on the last row sits in the middle
-  column.
+- تسميع القرآن is hidden from home for now, until its recognition is reliable. Its
+  thin banner bar is kept in `index.html` as a comment, with its styles, so it can come
+  back as it was. Live tasmee is still in the mushaf (`pages/quran.html?tasmee=1`). Any
+  card left alone on the last row sits in the middle column.
 - In the purple theme the cards are frosted glass (a 135° white gradient from 10 % to
   2.5 %, 16 px blur, saturate 125 %, a light edge with inner highlights). Without `backdrop-filter`, or with reduced transparency, they
   fall back to a solid `rgba(29, 34, 62, 0.88–0.94)`.
@@ -31,7 +29,7 @@ What changed on `index.html`, and why.
 
 ## Sections
 
-1. القرآن والتلاوة: الاستماع، الإذاعة، التحفيظ، الرقية، الختمة، تعلم التجويد، تسميع
+1. القرآن والتلاوة: الاستماع، الإذاعة، التحفيظ، الرقية، الختمة، تعلم التجويد
 2. الأذكار والأدعية: الصباح، المساء، حصن المسلم، النوم، بعد الصلاة، بستان الدعاء
 3. الحديث وعلومه: موسوعة الحديث، الأربعون النووية، الأربعون القدسية
 4. أدوات وخدمات: المسبحة، اتجاه القبلة، ثبات، تعلم النحو، صانع الفيديو، مركز التحميل

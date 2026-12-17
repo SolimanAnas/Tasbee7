@@ -1,16 +1,17 @@
 # Home icons
 
 The home card icons come from one 5 × 5 sheet,
-`icons/home/source/home-icons-sheet.webp` (2048 × 2048, lossless, transparent).
+`icons/home/source/home-icons-sheet.webp` (1254 × 1254, lossless, transparent).
 `scripts/cut-home-icons.py` cuts it into `icons/home/<name>.webp`:
 
 ```sh
 python3 scripts/cut-home-icons.py icons/home/source/home-icons-sheet.webp icons/home
 ```
 
-Each icon is cut from a 300 px square centred on its artwork (scaled with the sheet)
-and saved at 256 × 256, so it stays sharp at 3× on the home grid and in the azkar
-sheet.
+The icons nearly touch, so the script finds each one as the opaque shapes whose
+centre falls in its cell, cuts it from one square size for every icon (the largest
+icon plus a margin, so their sizes stay relative to each other) and saves it at
+256 × 256 for the home grid and the azkar sheet. It needs Pillow, NumPy and SciPy.
 
 ## Sheet layout (row by row, right to left in the app, left to right in the file)
 
