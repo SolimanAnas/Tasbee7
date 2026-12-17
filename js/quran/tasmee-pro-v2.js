@@ -93,7 +93,12 @@ async function _v2LoadQuranText() {
   if (_v2.quranIndex) return _v2.quranIndex;
   const res = await fetch("../data/quran.json");
   if (!res.ok) throw new Error("quran.json: " + res.status);
-  const verses = await res.json();
+  const [verses, qpc] = await Promise.all([
+    res.json(),
+    fetch("../data/quran-qpc.json")
+      .then((r) => r.ok ? r.json() : null)
+      .catch(() => null),
+  ]);
   const idx = {};
   verses.forEach((v) => {
     let words = v.text_uthmani.replace(/﻿/g, "").trim().split(/\s+/);
@@ -106,7 +111,28 @@ async function _v2LoadQuranText() {
     ) {
       words = words.slice(_V2_BASMALA_WORDS);
     }
-    idx[v.surah + "_" + v.ayah] = {
+    // Keep the original slots for the matcher and ayarects. QPC attaches
+    // stops to their word and spells six compounds with different spacing.
+    const key = v.surah + "_" + v.ayah;
+    let line = qpc?.surahs?.[v.surah - 1]?.[v.ayah - 1];
+    let display = null;
+    const source = window.QuranTextSource;
+    if (source?.isQuranScript(line) && source.letters(line) === source.letters(words.join(" "))) {
+      if (key === "15_7") line = line.replace("لَّوۡمَا", "لَّوۡ مَا");
+      if (key === "27_20" || key === "36_22")
+        line = line.replace("مَالِيَ", "مَا لِيَ");
+      const tokens = line.trim().split(/\s+/);
+      let i = 0;
+      const slots = words.map((word) => {
+        if (/^[ۖ-ۜ۩]$/.test(word)) return "";
+        if (_v2Norm(word) === "بعدما" && tokens[i] === "بَعۡدَ" && tokens[i + 1] === "مَا")
+          return tokens[i++] + " " + tokens[i++];
+        return tokens[i++];
+      });
+      if (i === tokens.length) display = slots;
+    }
+    idx[key] = {
+      display,
       words,
       surahName: uiSurahName(v.surah_name),
     };
@@ -246,7 +272,10 @@ function _v2RenderPage(pageNumber) {
       const text = entry ? _v2RectText(rect, maxW, entry.words) : "";
       const norm = _v2Norm(text);
       const sp = document.createElement("span");
-      sp.textContent = text;
+      const ink = entry?.display ? _v2RectText(rect, maxW, entry.display).trim() : text;
+      if (!ink && !/[ء-ي]/.test(norm)) return;
+      sp.textContent = ink;
+      if (!entry?.display) sp.style.fontFamily = "Amiri, serif";
       // pure ornaments (۞ rub-el-hizb, sajdah sign…) are never recited:
       // keep them visible and out of the matching sequence
       if (!/[ء-ي]/.test(norm)) {
@@ -284,6 +313,7 @@ function _v2RenderPage(pageNumber) {
   });
   _v2MarkExpected();
   _v2FitFont();
+  document.fonts?.ready.then(_v2FitFont);
 }
 
 // scale text so every line fits: height-driven, then shrink for overflow.
@@ -295,7 +325,7 @@ function _v2LineRatio(host) {
     if (!l.clientWidth || !l.children.length) return;
     const gap = parseFloat(getComputedStyle(l).columnGap) || 0;
     let w = gap * (l.children.length - 1);
-    for (const c of l.children) w += c.offsetWidth;
+    for (const c of l.children) w += c.getBoundingClientRect().width;
     worst = Math.max(worst, w / l.clientWidth);
   });
   return worst;
@@ -305,15 +335,12 @@ function _v2FitFont() {
   const host = document.getElementById("tpv2PageHost");
   if (!host) return;
   const rows = host.children.length || 15;
-  let fs = Math.max(
-    13,
-    Math.min((host.clientHeight / rows) * 0.52, host.clientWidth / 14),
-  );
+  let fs = Math.min(host.clientHeight / rows / 1.65, host.clientWidth / 10);
   host.style.fontSize = fs + "px";
   for (let pass = 0; pass < 3; pass++) {
     const worst = _v2LineRatio(host);
-    if (worst <= 1.01) break;
-    fs = Math.max(10, fs / (worst * 1.02));
+    if (worst <= 1) break;
+    fs = fs / (worst * 1.005);
     host.style.fontSize = fs + "px";
   }
 }
@@ -387,7 +414,7 @@ function _v2MarkExpected() {
       _v2.turnTimer = setTimeout(() => {
         _v2.turnTimer = null;
         if (_tp.recording && _v2.ptr >= _v2.words.length) _v2TurnPage();
-      }, 900);
+      }, 250);
     }
     return;
   }
@@ -879,9 +906,9 @@ let _v2BufferLen = 0;
 
 // Live windows go back to back: the next one is sent as soon as the worker
 // returns the last, instead of on a fixed 1.5 s timer that dropped every tick
-// landing while the model was busy. A shorter window (5 s) is quicker to run
+// landing while the model was busy. A shorter window (3.5 s) is quicker to run
 // and still holds a few words of overlap with the one before.
-const _V2_STREAM_SAMPLES = 16000 * 5;
+const _V2_STREAM_SAMPLES = 16000 * 3.5;
 const _V2_STREAM_MIN_NEW = 16000 * 0.3; // wait for a little new audio
 const _V2_STREAM_MIN_AUDIO = 16000 * 1.0;
 const _V2_STREAM_TIMEOUT_MS = 8000; // the worker dropped one: send again
@@ -978,7 +1005,7 @@ async function tpToggleRecord() {
       _tp.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       _tpAudioCtx = new AudioContext({ sampleRate: 16000 });
       const src = _tpAudioCtx.createMediaStreamSource(_tp.stream);
-      _tpScriptProc = _tpAudioCtx.createScriptProcessor(4096, 1, 1);
+      _tpScriptProc = _tpAudioCtx.createScriptProcessor(1024, 1, 1);
       _tpAllSamples = [];
       _v2BufferLen = 0;
       _v2TotalSamples = 0;
@@ -987,11 +1014,12 @@ async function tpToggleRecord() {
       _tpScriptProc.onaudioprocess = (ev) => {
         if (!_tp.recording) return;
         _tpAllSamples.push(new Float32Array(ev.inputBuffer.getChannelData(0)));
-        _v2BufferLen += 4096;
-        _v2TotalSamples += 4096;
+        _v2BufferLen += ev.inputBuffer.length;
+        _v2TotalSamples += ev.inputBuffer.length;
         while (_v2BufferLen > _V2_BUFFER_SAMPLES && _tpAllSamples.length > 1) {
           _v2BufferLen -= _tpAllSamples.shift().length;
         }
+        _v2StreamNext();
       };
       src.connect(_tpScriptProc);
       _tpScriptProc.connect(_tpAudioCtx.destination);
@@ -1032,7 +1060,11 @@ window.addEventListener("resize", () => {
   _v2.fitRaf = requestAnimationFrame(_v2FitFont);
 });
 
-// glyph widths change once Scheherazade/marker fonts arrive → refit
+// Recording controls and safe-area changes resize the available page.
+if (window.ResizeObserver) {
+  new ResizeObserver(_v2FitFont).observe(document.getElementById("tpv2PageHost"));
+}
+// Refit after the body and marker fonts arrive.
 if (document.fonts && document.fonts.ready) {
   document.fonts.ready.then(() => {
     if (document.getElementById("tasmeeProPanel").style.display !== "none")

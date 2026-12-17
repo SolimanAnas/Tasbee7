@@ -48,3 +48,48 @@ Slow phone (`PHONE_FACTOR=10`, about 0.2 to 0.3 s of model time per second of au
 With `PHONE_FACTOR=3` (a fast phone) the old pipeline already followed 99 % or more; the new one made no false mistakes for any reciter and showed words about 1 s sooner (median lag 0.1 to 0.3 s against 1.0 to 1.4 s). On Minshawi page 250 both pipelines miss a few words the same way, which points at the word timings for that page rather than the follow.
 
 Not covered: a real phone's own speed and microphone, and a reciter who is not a trained qari.
+
+## Full-page Tasmee preview against d45a1fd
+
+Home's image choice opens pages/quran.html (Pro v2). The alternate
+pages/quran_v2.html uses Pro v3 and is unchanged. Check the controlling
+service worker and reload after activation to distinguish cached code
+(v234 or earlier) from this revision (v235). No device cache was inspected.
+
+The browser now checks the original matching text against the local QPC
+Hafs display text with QuranTextSource. The latter is paired with plain
+UthmanicHafs V20 so CSS can mask and highlight it. The existing coloured
+marker font still draws the ayah digits. Attached stops and six differences
+in compound spacing are mapped back onto the original word slots. The
+fallback is the existing text in Amiri. The header, live row and control
+dock share a flex column with the 15-line page. ResizeObserver refits the
+text when the available space changes.
+
+The 16 kHz microphone sends 1024-sample blocks (64 ms, previously 256 ms)
+into the same 12 s rolling buffer. Each block can start a ready window.
+The worker decodes up to 3.5 s per live request (previously 5 s), returns
+CTC text and immediately gets the next eligible window. The unchanged
+letter aligner confirms skips and jumps before updating the DOM. The turn
+delay fell from 900 to 250 ms. Final scoring still uses the rolling buffer.
+
+### Continuous replay
+
+Used scripts/tasmee-replay.cjs clip and worker code, Alafasy (7), studio
+recording with Quran.com word timings. Joined clips 17 and 18 on their
+original timeline. Compared main and preview through the Home image
+reader's _tpHandleStreamResult with real ONNX transcripts. A simulated
+slow device took 80 ms plus 350 ms per second of window audio. Quantized
+the input to each version's block size, advanced the page timer between
+results and measured word end to pointer advance, excluding paint time.
+
+| Segment | Words | Median seconds, main → preview | P90 seconds, main → preview |
+| --- | ---: | ---: | ---: |
+| Al-Baqarah page 17 | 139 | 2.75 → 1.93 | 4.31 → 3.50 |
+| Start of page 18 | 20 | 2.76 → 1.89 | 4.45 → 3.17 |
+
+Both runs reached all 159 timed positions without a flagged mistake.
+First word on page 18 took 4.91 → 2.12 s. This did not reproduce the
+reported multi-ayah lag. The model ran locally on CPU, not on Android.
+Check the actual microphone, model choice, thermal throttling and cache
+on a phone. Recite continuously through 17 → 18 and across the Al-Qamar
+boundary. Check a deliberate skip and a repeated phrase separately.

@@ -13,11 +13,7 @@
   font-display: block;
 }
 
-/* Quran body/word text. data/quran.json is KFGQPC "Mushaf al-Madinah" encoding,
-   so it must render in the matching KFGQPC font — same approach as quran-text.html
-   (which pairs text_qpc_hafs with this font). Plain UthmanicHafs_V20 (not the
-   colored variant) so the masked/revealed/missed CSS color states apply. block to
-   avoid a flash of the KFGQPC marks mis-rendered in a fallback font (it's precached). */
+/* Plain KFGQPC Hafs for quran-qpc.json so masking and feedback use CSS ink. */
 @font-face {
   font-family: "UthmanicHafs";
   src: url("../fonts/UthmanicHafs_V20.ttf") format("truetype");
@@ -54,7 +50,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: calc(env(safe-area-inset-top) + 10px) 14px 10px;
+  padding: calc(env(safe-area-inset-top) + 4px) 12px 4px;
   background: var(--glass-bg);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
@@ -135,25 +131,14 @@
   display: flex;
   align-items: stretch;
   justify-content: center;
-  padding: 10px clamp(8px, 3vw, 28px) calc(108px + env(safe-area-inset-bottom)); /* room for dock */
+  padding: 6px max(8px, env(safe-area-inset-right)) 6px max(8px, env(safe-area-inset-left));
 }
 .tpv2-page {
   width: 100%;
-  max-width: min(620px, 100%);
+  min-width: 0;
   display: flex;
   flex-direction: column;
   direction: rtl;
-  padding: clamp(8px, 2vh, 20px) clamp(10px, 3vw, 26px);
-  border-radius: var(--radius-lg);
-  background: linear-gradient(
-    175deg,
-    rgba(255, 255, 255, 0.55),
-    rgba(255, 255, 255, 0.12)
-  );
-  border: 1px solid var(--glass-border);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.6),
-    0 14px 34px -18px var(--glass-shadow);
 }
 
 /* one mushaf line */
@@ -164,7 +149,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.18em;
+  gap: 0.12em;
   white-space: nowrap;
   font-family: "UthmanicHafs", serif;
   color: var(--text-primary);
@@ -386,25 +371,15 @@
 
 /* ── Control dock — single flex bar, nothing can overlap ────────── */
 .tpv2-dock {
-  position: fixed;
-  bottom: max(14px, env(safe-area-inset-bottom));
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 1310;
+  position: relative;
+  flex: none;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: clamp(8px, 2.6vw, 16px);
-  max-width: calc(100vw - 20px);
-  padding: 10px clamp(12px, 3vw, 20px);
-  border-radius: 40px;
+  gap: clamp(6px, 3vw, 24px);
+  padding: 6px max(6px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
   background: var(--glass-bg);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid var(--glass-border);
-  box-shadow:
-    0 12px 36px -10px var(--glass-shadow),
-    0 2px 8px rgba(60, 40, 10, 0.08);
+  border-top: 1px solid var(--glass-border);
 }
 .tpv2-dock-btn {
   width: clamp(40px, 11vw, 46px);
@@ -511,70 +486,44 @@
   }
 }
 
-/* ── Recording pill & live transcript (repositioned) ────────────── */
-#tasmeeProPanel .tp-rec-pill {
-  top: auto;
-  bottom: calc(96px + env(safe-area-inset-bottom) + 46px);
-  z-index: 1311;
+/* A fixed-height live row in flow keeps both timer and transcript off the verses. */
+.tpv2-live {
+  display: flex;
+  align-items: center;
+  flex: none;
+  direction: ltr;
+  background: var(--bg-surface);
+  padding-inline: max(8px, env(safe-area-inset-left)) max(8px, env(safe-area-inset-right));
 }
+#tasmeeProPanel .tp-rec-pill,
 #tasmeeProPanel .tp-live-strip {
-  position: fixed;
-  left: 50%;
-  right: auto;
-  transform: translateX(-50%);
-  bottom: calc(92px + env(safe-area-inset-bottom));
-  z-index: 1309;
-  width: max-content;
-  max-width: calc(100vw - 24px);
-  border-radius: 18px;
-  padding: 7px 16px;
-  background: rgba(20, 16, 8, 0.72);
+  position: static;
+  transform: none;
+  padding: 2px 8px;
   min-height: 0;
 }
+#tasmeeProPanel .tp-live-strip {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+  align-items: center;
+  overflow: hidden;
+  background: transparent;
+}
 #tasmeeProPanel .tp-live-word {
+  flex: none;
   font-size: 0.95rem;
+  color: var(--text-primary);
 }
-
-/* ── Responsive guards ──────────────────────────────────────────── */
 @media (max-width: 379px) {
-  .tpv2-dock {
-    gap: 7px;
-    padding: 8px 10px;
-  }
-  .tpv2-pill {
-    font-size: 0.7rem;
-    padding: 7px 9px;
-  }
+  .tpv2-dock { gap: 6px; }
+  .tpv2-pill { padding: 6px; }
 }
-@media (orientation: landscape) and (max-height: 480px) {
-  .tpv2-stage {
-    padding-bottom: calc(78px + env(safe-area-inset-bottom));
-  }
-  .tpv2-dock {
-    padding: 6px 14px;
-  }
-  #tasmeeProPanel .tp-mic-btn {
-    width: 48px;
-    height: 48px;
-  }
-  .tpv2-dock-btn {
-    width: 38px;
-    height: 38px;
-  }
-  .tpv2-header {
-    padding-top: calc(env(safe-area-inset-top) + 6px);
-    padding-bottom: 6px;
-  }
-}
-/* tablets: page floats like a real mushaf sheet */
-@media (min-width: 700px) {
-  .tpv2-stage {
-    align-items: center;
-  }
-  .tpv2-page {
-    height: 100%;
-    max-height: 880px;
-  }
+@media (max-height: 700px) {
+  #tasmeeProPanel .tp-mic-btn { width: 48px; height: 48px; }
+  .tpv2-header { padding-block: calc(2px + env(safe-area-inset-top)) 2px; }
 }
 
 /* Upgrade offer in the verse recognition sheet (built by ui-extras.js) */

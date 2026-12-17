@@ -283,3 +283,41 @@ test("normal reading mode unaffected: mushaf image still renders", async ({
   await expect(page.locator("#pageImg")).toBeVisible();
   expect(await page.locator("#tasmeeProPanel").isVisible()).toBe(false);
 });
+
+test("page 17 uses local Hafs ink without altering the matcher", async ({ page }) => {
+  await openPanel(page, 17);
+  const result = await page.evaluate(async () => {
+    const qpc = (await (await fetch("../data/quran-qpc.json")).json()).surahs;
+    const clean = (s) => s.replace(/\s/g, "");
+    const { maxWord } = _v2QueryPage(17);
+    const bad = Object.entries(_tpv2.quranIndex).filter(([key, entry]) => {
+      const [s, a] = key.split("_").map(Number);
+      return !entry.display || entry.display.length !== entry.words.length ||
+        clean(entry.display.join("")) !== clean(qpc[s - 1][a - 1]);
+    });
+    return [bad.map(([key]) => key), _tpv2.words.length, _tpv2.words.every(w =>
+      w.norm === _v2Norm(_v2RectText(w, maxWord[w.surah + "_" + w.ayah],
+        _tpv2.quranIndex[w.surah + "_" + w.ayah].words)))];
+  });
+  expect(result).toEqual([[], 139, true]);
+});
+
+for (const size of [[360, 640], [412, 915], [768, 1024]]) {
+  test("live dock clears page 529 at " + size.join("x"), async ({ page }) => {
+    await page.setViewportSize({ width: size[0], height: size[1] });
+    await openPanel(page, 529);
+    await page.evaluate(() => {
+      document.getElementById("tpRecDot").classList.add("recording");
+      document.getElementById("tpLiveStrip").classList.add("active");
+      tpToggleText();
+    });
+    await page.waitForFunction(() => {
+      const host = document.getElementById("tpv2PageHost");
+      const live = document.querySelector(".tpv2-live").getBoundingClientRect();
+      const dock = document.querySelector(".tpv2-dock").getBoundingClientRect();
+      return host.children.length === 15 && _v2LineRatio(host) <= 1.001 &&
+        host.lastChild.getBoundingClientRect().bottom <= live.top &&
+        live.height > 0 && live.bottom <= dock.top && dock.bottom <= innerHeight;
+    }, null, { timeout: 3000 });
+  });
+}
