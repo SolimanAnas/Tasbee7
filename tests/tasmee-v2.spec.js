@@ -222,6 +222,82 @@ test("peek mode ghosts hidden words; undo controls re-mask", async ({
   expect(r.peek).toBe(true);
 });
 
+test("words are drawn from the QPC text: no Tanzil rounded zero (p18)", async ({
+  page,
+}) => {
+  await openPanel(page, 18);
+  const r = await page.evaluate(() => {
+    const spans = [...document.querySelectorAll("#tpv2PageHost .tpv2-word")];
+    return {
+      words: spans.length,
+      roundedZero: spans.filter((s) => s.textContent.includes("\u06DF")).length,
+      qpcSukun: spans.filter((s) => s.textContent.includes("كَانُواْ")).length,
+      matched: _tpv2.words.length,
+    };
+  });
+  expect(r.words).toBeGreaterThan(100);
+  expect(r.roundedZero).toBe(0);
+  expect(r.qpcSukun).toBeGreaterThan(0); // فِيمَا كَانُواْ, ayah 113
+  expect(r.matched).toBeGreaterThan(100);
+});
+
+test("the mistakes count opens a list; a word in it points to the page (p2)", async ({
+  page,
+}) => {
+  await openPanel(page, 2);
+  await page.evaluate(() => {
+    _tpHandleStreamResult({ transcript: "الم ذلك الكتاب لا فيه هدى للمتقين" });
+    _tpHandleStreamResult({ transcript: "هدى للمتقين الذين يؤمنون بالغيب" });
+    _aiHandleResult({ surah: 18, ayah: 1, surahName: "الكهف" }); // not on page
+  });
+  expect(await page.evaluate(() => _tpv2.errors)).toBe(2);
+  await expect(page.locator("#tpErrorBadge")).toHaveText("٢ أخطاء");
+
+  await page.locator("#tpErrorBadge").click();
+  const sheet = page.locator("#tpErrSheet");
+  await expect(sheet).toBeVisible();
+  await expect(sheet.locator(".tpv2-err-row")).toHaveCount(2);
+  await expect(sheet.locator(".tpv2-err-row.other")).toHaveCount(1);
+  const word = sheet.locator(".tpv2-err-word");
+  await expect(word).toHaveCount(1);
+  await word.click();
+  await expect(sheet).toBeHidden();
+  await expect(page.locator("#tpv2PageHost .tpv2-word.found")).toHaveCount(1);
+  const found = await page.evaluate(() => {
+    const el = document.querySelector("#tpv2PageHost .tpv2-word.found");
+    return el.classList.contains("missed");
+  });
+  expect(found).toBe(true);
+
+  // the pill in the dock opens the same list
+  await page.locator("#tpErrorPill").click();
+  await expect(sheet).toBeVisible();
+  await page.locator(".tpv2-errsheet-close").click();
+  await expect(sheet).toBeHidden();
+});
+
+test("a missed word hidden again to be recited again leaves the list (p2)", async ({
+  page,
+}) => {
+  await openPanel(page, 2);
+  const r = await page.evaluate(() => {
+    _tpHandleStreamResult({ transcript: "الم ذلك الكتاب لا فيه هدى للمتقين" });
+    _tpHandleStreamResult({ transcript: "هدى للمتقين الذين يؤمنون بالغيب" });
+    const before = _tpv2.errors;
+    _v2SetPtr(3); // back before «ريب»
+    return {
+      before,
+      after: _tpv2.errors,
+      list: _tpv2.mistakes.length,
+      pill: document.getElementById("tpErrorPill").textContent,
+    };
+  });
+  expect(r.before).toBe(1);
+  expect(r.after).toBe(0);
+  expect(r.list).toBe(0);
+  expect(r.pill).toBe("أخطاء ٠");
+});
+
 for (const vp of VIEWPORTS) {
   test(`no overlap or clipping at ${vp.name} (${vp.width}x${vp.height})`, async ({
     page,

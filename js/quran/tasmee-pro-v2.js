@@ -19,6 +19,9 @@ const _v2 = {
   ayahRanges: {}, // "s_a" -> {start, end} indices into words[]
   ptr: 0, // next expected word index
   errors: 0,
+  // every mistake this session, for the mistakes list:
+  // {kind: "missed", page, i, surah, ayah, text} or {kind: "other", surah, ayah}
+  mistakes: [],
   peek: false,
   quranIndex: null, // "s_a" -> {words:[], surahName}
   fitRaf: null,
@@ -111,8 +114,44 @@ async function _v2LoadQuranText() {
       surahName: uiSurahName(v.surah_name),
     };
   });
+  await _v2AddQpc(idx);
   _v2.quranIndex = idx;
   return idx;
+}
+
+// The page font (KFGQPC UthmanicHafs) is made for the King Fahd Complex "QPC
+// Hafs" encoding. quran.json is the Tanzil encoding, which that font draws with
+// a black dotted circle in place of the small high rounded zero (كَانُوا۟,
+// أُو۟لَٰٓئِكَ). Draw each word from data/quran-qpc.json, as the text mushaf and
+// takrar do, and keep the quran.json words for matching. An ayah whose QPC
+// words don't have exactly the same letters keeps its quran.json words.
+function _v2LoadTextSource() {
+  if (window.QuranTextSource) return Promise.resolve(window.QuranTextSource);
+  return new Promise((resolve) => {
+    const s = document.createElement("script");
+    s.src = new URL("../js/quran-text-source.js", location.href).href;
+    s.onload = () => resolve(window.QuranTextSource || null);
+    s.onerror = () => resolve(null);
+    document.head.appendChild(s);
+  });
+}
+async function _v2AddQpc(idx) {
+  try {
+    const S = await _v2LoadTextSource();
+    if (!S || !S.qpcTokens) return;
+    const res = await fetch("../data/quran-qpc.json");
+    if (!res.ok) return;
+    const surahs = (await res.json()).surahs;
+    if (!Array.isArray(surahs)) return;
+    Object.keys(idx).forEach((key) => {
+      const [s, a] = key.split("_").map(Number);
+      const t = surahs[s - 1] && surahs[s - 1][a - 1];
+      const disp = typeof t === "string" && S.qpcTokens(idx[key].words, t);
+      if (disp && disp.length === idx[key].words.length) idx[key].disp = disp;
+    });
+  } catch {
+    /* keep the quran.json words */
+  }
 }
 
 // ── Page model from ayarects (page, line, word) ───────────────────────
@@ -244,12 +283,16 @@ function _v2RenderPage(pageNumber) {
       }
       const entry = _v2.quranIndex[key];
       const text = entry ? _v2RectText(rect, maxW, entry.words) : "";
+      const shown =
+        entry && entry.disp ? _v2RectText(rect, maxW, entry.disp) : text;
       const norm = _v2Norm(text);
       const sp = document.createElement("span");
-      sp.textContent = text;
+      sp.textContent = shown;
       // pure ornaments (۞ rub-el-hizb, sajdah sign…) are never recited:
-      // keep them visible and out of the matching sequence
+      // keep them visible and out of the matching sequence. A pause mark the
+      // QPC text writes on its word leaves nothing to draw here.
       if (!/[ء-ي]/.test(norm)) {
+        if (!shown.trim()) return;
         sp.className = "tpv2-ornament";
         row.appendChild(sp);
         return;
@@ -284,13 +327,33 @@ function _v2RenderPage(pageNumber) {
   });
   _v2MarkExpected();
   _v2FitFont();
+  _v2RefitWhenFontReady();
 }
 
-// scale text so every line fits: height-driven, then shrink for overflow.
-// Content width is summed from children (scrollWidth misses the half that
-// centered/justified RTL lines spill on the inline-start side).
+// The page font is only fetched once the panel first shows Quran text, so the
+// first fit can measure the fallback font and leave the text small. Fit again
+// as soon as the real font has arrived.
+function _v2RefitWhenFontReady() {
+  const fonts = document.fonts;
+  if (!fonts || !fonts.load) return;
+  const face = _V2_PROBE_PX + 'px "UthmanicHafs"';
+  if (fonts.check(face)) return;
+  fonts
+    .load(face)
+    .then(() => {
+      if (document.getElementById("tasmeeProPanel").style.display !== "none")
+        requestAnimationFrame(_v2FitFont);
+    })
+    .catch(() => {});
+}
+
+// Scale text to the page: as large as the widest line allows, so the words
+// fill the width instead of floating in tall rows. Content width is summed
+// from children (scrollWidth misses the half that centered/justified RTL
+// lines spill on the inline-start side). Returns the widest line's width as
+// a share of the line box (1 = exactly fits).
 function _v2LineRatio(host) {
-  let worst = 1;
+  let worst = 0;
   host.querySelectorAll(".tpv2-line").forEach((l) => {
     if (!l.clientWidth || !l.children.length) return;
     const gap = parseFloat(getComputedStyle(l).columnGap) || 0;
@@ -301,20 +364,34 @@ function _v2LineRatio(host) {
   return worst;
 }
 
+const _V2_PROBE_PX = 20;
+const _V2_MAX_PX = 64;
+// glyphs with their marks need about this much of a row; more is empty space
+const _V2_ROW_EM = 1.9;
+
 function _v2FitFont() {
   const host = document.getElementById("tpv2PageHost");
   if (!host) return;
+  // measure the full stage first, then decide whether rows should close up
+  host.classList.remove("compact");
+  host.style.removeProperty("--tpv2-row");
   const rows = host.children.length || 15;
-  let fs = Math.max(
-    13,
-    Math.min((host.clientHeight / rows) * 0.52, host.clientWidth / 14),
-  );
+  const rowH = host.clientHeight / rows;
+  host.style.fontSize = _V2_PROBE_PX + "px";
+  const ratio = _v2LineRatio(host);
+  let fs = ratio > 0 ? (_V2_PROBE_PX / ratio) * 0.985 : _V2_PROBE_PX;
+  fs = Math.max(12, Math.min(fs, rowH * 0.7, _V2_MAX_PX));
   host.style.fontSize = fs + "px";
   for (let pass = 0; pass < 3; pass++) {
     const worst = _v2LineRatio(host);
-    if (worst <= 1.01) break;
-    fs = Math.max(10, fs / (worst * 1.02));
+    if (worst <= 1.005) break;
+    fs = Math.max(10, fs / (worst * 1.01));
     host.style.fontSize = fs + "px";
+  }
+  // short pages (or wide screens) would leave big gaps between lines
+  if (rowH > fs * _V2_ROW_EM * 1.08) {
+    host.style.setProperty("--tpv2-row", fs * _V2_ROW_EM + "px");
+    host.classList.add("compact");
   }
 }
 
@@ -340,7 +417,10 @@ function _v2RevealWord(i, missed, context) {
     return;
   }
   w.span.classList.add("just-revealed");
-  if (missed) w.span.classList.add("missed");
+  if (missed) {
+    w.span.classList.add("missed");
+    _v2NoteMissed(i);
+  }
   setTimeout(() => w.span.classList.remove("just-revealed"), 650);
   const key = w.surah + "_" + w.ayah;
   const range = _v2.ayahRanges[key];
@@ -351,6 +431,8 @@ function _v2RevealWord(i, missed, context) {
 function _v2MaskWord(i) {
   const w = _v2.words[i];
   if (!w) return;
+  // hidden again to be recited again: it is no longer a mistake
+  if (w.span.classList.contains("missed")) _v2ForgetMissed(i);
   w.span.classList.add("masked");
   w.span.classList.remove(
     "missed",
@@ -418,21 +500,188 @@ function _v2SetPtr(p) {
   _v2MarkExpected();
 }
 
-function _v2CountError(n) {
-  _v2.errors += n || 1;
+// ── Mistakes: the count, and the list it opens ──────────────────────
+function _v2NoteMissed(i) {
+  const w = _v2.words[i];
+  if (!w) return;
+  const page = _v2.page;
+  if (
+    _v2.mistakes.some(
+      (m) => m.kind === "missed" && m.page === page && m.i === i,
+    )
+  )
+    return;
+  _v2.mistakes.push({
+    kind: "missed",
+    page,
+    i,
+    surah: w.surah,
+    ayah: w.ayah,
+    text: w.span.textContent.trim() || w.word,
+  });
+}
+
+function _v2ForgetMissed(i) {
+  const page = _v2.page;
+  const at = _v2.mistakes.findIndex(
+    (m) => m.kind === "missed" && m.page === page && m.i === i,
+  );
+  if (at < 0) return;
+  _v2.mistakes.splice(at, 1);
+  _v2ShowErrorCount(false);
+}
+
+// Called after a mistake was found. Missed words are already in the list
+// (_v2RevealWord notes each one); a passage from elsewhere is added here.
+function _v2CountError(other) {
+  if (other) _v2.mistakes.push(Object.assign({ kind: "other" }, other));
   if (navigator.vibrate) navigator.vibrate(60);
-  const badge = document.getElementById("tpErrorBadge");
-  badge.textContent = _v2Digits(_v2.errors) + " أخطاء";
-  badge.classList.remove("bump");
-  void badge.offsetWidth;
-  badge.classList.add("bump");
-  document.getElementById("tpErrorPill").textContent =
-    "أخطاء " + _v2Digits(_v2.errors);
+  _v2ShowErrorCount(true);
   const w = _v2.words[_v2.ptr];
   if (w) {
     w.span.classList.add("flash-err");
     setTimeout(() => w.span.classList.remove("flash-err"), 650);
   }
+}
+
+function _v2ShowErrorCount(bump) {
+  _v2.errors = _v2.mistakes.length;
+  const n = _v2Digits(_v2.errors);
+  const label = _v2.errors ? "عرض الأخطاء: " + n : "لا أخطاء";
+  const badge = document.getElementById("tpErrorBadge");
+  badge.textContent = n + " أخطاء";
+  badge.setAttribute("aria-label", label);
+  if (bump) {
+    badge.classList.remove("bump");
+    void badge.offsetWidth;
+    badge.classList.add("bump");
+  }
+  const pill = document.getElementById("tpErrorPill");
+  pill.textContent = "أخطاء " + n;
+  pill.setAttribute("aria-label", label);
+  const sheet = document.getElementById("tpErrSheet");
+  if (sheet && !sheet.hidden) _v2FillErrors();
+}
+
+function _v2AyahName(surah, ayah) {
+  const e = _v2.quranIndex && _v2.quranIndex[surah + "_" + ayah];
+  const name = e && e.surahName ? e.surahName.replace(/^سورة\s+/, "") : "";
+  return (name ? name + " " : "") + _v2Digits(ayah);
+}
+
+function _v2El(tag, cls, text) {
+  const el = document.createElement(tag);
+  if (cls) el.className = cls;
+  if (text != null) el.textContent = text;
+  return el;
+}
+
+// The list: one row per ayah, its missed words as buttons that show the word
+// on the page; a passage recited from elsewhere gets a row of its own.
+function _v2FillErrors() {
+  const list = document.getElementById("tpErrList");
+  const sum = document.getElementById("tpErrSummary");
+  list.textContent = "";
+  const missed = _v2.mistakes.filter((m) => m.kind === "missed");
+  const other = _v2.mistakes.length - missed.length;
+  if (!_v2.mistakes.length) {
+    sum.textContent = "لا أخطاء حتى الآن — أحسنت.";
+    return;
+  }
+  const parts = [];
+  if (missed.length) parts.push(_v2Digits(missed.length) + " كلمة لم تُتلَ");
+  if (other) parts.push(_v2Digits(other) + " من موضع آخر");
+  sum.textContent = parts.join("، ") + ". اضغط على كلمة لتراها في الصفحة.";
+
+  const rows = [];
+  const byAyah = {};
+  _v2.mistakes.forEach((m) => {
+    if (m.kind === "other") {
+      rows.push({ other: m });
+      return;
+    }
+    const key = m.page + ":" + m.surah + "_" + m.ayah;
+    if (!byAyah[key]) {
+      byAyah[key] = { page: m.page, surah: m.surah, ayah: m.ayah, words: [] };
+      rows.push(byAyah[key]);
+    }
+    byAyah[key].words.push(m);
+  });
+  rows.forEach((r) => {
+    const li = _v2El("li", "tpv2-err-row");
+    if (r.other) {
+      li.classList.add("other");
+      li.appendChild(_v2El("span", "tpv2-err-where", "تلاوة من موضع آخر"));
+      li.appendChild(
+        _v2El(
+          "span",
+          "tpv2-err-note",
+          "سُمعت الآية " +
+            _v2AyahName(r.other.surah, r.other.ayah) +
+            " وهي ليست في هذه الصفحة",
+        ),
+      );
+      list.appendChild(li);
+      return;
+    }
+    const head = _v2El(
+      "span",
+      "tpv2-err-where",
+      "الآية " + _v2AyahName(r.surah, r.ayah),
+    );
+    if (r.page !== _v2.page)
+      head.appendChild(
+        _v2El("span", "tpv2-err-page", " · صفحة " + _v2Digits(r.page)),
+      );
+    li.appendChild(head);
+    const words = _v2El("span", "tpv2-err-words");
+    r.words
+      .sort((a, b) => a.i - b.i)
+      .forEach((m) => {
+        const b = _v2El("button", "tpv2-err-word", m.text);
+        b.type = "button";
+        b.setAttribute("aria-label", "أرني الكلمة " + m.text);
+        b.onclick = () => _v2ShowMistake(m);
+        words.appendChild(b);
+      });
+    li.appendChild(words);
+    list.appendChild(li);
+  });
+}
+
+function tpShowErrors() {
+  const sheet = document.getElementById("tpErrSheet");
+  if (!sheet) return;
+  _v2FillErrors();
+  sheet.hidden = false;
+  requestAnimationFrame(() => sheet.classList.add("open"));
+  const close = sheet.querySelector(".tpv2-errsheet-close");
+  if (close) close.focus();
+}
+
+function tpCloseErrors() {
+  const sheet = document.getElementById("tpErrSheet");
+  if (!sheet || sheet.hidden) return;
+  sheet.classList.remove("open");
+  setTimeout(() => {
+    sheet.hidden = true;
+  }, 220);
+}
+
+// Close the list and point at the word on the page.
+function _v2ShowMistake(m) {
+  if (m.page !== _v2.page) {
+    showCustomToast("هذه الكلمة في الصفحة " + _v2Digits(m.page));
+    return;
+  }
+  const w = _v2.words[m.i];
+  if (!w) return;
+  tpCloseErrors();
+  w.span.scrollIntoView({ block: "center", behavior: "smooth" });
+  w.span.classList.remove("found");
+  void w.span.offsetWidth;
+  w.span.classList.add("found");
+  setTimeout(() => w.span.classList.remove("found"), 2400);
 }
 
 // ── Live stream matching: reveal words as they are recited ───────────
@@ -549,7 +798,7 @@ function _v2Follow(spoken) {
   f.ptr = r.ptr;
   f.skips = f.skips.filter((k) => k >= r.ptr);
   f.seen = f.seen.filter((k) => k >= r.ptr);
-  if (r.missed.length) _v2CountError(r.missed.length);
+  if (r.missed.length) _v2CountError();
   if (r.jumped) {
     const w = _v2.words[from + r.context.length];
     if (r.context.length && w)
@@ -574,7 +823,7 @@ function _v2ApplyAlignment(r) {
   for (let i = _v2.ptr; i < r.ptr; i++) _v2RevealWord(i, r.missed.includes(i));
   _v2.ptr = r.ptr;
   _v2.heard += r.matched;
-  if (r.missed.length) _v2CountError(r.missed.length);
+  if (r.missed.length) _v2CountError();
   _v2MarkExpected();
   return true;
 }
@@ -602,7 +851,7 @@ function _v2Relocate(spoken) {
   if (skipped && starting) {
     showCustomToast("بدأتَ من الآية " + _v2Digits(w.ayah) + " — أتابع معك");
   } else if (skipped) {
-    _v2CountError(skipped);
+    _v2CountError();
     showCustomToast("انتقلت إلى آية متقدمة — راجع الكلمات الملوّنة قبلها");
   }
   _v2MarkExpected();
@@ -722,7 +971,8 @@ function _aiHandleResult(result) {
         _v2Digits(result.ayah) +
         " ليست في هذه الصفحة",
     );
-    _v2CountError(); // a different passage was recited
+    // a different passage was recited
+    _v2CountError({ surah: result.surah, ayah: result.ayah });
     return;
   }
   if (_v2.ptr > range.end) return; // already recited, nothing to add
@@ -737,10 +987,9 @@ function _aiHandleResult(result) {
     return;
   }
   if (_v2.ptr < range.start) {
-    const skipped = range.start - _v2.ptr;
     for (let i = _v2.ptr; i < range.start; i++) _v2RevealWord(i, true);
     _v2.ptr = range.start;
-    _v2CountError(skipped);
+    _v2CountError();
     showCustomToast("انتقلت إلى آية متقدمة — راجع الكلمات الملوّنة قبلها");
   }
   _v2SetPtr(range.end + 1);
@@ -766,6 +1015,7 @@ async function _v2Open(pageNumber) {
   }
   _v2.page = pageNumber;
   _v2.errors = 0;
+  _v2.mistakes = [];
   _v2.peek = false;
   _v2.completeShown = false;
   _v2.heard = 0;
@@ -773,10 +1023,8 @@ async function _v2Open(pageNumber) {
   _v2.carry = [];
 
   _v2SetHeader(pageNumber);
-  const badge = document.getElementById("tpErrorBadge");
-  badge.textContent = "٠ أخطاء";
-  badge.setAttribute("aria-live", "polite");
-  document.getElementById("tpErrorPill").textContent = "أخطاء ٠";
+  _v2ShowErrorCount(false);
+  tpCloseErrors();
 
   const mb = document.getElementById("tpMicBtn");
   mb.className = "tp-mic-btn";
@@ -805,6 +1053,7 @@ async function startAITasmee() {
 }
 
 function closeTasmeePro() {
+  tpCloseErrors();
   _tarteelTasmeeMode = false;
   _tp.recording = false;
   clearTimeout(_v2.turnTimer);

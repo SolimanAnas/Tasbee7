@@ -1391,7 +1391,7 @@
         <span class="tpv2-hsurah" id="tpv2Surah"></span>
         <span class="tpv2-hpage" id="tpPageLabel">صفحة ١</span>
       </div>
-      <span class="tpv2-badge" id="tpErrorBadge">٠ أخطاء</span>
+      <button type="button" class="tpv2-badge" id="tpErrorBadge" onclick="tpShowErrors()" aria-haspopup="dialog" aria-controls="tpErrSheet" aria-live="polite" aria-label="لا أخطاء">٠ أخطاء</button>
     </div>
 
     <!-- Text-rendered mushaf page -->
@@ -1439,7 +1439,24 @@
           <polyline points="15 18 9 12 15 6"/>
         </svg>
       </button>
-      <div class="tpv2-pill" id="tpErrorPill">أخطاء ٠</div>
+      <button type="button" class="tpv2-pill" id="tpErrorPill" onclick="tpShowErrors()" aria-haspopup="dialog" aria-controls="tpErrSheet" aria-label="لا أخطاء">أخطاء ٠</button>
+    </div>
+
+    <!-- Mistakes list, opened from either mistakes count -->
+    <div class="tpv2-errsheet" id="tpErrSheet" role="dialog" aria-modal="true" aria-labelledby="tpErrTitle" dir="rtl" hidden>
+      <div class="tpv2-errsheet-backdrop" aria-hidden="true" onclick="tpCloseErrors()"></div>
+      <div class="tpv2-errsheet-card">
+        <div class="tpv2-errsheet-head">
+          <h2 class="tpv2-errsheet-title" id="tpErrTitle">الأخطاء</h2>
+          <button type="button" class="tpv2-errsheet-close" onclick="tpCloseErrors()" aria-label="إغلاق قائمة الأخطاء">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+        <p class="tpv2-errsheet-sum" id="tpErrSummary"></p>
+        <ol class="tpv2-errlist" id="tpErrList"></ol>
+      </div>
     </div>
   </div>
 
