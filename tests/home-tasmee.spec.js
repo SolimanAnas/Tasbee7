@@ -22,6 +22,14 @@ test.beforeEach(async ({ page }) => {
 });
 
 async function openTasmeeLink(page) {
+  // the home card opens the reader on the last page read
+  await page.addInitScript(() => {
+    try {
+      localStorage.setItem("lastPage", "287");
+    } catch {
+      /* storage blocked */
+    }
+  });
   await page.goto(`${BASE_URL}/pages/quran.html?page=287&tasmee=1`, {
     waitUntil: "domcontentloaded",
     timeout: 20000,
