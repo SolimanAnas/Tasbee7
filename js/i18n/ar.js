@@ -22,6 +22,8 @@ export default {
 
   // Navigation
   nav_home: 'الرئيسية',
+  nav_quran: 'القرآن',
+  nav_azkar: 'الأذكار',
   nav_times: 'المواقيت',
   nav_achievements: 'إنجازاتي',
   nav_settings: 'الإعدادات',
@@ -34,7 +36,8 @@ export default {
   'card_radio': 'إذاعة القرآن',
   'card_memorization': 'التحفيظ',
   'card_tasmee': 'تقرير التسميع',
-  'card_tasmee_live': 'تسميع',
+  'card_tasmee_live': 'تسميع القرآن',
+  'card_tasmee_desc': 'اختبر حفظك وراجع تلاوتك',
   'card_ruqyah': 'الرقية الشرعية',
 
   'section_azkar': 'الأذكار والأدعية',
@@ -45,7 +48,8 @@ export default {
   'card_sleeping': 'أذكار النوم',
   'card_post_prayer': 'أذكار بعد الصلاة',
 
-  'section_tools': 'أدوات ومواقيت',
+  'section_hadith': 'الحديث وعلومه',
+  'section_tools': 'أدوات وخدمات',
   'card_tasbih': 'المسبحة',
   'card_qibla': 'اتجاه القبلة',
   'card_hadith': 'موسوعة الحديث',
@@ -74,11 +78,20 @@ export default {
   'quran_hero_continue_label': 'لا تهجر القرآن ، واصل القراءة',
   'quran_hero_surah': 'سورة {name}',
   'quran_hero_page': 'صفحة {page}',
-  'quran_hero_just_now': 'الآن',
-  'quran_hero_mins_ago': 'قبل {n} د',
-  'quran_hero_hrs_ago': 'قبل {n} س',
-  'quran_hero_days_ago': 'قبل {n} ي',
+  'quran_hero_just_now': 'منذ قليل',
+  'quran_hero_mins_ago': 'منذ {n} دقيقة',
+  'quran_hero_hrs_ago': 'منذ {n} ساعة',
+  'quran_hero_days_ago': 'منذ {n} يومًا',
   'quran_hero_long_ago': 'منذ فترة',
+  'quran_hero_min_one': 'منذ دقيقة',
+  'quran_hero_min_two': 'منذ دقيقتين',
+  'quran_hero_mins_few': 'منذ {n} دقائق',
+  'quran_hero_hr_one': 'منذ ساعة',
+  'quran_hero_hr_two': 'منذ ساعتين',
+  'quran_hero_hrs_few': 'منذ {n} ساعات',
+  'quran_hero_yesterday': 'بالأمس',
+  'quran_hero_days_two': 'منذ يومين',
+  'quran_hero_days_few': 'منذ {n} أيام',
 
   // Settings
   'settings_title': 'الإعدادات',
@@ -142,9 +155,12 @@ export default {
   // Quran Display Modal
   'quran_display_title': 'طريقة عرض المصحف',
   'quran_display_subtitle': 'كيف تفضل قراءة القرآن؟',
-  'quran_display_medina': 'مصحف المدينة (موافق للطبوع)',
-  'quran_display_text': 'المصحف النصي (قابل للتكبير)',
-  'quran_display_remember': 'حفظ اختياري',
+  'quran_display_medina': 'مصحف المدينة',
+  'quran_display_medina_hint': 'صفحات مطابقة للمصحف المطبوع',
+  'quran_display_text': 'المصحف النصي',
+  'quran_display_text_hint': 'نص واضح تكبّره كما تريد',
+  'quran_display_remember': 'تذكّر اختياري في المرة القادمة',
+  'quran_pref_ask': 'يسألك عند كل فتح',
 
   // Exit Confirmation
   'exit_title': 'تأكيد الخروج',

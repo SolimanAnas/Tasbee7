@@ -22,6 +22,8 @@ export default {
 
   // Navigation
   nav_home: 'سەرەتا',
+  nav_quran: 'قورئان',
+  nav_azkar: 'زیکرەکان',
   nav_times: 'کاتەکان',
   nav_achievements: 'سەرکەوتووییەکانم',
   nav_settings: 'ڕێکخستنەکان',
@@ -34,7 +36,8 @@ export default {
   'card_radio': 'رادیۆی قورئان',
   'card_memorization': 'خۆشەویستن',
   'card_tasmee': 'ڕاپۆرتی تسمیع',
-  'card_tasmee_live': 'تەسمیع',
+  'card_tasmee_live': 'تەسمیعی قورئان',
+  'card_tasmee_desc': 'لەبەرکردنەکەت تاقی بکەرەوە و خوێندنەوەکەت پێدا بچۆرەوە',
   'card_ruqyah': 'ڕوکیەی شەرعی',
 
   'section_azkar': 'ئێکار و دوعاکان',
@@ -45,7 +48,8 @@ export default {
   'card_sleeping': 'ئێکاری نوستن',
   'card_post_prayer': 'ئێکاری دوای نوێژ',
 
-  'section_tools': 'ئامراز و کاتەکان',
+  'section_hadith': 'فەرموودە و زانستەکانی',
+  'section_tools': 'ئامراز و خزمەتگوزاری',
   'card_tasbih': 'تسبیح',
   'card_qibla': 'ئاراستەی قبلە',
   'card_hadith': 'دەستکاری حەدیس',
@@ -80,6 +84,15 @@ export default {
   'quran_hero_hrs_ago': 'پێش {n} ک',
   'quran_hero_days_ago': 'پێش {n} ر',
   'quran_hero_long_ago': 'پێش زوو',
+  'quran_hero_min_one': 'پێش 1 خ',
+  'quran_hero_min_two': 'پێش 2 خ',
+  'quran_hero_mins_few': 'پێش {n} خ',
+  'quran_hero_hr_one': 'پێش 1 ک',
+  'quran_hero_hr_two': 'پێش 2 ک',
+  'quran_hero_hrs_few': 'پێش {n} ک',
+  'quran_hero_yesterday': 'دوێنێ',
+  'quran_hero_days_two': 'پێش 2 ر',
+  'quran_hero_days_few': 'پێش {n} ر',
 
   // Settings
   'settings_title': 'ڕێکخستنەکان',
@@ -142,9 +155,12 @@ export default {
   // Quran Display Modal
   'quran_display_title': 'شێوازی پیشاندانی قورئان',
   'quran_display_subtitle': 'چۆن دەتەوێت قورئان بخوێنیت؟',
-  'quran_display_medina': 'مصحفی مەدینە (هاوەڵگری بچووک)',
-  'quran_display_text': 'مصحفی دەق (گەورەکردنەوەی نموونە)',
+  'quran_display_medina': 'مصحفی مەدینە',
+  'quran_display_medina_hint': 'لاپەڕەکان وەک مصحفی چاپکراو',
+  'quran_display_text': 'مصحفی دەق',
+  'quran_display_text_hint': 'دەقێکی ڕوون کە دەتوانیت گەورەی بکەیت',
   'quran_display_remember': 'هەڵبژاردنم بیر بگرەوە',
+  'quran_pref_ask': 'هەموو جارێک بپرسە',
 
   // Exit Confirmation
   'exit_title': 'پشتڕاستکردنی دەرچوون',
