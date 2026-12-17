@@ -85,7 +85,11 @@ test("the تسميع banner takes its colours from each theme", async ({ page })
         edge: cs.borderTopColor,
         height: el.getBoundingClientRect().height,
         width: el.getBoundingClientRect().width,
-        grid: el.parentElement.getBoundingClientRect().width,
+        // the grid's content box: its width without its own padding
+        grid:
+          el.parentElement.clientWidth -
+          parseFloat(getComputedStyle(el.parentElement).paddingLeft) -
+          parseFloat(getComputedStyle(el.parentElement).paddingRight),
       };
     }
     return out;
