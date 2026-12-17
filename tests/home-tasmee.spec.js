@@ -1,6 +1,6 @@
-// Home: «تسميع» is hidden from home for now. The mushaf link
-// (pages/quran.html?tasmee=1) still opens the speech model sheet, and the
-// tasmee panel follows once the model is ready.
+// Home: «تسميع» is a thin banner at the end of «القرآن والتلاوة» that opens
+// the mushaf straight into tasmee (pages/quran.html?tasmee=1): the speech
+// model sheet first, then the tasmee panel once the model is ready.
 const { test, expect } = require("@playwright/test");
 
 const BASE_URL = "http://localhost:8080";
@@ -45,7 +45,7 @@ async function openTasmeeLink(page) {
   });
 }
 
-test("تسميع is hidden from home for now and «القرآن والتلاوة» ends with تعلم التجويد", async ({
+test("«القرآن والتلاوة» ends with the تسميع banner after تعلم التجويد", async ({
   page,
 }) => {
   await page.goto(`${BASE_URL}/index.html`, { waitUntil: "load" });
@@ -64,10 +64,74 @@ test("تسميع is hidden from home for now and «القرآن والتلاوة
     "card_ruqyah",
     "card_khatma",
     "card_tajweed",
+    "card_tasmee_live",
   ]);
-  await expect(page.locator('[data-i18n="card_tasmee_live"]')).toHaveCount(0);
-  await expect(page.locator('[onclick*="tasmee=1"]')).toHaveCount(0);
+  const banner = page.getByRole("link", { name: "تسميع القرآن", exact: true });
+  await expect(banner).toHaveCount(1);
+  await expect(banner).toBeVisible();
   await expect(page.locator(".new-badge")).toHaveCount(0);
+});
+
+test("the تسميع banner takes its colours from each theme", async ({ page }) => {
+  await page.goto(`${BASE_URL}/index.html`, { waitUntil: "load" });
+  const looks = await page.evaluate(() => {
+    const el = document.querySelector(".feature-wide");
+    const out = {};
+    for (const t of ["dark", "light", "sepia", "plain-dark"]) {
+      document.documentElement.setAttribute("data-theme", t);
+      const cs = getComputedStyle(el);
+      out[t] = {
+        bg: cs.backgroundImage,
+        edge: cs.borderTopColor,
+        height: el.getBoundingClientRect().height,
+        width: el.getBoundingClientRect().width,
+        // the grid's content box: its width without its own padding
+        grid:
+          el.parentElement.clientWidth -
+          parseFloat(getComputedStyle(el.parentElement).paddingLeft) -
+          parseFloat(getComputedStyle(el.parentElement).paddingRight),
+      };
+    }
+    return out;
+  });
+  const bgs = new Set(Object.values(looks).map((l) => l.bg));
+  const edges = new Set(Object.values(looks).map((l) => l.edge));
+  expect(bgs.size).toBe(4);
+  expect(edges.size).toBe(4);
+  for (const l of Object.values(looks)) {
+    expect(l.height).toBeCloseTo(45, 1); // thin, with a full-size touch target
+    expect(Math.abs(l.width - l.grid)).toBeLessThan(2); // full width
+  }
+});
+
+test("the narrow home banner opens the saved Mushaf with Enter", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.addInitScript(() => {
+    localStorage.setItem("locationAsked", "1");
+    localStorage.setItem("lastPage", "287");
+  });
+  await page.goto(`${BASE_URL}/index.html`);
+  const banner = page.getByRole("link", { name: "تسميع القرآن", exact: true });
+  await expect(banner).toHaveAttribute("href", "pages/quran.html?tasmee=1");
+  for (const theme of ["dark", "light", "sepia", "plain-dark"]) {
+    await page.evaluate((value) => document.documentElement.setAttribute("data-theme", value), theme);
+    const box = await banner.boundingBox();
+    expect(box.height).toBeCloseTo(45, 1);
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(320);
+  }
+  await banner.focus();
+  await expect(banner).toBeFocused();
+  await banner.press("Enter");
+  await expect(page).toHaveURL(/pages\/quran\.html/);
+  await page.evaluate(() => {
+    if (typeof dlSkip === "function") dlSkip();
+    const dl = document.getElementById("dlModal");
+    if (dl) dl.style.display = "none";
+  });
+  await expect(page.locator("#tarteelSheet")).toHaveClass(/visible/, { timeout: 25000 });
+  expect(await page.evaluate(() => window.currentPage)).toBe(287);
+  await expect(page.locator("#tasmeeProPanel")).toBeHidden();
 });
 
 test("?tasmee=1 opens the speech model sheet and drops the parameter", async ({
