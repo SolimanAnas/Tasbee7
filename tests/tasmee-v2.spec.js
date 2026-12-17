@@ -289,13 +289,13 @@ test("a missed word hidden again to be recited again leaves the list (p2)", asyn
       before,
       after: _tpv2.errors,
       list: _tpv2.mistakes.length,
-      pill: document.getElementById("tpErrorPill").textContent,
+      pill: document.getElementById("tpErrCount").textContent,
     };
   });
   expect(r.before).toBe(1);
   expect(r.after).toBe(0);
   expect(r.list).toBe(0);
-  expect(r.pill).toBe("أخطاء ٠");
+  expect(r.pill).toBe("٠");
 });
 
 for (const vp of VIEWPORTS) {

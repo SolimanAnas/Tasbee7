@@ -150,7 +150,7 @@ button.tpv2-pill:focus-visible {
   display: flex;
   align-items: stretch;
   justify-content: center;
-  padding: 8px clamp(4px, 1.6vw, 28px) calc(78px + env(safe-area-inset-bottom)); /* room for dock */
+  padding: 8px clamp(4px, 1.6vw, 28px) calc(58px + env(safe-area-inset-bottom)); /* room for dock */
 }
 .tpv2-page {
   width: 100%;
@@ -405,11 +405,11 @@ button.tpv2-pill:focus-visible {
     0 0 0 1px var(--accent-border),
     0 14px 44px -16px var(--accent-glow);
 }
-#tasmeeProPanel.complete .tpv2-mic-wrap::after {
+#tasmeeProPanel.complete .tpv2-main::after {
   content: "";
   position: absolute;
-  inset: -6px;
-  border-radius: 50%;
+  inset: -5px;
+  border-radius: 16px;
   border: 2px solid var(--gold);
   animation: tpv2-halo 1.8s ease-out infinite;
 }
@@ -424,164 +424,152 @@ button.tpv2-pill:focus-visible {
   }
 }
 
-/* ── Control dock — one slim bar, nothing can overlap ───────────── */
+/* ── Control dock — one thin bar of labelled buttons ───────────── */
 .tpv2-dock {
+  --dock-ink: var(--text-primary);
+  --dock-icon: color-mix(in srgb, var(--gold) 72%, var(--text-primary));
+  --dock-chip: color-mix(in srgb, var(--gold) 11%, var(--bg-page, #fff8eb));
+  --dock-chip-on: color-mix(in srgb, var(--gold) 22%, var(--bg-page, #fff8eb));
+  --dock-brown: color-mix(in srgb, var(--gold) 62%, #2e1d06);
+  --dock-green: #3e5c47;
   position: fixed;
-  bottom: max(10px, env(safe-area-inset-bottom));
   left: 50%;
+  bottom: max(6px, env(safe-area-inset-bottom));
   transform: translateX(-50%);
   z-index: 1310;
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: clamp(2px, 1.2vw, 8px);
-  max-width: calc(100vw - 20px);
-  padding: 5px;
-  border-radius: 999px;
+  gap: 4px;
+  width: min(calc(100vw - 16px), 480px);
+  padding: 4px;
+  border-radius: 16px;
   background: var(--glass-bg);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   border: 1px solid var(--glass-border);
   box-shadow:
-    0 10px 28px -12px var(--glass-shadow),
-    0 1px 4px rgba(60, 40, 10, 0.08);
+    0 10px 26px -14px var(--glass-shadow),
+    0 1px 3px rgba(60, 40, 10, 0.07);
 }
-.tpv2-dock-btn {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  border: none;
-  cursor: pointer;
-  flex-shrink: 0;
-  background: transparent;
-  color: var(--text-secondary);
-  display: flex;
+.tpv2-dbtn {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 38px;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 6px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 12px;
+  cursor: pointer;
+  background: var(--dock-chip);
+  color: var(--dock-ink);
+  font-family: "Tajawal", sans-serif;
+  font-size: clamp(0.78rem, 3.3vw, 0.9rem);
+  font-weight: 700;
+  white-space: nowrap;
   -webkit-tap-highlight-color: transparent;
   transition:
     background var(--transition-fast),
     color var(--transition-fast),
     transform var(--transition-fast);
 }
-.tpv2-dock-btn:hover {
-  background: var(--bg-surface-hover);
+.tpv2-dbtn svg {
+  flex-shrink: 0;
+  color: var(--dock-icon);
 }
-.tpv2-dock-btn:active {
-  transform: scale(0.9);
-  background: var(--bg-surface);
-}
-.tpv2-dock-btn:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
-}
-.tpv2-dock-btn.active {
-  color: var(--accent);
-  background: var(--accent-light);
-}
-.tpv2-dock-btn.danger {
-  color: var(--danger);
-  background: var(--danger-light);
-}
-
-.tpv2-pill {
-  flex-shrink: 1;
-  min-width: 0;
-  height: 32px;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  margin-inline-start: 2px;
-  font-family: "Tajawal", sans-serif;
-  font-size: 0.74rem;
-  font-weight: 700;
-  color: var(--text-secondary);
-  background: var(--bg-surface);
-  border: 1px solid var(--glass-border);
-  padding: 0 11px;
-  border-radius: 999px;
-  white-space: nowrap;
+.tpv2-dbtn-label {
   overflow: hidden;
   text-overflow: ellipsis;
-  font-variant-numeric: tabular-nums;
 }
-.tpv2-pill::before {
-  content: "";
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  flex-shrink: 0;
-  background: var(--accent);
+.tpv2-dbtn:active {
+  transform: scale(0.95);
 }
-.tpv2-pill.has-errors {
-  color: var(--danger);
-  background: var(--danger-light);
-  border-color: rgba(217, 64, 64, 0.25);
+.tpv2-dbtn:focus-visible {
+  outline: 2px solid var(--dock-brown);
+  outline-offset: 2px;
 }
-.tpv2-pill.has-errors::before {
-  background: var(--danger);
+.tpv2-dbtn.active {
+  background: var(--dock-chip-on);
 }
 
-/* mic FAB lives inside the dock; defuse the legacy fixed positioning */
-.tpv2-mic-wrap {
+/* the main button: start / pause / resume */
+.tpv2-main {
   position: relative;
-  flex-shrink: 0;
+  flex-grow: 1.35;
+  color: #fff;
+  background: var(--dock-green);
+  box-shadow: 0 4px 12px -6px rgba(30, 50, 35, 0.6);
 }
-#tasmeeProPanel .tp-mic-btn {
-  position: static;
-  width: 48px;
-  height: 48px;
+.tpv2-main svg {
+  color: #fff;
+}
+.tpv2-main.is-recording {
+  background: var(--dock-brown);
+  box-shadow: 0 4px 12px -6px rgba(70, 45, 10, 0.6);
+}
+.tpv2-main.is-recording::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: 7px;
+  top: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
-  border: none;
-  cursor: pointer;
-  display: flex;
+  background: #ff6b5e;
+  animation: tpv2-recdot 1.2s ease-in-out infinite;
+}
+@keyframes tpv2-recdot {
+  50% {
+    opacity: 0.25;
+  }
+}
+.tpv2-main.is-processing {
+  background: color-mix(in srgb, var(--dock-brown) 70%, #fff 30%);
+}
+.tpv2-main.is-processing::before {
+  content: "";
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #fff;
+  animation: tpv2-spin 0.8s linear infinite;
+}
+@keyframes tpv2-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* mistakes: a round count beside the label */
+.tpv2-pill-n {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: var(--accent);
-  background: linear-gradient(
-    160deg,
-    var(--accent) 0%,
-    color-mix(in srgb, var(--accent) 70%, #063 30%) 100%
-  );
-  box-shadow:
-    0 6px 18px -4px var(--accent-glow),
-    inset 0 1px 0 rgba(255, 255, 255, 0.25);
-  transition:
-    transform var(--transition-fast),
-    box-shadow var(--transition-fast),
-    background var(--transition-fast);
+  flex-shrink: 0;
+  background: var(--dock-brown);
+  color: #fff;
+  font-size: 0.74rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
 }
-#tasmeeProPanel .tp-mic-btn:active {
-  transform: scale(0.93);
+.tpv2-pill:not(.has-errors) .tpv2-pill-n {
+  opacity: 0.5;
 }
-#tasmeeProPanel .tp-mic-btn.recording {
-  background: linear-gradient(160deg, #e05252 0%, #b22b2b 100%);
-  box-shadow: 0 6px 20px -4px rgba(217, 64, 64, 0.55);
-  animation: tpv2-breathe 1.4s ease-in-out infinite;
-}
-#tasmeeProPanel .tp-mic-btn.processing {
-  background: linear-gradient(160deg, var(--gold) 0%, #8f6606 100%);
-  box-shadow: 0 6px 18px -4px rgba(184, 136, 12, 0.5);
-  animation: none;
-}
-@keyframes tpv2-breathe {
-  0%,
-  100% {
-    box-shadow:
-      0 6px 20px -4px rgba(217, 64, 64, 0.55),
-      0 0 0 0 rgba(217, 64, 64, 0.35);
-  }
-  50% {
-    box-shadow:
-      0 6px 20px -4px rgba(217, 64, 64, 0.55),
-      0 0 0 8px rgba(217, 64, 64, 0);
-  }
+.tpv2-pill.has-errors .tpv2-pill-n {
+  background: var(--danger);
 }
 
 /* ── Recording pill & live transcript (repositioned) ────────────── */
 #tasmeeProPanel .tp-rec-pill {
   top: auto;
-  bottom: calc(72px + env(safe-area-inset-bottom) + 42px);
+  bottom: calc(58px + env(safe-area-inset-bottom) + 40px);
   z-index: 1311;
 }
 #tasmeeProPanel .tp-live-strip {
@@ -589,7 +577,7 @@ button.tpv2-pill:focus-visible {
   left: 50%;
   right: auto;
   transform: translateX(-50%);
-  bottom: calc(70px + env(safe-area-inset-bottom));
+  bottom: calc(58px + env(safe-area-inset-bottom));
   z-index: 1309;
   width: max-content;
   max-width: calc(100vw - 24px);
@@ -605,32 +593,28 @@ button.tpv2-pill:focus-visible {
 /* ── Responsive guards ──────────────────────────────────────────── */
 @media (max-width: 379px) {
   .tpv2-dock {
-    gap: 1px;
+    gap: 3px;
+    padding: 3px;
   }
-  .tpv2-dock-btn {
-    width: 36px;
-    height: 36px;
+  .tpv2-dbtn {
+    gap: 4px;
+    padding: 0 4px;
   }
-  .tpv2-pill {
-    font-size: 0.68rem;
-    padding: 0 8px;
+  .tpv2-dbtn:not(.tpv2-main) svg {
+    width: 16px;
+    height: 16px;
   }
 }
 @media (orientation: landscape) and (max-height: 480px) {
   .tpv2-stage {
-    padding-bottom: calc(64px + env(safe-area-inset-bottom));
+    padding-bottom: calc(50px + env(safe-area-inset-bottom));
   }
   .tpv2-dock {
-    bottom: max(6px, env(safe-area-inset-bottom));
-    padding: 4px;
+    bottom: max(4px, env(safe-area-inset-bottom));
+    padding: 3px;
   }
-  #tasmeeProPanel .tp-mic-btn {
-    width: 42px;
-    height: 42px;
-  }
-  .tpv2-dock-btn {
-    width: 36px;
-    height: 36px;
+  .tpv2-dbtn {
+    height: 34px;
   }
   .tpv2-header {
     padding-top: calc(env(safe-area-inset-top) + 6px);
