@@ -1,6 +1,6 @@
-// Home: the «تسميع» card opens the image mushaf straight into tasmee
-// (pages/quran.html?tasmee=1): the speech model sheet opens, and the tasmee
-// panel follows once the model is ready.
+// Home: «تسميع» is hidden from home for now. The mushaf link
+// (pages/quran.html?tasmee=1) still opens the speech model sheet, and the
+// tasmee panel follows once the model is ready.
 const { test, expect } = require("@playwright/test");
 
 const BASE_URL = "http://localhost:8080";
@@ -45,7 +45,7 @@ async function openTasmeeLink(page) {
   });
 }
 
-test("the تسميع card closes «القرآن والتلاوة» and links to tasmee", async ({
+test("تسميع is hidden from home for now and «القرآن والتلاوة» ends with تعلم التجويد", async ({
   page,
 }) => {
   await page.goto(`${BASE_URL}/index.html`, { waitUntil: "load" });
@@ -64,51 +64,10 @@ test("the تسميع card closes «القرآن والتلاوة» and links to 
     "card_ruqyah",
     "card_khatma",
     "card_tajweed",
-    "card_tasmee_live",
   ]);
-  const card = page.locator(".feature-card", {
-    has: page.locator('[data-i18n="card_tasmee_live"]'),
-  });
-  await expect(card.locator(".fc-text")).toHaveText("تسميع القرآن");
-  await expect(card.locator(".fw-sub")).toHaveText("اختبر حفظك وراجع تلاوتك");
-  await expect(card).toHaveClass(/feature-wide/);
-  const fit = await card.evaluate((el) => {
-    // compare with the grid's inner width: the grid has side padding
-    const c = el.getBoundingClientRect();
-    const grid = el.parentElement;
-    const cs = getComputedStyle(grid);
-    const inner =
-      grid.clientWidth -
-      parseFloat(cs.paddingLeft) -
-      parseFloat(cs.paddingRight);
-    return { width: c.width / inner, height: c.height };
-  });
-  expect(fit.width).toBeGreaterThan(0.98);
-  expect(fit.height).toBeLessThan(56);
-  await expect(card).toHaveAttribute(
-    "onclick",
-    "go('pages/quran.html?tasmee=1')",
-  );
-  const loaded = await card
-    .locator("img.home-ic")
-    .evaluate((img) => img.complete && img.naturalWidth > 0);
-  expect(loaded).toBe(true);
-  await expect(card.locator(".new-dot")).toBeVisible();
+  await expect(page.locator('[data-i18n="card_tasmee_live"]')).toHaveCount(0);
+  await expect(page.locator('[onclick*="tasmee=1"]')).toHaveCount(0);
   await expect(page.locator(".new-badge")).toHaveCount(0);
-});
-
-test("the gold dot on تسميع stays hidden once it has been opened", async ({
-  page,
-}) => {
-  await page.addInitScript(() => {
-    try {
-      localStorage.setItem("seen_new_tasmee_live", "1");
-    } catch {
-      /* storage blocked */
-    }
-  });
-  await page.goto(`${BASE_URL}/index.html`, { waitUntil: "load" });
-  await expect(page.locator('.new-dot[data-new="tasmee_live"]')).toBeHidden();
 });
 
 test("?tasmee=1 opens the speech model sheet and drops the parameter", async ({
