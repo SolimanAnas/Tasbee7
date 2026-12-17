@@ -549,18 +549,16 @@ function _v2ShowErrorCount(bump) {
   _v2.errors = _v2.mistakes.length;
   const n = _v2Digits(_v2.errors);
   const label = _v2.errors ? "عرض الأخطاء: " + n : "لا أخطاء";
-  const badge = document.getElementById("tpErrorBadge");
-  badge.textContent = n + " أخطاء";
-  badge.setAttribute("aria-label", label);
-  if (bump) {
-    badge.classList.remove("bump");
-    void badge.offsetWidth;
-    badge.classList.add("bump");
-  }
   const pill = document.getElementById("tpErrorPill");
-  document.getElementById("tpErrCount").textContent = n;
+  const count = document.getElementById("tpErrCount");
+  count.textContent = n;
   pill.setAttribute("aria-label", label);
   pill.classList.toggle("has-errors", _v2.errors > 0);
+  if (bump) {
+    count.classList.remove("bump");
+    void count.offsetWidth;
+    count.classList.add("bump");
+  }
   const sheet = document.getElementById("tpErrSheet");
   if (sheet && !sheet.hidden) _v2FillErrors();
 }
@@ -903,7 +901,6 @@ function _v2PageOfAyah(surah, ayah) {
 function _aiHandleResult(result) {
   _tarteelProcessing = false;
   _v2SetMic("ready");
-  document.getElementById("tpRecTimer").textContent = "00:00";
   document.getElementById("tpLiveStrip").classList.remove("active");
   const spoken = ((result && result.transcript) || "")
     .split(/\s+/)
@@ -1029,6 +1026,7 @@ async function _v2Open(pageNumber) {
   tpCloseErrors();
 
   _v2.started = false;
+  _v2TimerReset();
   _v2SetMic("idle");
   _v2SetEye();
   document.getElementById("tasmeeProPanel").classList.remove("complete");
@@ -1126,6 +1124,43 @@ function _v2SetMic(state) {
   }
 }
 
+// ── Recitation timer in the header ─────────────────────────────────
+// Counts recording time only: it freezes on pause and resumes from there.
+function _v2TimerText(ms) {
+  const s = Math.floor(ms / 1000);
+  return (
+    String(Math.floor(s / 60)).padStart(2, "0") +
+    ":" +
+    String(s % 60).padStart(2, "0")
+  );
+}
+function _v2TimerElapsed() {
+  return _tp.timerAcc + (_tp.timerStart ? Date.now() - _tp.timerStart : 0);
+}
+function _v2TimerShow() {
+  document.getElementById("tpRecTimer").textContent =
+    _v2TimerText(_v2TimerElapsed());
+  document.getElementById("tpRecPill").classList.toggle("on", !!_v2.started);
+}
+function _v2TimerStart() {
+  _tp.timerStart = Date.now();
+  clearInterval(_tp.timerInterval);
+  _tp.timerInterval = setInterval(_v2TimerShow, 1000);
+  _v2TimerShow();
+}
+function _v2TimerPause() {
+  if (_tp.timerStart) _tp.timerAcc += Date.now() - _tp.timerStart;
+  _tp.timerStart = 0;
+  clearInterval(_tp.timerInterval);
+  _v2TimerShow();
+}
+function _v2TimerReset() {
+  _tp.timerAcc = 0;
+  _tp.timerStart = 0;
+  clearInterval(_tp.timerInterval);
+  _v2TimerShow();
+}
+
 function tpPrev() {
   // step one word back
   _v2SetPtr(_v2.ptr - 1);
@@ -1214,7 +1249,7 @@ async function tpToggleRecord() {
   if (_tp.recording) {
     _tp.recording = false;
     _v2ReleaseWakeLock();
-    clearInterval(_tp.timerInterval);
+    _v2TimerPause();
     clearInterval(_tpStreamTimer);
     document.getElementById("tpLiveStrip").classList.remove("active");
     if (_tp.stream) {
@@ -1250,7 +1285,6 @@ async function tpToggleRecord() {
       _tpAllSamples = [];
       _v2BufferLen = 0;
       _v2SetMic("ready");
-      document.getElementById("tpRecTimer").textContent = "00:00";
     }
   } else {
     try {
@@ -1279,14 +1313,6 @@ async function tpToggleRecord() {
       _v2.stall = 0;
       _v2.carry = [];
       _v2.follow = null;
-      _tp.timerStart = Date.now();
-      _tp.timerInterval = setInterval(() => {
-        const s = Math.floor((Date.now() - _tp.timerStart) / 1000);
-        document.getElementById("tpRecTimer").textContent =
-          String(Math.floor(s / 60)).padStart(2, "0") +
-          ":" +
-          String(s % 60).padStart(2, "0");
-      }, 1000);
       // starts the first window, and the next one whenever the worker
       // is idle but a result did not arrive to start it
       _tpStreamTimer = setInterval(_v2StreamNext, 250);
@@ -1294,6 +1320,7 @@ async function tpToggleRecord() {
       document.getElementById("tpLiveStrip").innerHTML =
         '<span class="tp-live-word" style="opacity:0.6;animation:none">جاري الاستماع...</span>';
       _v2.started = true;
+      _v2TimerStart();
       _v2SetMic("recording");
       document.getElementById("tpRecDot").className = "tp-rec-dot recording";
       _v2KeepAwake();

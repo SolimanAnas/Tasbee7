@@ -571,12 +571,43 @@ button.tpv2-pill:focus-visible {
   background: var(--danger);
 }
 
-/* ── Recording pill & live transcript (repositioned) ────────────── */
-#tasmeeProPanel .tp-rec-pill {
-  top: auto;
-  bottom: calc(58px + env(safe-area-inset-bottom) + 40px);
-  z-index: 1311;
+/* ── Recitation timer in the header ──────────────────────────────── */
+/* Takes the header's end slot; hidden until recitation starts, but it
+   keeps its width so the surah title stays centred. */
+.tpv2-htimer {
+  flex-shrink: 0;
+  min-width: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 20px;
+  background: var(--bg-surface);
+  font-family: "Tajawal", sans-serif;
+  direction: ltr;
+  visibility: hidden;
 }
+.tpv2-htimer.on {
+  visibility: visible;
+}
+.tpv2-htimer .tp-rec-dot {
+  width: 7px;
+  height: 7px;
+  background: var(--text-hint);
+}
+.tpv2-htimer .tp-rec-dot.recording {
+  background: var(--danger);
+}
+.tpv2-htimer .tp-rec-timer {
+  font-size: 0.8rem;
+  color: var(--text-primary);
+}
+.tpv2-pill-n.bump {
+  animation: tpv2-bump 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ── Live transcript (repositioned) ─────────────────────────────── */
 #tasmeeProPanel .tp-live-strip {
   position: fixed;
   left: 50%;

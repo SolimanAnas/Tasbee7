@@ -181,7 +181,7 @@ test("skipped words count as errors and the completion toast shows once", async 
     return {
       errors,
       done: toasts.filter((m) => m.includes("أتممت")).length,
-      live: document.getElementById("tpErrorBadge").getAttribute("aria-live"),
+      live: document.getElementById("tpErrorPill").getAttribute("aria-live"),
     };
   });
   expect(r.errors).toBe(1); // «ريب» skipped
@@ -251,9 +251,11 @@ test("the mistakes count opens a list; a word in it points to the page (p2)", as
     _aiHandleResult({ surah: 18, ayah: 1, surahName: "الكهف" }); // not on page
   });
   expect(await page.evaluate(() => _tpv2.errors)).toBe(2);
-  await expect(page.locator("#tpErrorBadge")).toHaveText("٢ أخطاء");
+  await expect(page.locator("#tpErrCount")).toHaveText("٢");
+  // the count lives in the dock only; the header has no second one
+  await expect(page.locator("#tpErrorBadge")).toHaveCount(0);
 
-  await page.locator("#tpErrorBadge").click();
+  await page.locator("#tpErrorPill").click();
   const sheet = page.locator("#tpErrSheet");
   await expect(sheet).toBeVisible();
   await expect(sheet.locator(".tpv2-err-row")).toHaveCount(2);
@@ -269,7 +271,7 @@ test("the mistakes count opens a list; a word in it points to the page (p2)", as
   });
   expect(found).toBe(true);
 
-  // the pill in the dock opens the same list
+  // it opens again after closing
   await page.locator("#tpErrorPill").click();
   await expect(sheet).toBeVisible();
   await page.locator(".tpv2-errsheet-close").click();
@@ -358,4 +360,30 @@ test("normal reading mode unaffected: mushaf image still renders", async ({
   });
   await expect(page.locator("#pageImg")).toBeVisible();
   expect(await page.locator("#tasmeeProPanel").isVisible()).toBe(false);
+});
+
+test("the header timer shows once recitation starts and freezes on pause (p2)", async ({
+  page,
+}) => {
+  await openPanel(page, 2);
+  const timer = page.locator("#tpRecPill");
+  await expect(timer).not.toHaveClass(/\bon\b/);
+  await expect(timer).toBeHidden();
+  const r = await page.evaluate(() => {
+    _tpv2.started = true;
+    _tp.timerAcc = 65000; // as if 1:05 were already recited
+    _v2TimerStart();
+    _v2TimerPause();
+    return document.getElementById("tpRecTimer").textContent;
+  });
+  expect(r).toBe("01:05");
+  await expect(timer).toHaveClass(/\bon\b/);
+  await expect(timer).toBeVisible();
+  // a new page session starts from zero, hidden again
+  await page.evaluate(() => {
+    _tpv2.started = false;
+    _v2TimerReset();
+  });
+  await expect(page.locator("#tpRecTimer")).toHaveText("00:00");
+  await expect(timer).toBeHidden();
 });
