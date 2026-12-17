@@ -89,11 +89,28 @@ test("the tasmee panel opens once the speech model is ready", async ({
   await page.evaluate(() => _tarteelOnMsg({ data: { type: "ready" } }));
   await expect(page.locator("#tasmeeProPanel")).toBeVisible();
   await expect(page.locator("#tarteelSheet")).not.toHaveClass(/visible/);
-  await page.waitForFunction(
-    () => window._tpv2 && _tpv2.words.length > 0 && _tpv2.page === 287,
-    null,
-    { timeout: 15000 },
-  );
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() => {
+          const host = document.getElementById("tpv2PageHost");
+          return {
+            hasWords: !!window._tpv2 && _tpv2.words.length > 0,
+            page: window._tpv2 ? _tpv2.page : null,
+            currentPage: window.currentPage,
+            panel: document.getElementById("tasmeeProPanel").style.display,
+            lines: host ? host.children.length : -1,
+            note: host ? host.textContent.slice(0, 40) : "",
+          };
+        }),
+      { timeout: 15000 },
+    )
+    .toMatchObject({
+      hasWords: true,
+      page: 287,
+      currentPage: 287,
+      panel: "flex",
+    });
 });
 
 test("closing the sheet before the model is ready keeps the plain mushaf", async ({
