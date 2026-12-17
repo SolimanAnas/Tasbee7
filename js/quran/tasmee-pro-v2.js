@@ -559,6 +559,7 @@ function _v2ShowErrorCount(bump) {
   const pill = document.getElementById("tpErrorPill");
   pill.textContent = "أخطاء " + n;
   pill.setAttribute("aria-label", label);
+  pill.classList.toggle("has-errors", _v2.errors > 0);
   const sheet = document.getElementById("tpErrSheet");
   if (sheet && !sheet.hidden) _v2FillErrors();
 }
