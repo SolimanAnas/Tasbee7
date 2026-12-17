@@ -29,4 +29,22 @@ How the live tasmee panel (`pages/quran.html?tasmee=1`, `js/quran/tasmee-pro-v2.
 
 Real skips caught: old 154/160, new 135/160. The old pipeline caught more because it counted almost every gap as a skip, which is also where its false mistakes came from.
 
-These numbers are from the simulator, not from a phone with the real model.
+These numbers are from the simulator.
+
+## Real model replay
+
+`node scripts/tasmee-replay.cjs` runs the real Quran model (the worker's own mel and CTC code on onnxruntime-node, one thread) over real recitations from quran.com with word timings: 8 pages (3, 50, 250, 300, 377, 450, 529, 582) by Alafasy, Husary and Minshawi. Each page is played as it would be heard live, window by window, through both pipelines; the model's time per window is multiplied by `PHONE_FACTOR` to stand for a phone. A second pass adds noise and a thin, phone-like sound. Lag is the time from the reciter finishing a word to the word showing.
+
+Slow phone (`PHONE_FACTOR=10`, about 0.2 to 0.3 s of model time per second of audio):
+
+| Reciter, sound      | followed old → new | false mistakes old → new | median lag old → new |
+| ------------------- | ------------------ | ------------------------ | -------------------- |
+| Alafasy, studio     | 99.5 % → 100 %     | 5 → 0                    | 3.86 s → 2.22 s      |
+| Alafasy, phone-like | 99.1 % → 100 %     | 9 → 0                    | 3.88 s → 2.19 s      |
+| Husary, studio      | 98.5 % → 99.9 %    | 15 → 1                   | 3.04 s → 1.27 s      |
+| Husary, phone-like  | 98.6 % → 100 %     | 14 → 0                   | 3.09 s → 1.31 s      |
+| Minshawi, studio    | 98.0 % → 99.2 %    | 13 → 1                   | 3.58 s → 1.86 s      |
+
+With `PHONE_FACTOR=3` (a fast phone) the old pipeline already followed 99 % or more; the new one made no false mistakes for any reciter and showed words about 1 s sooner (median lag 0.1 to 0.3 s against 1.0 to 1.4 s). On Minshawi page 250 both pipelines miss a few words the same way, which points at the word timings for that page rather than the follow.
+
+Not covered: a real phone's own speed and microphone, and a reciter who is not a trained qari.
