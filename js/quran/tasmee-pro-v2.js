@@ -28,6 +28,9 @@ const _v2 = {
   heard: 0, // words matched since recording started (0 = still finding the place)
   stall: 0, // live windows in a row that heard words but matched none
   carry: [], // last words of the previous page, so a turn doesn't re-match them
+  follow: null, // what TasmeeAlign.follow remembers between windows
+  streamSentAt: 0, // when the window now with the worker was sent (0 = none)
+  streamSentEnd: 0, // audio sample count at the end of that window
   turnTimer: null,
 };
 
@@ -461,6 +464,9 @@ function _v2FuzzyEq(a, b) {
 }
 
 function _tpHandleStreamResult(data) {
+  // the worker is free again: send the next window straight away
+  _v2.streamSentAt = 0;
+  _v2StreamNext();
   if (!data.transcript) return;
   const strip = document.getElementById("tpLiveStrip");
   strip.innerHTML = "";
@@ -473,10 +479,15 @@ function _tpHandleStreamResult(data) {
     strip.appendChild(sp);
   });
 
-  // The worker transcribes only the last ~7s, so the transcript is a sliding
-  // window. Drop its start where it repeats words already matched, then align
-  // the rest from the CURRENT pointer. A skip waits for the next heard word to
-  // confirm it, so the window ending mid-phrase never counts a false mistake.
+  // Letter by letter against the page around the pointer (TasmeeAlign.follow):
+  // one misheard word no longer stops the following, and a skipped word is a
+  // mistake only once two windows agree.
+  if (_v2Follow(spoken)) return;
+
+  // Older word-by-word matching, kept for when tasmee-align.js is missing.
+  // The worker transcribes only the last few seconds, so the transcript is a
+  // sliding window. Drop its start where it repeats words already matched,
+  // then align the rest from the CURRENT pointer.
   const A = window.TasmeeAlign;
   const fresh = A ? A.trimOverlap(spoken, _v2Recited()) : spoken;
   if (_v2ApplyAlignment(_v2Align(fresh, _v2.ptr, { confirmSkips: true }))) {
@@ -487,6 +498,67 @@ function _tpHandleStreamResult(data) {
   // Not following yet (the reciter began somewhere other than the pointer),
   // or lost for two windows in a row: find the place on the page.
   if (_v2.heard === 0 || _v2.stall >= 2) _v2Relocate(spoken);
+}
+
+// What follow() remembers between windows: words already heard and words
+// that look skipped (a skip counts once a second window agrees), and a jump
+// waiting for the next window. Forgotten when the pointer or page changes
+// any other way (a tap on an ayah, a step back, a new page).
+function _v2FollowState() {
+  const f = _v2.follow;
+  if (f && f.page === _v2.page && f.ptr === _v2.ptr && f.n === _v2.words.length)
+    return f;
+  _v2.follow = {
+    page: _v2.page,
+    ptr: _v2.ptr,
+    n: _v2.words.length,
+    skips: [],
+    seen: [],
+    jump: null,
+  };
+  return _v2.follow;
+}
+
+// Follow one window of recognised words. Returns false only when
+// tasmee-align.js has no follow(), so the caller can use the old matching.
+function _v2Follow(spoken) {
+  const A = window.TasmeeAlign;
+  if (!A || !A.follow || !_v2.words.length) return false;
+  const f = _v2FollowState();
+  const starting = _v2.heard === 0;
+  const r = A.follow(spoken, _v2.words, _v2.ptr, {
+    back: _v2.carry,
+    starting,
+    wide: _v2.stall >= 2,
+    seenSkips: f.skips,
+    seenHeard: f.seen,
+    seenJump: f.jump,
+  });
+  if (r.lost) _v2.stall++;
+  else if (r.found) _v2.stall = 0;
+  f.jump = r.pendingJump;
+  r.pendingSkips.forEach((k) => f.skips.includes(k) || f.skips.push(k));
+  r.seen.forEach((k) => k >= _v2.ptr && !f.seen.includes(k) && f.seen.push(k));
+  if (r.ptr <= _v2.ptr) return true;
+
+  const from = _v2.ptr;
+  for (let i = from; i < r.ptr; i++)
+    _v2RevealWord(i, r.missed.includes(i), r.context.includes(i));
+  _v2.ptr = r.ptr;
+  _v2.heard += Math.max(1, r.matched);
+  f.ptr = r.ptr;
+  f.skips = f.skips.filter((k) => k >= r.ptr);
+  f.seen = f.seen.filter((k) => k >= r.ptr);
+  if (r.missed.length) _v2CountError(r.missed.length);
+  if (r.jumped) {
+    const w = _v2.words[from + r.context.length];
+    if (r.context.length && w)
+      showCustomToast("بدأتَ من الآية " + _v2Digits(w.ayah) + " — أتابع معك");
+    else if (r.missed.length)
+      showCustomToast("انتقلت إلى آية متقدمة — راجع الكلمات الملوّنة قبلها");
+  }
+  _v2MarkExpected();
+  return true;
 }
 
 // What was already matched, oldest first: the tail of this page, after the
@@ -588,8 +660,14 @@ function _aiHandleResult(result) {
 
   // 1. Word by word from the pointer: reveals only what was actually recited.
   const A = window.TasmeeAlign;
-  const fresh = A ? A.trimOverlap(spoken, _v2Recited()) : spoken;
-  if (fresh.length && _v2ApplyAlignment(_v2Align(fresh, _v2.ptr))) return;
+  if (spoken.length && A && A.follow) {
+    const before = _v2.ptr;
+    _v2Follow(spoken);
+    if (_v2.ptr !== before) return;
+  } else {
+    const fresh = A ? A.trimOverlap(spoken, _v2Recited()) : spoken;
+    if (fresh.length && _v2ApplyAlignment(_v2Align(fresh, _v2.ptr))) return;
+  }
   // Nothing followed yet: the reciter may have begun elsewhere on the page.
   if (spoken.length && _v2.heard === 0) {
     const before = _v2.ptr;
@@ -799,13 +877,39 @@ function _v2StartFromAyah(surah, ayah) {
 const _V2_BUFFER_SAMPLES = 16000 * 12;
 let _v2BufferLen = 0;
 
-function _v2MergeBuffer() {
-  const merged = new Float32Array(_v2BufferLen);
-  let pos = 0;
-  _tpAllSamples.forEach((c) => {
-    merged.set(c, pos);
-    pos += c.length;
-  });
+// Live windows go back to back: the next one is sent as soon as the worker
+// returns the last, instead of on a fixed 1.5 s timer that dropped every tick
+// landing while the model was busy. A shorter window (5 s) is quicker to run
+// and still holds a few words of overlap with the one before.
+const _V2_STREAM_SAMPLES = 16000 * 5;
+const _V2_STREAM_MIN_NEW = 16000 * 0.3; // wait for a little new audio
+const _V2_STREAM_MIN_AUDIO = 16000 * 1.0;
+const _V2_STREAM_TIMEOUT_MS = 8000; // the worker dropped one: send again
+let _v2TotalSamples = 0;
+
+function _v2StreamNext() {
+  if (!_tp.recording || !_tarteelWorker) return;
+  if (_v2.streamSentAt && Date.now() - _v2.streamSentAt < _V2_STREAM_TIMEOUT_MS)
+    return; // one window at a time
+  if (_v2BufferLen < _V2_STREAM_MIN_AUDIO) return;
+  if (_v2TotalSamples - (_v2.streamSentEnd || 0) < _V2_STREAM_MIN_NEW) return;
+  const audio = _v2MergeBuffer(_V2_STREAM_SAMPLES);
+  _v2.streamSentAt = Date.now();
+  _v2.streamSentEnd = _v2TotalSamples;
+  _tarteelWorker.postMessage({ type: "stream", audio }, [audio.buffer]);
+}
+
+// The buffered audio as one array; with max, only its last max samples.
+function _v2MergeBuffer(max) {
+  const len = max ? Math.min(max, _v2BufferLen) : _v2BufferLen;
+  const merged = new Float32Array(len);
+  let pos = len;
+  for (let i = _tpAllSamples.length - 1; i >= 0 && pos > 0; i--) {
+    const c = _tpAllSamples[i];
+    const take = Math.min(c.length, pos);
+    merged.set(take === c.length ? c : c.subarray(c.length - take), pos - take);
+    pos -= take;
+  }
   return merged;
 }
 
@@ -877,10 +981,14 @@ async function tpToggleRecord() {
       _tpScriptProc = _tpAudioCtx.createScriptProcessor(4096, 1, 1);
       _tpAllSamples = [];
       _v2BufferLen = 0;
+      _v2TotalSamples = 0;
+      _v2.streamSentAt = 0;
+      _v2.streamSentEnd = 0;
       _tpScriptProc.onaudioprocess = (ev) => {
         if (!_tp.recording) return;
         _tpAllSamples.push(new Float32Array(ev.inputBuffer.getChannelData(0)));
         _v2BufferLen += 4096;
+        _v2TotalSamples += 4096;
         while (_v2BufferLen > _V2_BUFFER_SAMPLES && _tpAllSamples.length > 1) {
           _v2BufferLen -= _tpAllSamples.shift().length;
         }
@@ -891,6 +999,7 @@ async function tpToggleRecord() {
       _v2.heard = 0; // find the place again: the reciter may start anywhere
       _v2.stall = 0;
       _v2.carry = [];
+      _v2.follow = null;
       _tp.timerStart = Date.now();
       _tp.timerInterval = setInterval(() => {
         const s = Math.floor((Date.now() - _tp.timerStart) / 1000);
@@ -899,10 +1008,9 @@ async function tpToggleRecord() {
           ":" +
           String(s % 60).padStart(2, "0");
       }, 1000);
-      _tpStreamTimer = setInterval(() => {
-        if (!_tp.recording || _v2BufferLen < 16000 * 1.2) return;
-        _tarteelWorker.postMessage({ type: "stream", audio: _v2MergeBuffer() });
-      }, 1500);
+      // starts the first window, and the next one whenever the worker
+      // is idle but a result did not arrive to start it
+      _tpStreamTimer = setInterval(_v2StreamNext, 250);
       document.getElementById("tpLiveStrip").classList.add("active");
       document.getElementById("tpLiveStrip").innerHTML =
         '<span class="tp-live-word" style="opacity:0.6;animation:none">جاري الاستماع...</span>';
