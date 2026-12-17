@@ -366,8 +366,9 @@ function _v2LineRatio(host) {
 
 const _V2_PROBE_PX = 20;
 const _V2_MAX_PX = 64;
-// glyphs with their marks need about this much of a row; more is empty space
-const _V2_ROW_EM = 1.9;
+// rows spread out to fill the page height, up to this many ems apart; past
+// that (short pages, wide screens) the page closes up and is centred
+const _V2_ROW_EM = 2.6;
 
 function _v2FitFont() {
   const host = document.getElementById("tpv2PageHost");
@@ -388,8 +389,8 @@ function _v2FitFont() {
     fs = Math.max(10, fs / (worst * 1.01));
     host.style.fontSize = fs + "px";
   }
-  // short pages (or wide screens) would leave big gaps between lines
-  if (rowH > fs * _V2_ROW_EM * 1.08) {
+  // short pages (or wide screens) would leave very big gaps between lines
+  if (rowH > fs * _V2_ROW_EM) {
     host.style.setProperty("--tpv2-row", fs * _V2_ROW_EM + "px");
     host.classList.add("compact");
   }
