@@ -220,4 +220,120 @@ t("a phrase repeated on the page is ambiguous until it is unique", () => {
   assert.strictEqual(lead.start, copies[1] - 2);
 });
 
+// ---- follow: letter-level alignment of a listening window --------------
+
+// One window: words a..b-1 as a recogniser writes them.
+const win = (list, a, b) => heard(list.slice(a, b));
+// Run windows in order with the state the panel keeps between them.
+function session(list, windows, start) {
+  const st = { ptr: start || 0, heard: 0, pend: [], seen: [], jump: null };
+  const missed = [];
+  for (const w of windows) {
+    const r = A.follow(w, list, st.ptr, {
+      starting: st.heard === 0,
+      seenSkips: st.pend,
+      seenHeard: st.seen,
+      seenJump: st.jump,
+    });
+    st.pend = st.pend.concat(r.pendingSkips);
+    st.seen = st.seen.concat(r.seen);
+    st.jump = r.pendingJump;
+    missed.push(...r.missed);
+    if (r.ptr > st.ptr) {
+      st.heard += Math.max(1, r.matched);
+      st.ptr = r.ptr;
+      st.pend = st.pend.filter((k) => k >= st.ptr);
+      st.seen = st.seen.filter((k) => k >= st.ptr);
+    }
+  }
+  return { ptr: st.ptr, missed };
+}
+
+t("follow: a clean recitation moves word by word", () => {
+  const r = A.follow(win(BAQARA, 0, 6), BAQARA, 0, { starting: true });
+  assert.strictEqual(r.ptr, 6);
+  assert.deepStrictEqual(r.missed, []);
+});
+
+t("follow: overlapping windows only move on", () => {
+  const s = session(BAQARA, [
+    win(BAQARA, 0, 5),
+    win(BAQARA, 2, 8),
+    win(BAQARA, 5, 11),
+  ]);
+  assert.strictEqual(s.ptr, 11);
+  assert.deepStrictEqual(s.missed, []);
+});
+
+t("follow: a misheard word does not stop it", () => {
+  const w = win(BAQARA, 0, 8);
+  w[4] = "ريبا"; // «ريب» misheard
+  w[6] = "هدا"; // «هدى» written plainly
+  const r = A.follow(w, BAQARA, 0, { starting: true });
+  assert.strictEqual(r.ptr, 8);
+  assert.deepStrictEqual(r.missed, []);
+});
+
+t("follow: a word the recogniser dropped once is not a mistake", () => {
+  const a = win(BAQARA, 0, 8);
+  a.splice(5, 1); // «فيه» dropped in this window only
+  const s = session(BAQARA, [a, win(BAQARA, 3, 10)]);
+  assert.deepStrictEqual(s.missed, []);
+  assert.ok(s.ptr >= 9);
+});
+
+t("follow: a skipped word is a mistake once two windows agree", () => {
+  const skip = 7; // «للمتقين»
+  const without = (a, b) =>
+    heard(BAQARA.slice(a, b).filter((_, i) => a + i !== skip));
+  const one = A.follow(without(0, 10), BAQARA, 0, { starting: true });
+  assert.ok(one.ptr <= skip, "not passed on one window");
+  assert.deepStrictEqual(one.pendingSkips, [skip]);
+  const s = session(BAQARA, [without(0, 10), without(2, 12)]);
+  assert.deepStrictEqual(s.missed, [skip]);
+  assert.ok(s.ptr >= 11);
+});
+
+t("follow: words that slid out of the window are not mistakes", () => {
+  // a slow phone: the next window starts after words the last one heard
+  const s = session(BAQARA, [win(BAQARA, 0, 7), win(BAQARA, 6, 13)]);
+  assert.deepStrictEqual(s.missed, []);
+  assert.strictEqual(s.ptr, 13);
+});
+
+t(
+  "follow: starting mid-page is found and nothing before it is a mistake",
+  () => {
+    const r = A.follow(win(BAQARA, 12, 20), BAQARA, 0, { starting: true });
+    // proposed first, taken when the next window carries on from it
+    const s = session(BAQARA, [win(BAQARA, 12, 20), win(BAQARA, 15, 23)]);
+    assert.ok(r.ptr === 0 || r.ptr >= 19);
+    assert.strictEqual(s.ptr, 23);
+    assert.deepStrictEqual(s.missed, []);
+  },
+);
+
+t("follow: one misheard word cannot move the place", () => {
+  const r = A.follow(["يومنون"], BAQARA, 0, { starting: true });
+  assert.strictEqual(r.ptr, 0);
+});
+
+t("follow: a refrain heard alone does not jump to another copy", () => {
+  // «فكيف كان عذابي ونذر» closes al-Qamar 16, 18 and 21
+  const first = QAMAR.findIndex((w) => w.norm === "فكيف");
+  const r = A.follow(["فكيف", "كان", "عذابي", "ونذر"], QAMAR, 0, {
+    wide: true,
+  });
+  assert.strictEqual(r.ptr, 0, "three copies: stay put");
+  const here = A.follow(win(QAMAR, first - 3, first + 4), QAMAR, first - 3);
+  assert.strictEqual(here.ptr, first + 4);
+});
+
+t("follow: the last words of the page are shown", () => {
+  const n = FATIHA.length;
+  const s = session(FATIHA, [win(FATIHA, 0, 8), win(FATIHA, 6, n)]);
+  assert.strictEqual(s.ptr, n);
+  assert.deepStrictEqual(s.missed, []);
+});
+
 console.log("\n" + passed + " tests passed");

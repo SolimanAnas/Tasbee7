@@ -230,7 +230,398 @@
     return { start, end: start + best, length: best, ambiguous };
   }
 
-  const api = { norm, altNorm, prepare, fuzzyEq, align, trimOverlap, locate };
+  // ── Live following by letter alignment ─────────────────────────────
+  //
+  // The recogniser hears the last few seconds again and again, splits and
+  // fuses words, writes the plain spelling where the mushaf has the Uthmani
+  // one (الصلاة / الصلوة) and gets a letter or a short word wrong now and
+  // then. Matching word by word breaks on each of those. Here the heard
+  // letters are aligned with the page letters around the pointer (spaces
+  // ignored, Smith-Waterman local alignment), so the place is decided by
+  // every letter in the window at once.
+
+  // After norm(): letters that are written in one spelling and not the other,
+  // or stretched in recitation. Leaving one out costs little.
+  const SOFT = "اوي";
+  // Letters the recogniser confuses with each other.
+  const NEAR = ["تط", "سصث", "ذزظضد", "قك", "حهخ", "عا", "غع"];
+  const NEAR_OF = {};
+  NEAR.forEach((g) => {
+    for (const c of g) NEAR_OF[c] = (NEAR_OF[c] || "") + g;
+  });
+
+  const S_EXACT = 2;
+  const S_NEAR = 0.5;
+  const S_WRONG = -1.2;
+  function gap(ch) {
+    return SOFT.includes(ch) ? 0.35 : 1.1;
+  }
+  function sub(a, b) {
+    if (a === b) return S_EXACT;
+    if (NEAR_OF[a] && NEAR_OF[a].includes(b)) return S_NEAR;
+    return S_WRONG;
+  }
+
+  // heard: string of letters. exp: array of {ch, w} (letter, word index).
+  // Returns every local maximum end column with its score, best first.
+  function dp(heard, exp) {
+    const m = heard.length;
+    const n = exp.length;
+    const W = n + 1;
+    const S = new Float32Array((m + 1) * W);
+    const T = new Uint8Array((m + 1) * W); // 0 stop, 1 diag, 2 heard extra, 3 page letter missing
+    let best = 0;
+    // best score ending at each page column (any heard row), and its row
+    const colBest = new Float32Array(W);
+    const colRow = new Int32Array(W);
+    for (let i = 1; i <= m; i++) {
+      const h = heard[i - 1];
+      const gh = gap(h);
+      const row = i * W;
+      const up = (i - 1) * W;
+      for (let j = 1; j <= n; j++) {
+        const e = exp[j - 1].ch;
+        let s = 0;
+        let t = 0;
+        const d = S[up + j - 1] + sub(h, e);
+        if (d > s) {
+          s = d;
+          t = 1;
+        }
+        const u = S[up + j] - gh;
+        if (u > s) {
+          s = u;
+          t = 2;
+        }
+        const l = S[row + j - 1] - gap(e);
+        if (l > s) {
+          s = l;
+          t = 3;
+        }
+        S[row + j] = s;
+        T[row + j] = t;
+        // later rows win ties: the newest letters matter most
+        if (s >= colBest[j] && s > 0) {
+          colBest[j] = s;
+          colRow[j] = i;
+        }
+        if (s > best) best = s;
+      }
+    }
+    return { S, T, W, best, colBest, colRow };
+  }
+
+  // Walk back from (i, j) and sum up what each page word got.
+  function trace(r, heard, exp, i, j) {
+    const per = {}; // word -> {exact, near, missing, firstJ, lastJ}
+    const endI = i;
+    const endJ = j;
+    while (i > 0 && j > 0) {
+      const t = r.T[i * r.W + j];
+      if (t === 0) break;
+      if (t === 1) {
+        const x = exp[j - 1];
+        const p = (per[x.w] = per[x.w] || { exact: 0, near: 0, missing: 0 });
+        if (heard[i - 1] === x.ch) p.exact++;
+        else p.near++;
+        i--;
+        j--;
+      } else if (t === 2) {
+        i--;
+      } else {
+        const x = exp[j - 1];
+        const p = (per[x.w] = per[x.w] || { exact: 0, near: 0, missing: 0 });
+        p.missing++;
+        j--;
+      }
+    }
+    return {
+      per,
+      startI: i,
+      endI,
+      startJ: j, // page letters before this column are outside the match
+      endJ,
+    };
+  }
+
+  // Page words -> letter array. words[k] is {norm, alt}; index is k + offset.
+  function pageLetters(words, from, to, offset) {
+    const exp = [];
+    const span = {}; // word -> [firstLetter, lastLetter + 1]
+    for (let k = from; k < to; k++) {
+      const w = words[k];
+      const s = (w && w.norm) || "";
+      if (!s) continue;
+      span[k + offset] = [exp.length, exp.length + s.length];
+      for (const ch of s) exp.push({ ch, w: k + offset });
+    }
+    return { exp, span };
+  }
+
+  function heardLetters(spoken) {
+    return (spoken || []).map(norm).join("").replace(/\s+/g, "");
+  }
+
+  // Best region in [from, to), with refrain handling: when the same phrase is
+  // on the page more than once, the copy nearest the pointer wins; when that
+  // is still a tie the result is marked ambiguous.
+  function bestRegion(heard, words, from, to, ptr, offset) {
+    const { exp, span } = pageLetters(words, from, to, offset);
+    if (!exp.length || !heard.length) return null;
+    const r = dp(heard, exp);
+    if (r.best <= 0) return null;
+    // candidate ends: columns within 8% of the best score
+    const floor = r.best * 0.92;
+    const cands = [];
+    for (let j = 1; j <= exp.length; j++) {
+      if (r.colBest[j] < floor) continue;
+      // keep only the peak of each run of neighbouring columns
+      if (j < exp.length && r.colBest[j + 1] >= r.colBest[j]) continue;
+      cands.push(j);
+    }
+    const regions = cands.map((j) => {
+      const tr = trace(r, heard, exp, r.colRow[j], j);
+      tr.score = r.colBest[j];
+      tr.firstWord = exp[tr.startJ] ? exp[tr.startJ].w : exp[j - 1].w;
+      tr.lastWord = exp[j - 1].w;
+      return tr;
+    });
+    // distinct places (regions that do not overlap)
+    const places = [];
+    regions
+      .sort((a, b) => b.score - a.score)
+      .forEach((g) => {
+        if (
+          !places.some(
+            (p) => g.firstWord <= p.lastWord && g.lastWord >= p.firstWord,
+          )
+        )
+          places.push(g);
+      });
+    const dist = (g) =>
+      g.lastWord < ptr - 1
+        ? ptr - g.lastWord + 50
+        : Math.abs(g.firstWord - ptr);
+    places.sort((a, b) => dist(a) - dist(b) || b.score - a.score);
+    const pick = places[0];
+    pick.places = places.length;
+    pick.span = span;
+    pick.bestScore = r.best;
+    return pick;
+  }
+
+  // How each word in a region was heard.
+  //   heard   : most of its letters came through (or, for the word the window
+  //             ends in, its opening letters: the reciter is still saying it)
+  //   unclear : the recogniser wrote something else in its place
+  //   skipped : nothing was heard for it
+  function grade(reg, k, atEnd) {
+    const p = reg.per[k];
+    const s = reg.span[k];
+    if (!s) return "none";
+    const len = s[1] - s[0];
+    if (!p) return "skipped";
+    const got = p.exact + p.near;
+    if (
+      p.exact >= Math.max(1, Math.ceil(len * 0.5)) ||
+      (len <= 2 && got === len)
+    )
+      return "heard";
+    if (atEnd && p.exact >= Math.min(3, len) && p.exact >= len * 0.45)
+      return "heard";
+    // letters borrowed from a neighbour do not make a word heard
+    if (got === 0 || p.missing >= len * 0.6) return "skipped";
+    return "unclear";
+  }
+
+  // Follow the reciter from ptr with one window of heard words.
+  //   opts.back     : words recited just before index 0 (previous page), oldest first
+  //   opts.starting : nothing followed yet: the reciter may begin anywhere,
+  //                   and the words before that place are not mistakes
+  //   opts.wide     : search the whole page first (lost for a while)
+  //   opts.seenSkips: pendingSkips of the previous window
+  //   opts.seenJump : pendingJump of the previous window
+  // Returns { ptr, missed, context, matched, found, lost, jumped,
+  // pendingSkips, pendingJump }. Skips and jumps wait for the next window to
+  // agree before they are taken, so one misheard window cannot cost a mistake
+  // or move the place.
+  function follow(spoken, words, ptr, opts) {
+    const o = opts || {};
+    const back = o.back || [];
+    const p0 = Math.max(0, Math.min(ptr | 0, words.length));
+    const out = {
+      ptr: p0,
+      missed: [],
+      context: [],
+      matched: 0,
+      found: false,
+      lost: false,
+      jumped: false,
+      pendingSkips: [],
+      pendingJump: null,
+      seen: [],
+    };
+    const heard = heardLetters(spoken);
+    if (heard.length < 2 || !words.length) return out;
+
+    const all = back.concat(words);
+    const offset = -back.length;
+
+    // Enough agreement to trust a place: a few exact letters for a short
+    // window, about half of what was heard for a longer one. A whole-page
+    // search asks for more, as a short phrase can match anywhere.
+    function trusted(reg, wide) {
+      if (!reg) return false;
+      let exact = 0;
+      for (const k in reg.per) exact += reg.per[k].exact;
+      const need = Math.max(
+        wide ? 8 : 4,
+        Math.min(
+          wide ? 14 : 10,
+          Math.ceil(heard.length * (wide ? 0.55 : 0.45)),
+        ),
+      );
+      return exact >= need;
+    }
+    function graded(reg) {
+      const endedAtNewest = reg.endI >= heard.length - 1;
+      const g = {};
+      let lastHeard = -1;
+      for (let k = Math.max(reg.firstWord, 0); k <= reg.lastWord; k++) {
+        g[k] = grade(reg, k, k === reg.lastWord && endedAtNewest);
+        if (g[k] === "heard") lastHeard = k;
+      }
+      reg.gradeOf = g;
+      reg.lastHeard = lastHeard;
+      return reg;
+    }
+
+    let reg = null;
+    if (!o.wide) {
+      const r = bestRegion(
+        heard,
+        all,
+        Math.max(0, p0 - offset - (o.behind || 12)),
+        Math.min(all.length, p0 - offset + (o.ahead || 28)),
+        p0,
+        offset,
+      );
+      if (trusted(r, false)) reg = graded(r);
+    }
+    // Lost around the pointer: look at the whole page. Taken only when one
+    // place on the page stands out (a refrain heard alone is not enough).
+    if (!reg) {
+      const r = bestRegion(heard, all, 0, all.length, p0, offset);
+      if (!trusted(r, true)) {
+        out.lost = heard.length >= 8;
+        return out;
+      }
+      if (r.places > 1) return out; // the same words are in more than one place
+      reg = graded(r);
+    }
+    out.found = true;
+    if (reg.lastHeard < p0) return out; // repeating what was already recited
+
+    // The region starts after the pointer: a jump forward, or, at the start,
+    // the place the reciter chose to begin. A word or two at the very start
+    // of the window are just garbled.
+    let start = Math.max(reg.firstWord, 0);
+    if (start > p0 && start - p0 <= 2 && reg.startI > 2 && !o.starting)
+      start = p0;
+    for (let k = Math.max(reg.firstWord, 0); k <= reg.lastWord; k++)
+      if (reg.gradeOf[k] === "heard") out.seen.push(k);
+    // The words between the pointer and this window were already heard (or
+    // found missing) in earlier windows and have since slid out of the
+    // window: carry on from here instead of treating it as a jump.
+    const seenHeard = o.seenHeard || [];
+    const seenSkips = o.seenSkips || [];
+    let caught = start > p0 && !o.starting;
+    for (let k = p0; caught && k < start; k++)
+      if (!seenHeard.includes(k) && !seenSkips.includes(k)) caught = false;
+    if (caught) {
+      for (let k = p0; k < start; k++)
+        if (!seenHeard.includes(k) && (words[k].norm || "").length >= 3)
+          out.missed.push(k);
+    } else if (start > p0) {
+      // A new place is taken when the next window goes on from it: at least
+      // one more word heard after it. Three heard words are needed to propose
+      // it, so a single (possibly misheard) word cannot move the place.
+      let solid = 0;
+      for (let k = start; k <= reg.lastHeard; k++)
+        if (reg.gradeOf[k] === "heard") solid++;
+      const prev = o.seenJump;
+      const same =
+        prev &&
+        reg.firstWord <= prev.last + 2 &&
+        reg.lastHeard >= prev.last - 1;
+      if (!same || reg.lastHeard <= prev.last) {
+        if (same) out.pendingJump = prev;
+        else if (solid >= 3) out.pendingJump = { start, last: reg.lastHeard };
+        return out;
+      }
+      start = Math.max(p0, Math.min(prev.start, start));
+      for (let k = p0; k < start; k++)
+        (o.starting ? out.context : out.missed).push(k);
+      out.jumped = true;
+    }
+
+    // Walk from the pointer: a skipped run is a mistake only when two heard
+    // words follow it and it has three letters or more (the recogniser drops
+    // short particles like «في» by itself), and two windows agree.
+    // a word heard in an earlier window counts, even if this one missed it
+    const gradeOf = {};
+    for (let k = p0; k <= reg.lastWord; k++) {
+      const g = reg.gradeOf[k] || "skipped";
+      gradeOf[k] = g === "skipped" && seenHeard.includes(k) ? "unclear" : g;
+    }
+    const lastHeard = reg.lastHeard;
+    let newPtr = Math.max(p0, start);
+    for (let k = newPtr; k <= lastHeard; ) {
+      const g = gradeOf[k] || "skipped";
+      if (g !== "skipped") {
+        if (g === "heard") out.matched++;
+        k++;
+        newPtr = k;
+        continue;
+      }
+      let e = k;
+      let letters = 0;
+      while (e <= lastHeard && (gradeOf[e] || "skipped") === "skipped") {
+        const s = reg.span[e];
+        letters += s ? s[1] - s[0] : 0;
+        e++;
+      }
+      let after = 0;
+      for (let q = e; q <= lastHeard && after < 2; q++)
+        if (gradeOf[q] === "heard") after++;
+      // near the end of the page, the words that are left are enough
+      if (after < Math.min(2, words.length - e) || e >= words.length) break;
+      if (letters >= 3) {
+        let again = true;
+        for (let q = k; q < e; q++) if (!seenSkips.includes(q)) again = false;
+        if (!again) {
+          for (let q = k; q < e; q++) out.pendingSkips.push(q);
+          break;
+        }
+        for (let q = k; q < e; q++) out.missed.push(q);
+      }
+      k = e;
+      newPtr = e;
+    }
+    out.ptr = Math.min(newPtr, words.length);
+    return out;
+  }
+
+  const api = {
+    norm,
+    altNorm,
+    prepare,
+    fuzzyEq,
+    align,
+    trimOverlap,
+    locate,
+    follow,
+  };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else global.TasmeeAlign = api;
 })(typeof self !== "undefined" ? self : this);

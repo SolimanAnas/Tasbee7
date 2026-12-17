@@ -496,7 +496,7 @@ async function recognize(audio, candidates) {
   }
 }
 
-// ── Stream recognition (silent partial results, last ~7 s only) ───────────────
+// ── Stream recognition (silent partial results, last ~7 s at most) ────────────
 let _streamBusy = false;
 const STREAM_MAX_SAMPLES = SR * 7;
 
@@ -516,7 +516,9 @@ async function recognizeStream(audio) {
       ms: Math.round(performance.now() - t0),
     });
   } catch {
-    /* silent */
+    // silent for the reciter, but the page waits for an answer before it
+    // sends the next window
+    post("stream_result", { transcript: "", ms: 0 });
   }
   _streamBusy = false;
 }

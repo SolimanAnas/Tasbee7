@@ -101,17 +101,24 @@ test("stream transcript reveals words in order; skipped word flagged missed (p2)
       ).length,
     };
   });
-  expect(r.ptr).toBe(8); // through "للمتقين", with "ريب" skipped
-  expect(r.missed).toBe(1);
-  expect(r.revealed).toBe(8);
+  // «ريب» looks skipped: the pointer waits on it until a second window agrees
+  // (the recogniser drops words now and then)
+  expect(r.ptr).toBe(4);
+  expect(r.missed).toBe(0);
+  expect(r.revealed).toBe(4);
 
-  // sliding-window transcript (worker sends only the last ~7s): overlapping
-  // tail words are ignored, new words keep advancing the pointer
+  // sliding-window transcript (the worker hears only the last few seconds):
+  // the words already heard slid out, «ريب» is still missing, so it is a
+  // mistake and the pointer moves on with the new words
   const r2 = await page.evaluate(() => {
     _tpHandleStreamResult({ transcript: "هدى للمتقين الذين يؤمنون بالغيب" });
-    return { ptr: _tpv2.ptr };
+    return {
+      ptr: _tpv2.ptr,
+      missed: document.querySelectorAll(".tpv2-word.missed").length,
+    };
   });
   expect(r2.ptr).toBe(11);
+  expect(r2.missed).toBe(1);
 });
 
 test("final result reveals through the ayah; wrong ayah counts an error", async ({
@@ -165,6 +172,7 @@ test("skipped words count as errors and the completion toast shows once", async 
     const orig = window.showCustomToast;
     window.showCustomToast = (m) => toasts.push(m);
     _tpHandleStreamResult({ transcript: "الم ذلك الكتاب لا فيه هدى للمتقين" });
+    _tpHandleStreamResult({ transcript: "هدى للمتقين الذين يؤمنون بالغيب" });
     const errors = _tpv2.errors;
     _v2SetPtr(_tpv2.words.length);
     _v2MarkExpected();
