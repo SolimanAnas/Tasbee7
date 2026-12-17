@@ -22,6 +22,8 @@ export default {
 
   // Navigation
   nav_home: 'Home',
+  nav_quran: 'Quran',
+  nav_azkar: 'Adhkar',
   nav_times: 'Times',
   nav_achievements: 'My Achievements',
   nav_settings: 'Settings',
@@ -34,6 +36,8 @@ export default {
   'card_radio': 'Quran Radio',
   'card_memorization': 'Memorization',
   'card_tasmee': 'Tasmee Report',
+  'card_tasmee_live': 'Quran Tasmee',
+  'card_tasmee_desc': 'Test your memorization and review your recitation',
   'card_ruqyah': 'Ruqyah (Islamic Healing)',
 
   'section_azkar': 'Adhkar & Supplications',
@@ -44,7 +48,8 @@ export default {
   'card_sleeping': 'Sleeping Adhkar',
   'card_post_prayer': 'Post-Prayer Adhkar',
 
-  'section_tools': 'Tools & Times',
+  'section_hadith': 'Hadith & Its Sciences',
+  'section_tools': 'Tools & Services',
   'card_tasbih': 'Tasbih (Counter)',
   'card_qibla': 'Qibla Direction',
   'card_hadith': 'Hadith Encyclopedia',
@@ -78,6 +83,15 @@ export default {
   'quran_hero_hrs_ago': '{n}h ago',
   'quran_hero_days_ago': '{n}d ago',
   'quran_hero_long_ago': 'Long ago',
+  'quran_hero_min_one': '1m ago',
+  'quran_hero_min_two': '2m ago',
+  'quran_hero_mins_few': '{n}m ago',
+  'quran_hero_hr_one': '1h ago',
+  'quran_hero_hr_two': '2h ago',
+  'quran_hero_hrs_few': '{n}h ago',
+  'quran_hero_yesterday': 'Yesterday',
+  'quran_hero_days_two': '2d ago',
+  'quran_hero_days_few': '{n}d ago',
 
   // Settings
   'settings_title': 'Settings',
@@ -141,9 +155,12 @@ export default {
   // Quran Display Modal
   'quran_display_title': 'Quran Display Mode',
   'quran_display_subtitle': 'How do you prefer to read Quran?',
-  'quran_display_medina': 'Medina Mushaf (matches printed)',
-  'quran_display_text': 'Text Mushaf (zoomable)',
-  'quran_display_remember': 'Remember my choice',
+  'quran_display_medina': 'Medina Mushaf',
+  'quran_display_medina_hint': 'Pages exactly as in the printed mushaf',
+  'quran_display_text': 'Text Mushaf',
+  'quran_display_text_hint': 'Clear text you can enlarge',
+  'quran_display_remember': 'Remember my choice next time',
+  'quran_pref_ask': 'Ask every time',
 
   // Exit Confirmation
   'exit_title': 'Confirm Exit',
