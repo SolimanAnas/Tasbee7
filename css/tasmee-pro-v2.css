@@ -361,44 +361,59 @@ button.tpv2-pill:focus-visible {
 }
 
 /* ── Surah header & basmala rows ────────────────────────────────── */
-.tpv2-surah-header {
-  flex: 1;
+/* Give each separator the same row as a verse, even when the compact
+   page has auto height. SVG intrinsic sizes must not stretch the page. */
+.tpv2-surah-header,
+.tpv2-basmala {
+  flex: 1 1 0px;
   min-height: 0;
   position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-items: center;
 }
-.tpv2-surah-header img {
+.tpv2-page.compact :is(.tpv2-surah-header, .tpv2-basmala) {
+  flex: 0 0 var(--tpv2-row);
+}
+
+/* Preserve the original image alt text. Paint the same artwork as a mask
+   so the SVG's fixed blue and black fills never override the reader ink. */
+.tpv2-surah-header > :is(img, svg),
+.tpv2-basmala > :is(img, svg) {
   position: absolute;
-  height: 92%;
-  max-height: 52px;
-  width: auto;
-  max-width: 96%;
-  opacity: 0.9;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.tpv2-surah-header::before,
+.tpv2-basmala::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  -webkit-mask: var(--art) center / contain no-repeat;
+  mask: var(--art) center / contain no-repeat;
+}
+.tpv2-surah-header::before {
+  --art: url("../img/Sura_border.svg");
+  width: 98%;
+  height: 94%;
+  background-color: #ac7b26;
+  background-color: color-mix(in srgb, #c08b2e 78%, var(--text-primary));
 }
 .tpv2-surah-header span {
   position: relative;
-  z-index: 1;
   font-family: "UthmanicHafs", serif;
   font-weight: 700;
-  font-size: clamp(0.9rem, 2.6vh, 1.25rem);
+  font-size: min(0.94em, 4.8vw, 2.45vh);
+  line-height: 1;
   color: var(--text-primary);
 }
-.tpv2-basmala {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: "UthmanicHafs", serif;
-  color: var(--text-secondary);
-  font-size: 0.88em;
-}
-.tpv2-basmala img {
-  height: 70%;
-  max-height: 34px;
-  opacity: 0.85;
+.tpv2-basmala::before {
+  --art: url("../img/Basmala.svg");
+  width: min(52%, 7.5em);
+  height: 76%;
+  background-color: var(--text-secondary);
+  background-color: color-mix(in srgb, var(--text-secondary) 80%, var(--text-primary));
 }
 
 /* ── Completion state ───────────────────────────────────────────── */

@@ -387,3 +387,28 @@ test("the header timer shows once recitation starts and freezes on pause (p2)", 
   await expect(page.locator("#tpRecTimer")).toHaveText("00:00");
   await expect(timer).toBeHidden();
 });
+
+for (const size of [{ width: 412, height: 915 }, { width: 360, height: 640 }]) {
+  test(`Al Imran separator and basmala fit their own rows at ${size.width}px`, async ({ page }) => {
+    await page.setViewportSize(size);
+    await openPanel(page, 50);
+    const layout = await page.evaluate(() => {
+      const host = document.getElementById("tpv2PageHost");
+      const title = host.querySelector(".tpv2-surah-header");
+      const name = title.querySelector("span").getBoundingClientRect();
+      const row = title.getBoundingClientRect();
+      const basmala = host.querySelector(".tpv2-basmala");
+      const art = getComputedStyle(basmala, "::before");
+      const last = host.lastElementChild.getBoundingClientRect();
+      return {
+        centered: Math.abs(name.left + name.right - row.left - row.right) < 2 &&
+          Math.abs(name.top + name.bottom - row.top - row.bottom) < 2,
+        bounded: parseFloat(art.width) <= row.width * 0.53 &&
+          basmala.offsetHeight <= host.clientHeight / 15 + 1,
+        visible: row.top >= 0 && last.bottom <= document.querySelector(".tpv2-dock").getBoundingClientRect().top,
+        masked: host.querySelectorAll(".tpv2-word.masked").length,
+      };
+    });
+    expect(layout).toEqual({ centered: true, bounded: true, visible: true, masked: 135 });
+  });
+}
