@@ -359,3 +359,84 @@ test("normal reading mode unaffected: mushaf image still renders", async ({
   await expect(page.locator("#pageImg")).toBeVisible();
   expect(await page.locator("#tasmeeProPanel").isVisible()).toBe(false);
 });
+
+test("live audio starts promptly, bounds worker input and resets on resume", async ({ page }) => {
+  await openPanel(page, 17);
+  const result = await page.evaluate(async () => {
+    const messages = [];
+    _tarteelReady = true;
+    _tarteelWorker = {
+      postMessage({ type, audio }) {
+        messages.push([type, audio.length]);
+      },
+    };
+    navigator.mediaDevices.getUserMedia = async () => new MediaStream();
+    window.AudioContext = class {
+      createMediaStreamSource() {
+        return { connect() {} };
+      }
+      createScriptProcessor(size) {
+        return { size, connect() {}, disconnect() {} };
+      }
+      async close() {}
+    };
+    await tpToggleRecord();
+    const size = _tpScriptProc.size;
+    function feed(count) {
+      for (let i = 0; i < count; i++) {
+        _tpScriptProc.onaudioprocess({
+          inputBuffer: { length: size, getChannelData: () => new Float32Array(size) },
+        });
+      }
+    }
+    feed(15);
+    const early = messages.length;
+    feed(1);
+    feed(48); // One request remains in flight until the worker replies.
+    _tpHandleStreamResult({ transcript: "" });
+    _v2SetPtr(3);
+    await tpToggleRecord();
+    _aiHandleResult({ transcript: "" });
+    const paused = document.getElementById("tpMicBtn").classList.contains("is-paused");
+    _v2StreamNext();
+    await tpToggleRecord();
+    feed(16);
+    const ptr = _tpv2.ptr;
+    closeTasmeePro();
+    return { size, early, messages, paused, ptr };
+  });
+  expect(result).toEqual({
+    size: 1024,
+    early: 0,
+    messages: [
+      ["stream", 16384],
+      ["stream", 56000],
+      ["recognize", 65536],
+      ["stream", 16384],
+    ],
+    paused: true,
+    ptr: 3,
+  });
+});
+
+test("a pending live turn respects pause and only advances once", async ({ page }) => {
+  await openPanel(page, 17);
+  await page.clock.install({ time: new Date("2026-01-01T00:00:00Z") });
+  await page.clock.pauseAt(new Date("2026-01-01T00:01:00Z"));
+  await page.evaluate(() => {
+    _tp.recording = true;
+    _v2SetPtr(_tpv2.words.length);
+    _tp.recording = false;
+  });
+  await page.clock.runFor(300);
+  expect(await page.evaluate(() => _tpv2.page)).toBe(17);
+  await page.evaluate(() => {
+    _tp.recording = true;
+    _v2MarkExpected();
+    _v2MarkExpected();
+  });
+  await page.clock.runFor(249);
+  expect(await page.evaluate(() => _tpv2.page)).toBe(17);
+  await page.clock.runFor(51);
+  expect(await page.evaluate(() => _tpv2.page)).toBe(18);
+});
