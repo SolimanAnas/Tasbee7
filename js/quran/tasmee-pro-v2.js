@@ -327,6 +327,24 @@ function _v2RenderPage(pageNumber) {
   });
   _v2MarkExpected();
   _v2FitFont();
+  _v2RefitWhenFontReady();
+}
+
+// The page font is only fetched once the panel first shows Quran text, so the
+// first fit can measure the fallback font and leave the text small. Fit again
+// as soon as the real font has arrived.
+function _v2RefitWhenFontReady() {
+  const fonts = document.fonts;
+  if (!fonts || !fonts.load) return;
+  const face = _V2_PROBE_PX + 'px "UthmanicHafs"';
+  if (fonts.check(face)) return;
+  fonts
+    .load(face)
+    .then(() => {
+      if (document.getElementById("tasmeeProPanel").style.display !== "none")
+        requestAnimationFrame(_v2FitFont);
+    })
+    .catch(() => {});
 }
 
 // Scale text to the page: as large as the widest line allows, so the words
