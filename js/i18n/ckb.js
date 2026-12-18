@@ -1531,6 +1531,12 @@ export default {
   'notif_offer_body': "ڕێگە بە ئاگادارکردنەوەکان بدە تا زاد المسلم کاتەکانی نوێژ و زیکری بەیانی و ئێوارەت بیر بخاتەوە، تەنانەت کاتێک ئەپەکە داخراوە.",
   'notif_offer_allow': "ڕێگەدان",
   'notif_offer_later': "دواتر",
+  'notif_toggle_adhan': "بانگ لە کاتی نوێژدا",
+  'notif_toggle_adhan_desc': "کاتێک ئەپەکە کراوەیە یان لە ئاگادارکردنەوەی نوێژ دەدەیت، بانگ لێدەدرێت",
+  'adhan_bar_title': "بانگی {prayer}",
+  'adhan_bar_tap': "بۆ گوێگرتن لە بانگ دەست لێبدە",
+  'adhan_bar_play': "گوێگرتن",
+  'adhan_bar_stop': "وەستاندن",
 
   // Home prayer cards: badge on the upcoming prayer
   'prayer_remaining_sunrise': "ماوە بۆ خۆرهەڵاتن",

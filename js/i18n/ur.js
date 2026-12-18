@@ -1503,6 +1503,12 @@ export default {
   'notif_offer_body': "اطلاعات کی اجازت دیں تاکہ زاد المسلم ایپ بند ہونے پر بھی آپ کو نماز کے اوقات اور صبح و شام کے اذکار یاد دلا سکے۔",
   'notif_offer_allow': "اجازت دیں",
   'notif_offer_later': "بعد میں",
+  'notif_toggle_adhan': "وقت ہونے پر اذان",
+  'notif_toggle_adhan_desc': "ایپ کھلی ہو یا نماز کی اطلاع پر ٹیپ کریں تو اذان چلتی ہے",
+  'adhan_bar_title': "اذانِ {prayer}",
+  'adhan_bar_tap': "اذان سننے کے لیے ٹیپ کریں",
+  'adhan_bar_play': "سنیں",
+  'adhan_bar_stop': "روکیں",
 
   // Home prayer cards: badge on the upcoming prayer
   'prayer_remaining_sunrise': "طلوعِ آفتاب میں باقی وقت",

@@ -1503,6 +1503,12 @@ export default {
   'notif_offer_body': "Zad Al-Muslim'in uygulama kapalıyken bile namaz vakitlerini ve sabah-akşam zikirlerini hatırlatabilmesi için bildirimlere izin verin.",
   'notif_offer_allow': "İzin ver",
   'notif_offer_later': "Sonra",
+  'notif_toggle_adhan': "Vakit girince ezan",
+  'notif_toggle_adhan_desc': "Uygulama açıkken ya da namaz bildirimine dokunduğunuzda ezan okunur",
+  'adhan_bar_title': "{prayer} ezanı",
+  'adhan_bar_tap': "Ezanı dinlemek için dokunun",
+  'adhan_bar_play': "Dinle",
+  'adhan_bar_stop': "Durdur",
 
   // Home prayer cards: badge on the upcoming prayer
   'prayer_remaining_sunrise': "Güneşin doğmasına kalan",
