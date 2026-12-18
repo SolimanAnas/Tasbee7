@@ -9,6 +9,25 @@ const dlog = (() => {
   return on ? console.log.bind(console) : () => {};
 })();
 
+// The app's own folder (…/Tasbee7/ on GitHub Pages, …/<commit>/ on a test
+// build), taken from this script's address so it is right on every page.
+// It is the scope of the app's service worker (sw.js sits in this folder).
+const _APP_ROOT = (() => {
+  try {
+    const src = document.currentScript && document.currentScript.src;
+    if (src) return new URL('../', src).href;
+  } catch (e) { /* fall through */ }
+  return new URL('./', window.location.href).href;
+})();
+
+// Short, stable fingerprint of a string (djb2) — used to skip re-uploading an
+// unchanged schedule.
+function _hash(str) {
+  let h = 5381;
+  for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0;
+  return (h >>> 0).toString(36);
+}
+
 // Resolve asset paths relative to the site root regardless of page depth
 // (handles both root-level index.html and pages/ subdirectory).
 function _assetUrl(path) {
@@ -82,8 +101,13 @@ const NotificationSystem = {
     streak: 0,
     lastActive: null,
     lastScheduleUpload: 0,  // last successful /subscribe upload (epoch ms)
-    lastScheduleCount: 0    // events the server holds from that upload
+    lastScheduleCount: 0,   // events the server holds from that upload
+    lastScheduleSig: '',    // fingerprint of what was uploaded (skip unchanged re-uploads)
+    lastUploadError: ''     // why the last upload failed ('' when it succeeded)
   },
+
+  // Scopes of other apps' service workers on this origin (diagnostics only).
+  otherWorkerScopes: [],
 
   // Default prayer times (fallback when no location available)
   defaultTimes: {
@@ -143,20 +167,29 @@ const NotificationSystem = {
   },
 
   // ========== SERVICE WORKER ==========
-  // FIX: Don't register a new SW. Reuse the existing registration from index.html.
+  // Attach to this app's own service worker (the one index.html registers).
+  //
+  // The origin (solimananas.github.io) also serves other apps, each with its
+  // own service worker, and the Play app shares Chrome's storage with them.
+  // The old code took getRegistrations()[0], which could be another app's
+  // worker: the push subscription then belonged to that worker, so pushes
+  // from our server reached a worker with no handler for them and were never
+  // shown. It also registered '../sw.js' from the home page, a path outside
+  // the app on a fresh install. Look the registration up by the app's scope.
   async attachServiceWorker() {
     if (!('serviceWorker' in navigator)) return;
     try {
-      // Reuse existing registration if present
-      const registrations = await navigator.serviceWorker.getRegistrations();
-      if (registrations.length > 0) {
-        this.swRegistration = registrations[0];
-      } else {
-        // Register only if no SW exists yet (e.g., notifications.html opened directly)
-        this.swRegistration = await navigator.serviceWorker.register(
-          new URL('../sw.js', window.location.href).href
-        );
+      let reg = await navigator.serviceWorker.getRegistration(_APP_ROOT);
+      if (!reg || reg.scope !== _APP_ROOT) {
+        // Same script URL and scope index.html uses, so this never makes a second worker.
+        reg = await navigator.serviceWorker.register(_APP_ROOT + 'sw.js', { scope: _APP_ROOT });
       }
+      this.swRegistration = reg;
+
+      try {
+        const all = await navigator.serviceWorker.getRegistrations();
+        this.otherWorkerScopes = all.map(r => r.scope).filter(s => s !== _APP_ROOT);
+      } catch (e) { this.otherWorkerScopes = []; }
 
       // Wait for SW to be active and controlling
       await navigator.serviceWorker.ready;
@@ -178,7 +211,7 @@ const NotificationSystem = {
   // so the server's cron can deliver prayer/azkar notifications even when the app
   // is fully closed. The server does no prayer-time math — it just fires what we
   // send it at the right moment (see server/cloudflare.js dispatchDue).
-  async subscribeToPush() {
+  async subscribeToPush(uploadOpts = {}) {
     if (!this.swRegistration) throw new Error('no service worker');
 
     const vapidKey = await this.getVapidKey();
@@ -210,7 +243,7 @@ const NotificationSystem = {
     this.state.subscribed = true;
     this.settings.pushEnabled = true;
     this.saveState();
-    await this.uploadSchedule(subscription);
+    return this.uploadSchedule(subscription, uploadOpts);
   },
 
   // Server key first (authoritative — it's the one the worker signs with),
@@ -235,14 +268,28 @@ const NotificationSystem = {
     }
   },
 
+  // How long an unchanged schedule is trusted before it is sent again. Every
+  // upload is a write to the server's store, and this used to run on every
+  // page load — a free storage plan allows only so many writes a day.
+  RESEND_AFTER_MS: 20 * 3600 * 1000,
+
   // Push the current device's subscription + freshly built schedule to the server.
   // Safe to call anytime: no-op when there's no server / SW / active subscription.
-  async uploadSchedule(subscription) {
-    if (!this.config.serverUrl || !this.swRegistration) return;
+  // opts.force sends even when nothing changed; opts.extraEvents are added to
+  // the schedule (the background test). Returns { ok, events, skipped, error }.
+  async uploadSchedule(subscription, opts = {}) {
+    if (!this.config.serverUrl || !this.swRegistration) return { ok: false, error: 'no_worker' };
     subscription = subscription || await this.swRegistration.pushManager.getSubscription();
-    if (!subscription) return;
+    if (!subscription) return { ok: false, error: 'no_subscription' };
 
-    const schedule = this.buildSchedule();
+    const extra = Array.isArray(opts.extraEvents) ? opts.extraEvents : [];
+    const schedule = this.buildSchedule().concat(extra);
+    const sig = _hash(subscription.endpoint + '|' + JSON.stringify(this.scheduleContext()));
+    const fresh = Date.now() - (this.state.lastScheduleUpload || 0) < this.RESEND_AFTER_MS;
+    if (!opts.force && !extra.length && sig === this.state.lastScheduleSig && fresh) {
+      return { ok: true, events: this.state.lastScheduleCount, skipped: true };
+    }
+
     try {
       const res = await fetch(`${this.config.serverUrl}/subscribe`, {
         method: 'POST',
@@ -259,16 +306,95 @@ const NotificationSystem = {
         // Record what the server now holds — checkAndNotify only defers to the
         // server while this is fresh and non-empty (see serverScheduleActive).
         this.state.lastScheduleUpload = Date.now();
-        this.state.lastScheduleCount = schedule.length;
+        this.state.lastScheduleCount = schedule.length - extra.length;
+        this.state.lastScheduleSig = sig;
+        this.state.lastUploadError = '';
         this.saveState();
         // Let the SW refresh this schedule from periodicsync while the app is closed.
         await this.persistScheduleContext();
         await this.registerPeriodicSync();
         dlog(`✅ Schedule uploaded to server (${schedule.length} events)`);
+        return { ok: true, events: schedule.length };
       }
+      this.state.lastUploadError = `HTTP ${res.status}${result.error ? ' — ' + result.error : ''}`;
+      this.saveState();
+      return { ok: false, error: this.state.lastUploadError };
     } catch (e) {
       console.warn('⚠️ Schedule upload failed:', e.message);
+      this.state.lastUploadError = e.message || 'network error';
+      this.saveState();
+      return { ok: false, error: this.state.lastUploadError };
     }
+  },
+
+  // End-to-end check of background delivery: sends the schedule with one
+  // extra test event a minute ahead. The server's cron pushes it like any
+  // prayer alert, so it arrives with the app closed only if every link works
+  // (permission, this app's worker, the push subscription, the server).
+  async testBackgroundPush(delaySeconds = 60) {
+    if (!this.isSupported) return { ok: false, error: 'unsupported' };
+    if (Notification.permission !== 'granted') return { ok: false, error: 'permission_' + Notification.permission };
+    if (!this.swRegistration) await this.attachServiceWorker();
+    if (!this.swRegistration) return { ok: false, error: 'no_worker' };
+    const tr = (k, fb) => {
+      const s = (typeof t === 'function') ? t(k) : k;
+      return (s && s !== k) ? s.replace(/<[^>]*>/g, '').trim() : fb;
+    };
+    const at = Date.now() + delaySeconds * 1000;
+    try {
+      const res = await this.subscribeToPush({
+        force: true,
+        extraEvents: [{
+          ts: at,
+          tag: 'test-background',
+          title: tr('notif_bg_test_title', '🧪 Zad Al-Muslim'),
+          body: tr('notif_bg_test_body', 'Background notifications work ✅'),
+          url: './pages/notifications.html'
+        }]
+      });
+      return Object.assign({ at }, res);
+    } catch (e) {
+      return { ok: false, error: e.message || String(e) };
+    }
+  },
+
+  // Everything that decides whether notifications can arrive on this device,
+  // for the check card on the notifications page.
+  async diagnose() {
+    const r = {
+      mode: this.isPlayApp ? 'play' :
+        (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches ? 'pwa' : 'browser'),
+      permission: ('Notification' in window) ? Notification.permission : 'unsupported',
+      workerOk: false, workerScope: '', otherWorkers: this.otherWorkerScopes.slice(),
+      subscription: false, pushHost: '',
+      serverOk: false,
+      lastUpload: this.state.lastScheduleUpload || 0,
+      lastCount: this.state.lastScheduleCount || 0,
+      lastError: this.state.lastUploadError || '',
+      location: !!(localStorage.getItem('prayer_lat') && localStorage.getItem('prayer_lng')),
+      enabled: !!this.settings.enabled,
+      browser: ((navigator.userAgent.match(/Chrome\/(\d+)/) || [])[1] ? 'Chrome ' + navigator.userAgent.match(/Chrome\/(\d+)/)[1] : '') +
+        ((navigator.userAgent.match(/Android (\d+)/) || [])[1] ? ' · Android ' + navigator.userAgent.match(/Android (\d+)/)[1] : '')
+    };
+    const reg = this.swRegistration;
+    if (reg) {
+      r.workerScope = reg.scope;
+      r.workerOk = reg.scope === _APP_ROOT && !!reg.active;
+      try {
+        const sub = await reg.pushManager.getSubscription();
+        r.subscription = !!sub;
+        if (sub) r.pushHost = new URL(sub.endpoint).hostname;
+      } catch (e) { /* push unsupported */ }
+    }
+    try {
+      const ctl = new AbortController();
+      const timer = setTimeout(() => ctl.abort(), 6000);
+      const res = await fetch(`${this.config.serverUrl}/vapidPublicKey`, { signal: ctl.signal, cache: 'no-store' });
+      clearTimeout(timer);
+      const data = await res.json().catch(() => null);
+      r.serverOk = !!(data && this.isValidVapidKey(data.key));
+    } catch (e) { r.serverOk = false; }
+    return r;
   },
 
   // True while the server holds a usable schedule for this device: the last
@@ -370,6 +496,12 @@ const NotificationSystem = {
       await Notification.requestPermission();
     }
     if (Notification.permission === 'granted') {
+      // Allowing is the user's way of turning notifications on, so the
+      // schedule sent below already counts them as enabled.
+      if (!this.settings.enabled) {
+        this.settings.enabled = true;
+        this.saveState();
+      }
       // Mirror init()'s best-effort push subscribe now that we're allowed to.
       if (this.config.serverUrl && this.swRegistration) {
         this.subscribeToPush().catch(err => console.warn('⚠️ Push subscribe skipped:', err.message));

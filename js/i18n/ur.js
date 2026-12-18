@@ -1470,6 +1470,36 @@ export default {
   // Blocked notifications inside the Google Play app (TWA)
   'notif_blocked_app': "زاد المسلم ایپ کے لیے اطلاعات بند ہیں — اینڈرائیڈ سیٹنگز ← ایپس ← زاد المسلم ← اطلاعات کھول کر انہیں آن کریں",
 
+  // Notification permission prompt and check card
+  'notif_status_needs_permission': "اطلاعات کی ابھی اجازت نہیں دی گئی",
+  'notif_allow_btn': "اطلاعات کی اجازت دیں",
+  'notif_diag_title': "اطلاعات کی جانچ",
+  'notif_diag_desc': "ایپ بند ہونے پر اطلاعات پہنچنے کے لیے کیا ضروری ہے",
+  'notif_diag_mode': "چل رہی ہے بطور",
+  'notif_diag_mode_play': "Google Play ایپ",
+  'notif_diag_mode_pwa': "انسٹال شدہ ویب ایپ",
+  'notif_diag_mode_browser': "براؤزر",
+  'notif_diag_permission': "اجازت",
+  'notif_diag_perm_granted': "اجازت ہے",
+  'notif_diag_perm_default': "ابھی پوچھا نہیں گیا",
+  'notif_diag_perm_denied': "بلاک ہے",
+  'notif_diag_worker': "پس منظر کی سروس",
+  'notif_diag_push': "پش سبسکرپشن",
+  'notif_diag_server': "اطلاعات کا سرور",
+  'notif_diag_schedule': "بھیجا گیا شیڈول",
+  'notif_diag_schedule_value': "{n} یاد دہانیاں، {time}",
+  'notif_diag_none': "کوئی نہیں",
+  'notif_diag_location': "نماز کے اوقات کے لیے مقام",
+  'notif_diag_others': "اس سائٹ پر دوسری ایپس",
+  'notif_diag_others_note': "ایک اور ایپ یہی ویب پتہ استعمال کرتی ہے۔ اگر زاد المسلم کی اطلاعات اس ایپ کے نام سے آئیں یا بالکل نہ آئیں تو یہی وجہ ہے، اور اینڈرائیڈ ایپ میں تبدیلی درکار ہے۔",
+  'notif_bg_test_btn': "ایپ بند کر کے جانچیں",
+  'notif_bg_test_sent': "جانچ بھیج دی گئی۔ اب ایپ بند کریں: تقریباً دو منٹ میں ایک اطلاع آنی چاہیے۔",
+  'notif_bg_test_failed': "جانچ نہیں بھیجی جا سکی:",
+  'notif_bg_test_title': "پس منظر کی اطلاعات کام کر رہی ہیں",
+  'notif_bg_test_body': "یہ اطلاع زاد المسلم بند ہونے پر آئی۔",
+  'notif_diag_copy': "رپورٹ کاپی کریں",
+  'notif_diag_copied': "رپورٹ کاپی ہو گئی",
+
   // Home prayer cards: badge on the upcoming prayer
   'prayer_remaining_sunrise': "طلوعِ آفتاب میں باقی وقت",
 

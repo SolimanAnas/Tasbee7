@@ -138,6 +138,14 @@
     .location-card h2, .location-card p { color: white; }
     .location-card .card-icon { background: rgba(255,255,255,0.2); }
     .location-card .toggle-row { border-color: rgba(255,255,255,0.1); }
+    .diag-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 10px 0; font-size: 0.92rem; border-bottom: 1px dashed var(--glass-border); }
+    .diag-row:last-child { border-bottom: none; }
+    .diag-label { color: var(--text-secondary); }
+    .diag-val { font-weight: 700; text-align: end; overflow-wrap: anywhere; }
+    .diag-val.ok { color: #10B981; }
+    .diag-val.bad { color: #EF4444; }
+    .diag-val.warn { color: #D97706; }
+    .diag-note { font-size: 0.85rem; color: var(--text-secondary); margin-top: 8px; line-height: 1.6; }
   </style>
 </head>
 <body data-theme="light">
@@ -161,6 +169,8 @@
       </span>
     </div>
     
+    <button class="btn btn-primary" id="allowNotifBtn" style="width: 100%; margin-bottom: 16px; display: none;" onclick="allowNotifications()" data-i18n="notif_allow_btn">السماح بالإشعارات</button>
+
     <div class="streak-display">
       <div>
         <div class="streak-number" id="bigStreak">0</div>
@@ -329,6 +339,22 @@
     <button class="btn btn-primary" style="width: 100%; margin-bottom: 20px;" onclick="testNotification()" data-i18n-html="notif_test_btn">
       <img src="../img/SVG/info.svg" class="setting-icon" style="width:1em;height:1em;vertical-align:-0.125em;"> إرسال إشعار تجريبي الآن
     </button>
+
+    <div class="card" id="diagCard">
+      <div class="card-header">
+        <span class="card-icon"><img src="../img/SVG/settings.svg" class="setting-icon" style="width:1em;height:1em;vertical-align:-0.125em;"></span>
+        <div>
+          <h2 data-i18n="notif_diag_title">فحص الإشعارات</h2>
+          <p data-i18n="notif_diag_desc">ما يلزم لتصل الإشعارات والتطبيق مغلق</p>
+        </div>
+      </div>
+      <div id="diagList"></div>
+      <p class="diag-note" id="diagNote" style="display: none;"></p>
+      <div class="btn-group">
+        <button class="btn btn-primary" id="bgTestBtn" onclick="testBackground()" data-i18n="notif_bg_test_btn">اختبار والتطبيق مغلق</button>
+        <button class="btn btn-secondary" onclick="copyDiagnostics()" data-i18n="notif_diag_copy">نسخ التقرير</button>
+      </div>
+    </div>
   </div>
   
   <script src="../data/adhan.js"></script>
@@ -414,20 +440,29 @@
       
       // Status — browser-level block trumps the in-app toggle: no notification
       // can be shown until the user re-allows it in browser/site settings.
+      // Notifications show only once the device allows them. Inside the Google
+      // Play app that is the Android app's own permission, which starts out not
+      // asked even when Chrome already allows this site — so «active» used to be
+      // shown while nothing could appear, and nothing ever asked.
+      const perm = ('Notification' in window) ? Notification.permission : 'denied';
       const isEnabled = getVal('enabled');
-      const isBlocked = ('Notification' in window) && Notification.permission === 'denied';
+      const isBlocked = perm === 'denied';
+      const needsPermission = perm === 'default';
       // Until the dictionary has loaded t() returns the key: keep the placeholder text then.
       const put = (id, key, text) => { if (t(key) !== key) document.getElementById(id).textContent = text; };
-      const statusKey = isBlocked ? NotificationSystem.blockedMessageKey('notif_blocked') : isEnabled ? 'notif_status_active' : 'notif_status_inactive';
+      const statusKey = isBlocked ? NotificationSystem.blockedMessageKey('notif_blocked')
+        : needsPermission ? 'notif_status_needs_permission'
+        : isEnabled ? 'notif_status_active' : 'notif_status_inactive';
       put('statusText', statusKey, t(statusKey));
-      document.getElementById('statusDot').className = (isEnabled && !isBlocked) ? 'status-dot active' : 'status-dot inactive';
+      document.getElementById('statusDot').className = (isEnabled && perm === 'granted') ? 'status-dot active' : 'status-dot inactive';
+      document.getElementById('allowNotifBtn').style.display = needsPermission ? '' : 'none';
       
       // Streak
       document.getElementById('streakCount').textContent = state.streak || 0;
       document.getElementById('bigStreak').textContent = state.streak || 0;
       
       // Settings toggles (سيتم تفعيلها افتراضياً إذا كانت undefined)
-      document.getElementById('toggleEnabled').checked = isEnabled;
+      document.getElementById('toggleEnabled').checked = isEnabled && perm === 'granted';
       document.getElementById('toggleMorning').checked = getVal('azkarMorning');
       document.getElementById('toggleEvening').checked = getVal('azkarEvening');
       document.getElementById('toggleFriday').checked = getVal('fridayKahf');
@@ -506,6 +541,118 @@
     function showManualTimes() {
       AppDialog.alert(t('notif_manual_coming_soon'), { icon: 'info' });
     }
+
+    // The «allow» button: asks for the permission from a tap (inside the Play
+    // app this is Android's own prompt) and turns the main switch on.
+    async function allowNotifications() {
+      if (typeof NotificationSystem === 'undefined') return;
+      const result = await NotificationSystem.enableNotifications();
+      if (result === 'granted') {
+        NotificationSystem.toggleSetting('enabled', true);
+      } else {
+        AppDialog.alert(t(result === 'denied' ? NotificationSystem.blockedMessageKey('notif_permission_denied') : 'notif_permission_denied'), { icon: 'warn' });
+      }
+      updateUI();
+      runDiagnostics();
+    }
+
+    let lastDiag = null;
+    const stripTags = (s) => String(s).replace(/<[^>]*>/g, '').trim();
+
+    async function runDiagnostics() {
+      if (typeof NotificationSystem === 'undefined' || !NotificationSystem.diagnose) return;
+      const d = await NotificationSystem.diagnose();
+      lastDiag = d;
+      const yes = '✓', no = '✗';
+      const permKey = { granted: 'notif_diag_perm_granted', default: 'notif_diag_perm_default', denied: 'notif_diag_perm_denied' }[d.permission] || 'notif_diag_perm_denied';
+      const modeKey = { play: 'notif_diag_mode_play', pwa: 'notif_diag_mode_pwa', browser: 'notif_diag_mode_browser' }[d.mode];
+      const when = d.lastUpload ? new Date(d.lastUpload).toLocaleString(document.documentElement.lang || undefined, { dateStyle: 'short', timeStyle: 'short' }) : '';
+      const schedule = d.lastError ? [no + ' ' + d.lastError, 'bad']
+        : d.lastUpload ? [(d.lastCount > 0 ? yes : no) + ' ' + t('notif_diag_schedule_value', { n: d.lastCount, time: when }), d.lastCount > 0 ? 'ok' : 'bad']
+        : [no + ' ' + t('notif_diag_none'), 'bad'];
+      const others = d.otherWorkers.map(s => { try { return new URL(s).pathname; } catch (e) { return s; } });
+      const rows = [
+        ['notif_diag_mode', [t(modeKey) + (d.browser ? ' · ' + d.browser : ''), '']],
+        ['notif_diag_permission', [(d.permission === 'granted' ? yes : no) + ' ' + t(permKey), d.permission === 'granted' ? 'ok' : 'bad']],
+        ['notif_diag_worker', [d.workerOk ? yes : no, d.workerOk ? 'ok' : 'bad']],
+        ['notif_diag_push', [d.subscription ? yes + ' ' + d.pushHost : no, d.subscription ? 'ok' : 'bad']],
+        ['notif_diag_server', [d.serverOk ? yes : no, d.serverOk ? 'ok' : 'bad']],
+        ['notif_diag_schedule', schedule],
+        ['notif_diag_location', [d.location ? yes : no, d.location ? 'ok' : 'bad']],
+        ['notif_diag_others', [others.length ? others.join('، ') : t('notif_diag_none'), others.length ? 'warn' : 'ok']]
+      ];
+      const list = document.getElementById('diagList');
+      list.textContent = '';
+      for (const [key, [value, cls]] of rows) {
+        const row = document.createElement('div');
+        row.className = 'diag-row';
+        const label = document.createElement('span');
+        label.className = 'diag-label';
+        label.textContent = stripTags(t(key));
+        const val = document.createElement('span');
+        val.className = 'diag-val' + (cls ? ' ' + cls : '');
+        val.textContent = value;
+        row.append(label, val);
+        list.appendChild(row);
+      }
+      const note = document.getElementById('diagNote');
+      if (others.length && d.mode === 'play') {
+        note.textContent = stripTags(t('notif_diag_others_note'));
+        note.style.display = '';
+      } else {
+        note.style.display = 'none';
+      }
+    }
+
+    async function testBackground() {
+      if (typeof NotificationSystem === 'undefined') return;
+      const btn = document.getElementById('bgTestBtn');
+      if (Notification.permission !== 'granted') {
+        const result = await NotificationSystem.enableNotifications();
+        if (result !== 'granted') {
+          AppDialog.alert(t(result === 'denied' ? NotificationSystem.blockedMessageKey('notif_permission_denied') : 'notif_permission_denied'), { icon: 'warn' });
+          updateUI();
+          return;
+        }
+        NotificationSystem.toggleSetting('enabled', true);
+        updateUI();
+      }
+      btn.disabled = true;
+      const res = await NotificationSystem.testBackgroundPush(60);
+      btn.disabled = false;
+      runDiagnostics();
+      if (res.ok) {
+        AppDialog.alert(stripTags(t('notif_bg_test_sent')), { icon: 'success' });
+      } else {
+        AppDialog.alert(stripTags(t('notif_bg_test_failed')) + ' ' + (res.error || ''), { icon: 'warn' });
+      }
+    }
+
+    async function copyDiagnostics() {
+      if (typeof NotificationSystem === 'undefined') return;
+      const d = lastDiag || await NotificationSystem.diagnose();
+      const report = [
+        'Zad Al-Muslim notifications check',
+        'mode: ' + d.mode + (d.browser ? ' (' + d.browser + ')' : ''),
+        'permission: ' + d.permission,
+        'enabled in app: ' + d.enabled,
+        'app worker: ' + (d.workerOk ? 'ok' : 'missing') + ' ' + d.workerScope,
+        'push subscription: ' + (d.subscription ? d.pushHost : 'none'),
+        'server reachable: ' + d.serverOk,
+        'last schedule upload: ' + (d.lastUpload ? new Date(d.lastUpload).toISOString() + ', ' + d.lastCount + ' events' : 'never') + (d.lastError ? ', error: ' + d.lastError : ''),
+        'location saved: ' + d.location,
+        'other workers on this site: ' + (d.otherWorkers.length ? d.otherWorkers.join(', ') : 'none')
+      ].join('\n');
+      try {
+        await navigator.clipboard.writeText(report);
+        AppDialog.alert(stripTags(t('notif_diag_copied')), { icon: 'success' });
+      } catch (e) {
+        AppDialog.alert(report, { icon: 'info' });
+      }
+    }
+
+    window.addEventListener('notifications:ready', runDiagnostics);
+    window.addEventListener('langchange', runDiagnostics);
 
     async function testNotification() {
       if(typeof NotificationSystem === 'undefined') { AppDialog.alert(t('notif_not_loaded'), { icon: 'warn' }); return; }
