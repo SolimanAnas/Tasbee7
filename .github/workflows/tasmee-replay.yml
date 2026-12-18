@@ -1,0 +1,61 @@
+name: Tasmee replay bench
+
+on:
+  push:
+    branches: [bench/tasmee-replay]
+    paths:
+      - scripts/tasmee-replay.cjs
+      - js/quran/tasmee-align.js
+      - .github/workflows/tasmee-replay.yml
+
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        win: ["3.5", "2.5"]
+        reciter: ["7", "6", "9"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: npm i --no-save --no-package-lock onnxruntime-node
+      - name: Replay
+        env:
+          RECITERS: ${{ matrix.reciter }}
+          WIN: ${{ matrix.win }}
+          PHONE_FACTOR: "10"
+          LIST: "1"
+          TRANSCRIPTS: out/w${{ matrix.win }}-r${{ matrix.reciter }}.json
+        run: |
+          mkdir -p out
+          node scripts/tasmee-replay.cjs | tee out/w${{ matrix.win }}-r${{ matrix.reciter }}.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: replay-w${{ matrix.win }}-r${{ matrix.reciter }}
+          path: out/
+
+  save:
+    needs: replay
+    if: always()
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dl
+          merge-multiple: true
+      - run: |
+          mkdir -p bench/cache
+          cp dl/* bench/cache/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898+github-actions[bot]@users.noreply.github.com"
+          git add bench/cache
+          git commit -m "chore(bench): replay results" || exit 0
+          git push
