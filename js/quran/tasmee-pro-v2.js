@@ -426,21 +426,25 @@ function _v2RevealWord(i, missed, context) {
     w.span.classList.add("missed");
     _v2NoteMissed(i);
   }
-  setTimeout(() => w.span.classList.remove("just-revealed"), 650);
+  setTimeout(() => w.span.classList.remove("just-revealed"), 360);
   const key = w.surah + "_" + w.ayah;
   const range = _v2.ayahRanges[key];
-  if (range && i === range.end && _v2.markers[key])
+  if (range && i === range.end && _v2.markers[key]) {
     _v2.markers[key].classList.add("lit");
+    if (_tp.recording) _v2Fx("ayah");
+  }
 }
 
 function _v2MaskWord(i) {
   const w = _v2.words[i];
   if (!w) return;
   // hidden again to be recited again: it is no longer a mistake
-  if (w.span.classList.contains("missed")) _v2ForgetMissed(i);
+  _v2ForgetMissed(i);
   w.span.classList.add("masked");
   w.span.classList.remove(
     "missed",
+    "wrong",
+    "fixed",
     "just-revealed",
     "expected",
     "context",
@@ -459,8 +463,14 @@ function _v2MarkExpected() {
   const w = _v2.words[_v2.ptr];
   if (w) w.span.classList.add("expected");
   // A single page can contain several surahs.
-  if (w && Number(document.getElementById("tpv2Surah").dataset.number) !== w.surah)
-    _v2SetHeader(_v2.page, SURAH_MAP.find(s => s.number === w.surah));
+  if (
+    w &&
+    Number(document.getElementById("tpv2Surah").dataset.number) !== w.surah
+  )
+    _v2SetHeader(
+      _v2.page,
+      SURAH_MAP.find((s) => s.number === w.surah),
+    );
   // the word just recited stays highlighted until the next one is heard
   const last = _v2.words[_v2.ptr - 1];
   if (last && !last.span.classList.contains("context"))
@@ -471,6 +481,7 @@ function _v2MarkExpected() {
   // While reciting, a finished page turns to the next one and following goes on.
   if (done && _tp.recording && _v2.page < 604) {
     if (!_v2.turnTimer) {
+      _v2Fx("page");
       showCustomToast(
         "✓ أتممت الصفحة " + _v2Digits(_v2.page) + " — ننتقل إلى التالية",
       );
@@ -483,6 +494,7 @@ function _v2MarkExpected() {
   }
   if (done && !_v2.completeShown) {
     _v2.completeShown = true;
+    _v2Fx("page");
     const n = _v2.errors;
     showCustomToast(
       n === 0
@@ -532,18 +544,71 @@ function _v2NoteMissed(i) {
 function _v2ForgetMissed(i) {
   const page = _v2.page;
   const at = _v2.mistakes.findIndex(
-    (m) => m.kind === "missed" && m.page === page && m.i === i,
+    (m) => m.kind !== "other" && m.page === page && m.i === i,
   );
   if (at < 0) return;
   _v2.mistakes.splice(at, 1);
   _v2ShowErrorCount(false);
 }
 
+function _v2MistakeAt(i) {
+  return _v2.mistakes.find(
+    (m) => m.kind !== "other" && m.page === _v2.page && m.i === i,
+  );
+}
+
+// Words on this page counted as mistakes and not said again since.
+function _v2Flagged() {
+  return _v2.mistakes
+    .filter((m) => m.kind !== "other" && m.page === _v2.page && !m.fixed)
+    .map((m) => m.i);
+}
+
+// A word said, but not this word. heard: the letters the recogniser wrote.
+function _v2NoteWrong(i, heard) {
+  const w = _v2.words[i];
+  if (!w || _v2MistakeAt(i)) return false;
+  w.span.classList.add("wrong");
+  _v2.mistakes.push({
+    kind: "wrong",
+    page: _v2.page,
+    i,
+    surah: w.surah,
+    ayah: w.ayah,
+    text: w.span.textContent.trim() || w.word,
+    heard: heard || "",
+  });
+  return true;
+}
+
+// The reciter went back and said a mistaken word correctly: it stays in the
+// list, marked as corrected, and no longer counts.
+function _v2NoteFixed(i) {
+  const m = _v2MistakeAt(i);
+  const w = _v2.words[i];
+  if (!m || m.fixed || !w) return false;
+  m.fixed = true;
+  w.span.classList.remove("missed", "wrong");
+  w.span.classList.add("fixed");
+  return true;
+}
+
+// From the list: the reciter says this one was not a mistake.
+function _v2Dismiss(m) {
+  const at = _v2.mistakes.indexOf(m);
+  if (at < 0) return;
+  _v2.mistakes.splice(at, 1);
+  const w = m.page === _v2.page ? _v2.words[m.i] : null;
+  if (w) w.span.classList.remove("missed", "wrong", "fixed");
+  _v2ShowErrorCount(false);
+  _v2FillErrors();
+}
+
 // Called after a mistake was found. Missed words are already in the list
 // (_v2RevealWord notes each one); a passage from elsewhere is added here.
 function _v2CountError(other) {
   if (other) _v2.mistakes.push(Object.assign({ kind: "other" }, other));
-  if (navigator.vibrate) navigator.vibrate(60);
+  _v2Fx("mistake");
   _v2ShowErrorCount(true);
   const w = _v2.words[_v2.ptr];
   if (w) {
@@ -553,7 +618,7 @@ function _v2CountError(other) {
 }
 
 function _v2ShowErrorCount(bump) {
-  _v2.errors = _v2.mistakes.length;
+  _v2.errors = _v2.mistakes.filter((m) => !m.fixed).length;
   const n = _v2Digits(_v2.errors);
   const label = _v2.errors ? "عرض الأخطاء: " + n : "لا أخطاء";
   const pill = document.getElementById("tpErrorPill");
@@ -589,16 +654,23 @@ function _v2FillErrors() {
   const list = document.getElementById("tpErrList");
   const sum = document.getElementById("tpErrSummary");
   list.textContent = "";
-  const missed = _v2.mistakes.filter((m) => m.kind === "missed");
-  const other = _v2.mistakes.length - missed.length;
   if (!_v2.mistakes.length) {
     sum.textContent = "لا أخطاء حتى الآن — أحسنت.";
     return;
   }
+  const count = (f) => _v2.mistakes.filter(f).length;
+  const missed = count((m) => m.kind === "missed" && !m.fixed);
+  const wrong = count((m) => m.kind === "wrong" && !m.fixed);
+  const other = count((m) => m.kind === "other");
+  const fixed = count((m) => m.fixed);
   const parts = [];
-  if (missed.length) parts.push(_v2Digits(missed.length) + " كلمة لم تُتلَ");
+  if (missed) parts.push(_v2Digits(missed) + " كلمة لم تُتلَ");
+  if (wrong) parts.push(_v2Digits(wrong) + " كلمة قُرئت بغير لفظها");
   if (other) parts.push(_v2Digits(other) + " من موضع آخر");
-  sum.textContent = parts.join("، ") + ". اضغط على كلمة لتراها في الصفحة.";
+  if (fixed) parts.push(_v2Digits(fixed) + " صحّحتها بنفسك");
+  sum.textContent =
+    parts.join("، ") +
+    ". اضغط على كلمة لتراها في الصفحة، أو على ✕ إن لم تكن خطأ.";
 
   const rows = [];
   const byAyah = {};
@@ -645,11 +717,24 @@ function _v2FillErrors() {
     r.words
       .sort((a, b) => a.i - b.i)
       .forEach((m) => {
+        const kind = m.fixed ? "fixed" : m.kind;
+        const tag = {
+          missed: "لم تُتلَ",
+          wrong: "بغير لفظها",
+          fixed: "صُحّحت",
+        }[kind];
+        const chip = _v2El("span", "tpv2-err-chip " + kind);
         const b = _v2El("button", "tpv2-err-word", m.text);
         b.type = "button";
-        b.setAttribute("aria-label", "أرني الكلمة " + m.text);
+        b.setAttribute("aria-label", "أرني الكلمة " + m.text + "، " + tag);
         b.onclick = () => _v2ShowMistake(m);
-        words.appendChild(b);
+        b.appendChild(_v2El("small", "tpv2-err-tag", tag));
+        const x = _v2El("button", "tpv2-err-dismiss", "✕");
+        x.type = "button";
+        x.setAttribute("aria-label", "ليست خطأ: " + m.text);
+        x.onclick = () => _v2Dismiss(m);
+        chip.append(b, x);
+        words.appendChild(chip);
       });
     li.appendChild(words);
     list.appendChild(li);
@@ -764,6 +849,7 @@ function _v2FollowState() {
     skips: [],
     seen: [],
     jump: null,
+    unclear: {},
   };
   return _v2.follow;
 }
@@ -795,6 +881,7 @@ function _v2ObserveMismatch(spoken, lost) {
 
   run.notified = true;
   _v2.mismatchNoticeAt = now;
+  _v2Fx("notice");
   showCustomToast(
     '<span class="tpv2-mismatch-toast">لم تتطابق التلاوة مع هذه الصفحة. تأكّد من الصفحة ثم تابع.</span>',
   );
@@ -814,14 +901,36 @@ function _v2Follow(spoken) {
     seenSkips: f.skips,
     seenHeard: f.seen,
     seenJump: f.jump,
+    seenUnclear: f.unclear,
+    flagged: _v2Flagged(),
   });
   _v2ObserveMismatch(spoken, r.lost);
   if (r.lost) _v2.stall++;
   else if (r.found) _v2.stall = 0;
   f.jump = r.pendingJump;
+  f.unclear = r.unclear || {};
   r.pendingSkips.forEach((k) => f.skips.includes(k) || f.skips.push(k));
   r.seen.forEach((k) => k >= _v2.ptr && !f.seen.includes(k) && f.seen.push(k));
-  if (r.ptr <= _v2.ptr) return true;
+  let fixed = false;
+  (r.corrected || []).forEach((k) => {
+    if (_v2NoteFixed(k)) fixed = true;
+  });
+  // a wrong word is often found once the pointer has passed it
+  const wrongNow = (list, upto) => {
+    let n = 0;
+    (list || []).forEach((m) => {
+      if (m.i < upto && _v2NoteWrong(m.i, m.heard)) n++;
+    });
+    return n;
+  };
+  if (r.ptr <= _v2.ptr) {
+    if (wrongNow(r.wrong, _v2.ptr)) _v2CountError();
+    else if (fixed) {
+      _v2ShowErrorCount(false);
+      _v2Fx("fixed");
+    }
+    return true;
+  }
 
   const from = _v2.ptr;
   for (let i = from; i < r.ptr; i++)
@@ -831,7 +940,11 @@ function _v2Follow(spoken) {
   f.ptr = r.ptr;
   f.skips = f.skips.filter((k) => k >= r.ptr);
   f.seen = f.seen.filter((k) => k >= r.ptr);
-  if (r.missed.length) _v2CountError();
+  if (wrongNow(r.wrong, r.ptr) || r.missed.length) _v2CountError();
+  else if (fixed) {
+    _v2ShowErrorCount(false);
+    _v2Fx("fixed");
+  }
   if (r.jumped) {
     const w = _v2.words[from + r.context.length];
     if (r.context.length && w)
@@ -906,11 +1019,13 @@ function _v2TurnPage() {
 
 // Header: surah name and page number.
 function _v2SetHeader(pageNumber, selected) {
-  const surah = selected || [...SURAH_MAP].reverse().find(s => pageNumber >= s.page);
+  const surah =
+    selected || [...SURAH_MAP].reverse().find((s) => pageNumber >= s.page);
   const name = document.getElementById("tpv2Surah");
   name.dataset.number = surah.number;
   name.querySelector("span").textContent = "سورة " + surah.name;
-  document.querySelector("#tpPageLabel span").textContent = "صفحة " + _v2Digits(pageNumber);
+  document.querySelector("#tpPageLabel span").textContent =
+    "صفحة " + _v2Digits(pageNumber);
 }
 
 function _v2Pick(button) {
@@ -918,10 +1033,14 @@ function _v2Pick(button) {
   if (_v2Choosing || dialog.open) return;
   const input = document.getElementById("tpPickInput");
   const byPage = button.id === "tpPageLabel";
-  document.getElementById("tpPickTitle").textContent = byPage ? "اختر الصفحة" : "اختر السورة";
+  document.getElementById("tpPickTitle").textContent = byPage
+    ? "اختر الصفحة"
+    : "اختر السورة";
   document.getElementById("tpPickGo").hidden = !byPage;
   input.inputMode = byPage ? "numeric" : "search";
-  input.placeholder = byPage ? "رقم الصفحة من ١ إلى ٦٠٤" : "ابحث باسم السورة أو رقمها";
+  input.placeholder = byPage
+    ? "رقم الصفحة من ١ إلى ٦٠٤"
+    : "ابحث باسم السورة أو رقمها";
   input.setAttribute("aria-label", input.placeholder);
   input.value = byPage ? _v2Digits(_v2.page) : "";
   _v2FilterPick();
@@ -932,8 +1051,11 @@ function _v2Pick(button) {
 }
 
 function _v2PickText(value) {
-  return value.trim().replace(/[٠-٩۰-۹]/g, d => d.charCodeAt(0) % 16)
-    .replace(/[أإآ]/g, "ا").replace(/[ً-ْ]/g, "");
+  return value
+    .trim()
+    .replace(/[٠-٩۰-۹]/g, (d) => d.charCodeAt(0) % 16)
+    .replace(/[أإآ]/g, "ا")
+    .replace(/[ً-ْ]/g, "");
 }
 
 function _v2FilterPick() {
@@ -947,7 +1069,8 @@ function _v2FilterPick() {
   const term = _v2PickText(input.value);
   const current = Number(document.getElementById("tpv2Surah").dataset.number);
   for (const s of SURAH_MAP) {
-    if (!_v2PickText(s.name).includes(term) && String(s.number) !== term) continue;
+    if (!_v2PickText(s.name).includes(term) && String(s.number) !== term)
+      continue;
     const item = document.createElement("button");
     item.type = "button";
     item.textContent = _v2Digits(s.number) + " · " + s.name;
@@ -969,9 +1092,12 @@ function _v2SubmitPick() {
     else list.firstChild?.focus();
     return;
   }
-  const value = input.value.trim().replace(/[٠-٩۰-۹]/g, d => d.charCodeAt(0) % 16);
+  const value = input.value
+    .trim()
+    .replace(/[٠-٩۰-۹]/g, (d) => d.charCodeAt(0) % 16);
   if (!/^\d{1,3}$/.test(value) || +value < 1 || +value > 604) {
-    document.getElementById("tpPickError").textContent = "أدخل رقم صفحة من ١ إلى ٦٠٤";
+    document.getElementById("tpPickError").textContent =
+      "أدخل رقم صفحة من ١ إلى ٦٠٤";
     input.setAttribute("aria-invalid", "true");
     input.select();
     return;
@@ -990,7 +1116,8 @@ async function _v2Choose(page, surah) {
     return;
   }
   if (_tarteelTasmeeMode) {
-    document.getElementById("tpPickError").textContent = "انتظر انتهاء مراجعة التلاوة ثم أعد المحاولة";
+    document.getElementById("tpPickError").textContent =
+      "انتظر انتهاء مراجعة التلاوة ثم أعد المحاولة";
     return;
   }
   if (_v2.started || _v2.ptr || _v2.errors) {
@@ -1171,6 +1298,7 @@ async function _v2Open(pageNumber) {
     return;
   }
   _v2ResetPage(pageNumber);
+  _v2FxShow();
   document.getElementById("tasmeeProPanel").style.display = "flex";
   document.body.style.overflow = "hidden";
   requestAnimationFrame(() => _v2RenderPage(pageNumber));
@@ -1270,6 +1398,140 @@ function _v2SetEye() {
   document.getElementById("tpEyeLabel").textContent = _v2.peek
     ? "أخفِ"
     : "أظهر";
+}
+
+// ── Feedback: vibration and soft sounds ─────────────────────────────
+// Every sound is a short burst of filtered noise (a soft tap, a low knock),
+// never a held pitch, so nothing sounds like music or an instrument. They
+// are quiet and short so the microphone hardly hears them. One button in the
+// header steps through sound and vibration → vibration only → off.
+const _V2_FX_KEY = "tasmeeFeedback";
+const _V2_FX_MODES = {
+  all: ["الصوت والاهتزاز", "tpFxAll"],
+  vibrate: ["الاهتزاز فقط", "tpFxVib"],
+  off: ["بلا صوت ولا اهتزاز", "tpFxOff"],
+};
+// vib: navigator.vibrate pattern. taps: [delay s, band Hz, Q, length s, gain]
+const _V2_FX = {
+  start: { rank: 1, vib: 18, taps: [[0, 1800, 1.2, 0.05, 0.16]] },
+  pause: { rank: 1, vib: 12, taps: [[0, 1300, 1.2, 0.05, 0.12]] },
+  ayah: { rank: 0, vib: 8, taps: [[0, 2600, 1.4, 0.035, 0.06]] },
+  fixed: { rank: 1, vib: [10, 40, 10], taps: [[0, 2200, 1.4, 0.04, 0.1]] },
+  notice: { rank: 2, vib: 60, taps: [[0, 520, 1.2, 0.09, 0.22]] },
+  mistake: {
+    rank: 3,
+    vib: [35, 45, 35],
+    taps: [
+      [0, 260, 1.3, 0.12, 0.42],
+      [0.09, 220, 1.3, 0.12, 0.32],
+    ],
+  },
+  page: {
+    rank: 2,
+    vib: [15, 40, 15, 40, 40],
+    taps: [
+      [0, 2000, 1.3, 0.05, 0.15],
+      [0.12, 2000, 1.3, 0.05, 0.15],
+      [0.24, 1500, 1.3, 0.07, 0.18],
+    ],
+  },
+};
+let _v2FxCtx = null;
+let _v2FxNoise = null;
+let _v2FxLast = { at: 0, rank: -1 };
+
+function _v2FxMode() {
+  let m = null;
+  try {
+    m = localStorage.getItem(_V2_FX_KEY);
+  } catch (e) {
+    m = null;
+  }
+  return _V2_FX_MODES[m] ? m : "all";
+}
+
+// Browsers start audio only from a tap: called from the record and the
+// feedback buttons.
+function _v2FxWake() {
+  if (_v2FxMode() !== "all") return;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  try {
+    if (!_v2FxCtx) {
+      _v2FxCtx = new AC();
+      const len = Math.round(_v2FxCtx.sampleRate * 0.25);
+      _v2FxNoise = _v2FxCtx.createBuffer(1, len, _v2FxCtx.sampleRate);
+      const d = _v2FxNoise.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    }
+    if (_v2FxCtx.state === "suspended") _v2FxCtx.resume().catch(() => {});
+  } catch (e) {
+    _v2FxCtx = null;
+  }
+}
+
+function _v2FxTap(at, band, q, len, gain) {
+  const c = _v2FxCtx;
+  const src = c.createBufferSource();
+  src.buffer = _v2FxNoise;
+  const f = c.createBiquadFilter();
+  f.type = "bandpass";
+  f.frequency.value = band;
+  f.Q.value = q;
+  const g = c.createGain();
+  g.gain.setValueAtTime(0.0001, at);
+  g.gain.exponentialRampToValueAtTime(gain, at + 0.004);
+  g.gain.exponentialRampToValueAtTime(0.0001, at + len);
+  src.connect(f).connect(g).connect(c.destination);
+  src.start(at, Math.random() * 0.1);
+  src.stop(at + len + 0.02);
+}
+
+function _v2Fx(kind) {
+  const fx = _V2_FX[kind];
+  const mode = _v2FxMode();
+  if (!fx || mode === "off") return;
+  // several events from one window: the most important one is felt
+  const now = performance.now();
+  if (now - _v2FxLast.at < 300 && fx.rank <= _v2FxLast.rank) return;
+  _v2FxLast = { at: now, rank: fx.rank };
+  try {
+    if (navigator.vibrate) navigator.vibrate(fx.vib);
+  } catch (e) {
+    /* vibration not allowed here */
+  }
+  if (mode !== "all" || !_v2FxCtx || _v2FxCtx.state !== "running") return;
+  const t = _v2FxCtx.currentTime + 0.01;
+  fx.taps.forEach(([d, band, q, len, gain]) =>
+    _v2FxTap(t + d, band, q, len, gain),
+  );
+}
+
+function _v2FxShow() {
+  const mode = _v2FxMode();
+  const btn = document.getElementById("tpFxBtn");
+  if (!btn) return;
+  btn.setAttribute("aria-label", "التنبيهات: " + _V2_FX_MODES[mode][0]);
+  btn.title = _V2_FX_MODES[mode][0];
+  for (const m in _V2_FX_MODES) {
+    const icon = document.getElementById(_V2_FX_MODES[m][1]);
+    if (icon) icon.style.display = m === mode ? "" : "none";
+  }
+}
+
+function tpToggleFx() {
+  const order = ["all", "vibrate", "off"];
+  const next = order[(order.indexOf(_v2FxMode()) + 1) % order.length];
+  try {
+    localStorage.setItem(_V2_FX_KEY, next);
+  } catch (e) {
+    /* private mode: the choice lasts for this visit */
+  }
+  _v2FxShow();
+  _v2FxWake();
+  _v2FxLast = { at: 0, rank: -1 };
+  _v2Fx("start");
+  showCustomToast(_V2_FX_MODES[next][0]);
 }
 
 // The main dock button. "ready" means idle before the first recording
@@ -1381,7 +1643,10 @@ function _v2StreamNext() {
   const audio = _v2MergeBuffer(_V2_STREAM_SAMPLES);
   _v2.streamSentAt = Date.now();
   _v2.streamSentEnd = _v2TotalSamples;
-  _tarteelWorker.postMessage({ type: "stream", audio, destination: _v2Destination }, [audio.buffer]);
+  _tarteelWorker.postMessage(
+    { type: "stream", audio, destination: _v2Destination },
+    [audio.buffer],
+  );
 }
 
 // The buffered audio as one array; with max, only its last max samples.
@@ -1435,9 +1700,14 @@ function _v2PlaceListening() {
     tab.dataset.placement = placement;
     const rect = tab.getBoundingClientRect();
     const top = bottom - rect.height;
-    const overlaps = glyphs.some((g) =>
-      g.width > 0 && g.height > 0 && g.right > rect.left &&
-      g.left < rect.right && g.bottom + 2 > top && g.top < bottom,
+    const overlaps = glyphs.some(
+      (g) =>
+        g.width > 0 &&
+        g.height > 0 &&
+        g.right > rect.left &&
+        g.left < rect.right &&
+        g.bottom + 2 > top &&
+        g.top < bottom,
     );
     if (!overlaps) {
       tab.style.setProperty("--listening-top", top - panelRect.top + "px");
@@ -1448,8 +1718,14 @@ function _v2PlaceListening() {
   tab.dataset.placement = "header";
   const timer = document.getElementById("tpRecPill").getBoundingClientRect();
   const header = panel.querySelector(".tpv2-header").getBoundingClientRect();
-  tab.style.setProperty("--listening-left", (timer.left + timer.right) / 2 - panelRect.left + "px");
-  tab.style.setProperty("--listening-top", header.bottom - panelRect.top - 42 + "px");
+  tab.style.setProperty(
+    "--listening-left",
+    (timer.left + timer.right) / 2 - panelRect.left + "px",
+  );
+  tab.style.setProperty(
+    "--listening-top",
+    header.bottom - panelRect.top - 42 + "px",
+  );
 }
 
 function _v2Listening(active) {
@@ -1463,8 +1739,10 @@ function _v2Listening(active) {
 async function tpToggleRecord() {
   if (!_tarteelReady) return;
   _v2.mismatch = null;
+  _v2FxWake();
   if (_tp.recording) {
     _tp.recording = false;
+    _v2Fx("pause");
     _v2ReleaseWakeLock();
     _v2TimerPause();
     clearInterval(_tpStreamTimer);
@@ -1508,7 +1786,7 @@ async function tpToggleRecord() {
       const destination = _v2Destination;
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       if (destination !== _v2Destination) {
-        stream.getTracks().forEach(track => track.stop());
+        stream.getTracks().forEach((track) => track.stop());
         return;
       }
       _tp.stream = stream;
@@ -1536,9 +1814,13 @@ async function tpToggleRecord() {
         // Sample the existing buffer roughly eight times per second.
         if (!reduced.matches && ++buffers % 2 === 0) {
           let energy = 0;
-          for (let i = 0; i < samples.length; i += 32) energy += samples[i] ** 2;
+          for (let i = 0; i < samples.length; i += 32)
+            energy += samples[i] ** 2;
           const rms = Math.sqrt((energy * 32) / samples.length);
-          meter.style.setProperty("--pulse", (1 + Math.min(0.55, rms * 5)).toFixed(2));
+          meter.style.setProperty(
+            "--pulse",
+            (1 + Math.min(0.55, rms * 5)).toFixed(2),
+          );
         }
       };
       src.connect(_tpScriptProc);
@@ -1554,6 +1836,7 @@ async function tpToggleRecord() {
       _v2.started = true;
       _v2TimerStart();
       _v2SetMic("recording");
+      _v2Fx("start");
       document.getElementById("tpRecDot").className = "tp-rec-dot recording";
       _v2KeepAwake();
     } catch (err) {

@@ -222,7 +222,12 @@ test("only sustained unmatched recitation shows a non-scoring notice", async ({
     const observe = () => observed.push(toast.textContent.includes(message));
     const heard = (transcript) => _tpHandleStreamResult({ transcript });
     _tp.recording = true;
-    for (const transcript of ["", "الم", "بسم الله الرحمن الرحيم", "ضج خخخ زز"]) {
+    for (const transcript of [
+      "",
+      "الم",
+      "بسم الله الرحمن الرحيم",
+      "ضج خخخ زز",
+    ]) {
       heard(transcript);
     }
     observe();
@@ -484,8 +489,13 @@ test("the header timer shows once recitation starts and freezes on pause (p2)", 
   await expect(timer).toBeHidden();
 });
 
-for (const size of [{ width: 412, height: 915 }, { width: 360, height: 640 }]) {
-  test(`Al Imran separator and basmala fit their own rows at ${size.width}px`, async ({ page }) => {
+for (const size of [
+  { width: 412, height: 915 },
+  { width: 360, height: 640 },
+]) {
+  test(`Al Imran separator and basmala fit their own rows at ${size.width}px`, async ({
+    page,
+  }) => {
     await page.setViewportSize(size);
     await openPanel(page, 50);
     const layout = await page.evaluate(() => {
@@ -497,19 +507,31 @@ for (const size of [{ width: 412, height: 915 }, { width: 360, height: 640 }]) {
       const art = getComputedStyle(basmala, "::before");
       const last = host.lastElementChild.getBoundingClientRect();
       return {
-        centered: Math.abs(name.left + name.right - row.left - row.right) < 2 &&
+        centered:
+          Math.abs(name.left + name.right - row.left - row.right) < 2 &&
           Math.abs(name.top + name.bottom - row.top - row.bottom) < 2,
-        bounded: parseFloat(art.width) <= row.width * 0.53 &&
+        bounded:
+          parseFloat(art.width) <= row.width * 0.53 &&
           basmala.offsetHeight <= host.clientHeight / 15 + 1,
-        visible: row.top >= 0 && last.bottom <= document.querySelector(".tpv2-dock").getBoundingClientRect().top,
+        visible:
+          row.top >= 0 &&
+          last.bottom <=
+            document.querySelector(".tpv2-dock").getBoundingClientRect().top,
         masked: host.querySelectorAll(".tpv2-word.masked").length,
       };
     });
-    expect(layout).toEqual({ centered: true, bounded: true, visible: true, masked: 135 });
+    expect(layout).toEqual({
+      centered: true,
+      bounded: true,
+      visible: true,
+      masked: 135,
+    });
   });
 }
 
-test("live audio starts promptly, bounds worker input and resets on resume", async ({ page }) => {
+test("live audio starts promptly, bounds worker input and resets on resume", async ({
+  page,
+}) => {
   await openPanel(page, 17);
   const result = await page.evaluate(async () => {
     const messages = [];
@@ -534,7 +556,10 @@ test("live audio starts promptly, bounds worker input and resets on resume", asy
     function feed(count) {
       for (let i = 0; i < count; i++) {
         _tpScriptProc.onaudioprocess({
-          inputBuffer: { length: size, getChannelData: () => new Float32Array(size) },
+          inputBuffer: {
+            length: size,
+            getChannelData: () => new Float32Array(size),
+          },
         });
       }
     }
@@ -550,7 +575,9 @@ test("live audio starts promptly, bounds worker input and resets on resume", asy
     await tpToggleRecord();
     const hidden = !tab.offsetHeight;
     _aiHandleResult({ transcript: "" });
-    const paused = document.getElementById("tpMicBtn").classList.contains("is-paused");
+    const paused = document
+      .getElementById("tpMicBtn")
+      .classList.contains("is-paused");
     _v2StreamNext();
     await tpToggleRecord();
     feed(16);
@@ -574,7 +601,9 @@ test("live audio starts promptly, bounds worker input and resets on resume", asy
   });
 });
 
-test("a pending live turn respects pause and only advances once", async ({ page }) => {
+test("a pending live turn respects pause and only advances once", async ({
+  page,
+}) => {
   await openPanel(page, 17);
   await page.clock.install({ time: new Date("2026-01-01T00:00:00Z") });
   await page.clock.pauseAt(new Date("2026-01-01T00:01:00Z"));
@@ -596,7 +625,9 @@ test("a pending live turn respects pause and only advances once", async ({ page 
   expect(await page.evaluate(() => _tpv2.page)).toBe(18);
 });
 
-test("header pickers keep progress on cancellation and switch within Tasmee", async ({ page }) => {
+test("header pickers keep progress on cancellation and switch within Tasmee", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await openPanel(page, 17);
   const url = page.url();
@@ -625,13 +656,17 @@ test("header pickers keep progress on cancellation and switch within Tasmee", as
   await expect(current).toBeFocused();
   await surah.press("Space");
   await input.fill("ال عمران");
-  await page.evaluate(() => { _tp.recording = true; });
+  await page.evaluate(() => {
+    _tp.recording = true;
+  });
   const nativeDialogs = [];
-  page.on("dialog", dialog => {
+  page.on("dialog", (dialog) => {
     nativeDialogs.push(dialog.type());
     void dialog.dismiss();
   });
-  const confirmation = page.getByRole("alertdialog", { name: "الانتقال في المصحف" });
+  const confirmation = page.getByRole("alertdialog", {
+    name: "الانتقال في المصحف",
+  });
   await input.press("Enter");
   await expect(confirmation).toBeVisible();
   const cancel = confirmation.getByRole("button", { name: "إلغاء" });
@@ -641,7 +676,10 @@ test("header pickers keep progress on cancellation and switch within Tasmee", as
   await expect(confirmation).toHaveCount(0);
   await expect(input).toHaveValue("ال عمران");
   await expect(input).toBeFocused();
-  expect(await page.evaluate(() => [_tpv2.ptr, _tp.recording])).toEqual([3, true]);
+  expect(await page.evaluate(() => [_tpv2.ptr, _tp.recording])).toEqual([
+    3,
+    true,
+  ]);
 
   await input.press("Enter");
   await confirmation.getByRole("button", { name: "انتقل" }).click();
@@ -649,7 +687,9 @@ test("header pickers keep progress on cancellation and switch within Tasmee", as
   expect(await page.evaluate(() => _tp.recording)).toBe(false);
   expect(nativeDialogs).toEqual([]);
   await expect(current).toContainText("٥٠");
-  expect(await page.evaluate(() => [_tpv2.page, _tpv2.started, _tpv2.ptr])).toEqual([50, false, 0]);
+  expect(
+    await page.evaluate(() => [_tpv2.page, _tpv2.started, _tpv2.ptr]),
+  ).toEqual([50, false, 0]);
   await current.click();
   await input.fill("٦٠٤");
   await input.press("Enter");
@@ -661,7 +701,9 @@ test("header pickers keep progress on cancellation and switch within Tasmee", as
   await page.evaluate(() => {
     _tpHandleStreamResult({ destination: 0, transcript: "قل أعوذ برب الناس" });
   });
-  expect(await page.evaluate(() => _tpv2.ptr === _tpv2.ayahRanges["114_1"].start)).toBe(true);
+  expect(
+    await page.evaluate(() => _tpv2.ptr === _tpv2.ayahRanges["114_1"].start),
+  ).toBe(true);
   await expect(page.locator("#tasmeeProPanel")).toBeVisible();
   expect(page.url()).toBe(url);
 });
@@ -672,7 +714,9 @@ test("a stale Tasmee confirmation never changes a new page or closed session", a
   await openPanel(page, 17);
   const label = page.locator("#tpPageLabel");
   const input = page.locator("#tpPickInput");
-  const confirmation = page.getByRole("alertdialog", { name: "الانتقال في المصحف" });
+  const confirmation = page.getByRole("alertdialog", {
+    name: "الانتقال في المصحف",
+  });
   const confirmChoice = confirmation.getByRole("button", { name: "انتقل" });
   await page.evaluate(() => {
     _tpv2.started = true;
@@ -690,7 +734,9 @@ test("a stale Tasmee confirmation never changes a new page or closed session", a
   await confirmChoice.click();
   await expect(confirmation).toHaveCount(0);
   await expect(label).toContainText("١٨");
-  await expect(page.locator("#tpPickError")).toContainText("تغيّرت جلسة التسميع");
+  await expect(page.locator("#tpPickError")).toContainText(
+    "تغيّرت جلسة التسميع",
+  );
   await expect(input).toHaveValue("٥٠");
   expect(await page.evaluate(() => _tpv2.started)).toBe(true);
 
@@ -703,8 +749,15 @@ test("a stale Tasmee confirmation never changes a new page or closed session", a
   expect(await page.evaluate(() => _tpv2.page)).toBe(18);
 });
 
-for (const [width, height, quranPage] of [[412, 915, 17], [320, 568, 50], [390, 844, 604], [667, 375, 529]]) {
-  test(`listening status does not move or cover the Mushaf at ${width}x${height} (p${quranPage})`, async ({ page }) => {
+for (const [width, height, quranPage] of [
+  [412, 915, 17],
+  [320, 568, 50],
+  [390, 844, 604],
+  [667, 375, 529],
+]) {
+  test(`listening status does not move or cover the Mushaf at ${width}x${height} (p${quranPage})`, async ({
+    page,
+  }) => {
     await page.setViewportSize({ width, height });
     await openPanel(page, quranPage);
     const result = await page.evaluate(async () => {
@@ -722,18 +775,35 @@ for (const [width, height, quranPage] of [[412, 915, 17], [320, 568, 50], [390, 
       const active = measure();
       const box = tab.getBoundingClientRect();
       const overlaps = (r) =>
-        r.width > 0 && r.height > 0 && r.left < box.right &&
-        r.right > box.left && r.top < box.bottom && r.bottom > box.top;
+        r.width > 0 &&
+        r.height > 0 &&
+        r.left < box.right &&
+        r.right > box.left &&
+        r.top < box.bottom &&
+        r.bottom > box.top;
       const range = document.createRange();
-      const coverText = [...host.querySelectorAll(".tpv2-line > *")].some((word) => {
-        range.selectNodeContents(word);
-        return overlaps(range.getBoundingClientRect());
-      });
+      const coverText = [...host.querySelectorAll(".tpv2-line > *")].some(
+        (word) => {
+          range.selectNodeContents(word);
+          return overlaps(range.getBoundingClientRect());
+        },
+      );
       const coverDock = overlaps(dock.getBoundingClientRect());
-      const headerOverlap = overlaps(document.querySelector(".tpv2-htitle").getBoundingClientRect()) ||
+      const headerOverlap =
+        overlaps(
+          document.querySelector(".tpv2-htitle").getBoundingClientRect(),
+        ) ||
         overlaps(document.getElementById("tpRecPill").getBoundingClientRect());
       _v2Listening(false);
-      return { before, active, after: measure(), coverText, coverDock, headerOverlap, visible: box.width > 0 && box.height > 0 };
+      return {
+        before,
+        active,
+        after: measure(),
+        coverText,
+        coverDock,
+        headerOverlap,
+        visible: box.width > 0 && box.height > 0,
+      };
     });
     expect(result.active).toEqual(result.before);
     expect(result.after).toEqual(result.before);
@@ -743,3 +813,49 @@ for (const [width, height, quranPage] of [[412, 915, 17], [320, 568, 50], [390, 
     expect(result.headerOverlap).toBe(false);
   });
 }
+
+test("sound and vibration switch cycles and is remembered (p2)", async ({
+  page,
+}) => {
+  await openPanel(page, 2);
+  const btn = page.locator("#tpFxBtn");
+  await expect(btn).toBeVisible();
+  const box = await btn.boundingBox();
+  expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(32);
+  await expect(btn).toHaveAttribute("aria-label", /الصوت والاهتزاز/);
+  await btn.click();
+  await expect(btn).toHaveAttribute("aria-label", /الاهتزاز فقط/);
+  await btn.click();
+  await expect(btn).toHaveAttribute("aria-label", /بلا صوت/);
+  expect(
+    await page.evaluate(() => localStorage.getItem("tasmeeFeedback")),
+  ).toBe("off");
+  await btn.click();
+  await expect(btn).toHaveAttribute("aria-label", /الصوت والاهتزاز/);
+});
+
+test("a word said wrongly is named, can be marked fixed, and dismissed (p2)", async ({
+  page,
+}) => {
+  await openPanel(page, 2);
+  await page.evaluate(() => {
+    _v2RevealWord(4);
+    _v2NoteWrong(5, "كتب");
+    _v2ShowErrorCount(true);
+  });
+  await expect(page.locator("#tpErrCount")).toHaveText("١");
+  await page.locator("#tpErrorPill").click();
+  const sheet = page.locator("#tpErrSheet");
+  await expect(sheet.locator(".tpv2-err-chip.wrong")).toHaveCount(1);
+  await expect(sheet).toContainText("بغير لفظها");
+  await page.evaluate(() => {
+    _v2NoteFixed(5);
+    _v2ShowErrorCount(false);
+    _v2FillErrors();
+  });
+  await expect(sheet.locator(".tpv2-err-chip.fixed")).toHaveCount(1);
+  await expect(page.locator("#tpErrCount")).toHaveText("٠");
+  await sheet.locator(".tpv2-err-dismiss").click();
+  await expect(sheet.locator(".tpv2-err-chip")).toHaveCount(0);
+  expect(await page.evaluate(() => _tpv2.mistakes.length)).toBe(0);
+});

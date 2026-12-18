@@ -108,11 +108,15 @@
   background: transparent;
   border: 0;
   color: var(--text-primary);
-  font: 700 clamp(13px, 3.8vw, 15px)/1.6 "Tajawal", sans-serif;
+  font:
+    700 clamp(13px, 3.8vw, 15px)/1.6 "Tajawal",
+    sans-serif;
   white-space: nowrap;
   cursor: pointer;
 }
-.tpv2-htitle button:last-child { flex: none; }
+.tpv2-htitle button:last-child {
+  flex: none;
+}
 .tpv2-htitle button:last-child::before {
   content: "";
   position: absolute;
@@ -124,7 +128,10 @@
 .tpv2-htitle button:active {
   background: color-mix(in srgb, var(--gold) 16%, transparent);
 }
-.tpv2-htitle span { overflow: hidden; text-overflow: ellipsis; }
+.tpv2-htitle span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .tpv2-htitle i {
   flex: none;
   width: 7px;
@@ -134,7 +141,8 @@
   border-width: 0 2px 2px 0;
   transform: rotate(45deg);
 }
-.tpv2-htitle button:focus-visible, #tpDestination :focus-visible {
+.tpv2-htitle button:focus-visible,
+#tpDestination :focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: -2px;
 }
@@ -148,10 +156,15 @@
   border: 1px solid var(--glass-border);
   border-radius: 22px;
   box-shadow: 0 16px 60px #0003;
-  font: 600 16px/1.6 "Tajawal", sans-serif;
+  font:
+    600 16px/1.6 "Tajawal",
+    sans-serif;
 }
-#tpDestination::backdrop { background: #18110866; }
-#tpDestination button, #tpDestination input {
+#tpDestination::backdrop {
+  background: #18110866;
+}
+#tpDestination button,
+#tpDestination input {
   font: inherit;
   color: inherit;
   min-height: 44px;
@@ -161,13 +174,21 @@
   background: transparent;
   cursor: pointer;
 }
-.tp-pick-head, #tpPickList button {
+.tp-pick-head,
+#tpPickList button {
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
-.tp-pick-head h2 { margin: 0; font: 700 19px "Tajawal", sans-serif; }
-#tpDestination .tp-pick-head button { font-size: 24px; }
+.tp-pick-head h2 {
+  margin: 0;
+  font:
+    700 19px "Tajawal",
+    sans-serif;
+}
+#tpDestination .tp-pick-head button {
+  font-size: 24px;
+}
 #tpDestination input {
   width: 100%;
   padding: 6px 12px;
@@ -176,12 +197,23 @@
   border: 1px solid var(--gold);
   background: var(--bg-surface);
 }
-#tpPickList { max-height: 48dvh; overflow: auto; overscroll-behavior: contain; }
-#tpPickList button { width: 100%; padding: 0 10px; }
+#tpPickList {
+  max-height: 48dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#tpPickList button {
+  width: 100%;
+  padding: 0 10px;
+}
 #tpPickList button:is(:hover, [aria-current]) {
   background: color-mix(in srgb, var(--gold) 19%, transparent);
 }
-#tpPickList small, #tpPickError { font-size: 14px; color: var(--text-secondary); }
+#tpPickList small,
+#tpPickError {
+  font-size: 14px;
+  color: var(--text-secondary);
+}
 #tpDestination #tpPickGo {
   width: 100%;
   margin-top: 10px;
@@ -307,11 +339,10 @@ button.tpv2-pill:focus-visible {
      thickens the letters without changing their width or the line fit */
   -webkit-text-stroke-width: 0.01em;
   paint-order: stroke fill;
+  /* short on purpose: a slow fade reads as lag behind the voice */
   transition:
-    color 0.45s ease,
-    filter 0.45s ease,
-    opacity 0.45s ease;
-  will-change: color, filter;
+    color 0.16s ease-out,
+    opacity 0.16s ease-out;
 }
 .tpv2-word.masked {
   color: transparent;
@@ -325,22 +356,18 @@ button.tpv2-pill:focus-visible {
 }
 /* reveal moment */
 .tpv2-word.just-revealed {
-  animation: tpv2-word-in 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: tpv2-word-in 0.32s ease-out;
 }
 @keyframes tpv2-word-in {
   0% {
-    opacity: 0;
-    transform: translateY(0.12em);
-    filter: blur(4px);
+    opacity: 0.4;
     color: var(--accent);
   }
-  55% {
+  35% {
     opacity: 1;
-    filter: blur(0);
     color: var(--accent);
   }
   100% {
-    transform: translateY(0);
     color: inherit;
   }
 }
@@ -355,6 +382,16 @@ button.tpv2-pill:focus-visible {
 /* a word the reciter skipped — revealed but flagged */
 .tpv2-word.missed {
   color: #c56a00;
+}
+/* a word said differently from the mushaf */
+.tpv2-word.wrong {
+  color: #c0392b;
+  text-decoration: underline wavy color-mix(in srgb, #c0392b 55%, transparent);
+  text-underline-offset: 0.35em;
+}
+/* a mistake the reciter went back and said correctly */
+.tpv2-word.fixed {
+  color: #2e8b57;
 }
 /* the next expected word: subtle breathing cursor under it */
 .tpv2-word.expected::after {
@@ -497,7 +534,11 @@ button.tpv2-pill:focus-visible {
   width: min(52%, 7.5em);
   height: 76%;
   background-color: var(--text-secondary);
-  background-color: color-mix(in srgb, var(--text-secondary) 80%, var(--text-primary));
+  background-color: color-mix(
+    in srgb,
+    var(--text-secondary) 80%,
+    var(--text-primary)
+  );
 }
 
 /* ── Completion state ───────────────────────────────────────────── */
@@ -735,7 +776,9 @@ button.tpv2-pill:focus-visible {
   background: var(--glass-bg);
   background: color-mix(in srgb, var(--bg-page) 68%, transparent);
   backdrop-filter: blur(8px);
-  box-shadow: inset 0 1px 1px #ffffff55, 0 2px 7px #65410b20;
+  box-shadow:
+    inset 0 1px 1px #ffffff55,
+    0 2px 7px #65410b20;
   color: var(--text-primary);
   font-size: 13px;
   font-weight: 600;
@@ -776,7 +819,8 @@ button.tpv2-pill:focus-visible {
 .tpv2-listening[data-placement="header"] .tpv2-level {
   display: none;
 }
-#tasmeeProPanel:has(.tpv2-listening.active[data-placement="header"]) .tpv2-htimer {
+#tasmeeProPanel:has(.tpv2-listening.active[data-placement="header"])
+  .tpv2-htimer {
   transform: translateY(10px);
 }
 .tpv2-listening[data-placement="header"] > span[dir] {
@@ -955,18 +999,53 @@ button.tpv2-pill:focus-visible {
   flex-wrap: wrap;
   gap: 6px;
 }
+/* one mistake: the word (tap to see it on the page) and ✕ (not a mistake) */
+.tpv2-err-chip {
+  --err: #c56a00;
+  display: inline-flex;
+  align-items: stretch;
+  border: 1px solid color-mix(in srgb, var(--err) 32%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--err) 8%, transparent);
+  color: var(--err);
+  overflow: hidden;
+}
+.tpv2-err-chip.wrong {
+  --err: #c0392b;
+}
+.tpv2-err-chip.fixed {
+  --err: #2e8b57;
+}
 .tpv2-err-word {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
   font-family: "UthmanicHafs", serif;
   font-size: 1.35rem;
-  line-height: 1.6;
-  padding: 0 12px;
-  border: 1px solid rgba(197, 106, 0, 0.3);
-  border-radius: 12px;
-  background: rgba(197, 106, 0, 0.08);
-  color: #c56a00;
+  line-height: 1.5;
+  padding: 2px 10px 4px;
+  border: none;
+  background: none;
+  color: inherit;
   cursor: pointer;
 }
-.tpv2-err-word:active {
+.tpv2-err-tag {
+  font-family: "Tajawal", sans-serif;
+  font-size: 0.66rem;
+  line-height: 1.2;
+  opacity: 0.85;
+}
+.tpv2-err-dismiss {
+  min-width: 34px;
+  border: none;
+  border-inline-start: 1px solid color-mix(in srgb, var(--err) 22%, transparent);
+  background: none;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.tpv2-err-word:active,
+.tpv2-err-dismiss:active {
   transform: scale(0.96);
 }
 @media (prefers-reduced-motion: reduce) {
@@ -978,7 +1057,6 @@ button.tpv2-pill:focus-visible {
     animation-duration: 0.01s;
   }
 }
-
 
 /* The short wrong-page notice may wrap on small phones or at large text sizes. */
 #customToast:has(.tpv2-mismatch-toast) {
