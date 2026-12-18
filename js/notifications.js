@@ -90,6 +90,7 @@ const NotificationSystem = {
     quietHours: true,
     autoLocation: true,
     streakReminders: true,   // FIX: was missing — caused toggle in notifications.html to break
+    adhan: true,             // play assets/azan.mp3 at prayer time while the app is open
     pushEnabled: false
   },
 
@@ -148,6 +149,10 @@ const NotificationSystem = {
     this.generateUserId();
     this.loadState();
     void this.isPlayApp;   // record the Play-app launch referrer while it is present
+
+    // Before any await: finding the location or the worker can take a while,
+    // and the adhan from a tapped prayer notification should start at once.
+    this.adhanFromNotification();
 
     // FIX: Attach to existing SW instead of re-registering (index.html already registers)
     await this.attachServiceWorker();
@@ -848,6 +853,9 @@ const NotificationSystem = {
       this.checkPrayerTimes(currentTime);
     }
 
+    // The adhan itself plays from the open page, whoever delivers the notification.
+    this.checkAdhan(currentTime);
+
     // Morning azkar reminder (4–8 AM)
     if (!pushActive && this.settings.azkarMorning && ctx.isMorning && this.shouldTrigger('azkar-morning')) {
       this.showNotification('🌅 أذكار الصباح', {
@@ -921,6 +929,155 @@ const NotificationSystem = {
         });
         this.markTriggered(key);
       }
+    }
+  },
+
+  // ========== ADHAN ==========
+  // assets/azan.mp3 plays at prayer time while the app is open, and when a
+  // prayer notification is tapped soon after the prayer (the service worker
+  // adds ?adhan=<prayer>&at=<when shown> to the link). A web notification
+  // can't carry its own sound, so with the app closed only the notification
+  // shows. A bar at the bottom stops it; if the browser won't start sound
+  // without a tap, the same bar offers a play button.
+  ADHAN_SRC: 'assets/azan.mp3',
+  ADHAN_TAP_WINDOW_MS: 10 * 60 * 1000,   // a tap later than this opens the app quietly
+
+  checkAdhan(currentTime) {
+    if (!this.settings.adhan || !this.settings.prayerTimes || !this.prayerTimes) return;
+    for (const [key, prayer] of Object.entries(this.prayerTimes)) {
+      const prayerMin = prayer.hour * 60 + prayer.minute;
+      if (this._withinWindow(currentTime, prayerMin) && this.shouldTrigger(`adhan-${key}`)) {
+        this.markTriggered(`adhan-${key}`);
+        this.playAdhan(key);
+      }
+    }
+  },
+
+  // Called once on load: plays the adhan when the page was opened from a
+  // prayer notification shown less than ADHAN_TAP_WINDOW_MS ago.
+  adhanFromNotification() {
+    let url;
+    try { url = new URL(window.location.href); } catch (e) { return; }
+    const key = url.searchParams.get('adhan');
+    if (!key) return;
+    const at = Number(url.searchParams.get('at')) || 0;
+    url.searchParams.delete('adhan');
+    url.searchParams.delete('at');
+    try { history.replaceState(history.state, '', url.pathname + url.search + url.hash); } catch (e) {}
+    if (!this.settings.adhan || !this.prayerTimes || !this.prayerTimes[key]) return;
+    if (!at || Date.now() - at > this.ADHAN_TAP_WINDOW_MS) return;
+    if (!this.shouldTrigger(`adhan-${key}`)) return;   // already played for this prayer
+    this.markTriggered(`adhan-${key}`);
+    this.playAdhan(key);
+  },
+
+  _adhanText(k, params) {
+    if (typeof t !== 'function') return '';
+    const v = t(k, params || {});
+    return (v && v !== k) ? String(v).replace(/<[^>]*>/g, '').trim() : '';
+  },
+
+  _prayerLabel(key) {
+    return this._adhanText(`prayer_${key}`) ||
+      (this.prayerTimes && this.prayerTimes[key] && this.prayerTimes[key].name) || '';
+  },
+
+  async playAdhan(key) {
+    this.stopAdhan();
+    const audio = new Audio(_assetUrl(this.ADHAN_SRC));
+    audio.preload = 'auto';
+    audio.addEventListener('ended', () => this.stopAdhan());
+    audio.addEventListener('error', () => { if (this._adhanAudio === audio) this.stopAdhan(); });
+    this._adhanAudio = audio;
+    this._showAdhanBar(key, false);
+    try {
+      await audio.play();
+      if ('mediaSession' in navigator && typeof MediaMetadata === 'function') {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: this._adhanText('adhan_bar_title', { prayer: this._prayerLabel(key) }) || 'الأذان',
+          artist: this._adhanText('app_name') || 'زاد المسلم',
+          artwork: [{ src: _assetUrl('icons/icon-192.png'), sizes: '192x192', type: 'image/png' }]
+        });
+      }
+    } catch (err) {
+      // Sound needs a tap first (autoplay rules): the bar now offers a play button.
+      dlog('🔇 Adhan autoplay blocked:', err && err.message);
+      if (this._adhanAudio === audio) this._showAdhanBar(key, true);
+    }
+  },
+
+  stopAdhan() {
+    const audio = this._adhanAudio;
+    this._adhanAudio = null;
+    if (audio) {
+      try { audio.pause(); audio.removeAttribute('src'); audio.load(); } catch (e) {}
+    }
+    const bar = document.getElementById('adhanBar');
+    if (bar) bar.remove();
+  },
+
+  _showAdhanBar(key, needsTap) {
+    if (!document.body) return;
+    if (!document.getElementById('adhanBarStyle')) {
+      const st = document.createElement('style');
+      st.id = 'adhanBarStyle';
+      st.textContent =
+        '#adhanBar{position:fixed;left:50%;transform:translateX(-50%);' +
+        'bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:100000;' +
+        'display:flex;align-items:center;gap:12px;max-width:min(92vw,440px);' +
+        'padding:10px 10px 10px 16px;border-radius:18px;font-family:inherit;' +
+        'background:rgba(15,23,42,.92);color:#fff;border:1px solid rgba(212,175,55,.55);' +
+        'box-shadow:0 10px 30px rgba(0,0,0,.35);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}' +
+        '#adhanBar .ab-text{flex:1;min-width:0;font-size:15px;font-weight:700;line-height:1.35}' +
+        '#adhanBar .ab-sub{display:block;font-size:12px;font-weight:400;opacity:.8}' +
+        '#adhanBar button{min-height:44px;min-width:44px;padding:0 16px;border-radius:14px;border:0;' +
+        'font:inherit;font-weight:700;font-size:14px;cursor:pointer}' +
+        '#adhanBar .ab-main{background:#d4af37;color:#1a1a1a}' +
+        '#adhanBar .ab-close{background:rgba(255,255,255,.14);color:#fff;padding:0 12px}' +
+        '[data-theme="light"] #adhanBar,[data-theme="sepia"] #adhanBar{background:rgba(255,255,255,.96);color:#1f2937}' +
+        '[data-theme="light"] #adhanBar .ab-close,[data-theme="sepia"] #adhanBar .ab-close{background:rgba(0,0,0,.08);color:#1f2937}';
+      document.head.appendChild(st);
+    }
+    let bar = document.getElementById('adhanBar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'adhanBar';
+      bar.setAttribute('role', 'status');
+      document.body.appendChild(bar);
+    }
+    bar.textContent = '';
+    const prayer = this._prayerLabel(key);
+    const text = document.createElement('div');
+    text.className = 'ab-text';
+    text.textContent = '🕌 ' + (this._adhanText('adhan_bar_title', { prayer }) || `أذان ${prayer}`);
+    if (needsTap) {
+      const sub = document.createElement('span');
+      sub.className = 'ab-sub';
+      sub.textContent = this._adhanText('adhan_bar_tap') || 'اضغط للاستماع إلى الأذان';
+      text.appendChild(sub);
+    }
+    const main = document.createElement('button');
+    main.type = 'button';
+    main.className = 'ab-main';
+    bar.appendChild(text);
+    bar.appendChild(main);
+    if (needsTap) {
+      main.textContent = '▶ ' + (this._adhanText('adhan_bar_play') || 'استماع');
+      main.addEventListener('click', () => {
+        const a = this._adhanAudio;
+        if (!a) return;
+        a.play().then(() => this._showAdhanBar(key, false)).catch(() => this.stopAdhan());
+      });
+      const close = document.createElement('button');
+      close.type = 'button';
+      close.className = 'ab-close';
+      close.textContent = '✕';
+      close.setAttribute('aria-label', this._adhanText('adhan_bar_stop') || 'إيقاف');
+      close.addEventListener('click', () => this.stopAdhan());
+      bar.appendChild(close);
+    } else {
+      main.textContent = '■ ' + (this._adhanText('adhan_bar_stop') || 'إيقاف');
+      main.addEventListener('click', () => this.stopAdhan());
     }
   },
 

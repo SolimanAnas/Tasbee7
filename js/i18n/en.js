@@ -1531,6 +1531,12 @@ export default {
   'notif_offer_body': "Allow notifications so Zad Al-Muslim can remind you of prayer times and the morning and evening azkar, even when the app is closed.",
   'notif_offer_allow': "Allow",
   'notif_offer_later': "Later",
+  'notif_toggle_adhan': "Adhan at prayer time",
+  'notif_toggle_adhan_desc': "Plays the adhan while the app is open, or when you tap a prayer notification",
+  'adhan_bar_title': "{prayer} adhan",
+  'adhan_bar_tap': "Tap to listen to the adhan",
+  'adhan_bar_play': "Listen",
+  'adhan_bar_stop': "Stop",
 
   // Home prayer cards: badge on the upcoming prayer
   'prayer_remaining_sunrise': "Remaining until sunrise",
