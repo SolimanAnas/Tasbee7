@@ -189,8 +189,14 @@ const NotificationSystem = {
       const count = this.state.offerCount || 0;
       if (count >= this.OFFER_MAX) return;
       if (Date.now() - (this.state.lastOffer || 0) < this.OFFER_AGAIN_MS) return;
-      // Not over another window or sheet the user is busy with.
-      if (document.hidden || document.querySelector('dialog[open], .app-dlg-back')) return;
+      // Not over another window or sheet the user is busy with, such as the
+      // language picker on a first visit: look again a little later.
+      if (document.hidden || document.querySelector('dialog[open], .app-dlg-back, #i18nLangSheetWrap')) {
+        if ((this._offerTries = (this._offerTries || 0) + 1) < 12) {
+          setTimeout(() => this.offerOnFirstUse(), this.OFFER_DELAY_MS);
+        }
+        return;
+      }
       const tr = (k) => {
         const v = (typeof t === 'function') ? t(k) : k;
         return (v && v !== k) ? String(v).replace(/<[^>]*>/g, '').trim() : '';
@@ -393,7 +399,8 @@ const NotificationSystem = {
         extraEvents: [{
           ts: at,
           tag: 'test-background',
-          title: tr('notif_bg_test_title', '🧪 Zad Al-Muslim'),
+          // Same form as the other alerts: an emoji, then the title.
+          title: '✅ ' + tr('notif_bg_test_title', 'Zad Al-Muslim'),
           body: tr('notif_bg_test_body', 'Background notifications work ✅'),
           url: './pages/notifications.html'
         }]
@@ -714,6 +721,7 @@ const NotificationSystem = {
     const notifOptions = {
       body: options.body || '',
       icon: options.icon || _assetUrl('icons/icon-192.png'),
+      badge: options.badge || _assetUrl('icons/badge-96.png'),
       tag: options.tag || 'zad-muslim',
       data: options.data || { url: _assetUrl('index.html') },
       vibrate: options.vibrate || [200, 100, 200],
