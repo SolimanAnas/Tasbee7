@@ -336,4 +336,57 @@ t("follow: the last words of the page are shown", () => {
   assert.deepStrictEqual(s.missed, []);
 });
 
+t("Al-Fatiha windows cannot start Tasmee on Al-Imran page 50", () => {
+  const alImran = words(3, 1, 9);
+  const fatiha = heard(words(1, 1, 7));
+  for (let start = 0; start < fatiha.length; start++) {
+    for (
+      let end = start + 1;
+      end <= Math.min(start + 10, fatiha.length);
+      end++
+    ) {
+      const spoken = fatiha.slice(start, end);
+      const r = A.follow(spoken, alImran, 0, { starting: true });
+      assert.strictEqual(r.ptr, 0, spoken.join(" "));
+      assert.deepStrictEqual(r.missed, []);
+      assert.strictEqual(r.pendingJump, null);
+    }
+  }
+  const positive = A.follow(heard(alImran.slice(0, 8)), alImran, 0, {
+    starting: true,
+  });
+  assert.strictEqual(positive.ptr, 8);
+  assert.deepStrictEqual(positive.missed, []);
+});
+
+t("similar openings and phrases from other pages do not advance Tasmee", () => {
+  const pages = require("../../data/quran-pages.json").pages;
+  function pageWords(page) {
+    const start = pages[page - 1].join(":");
+    const stop = pages[page].join(":");
+    const verseKey = (v) => [v.surah, v.ayah].join(":");
+    return QURAN.slice(
+      QURAN.findIndex((v) => verseKey(v) === start),
+      QURAN.findIndex((v) => verseKey(v) === stop),
+    ).flatMap((v) => words(v.surah, v.ayah, v.ayah));
+  }
+
+  for (const [page, transcript] of [
+    [2, "الم الله لا الاه الا هو الحي القيوم"],
+    [396, "هدي للناس وانزل الفرقان ان الذين كفروا بايات"],
+    [50, "العالمين ام يقولون افترياه بل هو الحق من"],
+    [415, "الا هو الحي القيوم نزل عليك الكتاب بالحق"],
+    [529, "يعلم ما يلج في الارض وما يخرج منها"],
+    [596, "قل هو الله احد الله الصمد لم يلد"],
+  ]) {
+    for (const ptr of [0, 7]) {
+      const r = A.follow(transcript.split(" "), pageWords(page), ptr, {
+        starting: ptr === 0,
+      });
+      assert.strictEqual(r.ptr, ptr, "page " + page + ": " + transcript);
+      assert.deepStrictEqual(r.missed, []);
+    }
+  }
+});
+
 console.log("\n" + passed + " tests passed");

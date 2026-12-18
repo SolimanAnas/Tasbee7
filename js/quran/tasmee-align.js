@@ -88,6 +88,10 @@
     return fuzzyEq(spoken, exp.norm) || (!!exp.alt && fuzzyEq(spoken, exp.alt));
   }
 
+  function exactMatch(spoken, expected) {
+    return !!expected && (spoken === expected.norm || spoken === expected.alt);
+  }
+
   function joined(a, b) {
     if (!a || !b) return null;
     return {
@@ -198,6 +202,7 @@
     const minRun = (opts && opts.minRun) || 3;
     const n = (spoken || []).map(norm).filter(Boolean);
     const from = Math.max(0, ptr | 0);
+    const match = opts && opts.exact ? exactMatch : matches;
     let best = 0;
     let hits = [];
     for (let k = 0; k < n.length; k++) {
@@ -206,7 +211,7 @@
         while (
           k + L < n.length &&
           s + L < expected.length &&
-          matches(n[k + L], expected[s + L])
+          match(n[k + L], expected[s + L])
         )
           L++;
         if (L < minRun || L < best) continue;
@@ -462,6 +467,7 @@
       seen: [],
     };
     const heard = heardLetters(spoken);
+    const heardWords = o.starting ? new Set((spoken || []).map(norm)) : null;
     if (heard.length < 2 || !words.length) return out;
 
     const all = back.concat(words);
@@ -481,7 +487,29 @@
           Math.ceil(heard.length * (wide ? 0.55 : 0.45)),
         ),
       );
-      return exact >= need;
+      // A chance run of matching letters in another surah must not
+      // bootstrap a session, even if the absolute exact-letter count is high.
+      // Check both sides, so a short partial match cannot win just because
+      // an unrelated window is long. First acquisition also needs whole
+      // words, not just similar letters; allow clipped words after locking.
+      if (exact < need) return false;
+      if (
+        exact < (o.starting ? 0.6 : 0.63) * heard.length ||
+        exact < 0.7 * (reg.endJ - reg.startJ)
+      )
+        return false;
+      if (!heardWords) return true;
+      let anchored = 0;
+      for (let k = Math.max(p0, reg.firstWord); k <= reg.lastWord; k++) {
+        const w = words[k];
+        const p = reg.per[k];
+        if (!w || !p || p.exact < w.norm.length - 1 || w.norm.length < 3)
+          continue;
+        if (!heardWords.has(w.norm) && !(w.alt && heardWords.has(w.alt)))
+          continue;
+        if (k === p0 || ++anchored >= 2) return true;
+      }
+      return false;
     }
     function graded(reg) {
       const endedAtNewest = reg.endI >= heard.length - 1;
