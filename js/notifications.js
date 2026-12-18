@@ -1024,13 +1024,14 @@ const NotificationSystem = {
       st.textContent =
         '#adhanBar{position:fixed;left:50%;transform:translateX(-50%);' +
         'bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:100000;' +
-        'display:flex;align-items:center;gap:12px;max-width:min(92vw,440px);' +
+        'display:flex;align-items:center;gap:clamp(6px,2vw,12px);' +
+        'box-sizing:border-box;width:min(calc(100vw - 24px),400px);' +
         'padding:10px 10px 10px 16px;border-radius:18px;font-family:inherit;' +
         'background:rgba(15,23,42,.92);color:#fff;border:1px solid rgba(212,175,55,.55);' +
         'box-shadow:0 10px 30px rgba(0,0,0,.35);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}' +
         '#adhanBar .ab-text{flex:1;min-width:0;font-size:15px;font-weight:700;line-height:1.35}' +
         '#adhanBar .ab-sub{display:block;font-size:12px;font-weight:400;opacity:.8}' +
-        '#adhanBar button{min-height:44px;min-width:44px;padding:0 16px;border-radius:14px;border:0;' +
+        '#adhanBar button{flex-shrink:0;min-height:44px;min-width:44px;padding:0 12px;border-radius:14px;border:0;' +
         'font:inherit;font-weight:700;font-size:14px;cursor:pointer}' +
         '#adhanBar .ab-main{background:#d4af37;color:#1a1a1a}' +
         '#adhanBar .ab-close{background:rgba(255,255,255,.14);color:#fff;padding:0 12px}' +
