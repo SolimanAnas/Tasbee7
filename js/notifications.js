@@ -190,8 +190,12 @@ const NotificationSystem = {
       if (count >= this.OFFER_MAX) return;
       if (Date.now() - (this.state.lastOffer || 0) < this.OFFER_AGAIN_MS) return;
       // Not over another window or sheet the user is busy with, such as the
-      // language picker on a first visit: look again a little later.
-      if (document.hidden || document.querySelector('dialog[open], .app-dlg-back, #i18nLangSheetWrap')) {
+      // language picker and the location window on a first visit: look again
+      // a little later.
+      const busy = 'dialog[open], .app-dlg-back, #i18nLangSheetWrap, ' +
+        '.modal-overlay.active, .bottom-sheet.active, #sheetOverlay.active, #exitOverlay.active, ' +
+        '#install-prompt.ip-open, .sc-overlay:not([hidden])';
+      if (document.hidden || document.querySelector(busy)) {
         if ((this._offerTries = (this._offerTries || 0) + 1) < 12) {
           setTimeout(() => this.offerOnFirstUse(), this.OFFER_DELAY_MS);
         }
