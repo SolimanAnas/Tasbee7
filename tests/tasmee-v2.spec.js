@@ -121,14 +121,26 @@ test("stream transcript reveals words in order; skipped word flagged missed (p2)
   expect(r2.missed).toBe(1);
 });
 
-test("final result reveals through the ayah; wrong ayah counts an error", async ({
+test("final result follows transcript evidence; an evidenced wrong ayah counts an error", async ({
   page,
 }) => {
   await openPanel(page, 287);
   const r = await page.evaluate(() => {
-    _aiHandleResult({ surah: 17, ayah: 50, surahName: "الإسراء", score: 0.9 });
+    _aiHandleResult({
+      surah: 17,
+      ayah: 50,
+      surahName: "الإسراء",
+      score: 0.9,
+      transcript: "قل كونوا حجارة أو حديدا",
+    });
     const afterOk = { ptr: _tpv2.ptr, errors: _tpv2.errors };
-    _aiHandleResult({ surah: 18, ayah: 1, surahName: "الكهف" }); // not on page
+    _aiHandleResult({
+      surah: 18,
+      ayah: 1,
+      surahName: "الكهف",
+      score: 0.95,
+      transcript: _tpv2.quranIndex["18_1"].words.join(" "),
+    }); // not on page
     return { afterOk, errorsAfterWrong: _tpv2.errors };
   });
   expect(r.afterOk.ptr).toBeGreaterThan(0);
@@ -161,6 +173,84 @@ test("final result reveals only the words recited; a failed recognition is not a
   expect(r.partial.errors).toBe(0);
   expect(r.after.ptr).toBe(3);
   expect(r.after.errors).toBe(0);
+});
+
+test("Al-Fatiha heard on Al-Imran does not reveal words or create errors", async ({
+  page,
+}) => {
+  await openPanel(page, 50);
+  const r = await page.evaluate(() => {
+    for (const transcript of [
+      "بسم الله الرحمن الرحيم الحمد",
+      "الحمد لله رب العالمين الرحمن الرحيم مالك يوم الدين",
+      "إياك نعبد وإياك نستعين اهدنا الصراط المستقيم",
+      "صراط الذين أنعمت عليهم غير المغضوب عليهم ولا الضالين",
+    ]) {
+      _tpHandleStreamResult({ transcript });
+    }
+    // Even a very confident local verse candidate cannot override its audio.
+    _aiHandleResult({
+      surah: 3,
+      ayah: 2,
+      score: 0.99,
+      transcript: "صراط الذين أنعمت عليهم غير المغضوب عليهم",
+    });
+    const wrong = { page: _tpv2.page, ptr: _tpv2.ptr, errors: _tpv2.errors };
+    _tpHandleStreamResult({ transcript: "الم الله لا إله إلا هو الحي القيوم" });
+    return {
+      wrong,
+      right: {
+        ptr: _tpv2.ptr,
+        errors: _tpv2.errors,
+        end: _tpv2.ayahRanges["3_2"].end,
+      },
+    };
+  });
+  expect(r.wrong).toEqual({ page: 50, ptr: 0, errors: 0 });
+  expect(r.right.ptr).toBe(r.right.end + 1);
+  expect(r.right.errors).toBe(0);
+});
+
+test("only sustained unmatched recitation shows a non-scoring notice", async ({
+  page,
+}) => {
+  await openPanel(page, 50);
+  const mismatch = "لم تتطابق التلاوة مع هذه الصفحة. تأكّد من الصفحة ثم تابع.";
+  const preview = await page.evaluate((message) => {
+    const toast = document.getElementById("customToast");
+    const observed = [];
+    const observe = () => observed.push(toast.textContent.includes(message));
+    const heard = (transcript) => _tpHandleStreamResult({ transcript });
+    _tp.recording = true;
+    for (const transcript of ["", "الم", "بسم الله الرحمن الرحيم", "ضج خخخ زز"]) {
+      heard(transcript);
+    }
+    observe();
+    const wrong = "الحمد لله رب العالمين الرحمن الرحيم مالك يوم الدين";
+    heard(wrong);
+    heard(wrong);
+    heard(wrong);
+    observe();
+    heard("مالك يوم الدين إياك نعبد وإياك نستعين اهدنا الصراط المستقيم");
+    observe();
+    heard("صراط الذين أنعمت عليهم غير المغضوب عليهم ولا الضالين");
+    observe();
+    const wrongState = { ptr: _tpv2.ptr, errors: _tpv2.errors };
+    heard("الم الله لا إله إلا هو الحي القيوم");
+    _tp.recording = false;
+    return {
+      observed,
+      wrongState,
+      ptr: _tpv2.ptr,
+      errors: _tpv2.errors,
+      pending: _tpv2.mismatch,
+    };
+  }, mismatch);
+  expect(preview.observed).toEqual([false, false, false, true]);
+  expect(preview.wrongState).toEqual({ ptr: 0, errors: 0 });
+  expect(preview.ptr).toBeGreaterThan(0);
+  expect(preview.errors).toBe(0);
+  expect(preview.pending).toBeNull();
 });
 
 test("skipped words count as errors and the completion toast shows once", async ({
@@ -248,7 +338,13 @@ test("the mistakes count opens a list; a word in it points to the page (p2)", as
   await page.evaluate(() => {
     _tpHandleStreamResult({ transcript: "الم ذلك الكتاب لا فيه هدى للمتقين" });
     _tpHandleStreamResult({ transcript: "هدى للمتقين الذين يؤمنون بالغيب" });
-    _aiHandleResult({ surah: 18, ayah: 1, surahName: "الكهف" }); // not on page
+    _aiHandleResult({
+      surah: 18,
+      ayah: 1,
+      surahName: "الكهف",
+      score: 0.95,
+      transcript: _tpv2.quranIndex["18_1"].words.join(" "),
+    }); // not on page
   });
   expect(await page.evaluate(() => _tpv2.errors)).toBe(2);
   await expect(page.locator("#tpErrCount")).toHaveText("٢");

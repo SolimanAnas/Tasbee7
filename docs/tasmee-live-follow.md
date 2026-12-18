@@ -60,3 +60,43 @@ Compared the image reader at 53444bf with the 3.5 s window through Home → imag
 | Start of page 18 | 20 | 2.76 → 1.61 s | 4.45 → 3.17 s |
 
 Both runs reached all 159 timed positions without a flagged mistake. The first word on page 18 took 4.91 s before and 2.12 s after. These figures cover one studio recording with simulated device timing. Android microphone latency and sustained on-device inference remain unverified.
+
+## Rejecting unrelated recitation on the open page
+
+Tasmee needs agreement on both sides of a transcript window before it follows
+the text. At the start it also needs a whole word at the current pointer, or
+two whole words in the proposed region. A few similar letters elsewhere in
+the transcript are not evidence of the selected ayah. On pause, a final
+verse candidate cannot reveal a whole ayah, switch pages or add a wrong-passage
+entry unless the transcript supports that complete verse.
+
+A regression plays Al-Fatiha transcripts while Al-Imran page 50 is selected.
+Before the guard, even `بسم الله الرحمن الرحيم الحمد` could reveal the first
+two ayahs of Al-Imran without an error. With the guard, all 245 contiguous
+one-to-ten-word Al-Fatiha windows leave the pointer unchanged. A correct
+Al-Imran opening still advances through ayah 2. The separate final check also
+rejects an artificially high-scoring page-50 candidate against an Al-Fatiha
+transcript.
+
+In a 159-word Alafasy transcript replay across pages 17–18 with simulated
+inference time, both builds reached every timed word and turned the page
+with no mistakes. Page 17 median lag was 1.93 → 1.97 s (p90 unchanged at
+3.50 s); page 18 remained at 1.89 s median. This measures browser transcript
+handling, not physical microphone performance.
+
+A deterministic 34-page transcript sample found no wrong advances after the
+guard (baseline: 35/1,020 unrelated windows at startup, 62/1,226 windows from
+confusable page pairs, and 93/1,020 unrelated windows after following had
+started). It followed 269/272 correct windows immediately, versus 272/272
+before. The three delayed cases all started with three short words; adding
+two next correct words started each one. This is a sample, not a
+whole-corpus accuracy guarantee: identical wording across different passages
+cannot necessarily be distinguished from speech alone.
+
+During live recording, a short non-scoring notice asks the reciter to check
+the page after three informative, distinct unmatched windows. Each must add
+new words beyond the audio already considered. Brief fragments and repeated
+overlapping windows cannot trigger it; it never names a surah or adds a
+mistake. Confident progress or restarting, pausing, or turning the page
+clears the pending notice state. This changes no audio windows or inference
+scheduling.

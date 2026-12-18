@@ -32,6 +32,8 @@ const _v2 = {
   stall: 0, // live windows in a row that heard words but matched none
   carry: [], // last words of the previous page, so a turn doesn't re-match them
   follow: null, // what TasmeeAlign.follow remembers between windows
+  mismatch: null, // distinct recent failed live windows; not scoring state
+  mismatchNoticeAt: -Infinity,
   streamSentAt: 0, // when the window now with the worker was sent (0 = none)
   streamSentEnd: 0, // audio sample count at the end of that window
   turnTimer: null,
@@ -200,6 +202,7 @@ function _v2RectText(rect, maxW, ayahWords) {
 // ── Render ────────────────────────────────────────────────────────────
 function _v2RenderPage(pageNumber) {
   const host = document.getElementById("tpv2PageHost");
+  _v2.mismatch = null;
   host.innerHTML = "";
   host.classList.remove("peek");
   _v2.words = [];
@@ -759,6 +762,38 @@ function _v2FollowState() {
   return _v2.follow;
 }
 
+// A failed partial window is not enough to warn: wait for three informative
+// windows with new words in each. Overlapping copies, clipped fragments and
+// noise cannot vote repeatedly. This never changes matching or mistake counts.
+function _v2ObserveMismatch(spoken, lost) {
+  if (!_tp.recording) return;
+  if (!lost) {
+    _v2.mismatch = null;
+    return;
+  }
+  const words = spoken.map(_v2Norm).filter((word) => /^[ء-ي]{2,}$/.test(word));
+  const evidence = [...new Set(words.filter((word) => word.length >= 3))];
+  if (words.length < 4 || evidence.length < 3 || words.join("").length < 15)
+    return;
+
+  const now = performance.now();
+  if (!_v2.mismatch || now - _v2.mismatch.at > 12000)
+    _v2.mismatch = { at: now, windows: 0, seen: new Set(), notified: false };
+  const run = _v2.mismatch;
+  if (run.notified || evidence.filter((word) => !run.seen.has(word)).length < 2)
+    return;
+  evidence.forEach((word) => run.seen.add(word));
+  run.at = now;
+  run.windows++;
+  if (run.windows < 3 || now - _v2.mismatchNoticeAt < 10000) return;
+
+  run.notified = true;
+  _v2.mismatchNoticeAt = now;
+  showCustomToast(
+    '<span class="tpv2-mismatch-toast">لم تتطابق التلاوة مع هذه الصفحة. تأكّد من الصفحة ثم تابع.</span>',
+  );
+}
+
 // Follow one window of recognised words. Returns false only when
 // tasmee-align.js has no follow(), so the caller can use the old matching.
 function _v2Follow(spoken) {
@@ -774,6 +809,7 @@ function _v2Follow(spoken) {
     seenHeard: f.seen,
     seenJump: f.jump,
   });
+  _v2ObserveMismatch(spoken, r.lost);
   if (r.lost) _v2.stall++;
   else if (r.found) _v2.stall = 0;
   f.jump = r.pendingJump;
@@ -823,12 +859,13 @@ function _v2ApplyAlignment(r) {
 // of a recording the words before that place are shown as context (the
 // reciter chose where to begin); later, jumping ahead skips words, and those
 // count as mistakes. Going back to repeat a passage is never a mistake.
-function _v2Relocate(spoken) {
+function _v2Relocate(spoken, exact = false) {
   const A = window.TasmeeAlign;
   if (!A || !_v2.words.length) return;
   const starting = _v2.heard === 0;
   const loc = A.locate(spoken, _v2.words, _v2.ptr, {
     minRun: starting ? 3 : 4,
+    exact,
   });
   if (!loc || loc.ambiguous || loc.end <= _v2.ptr) return;
   const skipped = Math.max(0, loc.start - _v2.ptr);
@@ -906,6 +943,32 @@ function _v2PageOfAyah(surah, ayah) {
   }
 }
 
+// A verse candidate is a hint, not proof of recitation. The worker searches
+// the open page's candidates, so even different speech can name a local ayah.
+// Only a complete, contiguous match of whole words can authorize the fallback.
+function _v2FinalAyahMatches(spoken, key) {
+  const A = window.TasmeeAlign;
+  const entry = _v2.quranIndex && _v2.quranIndex[key];
+  if (!A || !entry) return false;
+  const heard = spoken.map(A.norm).filter((word) => /[ء-ي]/.test(word));
+  const expected = entry.words
+    .map(A.prepare)
+    .filter((word) => /[ء-ي]/.test(word.norm));
+  if (!expected.length || expected.length > heard.length) return false;
+  if (
+    expected.length === 1 &&
+    (heard.length !== 1 || expected[0].norm.length < 4)
+  )
+    return false;
+  return heard.some(
+    (_, i) =>
+      i + expected.length <= heard.length &&
+      expected.every(
+        ({ norm, alt }, k) => heard[i + k] === norm || heard[i + k] === alt,
+      ),
+  );
+}
+
 // ── Final chunk result (worker 'result' → _tarteelOnMsg) ─────────────
 function _aiHandleResult(result) {
   _tarteelProcessing = false;
@@ -928,27 +991,23 @@ function _aiHandleResult(result) {
   // Nothing followed yet: the reciter may have begun elsewhere on the page.
   if (spoken.length && _v2.heard === 0) {
     const before = _v2.ptr;
-    _v2Relocate(spoken);
+    _v2Relocate(spoken, true);
     if (_v2.ptr !== before) return;
   }
 
   // 2. Nothing new matched word by word. A failed recognition is not the
   //    reciter's mistake, so it is never counted as one.
-  if (!result || !result.surah) {
-    if (spoken.length || _v2.ptr < _v2.words.length)
-      showCustomToast(
-        "لم أتعرّف على التلاوة بوضوح — اقترب من الميكروفون وأعد المحاولة",
-      );
+  const key = result && result.surah ? result.surah + "_" + result.ayah : null;
+  if (!key || (result.score || 0) < 0.75 || !_v2FinalAyahMatches(spoken, key)) {
+    if (_v2.ptr < _v2.words.length)
+      showCustomToast("لم أتمكّن من مطابقة التلاوة — تابع من موضعك");
     return;
   }
-  const key = result.surah + "_" + result.ayah;
   const range = _v2.ayahRanges[key];
   // Nothing followed on this page yet and the recitation is clearly from
   // another page: open that page there instead of calling it a mistake.
   const elsewhere =
-    !range && _v2.heard === 0 && (result.score || 0) >= 0.75
-      ? _v2PageOfAyah(result.surah, result.ayah)
-      : null;
+    !range && _v2.heard === 0 ? _v2PageOfAyah(result.surah, result.ayah) : null;
   if (elsewhere && elsewhere !== _v2.page) {
     _v2.page = elsewhere;
     _v2.carry = [];
@@ -984,16 +1043,7 @@ function _aiHandleResult(result) {
     return;
   }
   if (_v2.ptr > range.end) return; // already recited, nothing to add
-  // 3. The verse match is a whole-ayah guess: trust it to reveal the ayah only
-  //    when it is close, otherwise point the reciter back to where they are.
-  if ((result.score || 0) < 0.75) {
-    showCustomToast(
-      "سمعتُ الآية " +
-        _v2Digits(result.ayah) +
-        " بشكل جزئي — تابع من الكلمة المظلّلة",
-    );
-    return;
-  }
+  // 3. The fallback is backed by a whole recited ayah, not just a guess.
   if (_v2.ptr < range.start) {
     for (let i = _v2.ptr; i < range.start; i++) _v2RevealWord(i, true);
     _v2.ptr = range.start;
@@ -1028,6 +1078,7 @@ async function _v2Open(pageNumber) {
   _v2.completeShown = false;
   _v2.heard = 0;
   _v2.stall = 0;
+  _v2.mismatchNoticeAt = -Infinity;
   _v2.carry = [];
 
   _v2SetHeader(pageNumber);
@@ -1263,6 +1314,7 @@ function _v2Listening(active) {
 
 async function tpToggleRecord() {
   if (!_tarteelReady) return;
+  _v2.mismatch = null;
   if (_tp.recording) {
     _tp.recording = false;
     _v2ReleaseWakeLock();
