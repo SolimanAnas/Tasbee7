@@ -1023,7 +1023,12 @@ function _v2SetHeader(pageNumber, selected) {
     selected || [...SURAH_MAP].reverse().find((s) => pageNumber >= s.page);
   const name = document.getElementById("tpv2Surah");
   name.dataset.number = surah.number;
-  name.querySelector("span").textContent = "سورة " + surah.name;
+  name.querySelector("span").textContent =
+    _v2Digits(surah.number) + " - " + surah.name;
+  name.setAttribute(
+    "aria-label",
+    "اختر السورة: " + surah.name + "، " + _v2Digits(surah.number),
+  );
   document.querySelector("#tpPageLabel span").textContent =
     "صفحة " + _v2Digits(pageNumber);
 }
