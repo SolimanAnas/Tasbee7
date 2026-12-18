@@ -1498,6 +1498,36 @@ export default {
   // Blocked notifications inside the Google Play app (TWA)
   'notif_blocked_app': "الإشعارات متوقفة لتطبيق زاد المسلم — افتح إعدادات أندرويد ← التطبيقات ← زاد المسلم ← الإشعارات وفعّلها",
 
+  // Notification permission prompt and check card
+  'notif_status_needs_permission': "لم يُسمح بالإشعارات بعد",
+  'notif_allow_btn': "السماح بالإشعارات",
+  'notif_diag_title': "فحص الإشعارات",
+  'notif_diag_desc': "ما يلزم لتصل الإشعارات والتطبيق مغلق",
+  'notif_diag_mode': "يعمل كـ",
+  'notif_diag_mode_play': "تطبيق Google Play",
+  'notif_diag_mode_pwa': "تطبيق ويب مثبّت",
+  'notif_diag_mode_browser': "المتصفح",
+  'notif_diag_permission': "الإذن",
+  'notif_diag_perm_granted': "مسموح",
+  'notif_diag_perm_default': "لم يُطلب بعد",
+  'notif_diag_perm_denied': "محظور",
+  'notif_diag_worker': "خدمة الخلفية",
+  'notif_diag_push': "اشتراك الإشعارات",
+  'notif_diag_server': "خادم الإشعارات",
+  'notif_diag_schedule': "الجدول المرسل",
+  'notif_diag_schedule_value': "{n} تذكير، {time}",
+  'notif_diag_none': "لا يوجد",
+  'notif_diag_location': "الموقع لمواقيت الصلاة",
+  'notif_diag_others': "تطبيقات أخرى على هذا الموقع",
+  'notif_diag_others_note': "يشارك تطبيق آخر عنوان الويب نفسه. إذا ظهرت إشعارات زاد المسلم باسم ذلك التطبيق أو لم تظهر أبدًا، فهذه المشاركة هي السبب وتحتاج إلى تعديل في تطبيق أندرويد.",
+  'notif_bg_test_btn': "اختبار والتطبيق مغلق",
+  'notif_bg_test_sent': "تم إرسال الاختبار. أغلق التطبيق الآن، وسيصل إشعار خلال دقيقتين تقريبًا.",
+  'notif_bg_test_failed': "تعذر إرسال الاختبار:",
+  'notif_bg_test_title': "إشعارات الخلفية تعمل",
+  'notif_bg_test_body': "وصل هذا الإشعار وتطبيق زاد المسلم مغلق.",
+  'notif_diag_copy': "نسخ التقرير",
+  'notif_diag_copied': "تم نسخ التقرير",
+
   // Home prayer cards: badge on the upcoming prayer
   'prayer_remaining_sunrise': "متبقي على الشروق",
 

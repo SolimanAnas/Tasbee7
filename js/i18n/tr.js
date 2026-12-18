@@ -1470,6 +1470,36 @@ export default {
   // Blocked notifications inside the Google Play app (TWA)
   'notif_blocked_app': "Zad Al-Muslim uygulaması için bildirimler kapalı — Android Ayarlar → Uygulamalar → Zad Al-Muslim → Bildirimler bölümünden açın",
 
+  // Notification permission prompt and check card
+  'notif_status_needs_permission': "Bildirimlere henüz izin verilmedi",
+  'notif_allow_btn': "Bildirimlere izin ver",
+  'notif_diag_title': "Bildirim kontrolü",
+  'notif_diag_desc': "Uygulama kapalıyken bildirimlerin gelmesi için gerekenler",
+  'notif_diag_mode': "Çalışma şekli",
+  'notif_diag_mode_play': "Google Play uygulaması",
+  'notif_diag_mode_pwa': "Yüklü web uygulaması",
+  'notif_diag_mode_browser': "Tarayıcı",
+  'notif_diag_permission': "İzin",
+  'notif_diag_perm_granted': "İzin verildi",
+  'notif_diag_perm_default': "Henüz sorulmadı",
+  'notif_diag_perm_denied': "Engellendi",
+  'notif_diag_worker': "Arka plan hizmeti",
+  'notif_diag_push': "Anlık bildirim aboneliği",
+  'notif_diag_server': "Bildirim sunucusu",
+  'notif_diag_schedule': "Gönderilen program",
+  'notif_diag_schedule_value': "{n} hatırlatma, {time}",
+  'notif_diag_none': "Yok",
+  'notif_diag_location': "Namaz vakitleri için konum",
+  'notif_diag_others': "Bu sitedeki diğer uygulamalar",
+  'notif_diag_others_note': "Başka bir uygulama aynı web adresini kullanıyor. Zad Al-Muslim bildirimleri o uygulamanın adıyla görünüyorsa ya da hiç görünmüyorsa sebep budur ve Android uygulamasında değişiklik gerekir.",
+  'notif_bg_test_btn': "Uygulama kapalıyken test et",
+  'notif_bg_test_sent': "Test gönderildi. Uygulamayı şimdi kapatın: yaklaşık iki dakika içinde bir bildirim gelmeli.",
+  'notif_bg_test_failed': "Test gönderilemedi:",
+  'notif_bg_test_title': "Arka plan bildirimleri çalışıyor",
+  'notif_bg_test_body': "Bu bildirim Zad Al-Muslim kapalıyken geldi.",
+  'notif_diag_copy': "Raporu kopyala",
+  'notif_diag_copied': "Rapor kopyalandı",
+
   // Home prayer cards: badge on the upcoming prayer
   'prayer_remaining_sunrise': "Güneşin doğmasına kalan",
 

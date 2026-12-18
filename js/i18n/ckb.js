@@ -1498,6 +1498,36 @@ export default {
   // Blocked notifications inside the Google Play app (TWA)
   'notif_blocked_app': "ئاگادارکردنەوەکان بۆ ئەپی زاد المسلم کوژاونەتەوە — ڕێکخستنەکانی ئەندرۆید ← ئەپەکان ← زاد المسلم ← ئاگادارکردنەوەکان بکەرەوە و چالاکیان بکە",
 
+  // Notification permission prompt and check card
+  'notif_status_needs_permission': "هێشتا ڕێگە بە ئاگادارکردنەوەکان نەدراوە",
+  'notif_allow_btn': "ڕێگەدان بە ئاگادارکردنەوەکان",
+  'notif_diag_title': "پشکنینی ئاگادارکردنەوەکان",
+  'notif_diag_desc': "ئەوەی پێویستە بۆ گەیشتنی ئاگادارکردنەوە کاتێک ئەپەکە داخراوە",
+  'notif_diag_mode': "کار دەکات وەک",
+  'notif_diag_mode_play': "ئەپی Google Play",
+  'notif_diag_mode_pwa': "ئەپی وێبی دامەزراو",
+  'notif_diag_mode_browser': "وێبگەڕ",
+  'notif_diag_permission': "ڕێگەپێدان",
+  'notif_diag_perm_granted': "ڕێگەپێدراوە",
+  'notif_diag_perm_default': "هێشتا نەپرسراوە",
+  'notif_diag_perm_denied': "بلۆک کراوە",
+  'notif_diag_worker': "خزمەتگوزاری پاشبنەما",
+  'notif_diag_push': "بەشداریی ئاگادارکردنەوە",
+  'notif_diag_server': "سێرڤەری ئاگادارکردنەوە",
+  'notif_diag_schedule': "خشتەی نێردراو",
+  'notif_diag_schedule_value': "{n} بیرخستنەوە، {time}",
+  'notif_diag_none': "هیچ",
+  'notif_diag_location': "شوێن بۆ کاتەکانی نوێژ",
+  'notif_diag_others': "ئەپەکانی تر لەسەر ئەم ماڵپەڕە",
+  'notif_diag_others_note': "ئەپێکی تر هەمان ناونیشانی وێب بەکاردەهێنێت. ئەگەر ئاگادارکردنەوەکانی زاد المسلم بە ناوی ئەو ئەپەوە دەرکەوتن یان هەرگیز دەرنەکەوتن، ئەمە هۆکارەکەیە و پێویستی بە گۆڕانکاری لە ئەپی ئەندرۆیددا هەیە.",
+  'notif_bg_test_btn': "تاقیکردنەوە بە داخراوی ئەپ",
+  'notif_bg_test_sent': "تاقیکردنەوە نێردرا. ئێستا ئەپەکە دابخە: نزیکەی دوو خولەکی تر ئاگادارکردنەوەیەک دەگات.",
+  'notif_bg_test_failed': "تاقیکردنەوەکە نەنێردرا:",
+  'notif_bg_test_title': "ئاگادارکردنەوەی پاشبنەما کار دەکات",
+  'notif_bg_test_body': "ئەمە گەیشت کاتێک زاد المسلم داخرابوو.",
+  'notif_diag_copy': "کۆپیکردنی ڕاپۆرت",
+  'notif_diag_copied': "ڕاپۆرتەکە کۆپی کرا",
+
   // Home prayer cards: badge on the upcoming prayer
   'prayer_remaining_sunrise': "ماوە بۆ خۆرهەڵاتن",
 

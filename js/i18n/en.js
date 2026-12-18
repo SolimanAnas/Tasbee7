@@ -1498,6 +1498,36 @@ export default {
   // Blocked notifications inside the Google Play app (TWA)
   'notif_blocked_app': "Notifications are off for the Zad Al-Muslim app — open Android Settings → Apps → Zad Al-Muslim → Notifications and turn them on",
 
+  // Notification permission prompt and check card
+  'notif_status_needs_permission': "Notifications are not allowed yet",
+  'notif_allow_btn': "Allow notifications",
+  'notif_diag_title': "Notification check",
+  'notif_diag_desc': "What is needed for notifications to arrive while the app is closed",
+  'notif_diag_mode': "Running as",
+  'notif_diag_mode_play': "Google Play app",
+  'notif_diag_mode_pwa': "Installed web app",
+  'notif_diag_mode_browser': "Browser",
+  'notif_diag_permission': "Permission",
+  'notif_diag_perm_granted': "Allowed",
+  'notif_diag_perm_default': "Not asked yet",
+  'notif_diag_perm_denied': "Blocked",
+  'notif_diag_worker': "Background service",
+  'notif_diag_push': "Push subscription",
+  'notif_diag_server': "Notification server",
+  'notif_diag_schedule': "Schedule sent",
+  'notif_diag_schedule_value': "{n} reminders, {time}",
+  'notif_diag_none': "None",
+  'notif_diag_location': "Location for prayer times",
+  'notif_diag_others': "Other apps on this site",
+  'notif_diag_others_note': "Another app shares this web address. If notifications from Zad Al-Muslim appear under that app's name, or not at all, that sharing is the cause and needs a change to the Android app.",
+  'notif_bg_test_btn': "Test with the app closed",
+  'notif_bg_test_sent': "Test sent. Close the app now: a notification should arrive within about two minutes.",
+  'notif_bg_test_failed': "The test could not be sent:",
+  'notif_bg_test_title': "Background notifications work",
+  'notif_bg_test_body': "This arrived while Zad Al-Muslim was closed.",
+  'notif_diag_copy': "Copy report",
+  'notif_diag_copied': "Report copied",
+
   // Home prayer cards: badge on the upcoming prayer
   'prayer_remaining_sunrise': "Remaining until sunrise",
 
