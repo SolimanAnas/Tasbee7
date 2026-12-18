@@ -625,11 +625,29 @@ test("header pickers keep progress on cancellation and switch within Tasmee", as
   await expect(current).toBeFocused();
   await surah.press("Space");
   await input.fill("ال عمران");
-  page.once("dialog", dialog => dialog.dismiss());
+  await page.evaluate(() => { _tp.recording = true; });
+  const nativeDialogs = [];
+  page.on("dialog", dialog => {
+    nativeDialogs.push(dialog.type());
+    void dialog.dismiss();
+  });
+  const confirmation = page.getByRole("alertdialog", { name: "الانتقال في المصحف" });
   await input.press("Enter");
-  expect(await page.evaluate(() => _tpv2.ptr)).toBe(3);
-  page.once("dialog", dialog => dialog.accept());
+  await expect(confirmation).toBeVisible();
+  const cancel = confirmation.getByRole("button", { name: "إلغاء" });
+  await expect(cancel).toBeFocused();
+  expect(await page.evaluate(() => _tp.recording)).toBe(true);
+  await cancel.click();
+  await expect(confirmation).toHaveCount(0);
+  await expect(input).toHaveValue("ال عمران");
+  await expect(input).toBeFocused();
+  expect(await page.evaluate(() => [_tpv2.ptr, _tp.recording])).toEqual([3, true]);
+
   await input.press("Enter");
+  await confirmation.getByRole("button", { name: "انتقل" }).click();
+  await expect(confirmation).toHaveCount(0);
+  expect(await page.evaluate(() => _tp.recording)).toBe(false);
+  expect(nativeDialogs).toEqual([]);
   await expect(current).toContainText("٥٠");
   expect(await page.evaluate(() => [_tpv2.page, _tpv2.started, _tpv2.ptr])).toEqual([50, false, 0]);
   await current.click();
@@ -646,6 +664,43 @@ test("header pickers keep progress on cancellation and switch within Tasmee", as
   expect(await page.evaluate(() => _tpv2.ptr === _tpv2.ayahRanges["114_1"].start)).toBe(true);
   await expect(page.locator("#tasmeeProPanel")).toBeVisible();
   expect(page.url()).toBe(url);
+});
+
+test("a stale Tasmee confirmation never changes a new page or closed session", async ({
+  page,
+}) => {
+  await openPanel(page, 17);
+  const label = page.locator("#tpPageLabel");
+  const input = page.locator("#tpPickInput");
+  const confirmation = page.getByRole("alertdialog", { name: "الانتقال في المصحف" });
+  const confirmChoice = confirmation.getByRole("button", { name: "انتقل" });
+  await page.evaluate(() => {
+    _tpv2.started = true;
+    _v2SetPtr(3);
+  });
+
+  await label.click();
+  await input.fill("٥٠");
+  await input.press("Enter");
+  await expect(confirmation).toBeVisible();
+  await page.evaluate(() => {
+    void _v2Choose(53); // ignored while waiting for the first choice
+    _v2TurnPage();
+  });
+  await confirmChoice.click();
+  await expect(confirmation).toHaveCount(0);
+  await expect(label).toContainText("١٨");
+  await expect(page.locator("#tpPickError")).toContainText("تغيّرت جلسة التسميع");
+  await expect(input).toHaveValue("٥٠");
+  expect(await page.evaluate(() => _tpv2.started)).toBe(true);
+
+  await input.press("Enter");
+  await expect(confirmation).toBeVisible();
+  await page.evaluate(() => closeTasmeePro());
+  await confirmChoice.click();
+  await expect(confirmation).toHaveCount(0);
+  await expect(page.locator("#tasmeeProPanel")).toBeHidden();
+  expect(await page.evaluate(() => _tpv2.page)).toBe(18);
 });
 
 for (const [width, height, quranPage] of [[412, 915, 17], [320, 568, 50], [390, 844, 604], [667, 375, 529]]) {

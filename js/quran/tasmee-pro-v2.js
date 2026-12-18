@@ -915,6 +915,7 @@ function _v2SetHeader(pageNumber, selected) {
 
 function _v2Pick(button) {
   const dialog = document.getElementById("tpDestination");
+  if (_v2Choosing || dialog.open) return;
   const input = document.getElementById("tpPickInput");
   const byPage = button.id === "tpPageLabel";
   document.getElementById("tpPickTitle").textContent = byPage ? "اختر الصفحة" : "اختر السورة";
@@ -979,8 +980,10 @@ function _v2SubmitPick() {
 }
 
 let _v2Destination = 0;
-function _v2Choose(page, surah) {
+let _v2Choosing = false;
+async function _v2Choose(page, surah) {
   const dialog = document.getElementById("tpDestination");
+  if (_v2Choosing || !dialog.open) return;
   const current = Number(document.getElementById("tpv2Surah").dataset.number);
   if (page === _v2.page && (!surah || current === surah.number)) {
     dialog.close();
@@ -990,8 +993,27 @@ function _v2Choose(page, surah) {
     document.getElementById("tpPickError").textContent = "انتظر انتهاء مراجعة التلاوة ثم أعد المحاولة";
     return;
   }
-  if ((_v2.started || _v2.ptr || _v2.errors) &&
-      !confirm("سيُنهى التسميع الحالي ويُمسح تقدّم الجلسة. هل تريد الانتقال؟")) return;
+  if (_v2.started || _v2.ptr || _v2.errors) {
+    const destination = _v2Destination;
+    const fromPage = _v2.page;
+    _v2Choosing = true;
+    try {
+      // AppDialog opens above the native picker; cancelling leaves its query
+      // and focus intact. Capture continues while the user decides.
+      const agreed = await AppDialog.confirm(
+        "سيُنهى التسميع الحالي ويُمسح تقدّم الجلسة. هل تريد الانتقال؟",
+        { title: "الانتقال في المصحف", ok: "انتقل", danger: true },
+      );
+      if (!agreed || !dialog.open || destination !== _v2Destination) return;
+      if (fromPage !== _v2.page || _tarteelTasmeeMode) {
+        document.getElementById("tpPickError").textContent =
+          "تغيّرت جلسة التسميع. اختر الصفحة أو السورة مرة أخرى.";
+        return;
+      }
+    } finally {
+      _v2Choosing = false;
+    }
+  }
   dialog.close();
   _v2Destination++;
   _v2StopCapture();
@@ -1218,6 +1240,7 @@ function _v2StopCapture() {
 }
 
 function closeTasmeePro() {
+  _v2Destination++;
   document.getElementById("tpDestination").close();
   tpCloseErrors();
   _v2StopCapture();

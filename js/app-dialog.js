@@ -177,6 +177,7 @@
       back.appendChild(box);
       // A page with an open modal <dialog> makes everything outside it inert, so a plain overlay
       // could be seen but not used: show the window in a modal <dialog> of its own, above it.
+      const before = document.activeElement;
       let host = null;
       let modalOpen = false;
       try { modalOpen = !!document.querySelector('dialog:modal'); } catch (e) { /* no :modal support */ }
@@ -192,7 +193,6 @@
       }
       accent(box);
 
-      const before = document.activeElement;
       let done = false;
       const viaBack = !!global.BackClose;
       let gone = null;
