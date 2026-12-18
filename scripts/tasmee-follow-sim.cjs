@@ -193,7 +193,14 @@ function newPipe(words) {
       seenSkips: [...st.pend],
       seenHeard: [...st.seen],
       seenJump: st.jump,
+      seenUnclear: st.unclear,
+      flagged: [...st.missed],
     });
+    st.unclear = r.unclear || {};
+    // words said wrongly count as mistakes too; a corrected one no longer does
+    for (const m of r.wrong || [])
+      if (m.i < Math.max(st.ptr, r.ptr)) st.missed.add(m.i);
+    for (const k of r.corrected || []) st.missed.delete(k);
     for (const k of r.pendingSkips) st.pend.add(k);
     for (const k of r.seen) if (k >= st.ptr) st.seen.add(k);
     st.jump = r.pendingJump;

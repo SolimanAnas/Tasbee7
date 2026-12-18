@@ -316,9 +316,15 @@
     return { S, T, W, best, colBest, colRow };
   }
 
-  // Walk back from (i, j) and sum up what each page word got.
+  // Walk back from (i, j) and sum up what each page word got: letters heard
+  // as written (exact), heard as another letter (near; of those, wrong when
+  // the recogniser does not confuse the two), and missing; hi0..hi1 are the
+  // heard letters given to the word.
+  function blank() {
+    return { exact: 0, near: 0, wrong: 0, missing: 0, hi0: -1, hi1: -1 };
+  }
   function trace(r, heard, exp, i, j) {
-    const per = {}; // word -> {exact, near, missing, firstJ, lastJ}
+    const per = {};
     const endI = i;
     const endJ = j;
     while (i > 0 && j > 0) {
@@ -326,16 +332,22 @@
       if (t === 0) break;
       if (t === 1) {
         const x = exp[j - 1];
-        const p = (per[x.w] = per[x.w] || { exact: 0, near: 0, missing: 0 });
-        if (heard[i - 1] === x.ch) p.exact++;
-        else p.near++;
+        const p = (per[x.w] = per[x.w] || blank());
+        const h = heard[i - 1];
+        if (h === x.ch) p.exact++;
+        else {
+          p.near++;
+          if (!(NEAR_OF[h] && NEAR_OF[h].includes(x.ch))) p.wrong++;
+        }
+        p.hi0 = i - 1;
+        if (p.hi1 < 0) p.hi1 = i - 1;
         i--;
         j--;
       } else if (t === 2) {
         i--;
       } else {
         const x = exp[j - 1];
-        const p = (per[x.w] = per[x.w] || { exact: 0, near: 0, missing: 0 });
+        const p = (per[x.w] = per[x.w] || blank());
         p.missing++;
         j--;
       }
@@ -465,10 +477,24 @@
       pendingSkips: [],
       pendingJump: null,
       seen: [],
+      wrong: [],
+      unclear: {},
+      corrected: [],
     };
     const heard = heardLetters(spoken);
     const heardWords = o.starting ? new Set((spoken || []).map(norm)) : null;
-    if (heard.length < 2 || !words.length) return out;
+    // A slow reciter's windows can fall between two words, or hear one
+    // word unclearly: a new place proposed just before is kept for a few
+    // windows instead of being forgotten.
+    function keepJump() {
+      const j = o.seenJump;
+      if (j && (j.age || 0) < 3)
+        out.pendingJump = { ...j, age: (j.age || 0) + 1 };
+    }
+    if (heard.length < 2 || !words.length) {
+      keepJump();
+      return out;
+    }
 
     const all = back.concat(words);
     const offset = -back.length;
@@ -507,9 +533,17 @@
           continue;
         if (!heardWords.has(w.norm) && !(w.alt && heardWords.has(w.alt)))
           continue;
-        if (k === p0 || ++anchored >= 2) return true;
+        // the word the reciter began with, or the one right after a short
+        // first word (like «عمّ»), is enough on its own
+        if (k === p0 || (k === p0 + 1 && shortStart())) return true;
+        if (++anchored >= 2) return true;
       }
       return false;
+    }
+    // The word at the pointer is short and was heard whole, as a word.
+    function shortStart() {
+      const w = words[p0];
+      return !!w && w.norm.length < 3 && heardWords.has(w.norm);
     }
     function graded(reg) {
       const endedAtNewest = reg.endI >= heard.length - 1;
@@ -542,13 +576,21 @@
       const r = bestRegion(heard, all, 0, all.length, p0, offset);
       if (!trusted(r, true)) {
         out.lost = heard.length >= 8;
+        keepJump();
         return out;
       }
-      if (r.places > 1) return out; // the same words are in more than one place
+      if (r.places > 1) {
+        keepJump();
+        return out; // the same words are in more than one place
+      }
       reg = graded(r);
     }
     out.found = true;
-    if (reg.lastHeard < p0) return out; // repeating what was already recited
+    if (reg.lastHeard < p0) {
+      checkWords(reg, {}); // repeating what was already recited
+      keepJump();
+      return out;
+    }
 
     // The region starts after the pointer: a jump forward, or, at the start,
     // the place the reciter chose to begin. A word or two at the very start
@@ -582,14 +624,22 @@
         prev &&
         reg.firstWord <= prev.last + 2 &&
         reg.lastHeard >= prev.last - 1;
-      if (!same || reg.lastHeard <= prev.last) {
-        if (same) out.pendingJump = prev;
-        else if (solid >= 3) out.pendingJump = { start, last: reg.lastHeard };
+      // At the very start no mistake is at stake, so a place heard the same
+      // way twice is enough.
+      const goesOn =
+        same && (reg.lastHeard > prev.last || (o.starting && solid >= 2));
+      if (!goesOn) {
+        if (same) out.pendingJump = { start: prev.start, last: prev.last };
+        else if (solid >= 3 || (o.starting && solid >= 2))
+          out.pendingJump = { start, last: reg.lastHeard };
+        else keepJump();
         return out;
       }
       start = Math.max(p0, Math.min(prev.start, start));
+      // words an earlier window heard were recited, whatever the pointer did
       for (let k = p0; k < start; k++)
-        (o.starting ? out.context : out.missed).push(k);
+        if (o.starting) out.context.push(k);
+        else if (!seenHeard.includes(k)) out.missed.push(k);
       out.jumped = true;
     }
 
@@ -631,13 +681,66 @@
           for (let q = k; q < e; q++) out.pendingSkips.push(q);
           break;
         }
-        for (let q = k; q < e; q++) out.missed.push(q);
+        // Something was said there, just not these words: a wrong word,
+        // not a skipped one.
+        const said = between(k, e);
+        if (said.length >= Math.max(2, letters * 0.5))
+          for (let q = k; q < e; q++) out.wrong.push({ i: q, heard: said });
+        else for (let q = k; q < e; q++) out.missed.push(q);
       }
       k = e;
       newPtr = e;
     }
     out.ptr = Math.min(newPtr, words.length);
+    checkWords(reg, gradeOf);
     return out;
+
+    // Heard letters between the words before k and from e on.
+    function between(k, e) {
+      const a = reg.per[k - 1];
+      const b = reg.per[e];
+      if (!a || !b || a.hi1 < 0 || b.hi0 < 0) return "";
+      return heard.slice(a.hi1 + 1, b.hi0);
+    }
+
+    // A word recited wrongly: a word of three letters or more between two
+    // heard words, whose letters were mostly heard as other letters (not
+    // ones the recogniser mixes up), and what was heard is not close to the
+    // word. Taken once a second window hears the same thing. Words behind
+    // the pointer are checked as well: the pointer has usually moved past
+    // the word by the time the second window comes. A word already counted
+    // as a mistake that is now heard clearly was said again correctly.
+    function checkWords(reg, gradeOf) {
+      const seenUnclear = o.seenUnclear || {};
+      const flagged = o.flagged || [];
+      const g = (k) => gradeOf[k] || reg.gradeOf[k];
+      const from = Math.max(0, reg.firstWord + 1, p0 - (o.behind || 12));
+      for (let k = from; k < reg.lastHeard; k++) {
+        const w = words[k];
+        const p = reg.per[k];
+        const sp = reg.span[k];
+        if (!w || !sp || !p) continue;
+        const len = sp[1] - sp[0];
+        if (flagged.includes(k)) {
+          if (
+            k < p0 &&
+            g(k) === "heard" &&
+            p.exact >= len - 1 &&
+            (g(k - 1) === "heard" || g(k + 1) === "heard")
+          )
+            out.corrected.push(k);
+          continue;
+        }
+        if (len < 3 || g(k) !== "unclear") continue;
+        if (g(k - 1) !== "heard" || g(k + 1) !== "heard") continue;
+        const good = p.exact + p.near - p.wrong;
+        if (good >= len * 0.5 || p.wrong + p.missing < 2) continue;
+        const said = p.hi0 >= 0 ? heard.slice(p.hi0, p.hi1 + 1) : "";
+        if (said.length < 2 || matches(said, w)) continue;
+        out.unclear[k] = said;
+        if (seenUnclear[k] !== undefined) out.wrong.push({ i: k, heard: said });
+      }
+    }
   }
 
   const api = {
