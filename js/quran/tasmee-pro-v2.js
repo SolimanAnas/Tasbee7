@@ -717,16 +717,7 @@ function _tpHandleStreamResult(data) {
   _v2.streamSentAt = 0;
   _v2StreamNext();
   if (!data.transcript) return;
-  const strip = document.getElementById("tpLiveStrip");
-  strip.innerHTML = "";
   const spoken = data.transcript.split(/\s+/).filter(Boolean);
-  spoken.slice(-8).forEach((w, i) => {
-    const sp = document.createElement("span");
-    sp.className = "tp-live-word";
-    sp.textContent = w;
-    sp.style.animationDelay = i * 0.04 + "s";
-    strip.appendChild(sp);
-  });
 
   // Letter by letter against the page around the pointer (TasmeeAlign.follow):
   // one misheard word no longer stops the following, and a skipped word is a
@@ -872,14 +863,32 @@ function _v2TurnPage() {
 
 // Header: surah name and page number.
 function _v2SetHeader(pageNumber) {
-  document.getElementById("tpPageLabel").textContent =
-    "صفحة " + _v2Digits(pageNumber);
+  const pageLink = document.getElementById("tpPageLabel");
+  pageLink.textContent = "صفحة " + _v2Digits(pageNumber);
+  pageLink.href = "quran.html?page=" + pageNumber;
+  pageLink.setAttribute("aria-label", "فتح " + pageLink.textContent + " في المصحف");
   const surah =
     typeof SURAH_MAP !== "undefined" &&
     [...SURAH_MAP].reverse().find((s) => pageNumber >= s.page);
-  document.getElementById("tpv2Surah").textContent = surah
-    ? "سورة " + surah.name
-    : "";
+  const link = document.getElementById("tpv2Surah");
+  link.textContent = surah ? "سورة " + surah.name : "";
+  if (surah) {
+    link.href = "quran.html?page=" + surah.page;
+    link.setAttribute("aria-label", "فتح بداية " + link.textContent + " في المصحف");
+  } else {
+    link.removeAttribute("href");
+    link.removeAttribute("aria-label");
+  }
+}
+
+function _v2HeaderClick(event) {
+  if (!event.target.closest("a[href]") || event.ctrlKey || event.metaKey ||
+      event.shiftKey || event.altKey || event.button !== 0) return;
+  if (_v2.started && !confirm("إنهاء التسميع والانتقال إلى المصحف؟")) {
+    event.preventDefault();
+    return;
+  }
+  closeTasmeePro();
 }
 
 // The page where an ayah starts, from the mushaf layout database.
@@ -901,7 +910,7 @@ function _v2PageOfAyah(surah, ayah) {
 function _aiHandleResult(result) {
   _tarteelProcessing = false;
   _v2SetMic("ready");
-  document.getElementById("tpLiveStrip").classList.remove("active");
+  _v2Listening(false);
   const spoken = ((result && result.transcript) || "")
     .split(/\s+/)
     .filter(Boolean);
@@ -1079,7 +1088,7 @@ function closeTasmeePro() {
   _v2.ptr = 0;
   const host = document.getElementById("tpv2PageHost");
   if (host) host.innerHTML = "";
-  document.getElementById("tpLiveStrip").classList.remove("active");
+  _v2Listening(false);
   document.getElementById("tpRecDot").className = "tp-rec-dot";
   document.getElementById("tasmeeProPanel").style.display = "none";
   document.body.style.overflow = "";
@@ -1244,6 +1253,14 @@ function _v2ReleaseWakeLock() {
   _v2.wakeLock = null;
 }
 
+function _v2Listening(active) {
+  const tab = document.getElementById("tpLiveStrip");
+  if (tab.classList.contains("active") === active) return;
+  tab.classList.toggle("active", active);
+  tab.style.removeProperty("--pulse");
+  if (document.getElementById("tpv2PageHost").clientHeight) _v2FitFont();
+}
+
 async function tpToggleRecord() {
   if (!_tarteelReady) return;
   if (_tp.recording) {
@@ -1251,7 +1268,7 @@ async function tpToggleRecord() {
     _v2ReleaseWakeLock();
     _v2TimerPause();
     clearInterval(_tpStreamTimer);
-    document.getElementById("tpLiveStrip").classList.remove("active");
+    _v2Listening(false);
     if (_tp.stream) {
       _tp.stream.getTracks().forEach((t) => t.stop());
       _tp.stream = null;
@@ -1297,15 +1314,26 @@ async function tpToggleRecord() {
       _v2TotalSamples = 0;
       _v2.streamSentAt = 0;
       _v2.streamSentEnd = 0;
+      const meter = document.getElementById("tpLiveStrip");
+      const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+      let buffers = 0;
       _tpScriptProc.onaudioprocess = (ev) => {
         if (!_tp.recording) return;
-        _tpAllSamples.push(new Float32Array(ev.inputBuffer.getChannelData(0)));
+        const samples = new Float32Array(ev.inputBuffer.getChannelData(0));
+        _tpAllSamples.push(samples);
         _v2BufferLen += ev.inputBuffer.length;
         _v2TotalSamples += ev.inputBuffer.length;
         while (_v2BufferLen > _V2_BUFFER_SAMPLES && _tpAllSamples.length > 1) {
           _v2BufferLen -= _tpAllSamples.shift().length;
         }
         _v2StreamNext();
+        // Sample the existing buffer roughly eight times per second.
+        if (!reduced.matches && ++buffers % 2 === 0) {
+          let energy = 0;
+          for (let i = 0; i < samples.length; i += 32) energy += samples[i] ** 2;
+          const rms = Math.sqrt((energy * 32) / samples.length);
+          meter.style.setProperty("--pulse", (1 + Math.min(0.55, rms * 5)).toFixed(2));
+        }
       };
       src.connect(_tpScriptProc);
       _tpScriptProc.connect(_tpAudioCtx.destination);
@@ -1316,9 +1344,7 @@ async function tpToggleRecord() {
       _v2.follow = null;
       // Watchdog for a missing result. Audio callbacks normally start the stream.
       _tpStreamTimer = setInterval(_v2StreamNext, 250);
-      document.getElementById("tpLiveStrip").classList.add("active");
-      document.getElementById("tpLiveStrip").innerHTML =
-        '<span class="tp-live-word" style="opacity:0.6;animation:none">جاري الاستماع...</span>';
+      _v2Listening(true);
       _v2.started = true;
       _v2TimerStart();
       _v2SetMic("recording");

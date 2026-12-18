@@ -442,6 +442,9 @@ test("live audio starts promptly, bounds worker input and resets on resume", asy
         });
       }
     }
+    const tab = document.getElementById("tpLiveStrip");
+    _tpHandleStreamResult({ transcript: "noise 123 ضوضاء" });
+    const listening = tab.innerText.trim();
     feed(15);
     const early = messages.length;
     feed(1);
@@ -449,6 +452,7 @@ test("live audio starts promptly, bounds worker input and resets on resume", asy
     _tpHandleStreamResult({ transcript: "" });
     _v2SetPtr(3);
     await tpToggleRecord();
+    const hidden = !tab.offsetHeight;
     _aiHandleResult({ transcript: "" });
     const paused = document.getElementById("tpMicBtn").classList.contains("is-paused");
     _v2StreamNext();
@@ -456,9 +460,11 @@ test("live audio starts promptly, bounds worker input and resets on resume", asy
     feed(16);
     const ptr = _tpv2.ptr;
     closeTasmeePro();
-    return { size, early, messages, paused, ptr };
+    return { size, early, messages, paused, ptr, listening, hidden };
   });
   expect(result).toEqual({
+    listening: "جاري الاستماع",
+    hidden: true,
     size: 1024,
     early: 0,
     messages: [
@@ -492,4 +498,21 @@ test("a pending live turn respects pause and only advances once", async ({ page 
   expect(await page.evaluate(() => _tpv2.page)).toBe(17);
   await page.clock.runFor(51);
   expect(await page.evaluate(() => _tpv2.page)).toBe(18);
+});
+
+test("Tasmee header links protect recitation and open the image Mushaf", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await openPanel(page, 17);
+  const surah = page.locator("#tpv2Surah");
+  const current = page.locator("#tpPageLabel");
+  await expect(surah).toHaveAttribute("href", "quran.html?page=2");
+  await expect(current).toHaveAttribute("href", "quran.html?page=17");
+  await page.evaluate(() => { _tpv2.started = true; });
+  page.once("dialog", dialog => dialog.dismiss());
+  await current.click();
+  await expect(surah).toBeVisible();
+  page.once("dialog", dialog => dialog.accept());
+  await surah.press("Enter");
+  await expect(page).toHaveURL(/quran\.html\?page=2$/);
+  await page.waitForFunction(() => window.currentPage === 2);
 });

@@ -1387,9 +1387,9 @@
           <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
         </svg>
       </button>
-      <div class="tpv2-htitle">
-        <span class="tpv2-hsurah" id="tpv2Surah"></span>
-        <span class="tpv2-hpage" id="tpPageLabel">صفحة ١</span>
+      <div class="tpv2-htitle" dir="rtl" onclick="_v2HeaderClick(event)">
+        <a class="tpv2-hsurah" id="tpv2Surah"></a>
+        <a class="tpv2-hpage" id="tpPageLabel">صفحة ١</a>
       </div>
       <!-- Recitation timer: shows once recitation starts, freezes on pause -->
       <div class="tpv2-htimer" id="tpRecPill" role="timer" aria-label="مدة التسميع">
@@ -1403,8 +1403,15 @@
       <div class="tpv2-page" id="tpv2PageHost"></div>
     </div>
 
-    <!-- Live transcript strip -->
-    <div class="tp-live-strip" id="tpLiveStrip"></div>
+    <!-- In flow, below the entire Mushaf and above the fixed dock. -->
+    <div class="tpv2-listening" id="tpLiveStrip" role="status" dir="ltr">
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <rect x="9" y="3" width="6" height="12" rx="3" fill="currentColor" stroke="none"/>
+        <path d="M6 11a6 6 0 0 0 12 0M12 17v4m-3 0h6"/>
+      </svg>
+      <span dir="rtl">جاري الاستماع</span>
+      <span class="tpv2-level" aria-hidden="true"></span>
+    </div>
 
     <!-- Control dock: one flex bar, safe-area aware, can never overlap -->
     <div class="tpv2-dock" dir="rtl">
