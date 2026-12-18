@@ -596,19 +596,95 @@ test("a pending live turn respects pause and only advances once", async ({ page 
   expect(await page.evaluate(() => _tpv2.page)).toBe(18);
 });
 
-test("Tasmee header links protect recitation and open the image Mushaf", async ({ page }) => {
+test("header pickers keep progress on cancellation and switch within Tasmee", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await openPanel(page, 17);
+  const url = page.url();
   const surah = page.locator("#tpv2Surah");
   const current = page.locator("#tpPageLabel");
-  await expect(surah).toHaveAttribute("href", "quran.html?page=2");
-  await expect(current).toHaveAttribute("href", "quran.html?page=17");
-  await page.evaluate(() => { _tpv2.started = true; });
-  page.once("dialog", dialog => dialog.dismiss());
+  const input = page.locator("#tpPickInput");
+  for (const button of [surah, current]) {
+    const box = await button.boundingBox();
+    expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+  }
+  await page.evaluate(() => {
+    _tpv2.started = true;
+    _v2SetPtr(3);
+  });
+  await current.press("Enter");
+  await expect(input).toBeFocused();
+  for (const value of ["", "٠", "٦٠٥", "1.5", "٢a"]) {
+    await input.fill(value);
+    await input.press("Enter");
+    await expect(input).toHaveAttribute("aria-invalid", "true");
+  }
+  await input.press("Escape");
+  await expect(current).toBeFocused();
   await current.click();
-  await expect(surah).toBeVisible();
+  await input.press("Enter");
+  await expect(current).toBeFocused();
+  await surah.press("Space");
+  await input.fill("ال عمران");
+  page.once("dialog", dialog => dialog.dismiss());
+  await input.press("Enter");
+  expect(await page.evaluate(() => _tpv2.ptr)).toBe(3);
   page.once("dialog", dialog => dialog.accept());
-  await surah.press("Enter");
-  await expect(page).toHaveURL(/quran\.html\?page=2$/);
-  await page.waitForFunction(() => window.currentPage === 2);
+  await input.press("Enter");
+  await expect(current).toContainText("٥٠");
+  expect(await page.evaluate(() => [_tpv2.page, _tpv2.started, _tpv2.ptr])).toEqual([50, false, 0]);
+  await current.click();
+  await input.fill("٦٠٤");
+  await input.press("Enter");
+  await surah.click();
+  await input.fill("١١٤");
+  await input.press("Enter");
+  expect(await page.evaluate(() => _tpv2.words[_tpv2.ptr].surah)).toBe(114);
+  await expect(surah).toContainText("الناس");
+  await page.evaluate(() => {
+    _tpHandleStreamResult({ destination: 0, transcript: "قل أعوذ برب الناس" });
+  });
+  expect(await page.evaluate(() => _tpv2.ptr === _tpv2.ayahRanges["114_1"].start)).toBe(true);
+  await expect(page.locator("#tasmeeProPanel")).toBeVisible();
+  expect(page.url()).toBe(url);
 });
+
+for (const [width, height, quranPage] of [[412, 915, 17], [320, 568, 50], [390, 844, 604], [667, 375, 529]]) {
+  test(`listening status does not move or cover the Mushaf at ${width}x${height} (p${quranPage})`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await openPanel(page, quranPage);
+    const result = await page.evaluate(async () => {
+      await document.fonts.ready;
+      _v2FitFont();
+      const host = document.getElementById("tpv2PageHost");
+      const tab = document.getElementById("tpLiveStrip");
+      const dock = document.querySelector(".tpv2-dock");
+      const measure = () => {
+        const r = host.getBoundingClientRect();
+        return [r.x, r.y, r.width, r.height, getComputedStyle(host).fontSize];
+      };
+      const before = measure();
+      _v2Listening(true);
+      const active = measure();
+      const box = tab.getBoundingClientRect();
+      const overlaps = (r) =>
+        r.width > 0 && r.height > 0 && r.left < box.right &&
+        r.right > box.left && r.top < box.bottom && r.bottom > box.top;
+      const range = document.createRange();
+      const coverText = [...host.querySelectorAll(".tpv2-line > *")].some((word) => {
+        range.selectNodeContents(word);
+        return overlaps(range.getBoundingClientRect());
+      });
+      const coverDock = overlaps(dock.getBoundingClientRect());
+      const headerOverlap = overlaps(document.querySelector(".tpv2-htitle").getBoundingClientRect()) ||
+        overlaps(document.getElementById("tpRecPill").getBoundingClientRect());
+      _v2Listening(false);
+      return { before, active, after: measure(), coverText, coverDock, headerOverlap, visible: box.width > 0 && box.height > 0 };
+    });
+    expect(result.active).toEqual(result.before);
+    expect(result.after).toEqual(result.before);
+    expect(result.visible).toBe(true);
+    expect(result.coverText).toBe(false);
+    expect(result.coverDock).toBe(false);
+    expect(result.headerOverlap).toBe(false);
+  });
+}

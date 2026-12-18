@@ -500,7 +500,7 @@ async function recognize(audio, candidates) {
 let _streamBusy = false;
 const STREAM_MAX_SAMPLES = SR * 7;
 
-async function recognizeStream(audio) {
+async function recognizeStream(audio, destination) {
   if (!session || _streamBusy) return;
   _streamBusy = true;
   try {
@@ -512,13 +512,14 @@ async function recognizeStream(audio) {
     const transcript = await transcribe(slice);
     // No verse match here: the page aligns the words against the EXPECTED text.
     post("stream_result", {
+      destination,
       transcript,
       ms: Math.round(performance.now() - t0),
     });
   } catch {
     // silent for the reciter, but the page waits for an answer before it
     // sends the next window
-    post("stream_result", { transcript: "", ms: 0 });
+    post("stream_result", { destination, transcript: "", ms: 0 });
   }
   _streamBusy = false;
 }
@@ -540,7 +541,7 @@ self.onmessage = function (e) {
       return;
     }
     if (d.type === "recognize") recognize(d.audio, d.candidates);
-    if (d.type === "stream") recognizeStream(d.audio);
+    if (d.type === "stream") recognizeStream(d.audio, d.destination);
   };
   if (session || !initPromise) run();
   else initPromise.then(run);

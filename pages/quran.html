@@ -1387,10 +1387,26 @@
           <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
         </svg>
       </button>
-      <div class="tpv2-htitle" dir="rtl" onclick="_v2HeaderClick(event)">
-        <a class="tpv2-hsurah" id="tpv2Surah"></a>
-        <a class="tpv2-hpage" id="tpPageLabel">صفحة ١</a>
+      <div class="tpv2-htitle" dir="rtl">
+        <button type="button" id="tpv2Surah" aria-haspopup="dialog" aria-controls="tpDestination" onclick="_v2Pick(this)">
+          <span></span><i aria-hidden="true"></i>
+        </button>
+        <button type="button" id="tpPageLabel" aria-haspopup="dialog" aria-controls="tpDestination" onclick="_v2Pick(this)">
+          <span></span><i aria-hidden="true"></i>
+        </button>
       </div>
+      <dialog id="tpDestination" dir="rtl" aria-labelledby="tpPickTitle" onkeydown="event.stopPropagation()">
+        <form onsubmit="event.preventDefault(); _v2SubmitPick()">
+          <div class="tp-pick-head">
+            <h2 id="tpPickTitle"></h2>
+            <button type="button" aria-label="إغلاق" onclick="this.closest('dialog').close()">×</button>
+          </div>
+          <input id="tpPickInput" autofocus autocomplete="off" oninput="_v2FilterPick()" aria-describedby="tpPickError">
+          <div id="tpPickError" role="alert"></div>
+          <div id="tpPickList"></div>
+          <button type="submit" id="tpPickGo">انتقال</button>
+        </form>
+      </dialog>
       <!-- Recitation timer: shows once recitation starts, freezes on pause -->
       <div class="tpv2-htimer" id="tpRecPill" role="timer" aria-label="مدة التسميع">
         <span class="tp-rec-dot" id="tpRecDot"></span>
@@ -1403,7 +1419,7 @@
       <div class="tpv2-page" id="tpv2PageHost"></div>
     </div>
 
-    <!-- In flow, below the entire Mushaf and above the fixed dock. -->
+    <!-- Listening status floats without affecting the Mushaf layout. -->
     <div class="tpv2-listening" id="tpLiveStrip" role="status" dir="ltr">
       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
         <rect x="9" y="3" width="6" height="12" rx="3" fill="currentColor" stroke="none"/>
