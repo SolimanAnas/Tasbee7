@@ -1531,6 +1531,12 @@ export default {
   'notif_offer_body': "اسمح بالإشعارات ليذكّرك زاد المسلم بمواقيت الصلاة وأذكار الصباح والمساء، حتى والتطبيق مغلق.",
   'notif_offer_allow': "السماح",
   'notif_offer_later': "لاحقًا",
+  'notif_toggle_adhan': "الأذان عند دخول الوقت",
+  'notif_toggle_adhan_desc': "يُرفع الأذان والتطبيق مفتوح، أو عند الضغط على إشعار الصلاة",
+  'adhan_bar_title': "أذان {prayer}",
+  'adhan_bar_tap': "اضغط للاستماع إلى الأذان",
+  'adhan_bar_play': "استماع",
+  'adhan_bar_stop': "إيقاف",
 
   // Home prayer cards: badge on the upcoming prayer
   'prayer_remaining_sunrise': "متبقي على الشروق",

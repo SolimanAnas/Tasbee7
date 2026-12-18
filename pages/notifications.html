@@ -223,6 +223,17 @@
           <span class="slider"></span>
         </label>
       </div>
+
+      <div class="toggle-row">
+        <div class="toggle-label">
+          <span data-i18n="notif_toggle_adhan">الأذان عند دخول الوقت</span>
+          <small data-i18n="notif_toggle_adhan_desc">يُرفع الأذان والتطبيق مفتوح، أو عند الضغط على إشعار الصلاة</small>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="toggleAdhan" onchange="toggleSetting('adhan', this.checked)">
+          <span class="slider"></span>
+        </label>
+      </div>
       
       <div class="toggle-row">
         <div class="toggle-label">
@@ -398,7 +409,7 @@
       // <img src="../img/SVG/check-circle.svg" class="setting-icon" style="width:1em;height:1em;vertical-align:-0.125em;"> FIX: فرض القيم الافتراضية (True) لأي إعداد غير موجود مسبقاً
       if (typeof NotificationSystem !== 'undefined') {
         let settingsChanged = false;
-        const defaultKeys = ['enabled', 'azkarMorning', 'azkarEvening', 'fridayKahf', 'preReminders', 'autoLocation', 'quietHours', 'streakReminders'];
+        const defaultKeys = ['enabled', 'azkarMorning', 'azkarEvening', 'fridayKahf', 'preReminders', 'adhan', 'autoLocation', 'quietHours', 'streakReminders'];
         
         defaultKeys.forEach(key => {
           if (NotificationSystem.settings[key] === undefined || NotificationSystem.settings[key] === null) {
@@ -468,6 +479,7 @@
       document.getElementById('toggleEvening').checked = getVal('azkarEvening');
       document.getElementById('toggleFriday').checked = getVal('fridayKahf');
       document.getElementById('togglePreReminders').checked = getVal('preReminders');
+      document.getElementById('toggleAdhan').checked = getVal('adhan');
       document.getElementById('toggleAutoLocation').checked = getVal('autoLocation');
       document.getElementById('toggleQuiet').checked = getVal('quietHours');
       document.getElementById('toggleStreak').checked = getVal('streakReminders');
