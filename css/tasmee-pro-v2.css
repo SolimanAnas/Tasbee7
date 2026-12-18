@@ -28,6 +28,7 @@
   position: fixed;
   inset: 0;
   z-index: 1300;
+  padding-bottom: calc(58px + env(safe-area-inset-bottom)); /* fixed dock */
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -53,16 +54,16 @@
   flex-shrink: 0;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: calc(env(safe-area-inset-top) + 10px) 14px 10px;
+  gap: 4px;
+  padding: env(safe-area-inset-top) 8px 0;
   background: var(--glass-bg);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
   border-bottom: 1px solid var(--glass-border);
 }
 .tpv2-hbtn {
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   border: none;
   cursor: pointer;
@@ -81,10 +82,30 @@
   flex: 1;
   min-width: 0;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 1px;
+  justify-content: center;
+  gap: 6px;
+}
+.tpv2-htitle a {
+  min-width: 44px;
+  line-height: 44px;
   text-align: center;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-decoration-color: var(--gold);
+  text-underline-offset: 4px;
+}
+.tpv2-htitle a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+.tpv2-htitle::before {
+  content: "";
+  width: 1px;
+  height: 14px;
+  background: var(--gold);
+  opacity: 0.5;
+  order: 1;
 }
 .tpv2-hsurah {
   font-family: "UthmanicHafs", serif;
@@ -97,10 +118,12 @@
   max-width: 100%;
 }
 .tpv2-hpage {
+  order: 2;
+  flex: none;
   font-family: "Tajawal", sans-serif;
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   font-weight: 600;
-  color: var(--text-hint);
+  color: var(--text-secondary);
   letter-spacing: 0.2px;
 }
 .tpv2-badge {
@@ -150,7 +173,7 @@ button.tpv2-pill:focus-visible {
   display: flex;
   align-items: stretch;
   justify-content: center;
-  padding: 8px clamp(4px, 1.6vw, 28px) calc(58px + env(safe-area-inset-bottom)); /* room for dock */
+  padding: 8px clamp(4px, 1.6vw, 28px) 0;
 }
 .tpv2-page {
   width: 100%;
@@ -622,23 +645,50 @@ button.tpv2-pill:focus-visible {
   animation: tpv2-bump 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-/* ── Live transcript (repositioned) ─────────────────────────────── */
-#tasmeeProPanel .tp-live-strip {
-  position: fixed;
-  left: 50%;
-  right: auto;
-  transform: translateX(-50%);
-  bottom: calc(58px + env(safe-area-inset-bottom));
-  z-index: 1309;
-  width: max-content;
-  max-width: calc(100vw - 24px);
-  border-radius: 18px;
-  padding: 7px 16px;
-  background: rgba(20, 16, 8, 0.72);
-  min-height: 0;
+/* The meter shares the panel flex column so the page fit excludes it. */
+.tpv2-listening {
+  display: none;
+  position: relative;
+  align-self: center;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 2px;
+  padding: 3px 12px 3px 4px;
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  background: var(--glass-bg);
+  background: color-mix(in srgb, var(--bg-page) 68%, transparent);
+  backdrop-filter: blur(8px);
+  box-shadow: inset 0 1px 1px #ffffff55, 0 2px 7px #65410b20;
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 600;
 }
-#tasmeeProPanel .tp-live-word {
-  font-size: 0.95rem;
+.tpv2-listening.active {
+  display: flex;
+}
+.tpv2-listening svg {
+  width: 22px;
+  height: 22px;
+  padding: 3px;
+  border-radius: 50%;
+  color: white;
+  background: linear-gradient(145deg, #edcf94, #ad7226);
+  box-shadow: 0 1px 4px #99642355;
+}
+.tpv2-level {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #d49c44;
+  box-shadow: 0 0 0 3px #d49c4426;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tpv2-listening.active .tpv2-level {
+    transform: scale(var(--pulse, 1));
+    transition: transform 120ms linear;
+  }
 }
 
 /* ── Responsive guards ──────────────────────────────────────────── */
@@ -657,7 +707,7 @@ button.tpv2-pill:focus-visible {
   }
 }
 @media (orientation: landscape) and (max-height: 480px) {
-  .tpv2-stage {
+  #tasmeeProPanel {
     padding-bottom: calc(50px + env(safe-area-inset-bottom));
   }
   .tpv2-dock {
@@ -666,10 +716,6 @@ button.tpv2-pill:focus-visible {
   }
   .tpv2-dbtn {
     height: 34px;
-  }
-  .tpv2-header {
-    padding-top: calc(env(safe-area-inset-top) + 6px);
-    padding-bottom: 6px;
   }
 }
 /* tablets: page floats like a real mushaf sheet */
