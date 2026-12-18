@@ -625,6 +625,73 @@ test("a pending live turn respects pause and only advances once", async ({
   expect(await page.evaluate(() => _tpv2.page)).toBe(18);
 });
 
+for (const width of [320, 360, 412]) {
+  test(`all surah labels fit beside the page picker and timer (${width}px)`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await openPanel(page, 294);
+    const url = page.url();
+    const surah = page.locator("#tpv2Surah");
+    const current = page.locator("#tpPageLabel");
+    const input = page.locator("#tpPickInput");
+    await expect(surah.locator("span")).toHaveText("١٨ - الكهف");
+    await expect(current).toContainText("٢٩٤");
+    const overflow = await page.evaluate(async () => {
+      await document.fonts.ready;
+      _tpv2.started = true;
+      _tp.timerAcc = 267000;
+      _v2TimerStart();
+      const header = document.querySelector(".tpv2-header");
+      const controls = Array.from(
+        header.querySelectorAll(".tpv2-hbtn, .tpv2-htitle button, #tpRecPill"),
+      );
+      const failed = [];
+      for (const entry of SURAH_MAP) {
+        _v2SetHeader(604, entry);
+        const label = document.querySelector("#tpv2Surah span");
+        const boxes = controls
+          .map((element) => element.getBoundingClientRect())
+          .sort((a, b) => a.left - b.left);
+        if (
+          label.scrollWidth > label.clientWidth + 1 ||
+          boxes.some(
+            (box, i) =>
+              box.left < 0 ||
+              box.right > innerWidth ||
+              (i > 0 && box.left < boxes[i - 1].right - 0.1),
+          )
+        ) {
+          failed.push(entry.name);
+        }
+      }
+      _tpv2.started = false;
+      _v2TimerReset();
+      _v2SetHeader(294);
+      return failed;
+    });
+    expect(overflow).toEqual([]);
+    await current.click();
+    await input.fill("٢٩٥");
+    await input.press("Enter");
+    await expect(current).toContainText("٢٩٥");
+    await expect(surah.locator("span")).toHaveText("١٨ - الكهف");
+    await surah.click();
+    await expect(input).toBeFocused();
+    await input.fill("١٨");
+    await input.press("Enter");
+    await expect(surah.locator("span")).toHaveText("١٨ - الكهف");
+    await expect(current).toContainText("٢٩٣");
+    expect(page.url()).toBe(url);
+    const audio = page.locator("#tpFxBtn");
+    const audioLabel = await audio.getAttribute("aria-label");
+    await audio.click();
+    await expect(audio).not.toHaveAttribute("aria-label", audioLabel);
+    await page.getByRole("button", { name: "إغلاق التسميع", exact: true }).click();
+    await expect(page.locator("#tasmeeProPanel")).toBeHidden();
+  });
+}
+
 test("header pickers keep progress on cancellation and switch within Tasmee", async ({
   page,
 }) => {
