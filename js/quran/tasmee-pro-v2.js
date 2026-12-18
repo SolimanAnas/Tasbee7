@@ -397,6 +397,7 @@ function _v2FitFont() {
     host.style.setProperty("--tpv2-row", fs * _V2_ROW_EM + "px");
     host.classList.add("compact");
   }
+  _v2PlaceListening();
 }
 
 // ── Reveal / mask primitives ──────────────────────────────────────────
@@ -457,6 +458,9 @@ function _v2MarkExpected() {
     .forEach((el) => el.classList.remove("expected", "current"));
   const w = _v2.words[_v2.ptr];
   if (w) w.span.classList.add("expected");
+  // A single page can contain several surahs.
+  if (w && Number(document.getElementById("tpv2Surah").dataset.number) !== w.surah)
+    _v2SetHeader(_v2.page, SURAH_MAP.find(s => s.number === w.surah));
   // the word just recited stays highlighted until the next one is heard
   const last = _v2.words[_v2.ptr - 1];
   if (last && !last.span.classList.contains("context"))
@@ -716,6 +720,8 @@ function _v2FuzzyEq(a, b) {
 }
 
 function _tpHandleStreamResult(data) {
+  // Ignore in-flight audio from before a manual destination change.
+  if (data.destination != null && data.destination !== _v2Destination) return;
   // the worker is free again: send the next window straight away
   _v2.streamSentAt = 0;
   _v2StreamNext();
@@ -899,33 +905,104 @@ function _v2TurnPage() {
 }
 
 // Header: surah name and page number.
-function _v2SetHeader(pageNumber) {
-  const pageLink = document.getElementById("tpPageLabel");
-  pageLink.textContent = "صفحة " + _v2Digits(pageNumber);
-  pageLink.href = "quran.html?page=" + pageNumber;
-  pageLink.setAttribute("aria-label", "فتح " + pageLink.textContent + " في المصحف");
-  const surah =
-    typeof SURAH_MAP !== "undefined" &&
-    [...SURAH_MAP].reverse().find((s) => pageNumber >= s.page);
-  const link = document.getElementById("tpv2Surah");
-  link.textContent = surah ? "سورة " + surah.name : "";
-  if (surah) {
-    link.href = "quran.html?page=" + surah.page;
-    link.setAttribute("aria-label", "فتح بداية " + link.textContent + " في المصحف");
-  } else {
-    link.removeAttribute("href");
-    link.removeAttribute("aria-label");
-  }
+function _v2SetHeader(pageNumber, selected) {
+  const surah = selected || [...SURAH_MAP].reverse().find(s => pageNumber >= s.page);
+  const name = document.getElementById("tpv2Surah");
+  name.dataset.number = surah.number;
+  name.querySelector("span").textContent = "سورة " + surah.name;
+  document.querySelector("#tpPageLabel span").textContent = "صفحة " + _v2Digits(pageNumber);
 }
 
-function _v2HeaderClick(event) {
-  if (!event.target.closest("a[href]") || event.ctrlKey || event.metaKey ||
-      event.shiftKey || event.altKey || event.button !== 0) return;
-  if (_v2.started && !confirm("إنهاء التسميع والانتقال إلى المصحف؟")) {
-    event.preventDefault();
+function _v2Pick(button) {
+  const dialog = document.getElementById("tpDestination");
+  const input = document.getElementById("tpPickInput");
+  const byPage = button.id === "tpPageLabel";
+  document.getElementById("tpPickTitle").textContent = byPage ? "اختر الصفحة" : "اختر السورة";
+  document.getElementById("tpPickGo").hidden = !byPage;
+  input.inputMode = byPage ? "numeric" : "search";
+  input.placeholder = byPage ? "رقم الصفحة من ١ إلى ٦٠٤" : "ابحث باسم السورة أو رقمها";
+  input.setAttribute("aria-label", input.placeholder);
+  input.value = byPage ? _v2Digits(_v2.page) : "";
+  _v2FilterPick();
+  button.focus();
+  dialog.showModal();
+  input.select();
+  dialog.querySelector("[aria-current]")?.scrollIntoView({ block: "center" });
+}
+
+function _v2PickText(value) {
+  return value.trim().replace(/[٠-٩۰-۹]/g, d => d.charCodeAt(0) % 16)
+    .replace(/[أإآ]/g, "ا").replace(/[ً-ْ]/g, "");
+}
+
+function _v2FilterPick() {
+  const input = document.getElementById("tpPickInput");
+  const list = document.getElementById("tpPickList");
+  const error = document.getElementById("tpPickError");
+  error.textContent = "";
+  input.removeAttribute("aria-invalid");
+  list.replaceChildren();
+  if (input.inputMode === "numeric") return;
+  const term = _v2PickText(input.value);
+  const current = Number(document.getElementById("tpv2Surah").dataset.number);
+  for (const s of SURAH_MAP) {
+    if (!_v2PickText(s.name).includes(term) && String(s.number) !== term) continue;
+    const item = document.createElement("button");
+    item.type = "button";
+    item.textContent = _v2Digits(s.number) + " · " + s.name;
+    const page = document.createElement("small");
+    page.textContent = "صفحة " + _v2Digits(s.page);
+    item.append(page);
+    if (s.number === current) item.setAttribute("aria-current", "true");
+    item.onclick = () => _v2Choose(s.page, s);
+    list.append(item);
+  }
+  if (!list.childElementCount) error.textContent = "لا توجد سورة مطابقة";
+}
+
+function _v2SubmitPick() {
+  const input = document.getElementById("tpPickInput");
+  if (input.inputMode !== "numeric") {
+    const list = document.getElementById("tpPickList");
+    if (list.childElementCount === 1) list.firstChild.click();
+    else list.firstChild?.focus();
     return;
   }
-  closeTasmeePro();
+  const value = input.value.trim().replace(/[٠-٩۰-۹]/g, d => d.charCodeAt(0) % 16);
+  if (!/^\d{1,3}$/.test(value) || +value < 1 || +value > 604) {
+    document.getElementById("tpPickError").textContent = "أدخل رقم صفحة من ١ إلى ٦٠٤";
+    input.setAttribute("aria-invalid", "true");
+    input.select();
+    return;
+  }
+  _v2Choose(Number(value));
+}
+
+let _v2Destination = 0;
+function _v2Choose(page, surah) {
+  const dialog = document.getElementById("tpDestination");
+  const current = Number(document.getElementById("tpv2Surah").dataset.number);
+  if (page === _v2.page && (!surah || current === surah.number)) {
+    dialog.close();
+    return;
+  }
+  if (_tarteelTasmeeMode) {
+    document.getElementById("tpPickError").textContent = "انتظر انتهاء مراجعة التلاوة ثم أعد المحاولة";
+    return;
+  }
+  if ((_v2.started || _v2.ptr || _v2.errors) &&
+      !confirm("سيُنهى التسميع الحالي ويُمسح تقدّم الجلسة. هل تريد الانتقال؟")) return;
+  dialog.close();
+  _v2Destination++;
+  _v2StopCapture();
+  _v2ResetPage(page);
+  _v2RenderPage(page);
+  if (surah) {
+    _v2SetHeader(page, surah);
+    const range = _v2.ayahRanges[surah.number + "_1"];
+    if (range?.start) _v2SetPtr(range.start);
+  }
+  if (typeof goToPage === "function") goToPage(page);
 }
 
 // The page where an ayah starts, from the mushaf layout database.
@@ -1071,26 +1148,7 @@ async function _v2Open(pageNumber) {
     showCustomToast("قاعدة البيانات غير جاهزة بعد — أعد المحاولة");
     return;
   }
-  _v2.page = pageNumber;
-  _v2.errors = 0;
-  _v2.mistakes = [];
-  _v2.peek = false;
-  _v2.completeShown = false;
-  _v2.heard = 0;
-  _v2.stall = 0;
-  _v2.mismatchNoticeAt = -Infinity;
-  _v2.carry = [];
-
-  _v2SetHeader(pageNumber);
-  _v2ShowErrorCount(false);
-  tpCloseErrors();
-
-  _v2.started = false;
-  _v2TimerReset();
-  _v2SetMic("idle");
-  _v2SetEye();
-  document.getElementById("tasmeeProPanel").classList.remove("complete");
-
+  _v2ResetPage(pageNumber);
   document.getElementById("tasmeeProPanel").style.display = "flex";
   document.body.style.overflow = "hidden";
   requestAnimationFrame(() => _v2RenderPage(pageNumber));
@@ -1110,8 +1168,30 @@ async function startAITasmee() {
   _v2Open(currentPage);
 }
 
-function closeTasmeePro() {
+function _v2ResetPage(pageNumber) {
+  _v2.page = pageNumber;
+  _v2.follow = null;
+  _v2.errors = 0;
+  _v2.mistakes = [];
+  _v2.peek = false;
+  _v2.completeShown = false;
+  _v2.heard = 0;
+  _v2.stall = 0;
+  _v2.mismatchNoticeAt = -Infinity;
+  _v2.carry = [];
+
+  _v2SetHeader(pageNumber);
+  _v2ShowErrorCount(false);
   tpCloseErrors();
+
+  _v2.started = false;
+  _v2TimerReset();
+  _v2SetMic("idle");
+  _v2SetEye();
+  document.getElementById("tasmeeProPanel").classList.remove("complete");
+}
+
+function _v2StopCapture() {
   _tarteelTasmeeMode = false;
   _tp.recording = false;
   clearTimeout(_v2.turnTimer);
@@ -1133,14 +1213,20 @@ function closeTasmeePro() {
   }
   _tpAllSamples = [];
   _v2BufferLen = 0;
+  _v2Listening(false);
+  document.getElementById("tpRecDot").className = "tp-rec-dot";
+}
+
+function closeTasmeePro() {
+  document.getElementById("tpDestination").close();
+  tpCloseErrors();
+  _v2StopCapture();
   _v2.words = [];
   _v2.markers = {};
   _v2.ayahRanges = {};
   _v2.ptr = 0;
   const host = document.getElementById("tpv2PageHost");
   if (host) host.innerHTML = "";
-  _v2Listening(false);
-  document.getElementById("tpRecDot").className = "tp-rec-dot";
   document.getElementById("tasmeeProPanel").style.display = "none";
   document.body.style.overflow = "";
 }
@@ -1272,7 +1358,7 @@ function _v2StreamNext() {
   const audio = _v2MergeBuffer(_V2_STREAM_SAMPLES);
   _v2.streamSentAt = Date.now();
   _v2.streamSentEnd = _v2TotalSamples;
-  _tarteelWorker.postMessage({ type: "stream", audio }, [audio.buffer]);
+  _tarteelWorker.postMessage({ type: "stream", audio, destination: _v2Destination }, [audio.buffer]);
 }
 
 // The buffered audio as one array; with max, only its last max samples.
@@ -1304,12 +1390,51 @@ function _v2ReleaseWakeLock() {
   _v2.wakeLock = null;
 }
 
+function _v2PlaceListening() {
+  const tab = document.getElementById("tpLiveStrip");
+  if (!tab?.classList.contains("active")) return;
+  const panel = document.getElementById("tasmeeProPanel");
+  const panelRect = panel.getBoundingClientRect();
+  const dock = panel.querySelector(".tpv2-dock").getBoundingClientRect();
+  const host = document.getElementById("tpv2PageHost");
+  const bottom = dock.top - 2;
+  tab.style.removeProperty("--listening-left");
+  // Use glyph bounds, not the page card: the pill may straddle its empty edge.
+  const range = document.createRange();
+  const lines = [...host.querySelectorAll(".tpv2-line")].slice(-4);
+  const glyphs = lines.flatMap((line) =>
+    [...line.children].map((word) => {
+      range.selectNodeContents(word);
+      return range.getBoundingClientRect();
+    }),
+  );
+  for (const placement of ["dock", "compact"]) {
+    tab.dataset.placement = placement;
+    const rect = tab.getBoundingClientRect();
+    const top = bottom - rect.height;
+    const overlaps = glyphs.some((g) =>
+      g.width > 0 && g.height > 0 && g.right > rect.left &&
+      g.left < rect.right && g.bottom + 2 > top && g.top < bottom,
+    );
+    if (!overlaps) {
+      tab.style.setProperty("--listening-top", top - panelRect.top + "px");
+      return;
+    }
+  }
+  // On very short screens use the unused upper half of the timer slot.
+  tab.dataset.placement = "header";
+  const timer = document.getElementById("tpRecPill").getBoundingClientRect();
+  const header = panel.querySelector(".tpv2-header").getBoundingClientRect();
+  tab.style.setProperty("--listening-left", (timer.left + timer.right) / 2 - panelRect.left + "px");
+  tab.style.setProperty("--listening-top", header.bottom - panelRect.top - 42 + "px");
+}
+
 function _v2Listening(active) {
   const tab = document.getElementById("tpLiveStrip");
   if (tab.classList.contains("active") === active) return;
   tab.classList.toggle("active", active);
   tab.style.removeProperty("--pulse");
-  if (document.getElementById("tpv2PageHost").clientHeight) _v2FitFont();
+  if (active) _v2PlaceListening();
 }
 
 async function tpToggleRecord() {
@@ -1357,7 +1482,13 @@ async function tpToggleRecord() {
     }
   } else {
     try {
-      _tp.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const destination = _v2Destination;
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (destination !== _v2Destination) {
+        stream.getTracks().forEach(track => track.stop());
+        return;
+      }
+      _tp.stream = stream;
       _tpAudioCtx = new AudioContext({ sampleRate: 16000 });
       const src = _tpAudioCtx.createMediaStreamSource(_tp.stream);
       _tpScriptProc = _tpAudioCtx.createScriptProcessor(1024, 1, 1);

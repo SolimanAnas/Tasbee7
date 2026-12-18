@@ -79,52 +79,113 @@
   background: var(--bg-surface-hover);
 }
 .tpv2-htitle {
-  flex: 1;
+  position: relative;
+  margin-inline: auto;
   min-width: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-}
-.tpv2-htitle a {
-  min-width: 44px;
-  line-height: 44px;
-  text-align: center;
-  white-space: nowrap;
-  text-decoration: underline;
-  text-decoration-color: var(--gold);
-  text-underline-offset: 4px;
-}
-.tpv2-htitle a:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: -2px;
 }
 .tpv2-htitle::before {
   content: "";
-  width: 1px;
-  height: 14px;
-  background: var(--gold);
-  opacity: 0.5;
-  order: 1;
+  position: absolute;
+  inset: 5px 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--gold) 8%, var(--bg-page));
+  border: 1px solid color-mix(in srgb, var(--gold) 30%, transparent);
+  pointer-events: none;
 }
-.tpv2-hsurah {
-  font-family: "UthmanicHafs", serif;
-  font-weight: 700;
-  font-size: 1.02rem;
+.tpv2-htitle button {
+  position: relative;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  height: 44px;
+  gap: 6px;
+  padding: 0 clamp(7px, 2.6vw, 12px);
+  background: transparent;
+  border: 0;
   color: var(--text-primary);
+  font: 700 clamp(13px, 3.8vw, 15px)/1.6 "Tajawal", sans-serif;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 100%;
+  cursor: pointer;
 }
-.tpv2-hpage {
-  order: 2;
+.tpv2-htitle button:last-child { flex: none; }
+.tpv2-htitle button:last-child::before {
+  content: "";
+  position: absolute;
+  right: 0;
+  height: 16px;
+  width: 1px;
+  background: color-mix(in srgb, var(--gold) 40%, transparent);
+}
+.tpv2-htitle button:active {
+  background: color-mix(in srgb, var(--gold) 16%, transparent);
+}
+.tpv2-htitle span { overflow: hidden; text-overflow: ellipsis; }
+.tpv2-htitle i {
   flex: none;
-  font-family: "Tajawal", sans-serif;
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--text-secondary);
-  letter-spacing: 0.2px;
+  width: 7px;
+  height: 7px;
+  margin-bottom: 4px;
+  border: solid var(--gold);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.tpv2-htitle button:focus-visible, #tpDestination :focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: -2px;
+}
+#tpDestination {
+  width: min(380px, 92vw);
+  max-height: 90dvh;
+  margin: auto;
+  padding: 12px 16px 16px;
+  color: var(--text-primary);
+  background: var(--bg-page);
+  border: 1px solid var(--glass-border);
+  border-radius: 22px;
+  box-shadow: 0 16px 60px #0003;
+  font: 600 16px/1.6 "Tajawal", sans-serif;
+}
+#tpDestination::backdrop { background: #18110866; }
+#tpDestination button, #tpDestination input {
+  font: inherit;
+  color: inherit;
+  min-height: 44px;
+  min-width: 44px;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  cursor: pointer;
+}
+.tp-pick-head, #tpPickList button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.tp-pick-head h2 { margin: 0; font: 700 19px "Tajawal", sans-serif; }
+#tpDestination .tp-pick-head button { font-size: 24px; }
+#tpDestination input {
+  width: 100%;
+  padding: 6px 12px;
+  margin: 6px 0;
+  cursor: text;
+  border: 1px solid var(--gold);
+  background: var(--bg-surface);
+}
+#tpPickList { max-height: 48dvh; overflow: auto; overscroll-behavior: contain; }
+#tpPickList button { width: 100%; padding: 0 10px; }
+#tpPickList button:is(:hover, [aria-current]) {
+  background: color-mix(in srgb, var(--gold) 19%, transparent);
+}
+#tpPickList small, #tpPickError { font-size: 14px; color: var(--text-secondary); }
+#tpDestination #tpPickGo {
+  width: 100%;
+  margin-top: 10px;
+  background: color-mix(in srgb, var(--gold) 26%, var(--bg-page));
 }
 .tpv2-badge {
   flex-shrink: 0;
@@ -548,6 +609,18 @@ button.tpv2-pill:focus-visible {
 .tpv2-main svg {
   color: #fff;
 }
+.tpv2-main.is-idle {
+  color: #fff9e9;
+  background: #075440;
+  background: color-mix(in srgb, #004c39 94%, var(--bg-page));
+  box-shadow:
+    inset 0 0 0 1px #ecc87d96,
+    inset 0 2px 1px #ffffff1f,
+    0 4px 12px -6px #07392c99;
+}
+.tpv2-main.is-idle svg {
+  color: inherit;
+}
 .tpv2-main.is-recording {
   background: var(--dock-brown);
   box-shadow: 0 4px 12px -6px rgba(70, 45, 10, 0.6);
@@ -645,15 +718,17 @@ button.tpv2-pill:focus-visible {
   animation: tpv2-bump 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-/* The meter shares the panel flex column so the page fit excludes it. */
+/* The meter floats independently of the page fit. */
 .tpv2-listening {
   display: none;
-  position: relative;
-  align-self: center;
-  flex: none;
+  position: absolute;
+  inset: var(--listening-top, auto) auto auto var(--listening-left, 50%);
+  transform: translateX(-50%);
+  z-index: 3;
+  pointer-events: none;
+  white-space: nowrap;
   align-items: center;
   gap: 8px;
-  margin: 4px 0 2px;
   padding: 3px 12px 3px 4px;
   border: 1px solid var(--glass-border);
   border-radius: 999px;
@@ -676,6 +751,36 @@ button.tpv2-pill:focus-visible {
   color: white;
   background: linear-gradient(145deg, #edcf94, #ad7226);
   box-shadow: 0 1px 4px #99642355;
+}
+/* Keep the text clear when a dense page leaves no room by the dock. */
+.tpv2-listening[data-placement="compact"] {
+  font-size: 12px;
+  padding: 2px 8px 2px 3px;
+  gap: 5px;
+}
+.tpv2-listening[data-placement="compact"] svg {
+  width: 16px;
+  height: 16px;
+  padding: 2px;
+}
+.tpv2-listening[data-placement="header"] {
+  gap: 2px;
+  font-size: 10px;
+  line-height: 1;
+  padding: 1px 2px;
+  box-shadow: none;
+}
+.tpv2-listening[data-placement="header"] svg {
+  display: none;
+}
+.tpv2-listening[data-placement="header"] .tpv2-level {
+  display: none;
+}
+#tasmeeProPanel:has(.tpv2-listening.active[data-placement="header"]) .tpv2-htimer {
+  transform: translateY(10px);
+}
+.tpv2-listening[data-placement="header"] > span[dir] {
+  letter-spacing: normal;
 }
 .tpv2-level {
   width: 6px;
