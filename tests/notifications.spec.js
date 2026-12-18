@@ -108,7 +108,7 @@ test.describe('Notification System', () => {
         && NotificationSystem.swRegistration.active.state === 'activated';
     }, { timeout: 15000 });
 
-    const testBtn = page.locator('button.btn-primary');
+    const testBtn = page.locator('button[data-i18n-html="notif_test_btn"]');
     await testBtn.click();
     // the app's own message window, not the browser's
     await expect(page.locator('.app-dlg-msg')).toHaveText(/نجاح|success|successfully|تم/i, { timeout: 5000 });
