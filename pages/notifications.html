@@ -80,7 +80,8 @@
       margin-bottom: 20px;
     }
 
-    .top-bar h1 { font-size: 1.2rem; margin: 0; font-weight: 800; color: var(--text-primary); }
+    .top-bar h1 { font-size: 1.2rem; margin: 0; font-weight: 800; color: var(--text-primary); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    #diagCard[hidden] { display: none; }
     .icon-btn { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-primary); width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: 0.2s; background: var(--accent-muted); }
     .icon-btn:active { transform: scale(0.9); }
 
@@ -152,7 +153,7 @@
 
   <header class="top-bar">
     <button class="icon-btn" onclick="window.location.href='../index.html'" title="الرئيسية"><img src="../img/SVG/home.svg" class="action-icon" style="width:1em;height:1em;vertical-align:-0.125em;"></button>
-    <h1 data-i18n="notif_title">الإشعارات الذكية</h1>
+    <h1 id="pageTitle" data-i18n="notif_title">الإشعارات الذكية</h1>
     <button class="icon-btn" id="themeToggleBtn" onclick="toggleTheme()" title="تغيير المظهر"><img src="../img/SVG/moon.svg" class="option-icon" style="width:1em;height:1em;vertical-align:-0.125em;"></button>
   </header>
 
@@ -340,7 +341,7 @@
       <img src="../img/SVG/info.svg" class="setting-icon" style="width:1em;height:1em;vertical-align:-0.125em;"> إرسال إشعار تجريبي الآن
     </button>
 
-    <div class="card" id="diagCard">
+    <div class="card" id="diagCard" hidden>
       <div class="card-header">
         <span class="card-icon"><img src="../img/SVG/settings.svg" class="setting-icon" style="width:1em;height:1em;vertical-align:-0.125em;"></span>
         <div>
@@ -517,7 +518,7 @@
       if(typeof NotificationSystem !== 'undefined') {
         await NotificationSystem.refreshPrayerTimes();
         updateUI();
-        AppDialog.alert(t('notif_times_updated'), { icon: 'success' });
+        AppDialog.alert(stripTags(t('notif_times_updated')), { icon: 'success' });
       }
     }
 
@@ -535,7 +536,7 @@
       NotificationSystem.settings.autoLocation = prevAutoLocation;
       
       updateUI();
-      AppDialog.alert(t('notif_location_updated'), { icon: 'success' });
+      AppDialog.alert(stripTags(t('notif_location_updated')), { icon: 'success' });
     }
 
     function showManualTimes() {
@@ -557,10 +558,47 @@
     }
 
     let lastDiag = null;
-    const stripTags = (s) => String(s).replace(/<[^>]*>/g, '').trim();
+    // The dialog shows its message as plain text, so markup in a string (an icon) is taken out.
+    function stripTags(s) { return String(s).replace(/<[^>]*>/g, '').trim(); }
+
+    // The check card is for the developer, not for everyone: it lists the other apps on the
+    // site and server details. It shows only with ?debug=1 in the address, or after a long
+    // press (2 s) on the page title, which turns it on or off and is remembered on the device.
+    const DEV_KEY = 'zad_notif_debug';
+    function devMode() {
+      try {
+        return new URLSearchParams(location.search).has('debug') || localStorage.getItem(DEV_KEY) === '1';
+      } catch (e) { return false; }
+    }
+    function applyDevMode() {
+      const card = document.getElementById('diagCard');
+      card.hidden = !devMode();
+      if (!card.hidden) runDiagnostics();
+    }
+    (function () {
+      const title = document.getElementById('pageTitle');
+      let timer = null;
+      const cancel = () => { clearTimeout(timer); timer = null; };
+      title.addEventListener('pointerdown', () => {
+        cancel();
+        timer = setTimeout(() => {
+          timer = null;
+          try {
+            if (localStorage.getItem(DEV_KEY) === '1') localStorage.removeItem(DEV_KEY);
+            else localStorage.setItem(DEV_KEY, '1');
+          } catch (e) { /* no storage */ }
+          applyDevMode();
+          const card = document.getElementById('diagCard');
+          if (!card.hidden) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 2000);
+      });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => title.addEventListener(ev, cancel));
+      title.addEventListener('contextmenu', (e) => e.preventDefault());
+    })();
 
     async function runDiagnostics() {
       if (typeof NotificationSystem === 'undefined' || !NotificationSystem.diagnose) return;
+      if (document.getElementById('diagCard').hidden) return;
       const d = await NotificationSystem.diagnose();
       lastDiag = d;
       const yes = '✓', no = '✗';
@@ -651,7 +689,7 @@
       }
     }
 
-    window.addEventListener('notifications:ready', runDiagnostics);
+    window.addEventListener('notifications:ready', applyDevMode);
     window.addEventListener('langchange', runDiagnostics);
 
     async function testNotification() {

@@ -103,7 +103,9 @@ const NotificationSystem = {
     lastScheduleUpload: 0,  // last successful /subscribe upload (epoch ms)
     lastScheduleCount: 0,   // events the server holds from that upload
     lastScheduleSig: '',    // fingerprint of what was uploaded (skip unchanged re-uploads)
-    lastUploadError: ''     // why the last upload failed ('' when it succeeded)
+    lastUploadError: '',    // why the last upload failed ('' when it succeeded)
+    offerCount: 0,          // times the home page offered to turn notifications on
+    lastOffer: 0            // when it last offered (epoch ms)
   },
 
   // Scopes of other apps' service workers on this origin (diagnostics only).
@@ -164,6 +166,60 @@ const NotificationSystem = {
     // Let UI pages (notifications.html) re-render once async init has real
     // data — they run their first render before prayer times are computed.
     try { window.dispatchEvent(new CustomEvent('notifications:ready')); } catch (e) {}
+
+    // On the home page, offer to turn notifications on (see offerOnFirstUse).
+    if (new URL('./', window.location.href).href === _APP_ROOT) {
+      setTimeout(() => this.offerOnFirstUse(), this.OFFER_DELAY_MS);
+    }
+  },
+
+  // Notifications are on by default in the app's settings, but the device
+  // only shows them once the user allows it, and that takes their own tap on
+  // a permission prompt (Android 13+ and every browser). On Android 12 and
+  // older the Play app is usually allowed already and this never shows.
+  // So, on the home page, ask once with the app's own window; «Allow» opens
+  // the device's prompt. «Later» asks again after a week, two asks at most.
+  OFFER_DELAY_MS: 5000,
+  OFFER_AGAIN_MS: 7 * 24 * 3600 * 1000,
+  OFFER_MAX: 2,
+  async offerOnFirstUse() {
+    try {
+      if (!this.isSupported || Notification.permission !== 'default') return;
+      if (!this.settings.enabled || typeof AppDialog === 'undefined') return;
+      const count = this.state.offerCount || 0;
+      if (count >= this.OFFER_MAX) return;
+      if (Date.now() - (this.state.lastOffer || 0) < this.OFFER_AGAIN_MS) return;
+      // Not over another window or sheet the user is busy with, such as the
+      // language picker and the location window on a first visit: look again
+      // a little later.
+      const busy = 'dialog[open], .app-dlg-back, #i18nLangSheetWrap, ' +
+        '.modal-overlay.active, .bottom-sheet.active, #sheetOverlay.active, #exitOverlay.active, ' +
+        '#install-prompt.ip-open, .sc-overlay:not([hidden])';
+      if (document.hidden || document.querySelector(busy)) {
+        if ((this._offerTries = (this._offerTries || 0) + 1) < 12) {
+          setTimeout(() => this.offerOnFirstUse(), this.OFFER_DELAY_MS);
+        }
+        return;
+      }
+      const tr = (k) => {
+        const v = (typeof t === 'function') ? t(k) : k;
+        return (v && v !== k) ? String(v).replace(/<[^>]*>/g, '').trim() : '';
+      };
+      const body = tr('notif_offer_body');
+      if (!body) return; // dictionary not loaded: try on a later visit
+      this.state.offerCount = count + 1;
+      this.state.lastOffer = Date.now();
+      this.saveState();
+      const yes = await AppDialog.confirm(body, {
+        title: tr('notif_offer_title'),
+        ok: tr('notif_offer_allow'),
+        cancel: tr('notif_offer_later'),
+        icon: 'question'
+      });
+      if (yes) await this.enableNotifications();
+    } catch (e) {
+      console.warn('⚠️ Notification offer skipped:', e.message);
+    }
   },
 
   // ========== SERVICE WORKER ==========
@@ -347,7 +403,8 @@ const NotificationSystem = {
         extraEvents: [{
           ts: at,
           tag: 'test-background',
-          title: tr('notif_bg_test_title', '🧪 Zad Al-Muslim'),
+          // Same form as the other alerts: an emoji, then the title.
+          title: '✅ ' + tr('notif_bg_test_title', 'Zad Al-Muslim'),
           body: tr('notif_bg_test_body', 'Background notifications work ✅'),
           url: './pages/notifications.html'
         }]
@@ -668,6 +725,7 @@ const NotificationSystem = {
     const notifOptions = {
       body: options.body || '',
       icon: options.icon || _assetUrl('icons/icon-192.png'),
+      badge: options.badge || _assetUrl('icons/badge-96.png'),
       tag: options.tag || 'zad-muslim',
       data: options.data || { url: _assetUrl('index.html') },
       vibrate: options.vibrate || [200, 100, 200],
