@@ -1527,6 +1527,10 @@ export default {
   'notif_bg_test_body': "This arrived while Zad Al-Muslim was closed.",
   'notif_diag_copy': "Copy report",
   'notif_diag_copied': "Report copied",
+  'notif_offer_title': "Prayer and azkar reminders",
+  'notif_offer_body': "Allow notifications so Zad Al-Muslim can remind you of prayer times and the morning and evening azkar, even when the app is closed.",
+  'notif_offer_allow': "Allow",
+  'notif_offer_later': "Later",
 
   // Home prayer cards: badge on the upcoming prayer
   'prayer_remaining_sunrise': "Remaining until sunrise",

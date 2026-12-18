@@ -1527,6 +1527,10 @@ export default {
   'notif_bg_test_body': "ئەمە گەیشت کاتێک زاد المسلم داخرابوو.",
   'notif_diag_copy': "کۆپیکردنی ڕاپۆرت",
   'notif_diag_copied': "ڕاپۆرتەکە کۆپی کرا",
+  'notif_offer_title': "بیرخستنەوەی نوێژ و زیکر",
+  'notif_offer_body': "ڕێگە بە ئاگادارکردنەوەکان بدە تا زاد المسلم کاتەکانی نوێژ و زیکری بەیانی و ئێوارەت بیر بخاتەوە، تەنانەت کاتێک ئەپەکە داخراوە.",
+  'notif_offer_allow': "ڕێگەدان",
+  'notif_offer_later': "دواتر",
 
   // Home prayer cards: badge on the upcoming prayer
   'prayer_remaining_sunrise': "ماوە بۆ خۆرهەڵاتن",

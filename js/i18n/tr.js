@@ -1499,6 +1499,10 @@ export default {
   'notif_bg_test_body': "Bu bildirim Zad Al-Muslim kapalıyken geldi.",
   'notif_diag_copy': "Raporu kopyala",
   'notif_diag_copied': "Rapor kopyalandı",
+  'notif_offer_title': "Namaz ve zikir hatırlatmaları",
+  'notif_offer_body': "Zad Al-Muslim'in uygulama kapalıyken bile namaz vakitlerini ve sabah-akşam zikirlerini hatırlatabilmesi için bildirimlere izin verin.",
+  'notif_offer_allow': "İzin ver",
+  'notif_offer_later': "Sonra",
 
   // Home prayer cards: badge on the upcoming prayer
   'prayer_remaining_sunrise': "Güneşin doğmasına kalan",

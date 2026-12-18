@@ -1499,6 +1499,10 @@ export default {
   'notif_bg_test_body': "یہ اطلاع زاد المسلم بند ہونے پر آئی۔",
   'notif_diag_copy': "رپورٹ کاپی کریں",
   'notif_diag_copied': "رپورٹ کاپی ہو گئی",
+  'notif_offer_title': "نماز اور اذکار کی یاد دہانیاں",
+  'notif_offer_body': "اطلاعات کی اجازت دیں تاکہ زاد المسلم ایپ بند ہونے پر بھی آپ کو نماز کے اوقات اور صبح و شام کے اذکار یاد دلا سکے۔",
+  'notif_offer_allow': "اجازت دیں",
+  'notif_offer_later': "بعد میں",
 
   // Home prayer cards: badge on the upcoming prayer
   'prayer_remaining_sunrise': "طلوعِ آفتاب میں باقی وقت",

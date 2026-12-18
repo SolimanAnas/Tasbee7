@@ -1527,6 +1527,10 @@ export default {
   'notif_bg_test_body': "وصل هذا الإشعار وتطبيق زاد المسلم مغلق.",
   'notif_diag_copy': "نسخ التقرير",
   'notif_diag_copied': "تم نسخ التقرير",
+  'notif_offer_title': "تنبيهات الصلاة والأذكار",
+  'notif_offer_body': "اسمح بالإشعارات ليذكّرك زاد المسلم بمواقيت الصلاة وأذكار الصباح والمساء، حتى والتطبيق مغلق.",
+  'notif_offer_allow': "السماح",
+  'notif_offer_later': "لاحقًا",
 
   // Home prayer cards: badge on the upcoming prayer
   'prayer_remaining_sunrise': "متبقي على الشروق",
