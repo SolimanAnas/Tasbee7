@@ -104,7 +104,16 @@ test('index.html feature cards navigate to pages/', async ({ page }) => {
   await page.goto(`${BASE_URL}/`, { waitUntil: 'domcontentloaded' });
   const cards = await page.locator('.feature-card').all();
   expect(cards.length).toBeGreaterThan(0);
+  const destinations = pageFiles.map(file => `/pages/${file}`);
   for (const card of cards) {
+    const href = await card.evaluate(el => el instanceof HTMLAnchorElement ? el.href : null);
+    if (href !== null) {
+      // Validate the resolved page while allowing query parameters such as ?tasmee=1.
+      const url = new URL(href);
+      expect(url.origin).toBe(BASE_URL);
+      expect(destinations).toContain(url.pathname);
+      continue;
+    }
     const onclick = await card.getAttribute('onclick') || '';
     expect(onclick).toMatch(/go\('pages\/|openPrayerModal|openDownloadsSheet/);
   }
