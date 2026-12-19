@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zad Al-Muslim | Rescue plan</title>
+<style>
+  :root{
+    --bg:#f6f5f1; --card:#ffffff; --ink:#1d2433; --muted:#667085; --line:#e4e1d8;
+    --accent:#0f766e; --accent-ink:#ffffff;
+    --open:#b45309; --prog:#1d4ed8; --review:#7c3aed; --verify:#0e7490; --done:#15803d; --wont:#64748b;
+    --p1:#b91c1c; --p2:#b45309; --p3:#64748b;
+    --radius:12px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#10151d; --card:#171e29; --ink:#e7ecf3; --muted:#9aa6b8; --line:#273142;
+      --accent:#2dd4bf; --accent-ink:#04201c;
+      --open:#fbbf24; --prog:#60a5fa; --review:#c4b5fd; --verify:#22d3ee; --done:#4ade80; --wont:#94a3b8;
+      --p1:#f87171; --p2:#fbbf24; --p3:#94a3b8; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .wrap{max-width:980px;margin:0 auto;padding:24px 16px 80px}
+  h1{font-size:22px;margin:0 0 4px}
+  .sub{color:var(--muted);margin:0 0 20px}
+  .stats{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+  .chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer;font:inherit;font-size:13px}
+  .chip b{margin-inline-start:6px}
+  .chip[aria-pressed="true"]{outline:2px solid var(--accent);outline-offset:1px}
+  .bar{display:grid;grid-template-columns:1fr repeat(2,minmax(120px,160px)) auto;gap:8px;margin-bottom:16px}
+  @media (max-width:700px){.bar{grid-template-columns:1fr 1fr}.bar input[type=search]{grid-column:1/-1}}
+  input,select,textarea,button{font:inherit;color:var(--ink)}
+  input[type=search],select,textarea,.field{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 11px;min-height:40px;width:100%}
+  textarea{min-height:84px;resize:vertical}
+  button.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;padding:9px 14px;font-weight:600;cursor:pointer;min-height:40px}
+  button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+  button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .list{display:grid;gap:10px}
+  details.issue{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);border-inline-start:5px solid var(--st,var(--line))}
+  details.issue summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  details.issue summary::-webkit-details-marker{display:none}
+  .id{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums;min-width:34px}
+  .title{flex:1;min-width:200px;font-weight:600}
+  .tag{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:2px 9px;color:var(--muted);white-space:nowrap}
+  .tag.st{color:var(--st);border-color:var(--st);font-weight:600}
+  .tag.pr{color:var(--pc);border-color:var(--pc);font-weight:600}
+  .body{padding:0 14px 14px;display:grid;gap:10px;border-top:1px dashed var(--line)}
+  .body label{display:grid;gap:4px;font-size:12px;color:var(--muted)}
+  .row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding-top:12px}
+  @media (max-width:700px){.row{grid-template-columns:1fr}}
+  .links a{color:var(--accent);margin-inline-end:12px;font-size:13px}
+  .meta{color:var(--muted);font-size:12px}
+  .empty{padding:40px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:var(--radius)}
+  footer{margin-top:28px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--muted);font-size:13px}
+  dialog{border:1px solid var(--line);border-radius:var(--radius);background:var(--card);color:var(--ink);width:min(520px,92vw);padding:18px}
+  dialog::backdrop{background:rgba(0,0,0,.45)}
+  dialog form{display:grid;gap:10px}
+  .actions{display:flex;gap:8px;justify-content:flex-end}
+  .danger{color:var(--p1);border-color:var(--p1)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Zad Al-Muslim | Rescue plan</h1>
+  <p class="sub">Issues found and work done in the rescue mission, started 19 December 2026. Changes are saved in this browser.</p>
+
+  <div class="stats" id="stats" role="group" aria-label="Filter by status"></div>
+
+  <div class="bar">
+    <input type="search" id="q" placeholder="Search issues" aria-label="Search issues">
+    <select id="fArea" aria-label="Filter by area"></select>
+    <select id="fPri" aria-label="Filter by priority"></select>
+    <button class="btn" id="newBtn" type="button">New issue</button>
+  </div>
+
+  <div class="list" id="list"></div>
+
+  <footer>
+    <button class="btn ghost" id="exportBtn" type="button">Export JSON</button>
+    <button class="btn ghost" id="importBtn" type="button">Import JSON</button>
+    <button class="btn ghost danger" id="resetBtn" type="button">Reset to the starting list</button>
+    <input type="file" id="importFile" accept="application/json" hidden>
+    <span id="saved" role="status"></span>
+  </footer>
+</div>
+
+<dialog id="dlg" aria-labelledby="newIssueTitle">
+  <form method="dialog" id="newForm">
+    <strong id="newIssueTitle">New issue</strong>
+    <label class="meta">Title<input class="field" id="nTitle" required></label>
+    <div class="row" style="padding-top:0">
+      <label>Area<select id="nArea"></select></label>
+      <label>Priority<select id="nPri"></select></label>
+      <label>Status<select id="nSt"></select></label>
+    </div>
+    <label class="meta">Notes<textarea id="nNotes"></textarea></label>
+    <div class="actions">
+      <button class="btn ghost" value="cancel" type="button" id="nCancel">Cancel</button>
+      <button class="btn" type="submit">Add</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+(function () {
+  'use strict';
+
+  var STATUSES = [
+    { id: 'open',     label: 'Open',        color: 'var(--open)' },
+    { id: 'progress', label: 'In progress', color: 'var(--prog)' },
+    { id: 'review',   label: 'In review',   color: 'var(--review)' },
+    { id: 'verify',   label: 'Needs device check', color: 'var(--verify)' },
+    { id: 'done',     label: 'Done',        color: 'var(--done)' },
+    { id: 'wont',     label: 'Not a bug',   color: 'var(--wont)' }
+  ];
+  var PRIORITIES = [
+    { id: 'p1', label: 'P1 High',   color: 'var(--p1)' },
+    { id: 'p2', label: 'P2 Medium', color: 'var(--p2)' },
+    { id: 'p3', label: 'P3 Low',    color: 'var(--p3)' }
+  ];
+  var AREAS = ['Service worker', 'Notifications', 'Push server', 'Play listing', 'Tasmee', 'Quality', 'Platform', 'Docs'];
+  var REPO = 'https://github.com/SolimanAnas/Tasbee7/pull/';
+  var KEY = 'zad-plan-v1';
+
+  // Starting list, from the mission so far (19 Dec 2026).
+  var SEED = [
+    { title: 'Apps on solimananas.github.io wipe each other\u2019s caches', area: 'Service worker', priority: 'p1', status: 'done',
+      notes: 'Tasbee7 isolated its offline cache cleanup in PR 180. Other apps are tracked separately; their fixes are not all verified live.',
+      links: [{ label: 'PR 180', url: REPO + '180' }] },
+    { title: 'Late prayer notifications arrive in a burst after reconnecting', area: 'Push server', priority: 'p1', status: 'verify',
+      notes: 'PR 181 limits late delivery. Verify on a phone after reconnecting; previously queued notifications may still appear.',
+      links: [{ label: 'PR 181', url: REPO + '181' }] },
+    { title: 'Cairo prayer times used when no location is chosen', area: 'Notifications', priority: 'p1', status: 'verify',
+      notes: 'PR 182 is merged and live. Prayer times, alerts, and the adhan wait for a chosen location. Verify alerts and adhan on a physical phone.',
+      links: [{ label: 'PR 182', url: REPO + '182' }] },
+    { title: 'Local reminders only fire while the app is open', area: 'Notifications', priority: 'p2', status: 'verify',
+      notes: 'The local check is a 30 s timer with a 2 minute grace window, throttled when the app is in the background. Only server push reaches a closed app. Test: close the app, do Fajr and Dhuhr arrive on time?' },
+    { title: 'Adhan does not play by itself when the app is closed', area: 'Notifications', priority: 'p2', status: 'open',
+      notes: 'A web notification cannot carry its own sound. The adhan plays if the app is open or the notification is tapped within 10 minutes. Make sure listing and in-app wording do not promise an automatic adhan.' },
+    { title: 'Adhan file offline', area: 'Notifications', priority: 'p3', status: 'verify',
+      notes: 'assets/azan.mp3 (4.6 MB) is in the optional offline-download list, not the normal precache. Check whether it plays offline without that download.' },
+    { title: 'Update toast looked stuck', area: 'Service worker', priority: 'p3', status: 'wont',
+      notes: 'Not a bug. It appears once when a new version finishes installing under an old one, and did not return after a reload. The toast is informational because sw.js already calls skipWaiting().' },
+    { title: 'Play listing copy: lead with voice revision, use \u0627\u0644\u062a\u0633\u0645\u064a\u0639', area: 'Play listing', priority: 'p2', status: 'open',
+      notes: 'Live listing (still the original release) opens broadly and calls the feature \u0627\u0644\u062a\u0644\u0642\u064a\u0646. New Arabic and English copy is in docs/store-listing.md. Verify each claim in the Play build before publishing.' },
+    { title: 'Listing says \u201cWorks offline\u201d without qualification', area: 'Play listing', priority: 'p2', status: 'open',
+      notes: 'Speech recognition probably needs a connection. Test offline reading after setup and avoid implying Tasmee works offline. Also check the microphone disclosure matches real speech processing.' },
+    { title: 'Rating count in the plan is out of date', area: 'Docs', priority: 'p3', status: 'open',
+      notes: 'Live listing shows 5.0 from 13 reviews; docs/store-listing.md says 11.' },
+    { title: 'First-three screenshots experiment', area: 'Play listing', priority: 'p2', status: 'open',
+      notes: 'Replace screenshots 1\u20133 only (recite, review mistakes, revisit). Keep titles, icon and descriptions fixed during the test.' },
+    { title: 'Export the Play Console baseline', area: 'Play listing', priority: 'p2', status: 'open',
+      notes: 'Last 28 complete days and the 28 before, split by source, country and language. Needed before setting traffic targets.' },
+    { title: 'Device test pass on a clean Play install', area: 'Quality', priority: 'p1', status: 'open',
+      notes: 'First Tasmee session end to end, repeat with microphone denied and on weak connectivity, then reminders and the adhan with the app closed. Record dates, device and failure step.' },
+    { title: 'First-run flow for the microphone and Tasmee', area: 'Tasmee', priority: 'p2', status: 'open',
+      notes: 'Short starter passage, explain why the microphone is needed before asking, a reading path if denied, and a clear way to resume next visit.' },
+    { title: 'Contrast findings on the notifications page', area: 'Quality', priority: 'p3', status: 'open',
+      notes: 'The design linter flagged low-contrast text in pages/notifications.html around lines 169\u2013191. Existed before this work; not touched.' },
+    { title: 'Capacitor plugin logs in the TWA build', area: 'Platform', priority: 'p3', status: 'open',
+      notes: 'The page logs \u201cCapacitor local notifications plugin loaded\u201d although Play uses a TWA. Probably harmless; confirm it does nothing on the Play build.' },
+    { title: 'Decide whether to move Tasbee7 to its own origin', area: 'Platform', priority: 'p3', status: 'open',
+      notes: 'Only a separate origin isolates localStorage and IndexedDB as well as caches. Needs a one-time data migration and a TWA update. Revisit when a specific limitation costs users a feature.' },
+    { title: 'Update the Android wrapper for the Play target API', area: 'Platform', priority: 'p1', status: 'open',
+      notes: 'Prepare a new Android wrapper with the target API required by Play Console, and a version code higher than the current release. Verify the wrapper on a clean install before publishing.' },
+    { title: 'Tasmee headers overlap the Android status bar', area: 'Tasmee', priority: 'p2', status: 'verify',
+      notes: 'PR 183 is merged and live. The dashboard and review headers now allow for the status bar. Check both screens on a physical Android device.',
+      links: [{ label: 'PR 183', url: REPO + '183' }] },
+    { title: 'Run the full Playwright suite', area: 'Quality', priority: 'p2', status: 'done',
+      notes: 'The browser suites and build passed on main after PRs 182 and 183.' }
+  ];
+
+  function now() { return new Date().toISOString().slice(0, 10); }
+  function seed() {
+    return SEED.map(function (s, i) {
+      return Object.assign({ id: i + 1, updated: '2026-12-19' }, s);
+    });
+  }
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) {
+        var d = JSON.parse(raw);
+        if (Array.isArray(d)) return d;
+      }
+    } catch (e) {}
+    return seed();
+  }
+  var issues = load();
+  var filter = { status: '', area: '', pri: '', q: '' };
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(issues)); flash('Saved'); }
+    catch (e) { flash('Could not save in this browser'); }
+  }
+  var flashT;
+  function flash(msg) {
+    var el = document.getElementById('saved'); el.textContent = msg;
+    clearTimeout(flashT); flashT = setTimeout(function () { el.textContent = ''; }, 1800);
+  }
+  function by(list, id) { return list.filter(function (x) { return x.id === id; })[0]; }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function safeUrl(u) { return /^https?:\/\//i.test(u) ? u : '#'; }
+  function opts(list, cur, valueKey) {
+    return list.map(function (x) {
+      var v = valueKey ? x[valueKey] : x;
+      var l = valueKey ? x.label : x;
+      return '<option value="' + esc(v) + '"' + (v === cur ? ' selected' : '') + '>' + esc(l) + '</option>';
+    }).join('');
+  }
+
+  function renderStats() {
+    var el = document.getElementById('stats');
+    var counts = {}; issues.forEach(function (i) { counts[i.status] = (counts[i.status] || 0) + 1; });
+    var all = '<button class="chip" data-st="" aria-pressed="' + (filter.status === '') + '">All<b>' + issues.length + '</b></button>';
+    el.innerHTML = all + STATUSES.map(function (s) {
+      return '<button class="chip" data-st="' + s.id + '" aria-pressed="' + (filter.status === s.id) + '" style="--st:' + s.color + '">' +
+        esc(s.label) + '<b>' + (counts[s.id] || 0) + '</b></button>';
+    }).join('');
+  }
+
+  function matches(i) {
+    if (filter.status && i.status !== filter.status) return false;
+    if (filter.area && i.area !== filter.area) return false;
+    if (filter.pri && i.priority !== filter.pri) return false;
+    if (filter.q) {
+      var hay = (i.title + ' ' + i.notes + ' ' + i.area).toLowerCase();
+      if (hay.indexOf(filter.q.toLowerCase()) < 0) return false;
+    }
+    return true;
+  }
+
+  function renderList() {
+    var order = {}; STATUSES.forEach(function (s, n) { order[s.id] = n; });
+    var porder = { p1: 0, p2: 1, p3: 2 };
+    var open = {};
+    document.querySelectorAll('details.issue[open]').forEach(function (d) { open[d.dataset.id] = true; });
+
+    var rows = issues.filter(matches).sort(function (a, b) {
+      var aDone = a.status === 'done' || a.status === 'wont', bDone = b.status === 'done' || b.status === 'wont';
+      if (aDone !== bDone) return aDone ? 1 : -1;
+      return (porder[a.priority] - porder[b.priority]) || (order[a.status] - order[b.status]) || (a.id - b.id);
+    });
+    var el = document.getElementById('list');
+    if (!rows.length) { el.innerHTML = '<div class="empty">No issues match these filters.</div>'; return; }
+
+    el.innerHTML = rows.map(function (i) {
+      var st = by(STATUSES, i.status) || STATUSES[0], pr = by(PRIORITIES, i.priority) || PRIORITIES[1];
+      var links = (i.links || []).map(function (l) {
+        return '<a href="' + esc(safeUrl(l.url)) + '" target="_blank" rel="noopener noreferrer">' + esc(l.label) + '</a>';
+      }).join('');
+      return '<details class="issue" data-id="' + esc(i.id) + '" style="--st:' + st.color + '"' + (open[i.id] ? ' open' : '') + '>' +
+        '<summary><span class="id">#' + esc(i.id) + '</span><span class="title">' + esc(i.title) + '</span>' +
+        '<span class="tag">' + esc(i.area) + '</span>' +
+        '<span class="tag pr" style="--pc:' + pr.color + '">' + esc(pr.label) + '</span>' +
+        '<span class="tag st">' + esc(st.label) + '</span></summary>' +
+        '<div class="body"><div class="row">' +
+        '<label>Status<select data-f="status">' + opts(STATUSES, i.status, 'id') + '</select></label>' +
+        '<label>Priority<select data-f="priority">' + opts(PRIORITIES, i.priority, 'id') + '</select></label>' +
+        '<label>Area<select data-f="area">' + opts(AREAS, i.area) + '</select></label></div>' +
+        '<label>Notes<textarea data-f="notes">' + esc(i.notes) + '</textarea></label>' +
+        (links ? '<div class="links">' + links + '</div>' : '') +
+        '<div class="meta">Updated ' + esc(i.updated || '') + ' &nbsp;\u00b7&nbsp; <button type="button" class="chip" data-del="' + esc(i.id) + '">Delete</button></div>' +
+        '</div></details>';
+    }).join('');
+  }
+
+  function render() { renderStats(); renderList(); }
+
+  // Filters
+  document.getElementById('stats').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-st]'); if (!b) return;
+    filter.status = b.dataset.st; render();
+  });
+  document.getElementById('q').addEventListener('input', function (e) { filter.q = e.target.value.trim(); renderList(); });
+  var fArea = document.getElementById('fArea'), fPri = document.getElementById('fPri');
+  fArea.innerHTML = '<option value="">All areas</option>' + opts(AREAS, '');
+  fPri.innerHTML = '<option value="">All priorities</option>' + opts(PRIORITIES, '', 'id');
+  fArea.addEventListener('change', function () { filter.area = fArea.value; renderList(); });
+  fPri.addEventListener('change', function () { filter.pri = fPri.value; renderList(); });
+
+  // Edit in place
+  var list = document.getElementById('list');
+  function editHandler(e) {
+    var f = e.target.dataset && e.target.dataset.f; if (!f) return;
+    var d = e.target.closest('details.issue'); var it = by(issues, Number(d.dataset.id)) || by(issues, d.dataset.id);
+    if (!it) return;
+    it[f] = e.target.value; it.updated = now(); save();
+    if (f !== 'notes') render();
+  }
+  list.addEventListener('change', editHandler);
+  list.addEventListener('input', function (e) { if (e.target.dataset.f === 'notes') editHandler(e); });
+  list.addEventListener('click', function (e) {
+    var del = e.target.closest('[data-del]'); if (!del) return;
+    var id = del.dataset.del; var it = by(issues, Number(id)) || by(issues, id);
+    if (it && confirm('Delete \u201c' + it.title + '\u201d?')) {
+      issues = issues.filter(function (x) { return x !== it; }); save(); render();
+    }
+  });
+
+  // New issue
+  var dlg = document.getElementById('dlg');
+  document.getElementById('nArea').innerHTML = opts(AREAS, AREAS[0]);
+  document.getElementById('nPri').innerHTML = opts(PRIORITIES, 'p2', 'id');
+  document.getElementById('nSt').innerHTML = opts(STATUSES, 'open', 'id');
+  document.getElementById('newBtn').addEventListener('click', function () { dlg.showModal(); document.getElementById('nTitle').focus(); });
+  document.getElementById('nCancel').addEventListener('click', function () { dlg.close(); });
+  document.getElementById('newForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var title = document.getElementById('nTitle').value.trim(); if (!title) return;
+    var maxId = issues.reduce(function (m, x) { return Math.max(m, Number(x.id) || 0); }, 0);
+    issues.push({ id: maxId + 1, title: title, area: document.getElementById('nArea').value,
+      priority: document.getElementById('nPri').value, status: document.getElementById('nSt').value,
+      notes: document.getElementById('nNotes').value, links: [], updated: now() });
+    document.getElementById('newForm').reset(); dlg.close(); save(); render();
+  });
+
+  // Export / import / reset
+  document.getElementById('exportBtn').addEventListener('click', function () {
+    var blob = new Blob([JSON.stringify(issues, null, 2)], { type: 'application/json' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = 'zad-plan-' + now() + '.json'; a.click(); URL.revokeObjectURL(a.href);
+  });
+  var importFile = document.getElementById('importFile');
+  document.getElementById('importBtn').addEventListener('click', function () { importFile.click(); });
+  importFile.addEventListener('change', function () {
+    var f = importFile.files[0]; if (!f) return;
+    var r = new FileReader();
+    r.onload = function () {
+      try {
+        var d = JSON.parse(r.result);
+        if (!Array.isArray(d) || !d.every(function (x) { return x && typeof x.title === 'string'; })) throw new Error('shape');
+        if (!confirm('Replace the current list with ' + d.length + ' imported issues?')) return;
+        issues = d.map(function (x, n) {
+          return { id: n + 1, title: x.title, area: AREAS.indexOf(x.area) >= 0 ? x.area : AREAS[0],
+            priority: by(PRIORITIES, x.priority) ? x.priority : 'p2', status: by(STATUSES, x.status) ? x.status : 'open',
+            notes: typeof x.notes === 'string' ? x.notes : '',
+            links: Array.isArray(x.links) ? x.links.filter(function (l) { return l && typeof l.label === 'string' && typeof l.url === 'string'; }) : [],
+            updated: typeof x.updated === 'string' ? x.updated : now() };
+        });
+        save(); render();
+      } catch (e) { flash('That file is not a valid issue list'); }
+      importFile.value = '';
+    };
+    r.readAsText(f);
+  });
+  document.getElementById('resetBtn').addEventListener('click', function () {
+    if (confirm('Replace everything with the starting list? Your edits will be lost.')) { issues = seed(); save(); render(); }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
