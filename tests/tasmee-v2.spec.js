@@ -1009,3 +1009,66 @@ test("a word said wrongly is named, can be marked fixed, and dismissed (p2)", as
   await expect(sheet.locator(".tpv2-err-chip")).toHaveCount(0);
   expect(await page.evaluate(() => _tpv2.mistakes.length)).toBe(0);
 });
+
+test.describe("Tasmee touch page turns", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+
+  async function swipe(page, dx, dy) {
+    const stage = await page.locator("#tpv2Stage").boundingBox();
+    const client = await page.context().newCDPSession(page);
+    try {
+      const x = Math.round(stage.x + stage.width / 2 - dx / 2);
+      const y = Math.round(stage.y + stage.height / 2 - dy / 2);
+      const send = (type, touchPoints) =>
+        client.send("Input.dispatchTouchEvent", { type, touchPoints });
+      await send("touchStart", [{ x, y }]);
+      for (const fraction of [0.25, 0.5, 0.75, 1]) {
+        await send("touchMove", [{ x: Math.round(x + dx * fraction), y: Math.round(y + dy * fraction) }]);
+      }
+      await send("touchEnd", []);
+    } finally {
+      await client.detach();
+    }
+  }
+
+  test("right advances and left goes back without exiting Tasmee", async ({ page }) => {
+    await openPanel(page, 17);
+    const label = page.locator("#tpPageLabel");
+    await swipe(page, 160, 4);
+    await expect(label).toHaveText("صفحة ١٨");
+    await swipe(page, -160, 4);
+    await expect(label).toHaveText("صفحة ١٧");
+    await expect(page.locator("#tasmeeProPanel")).toBeVisible();
+    expect(await page.evaluate(() => currentPage)).toBe(17);
+  });
+
+  test("vertical drags do not turn pages and the first page cannot go back", async ({ page }) => {
+    await openPanel(page, 1);
+    const label = page.locator("#tpPageLabel");
+    await swipe(page, 8, 125);
+    await expect(label).toHaveText("صفحة ١");
+    await swipe(page, -160, 0);
+    await expect(label).toHaveText("صفحة ١");
+    await swipe(page, 160, 0);
+    await expect(label).toHaveText("صفحة ٢");
+  });
+
+  test("swiping with recitation progress asks before changing pages", async ({ page }) => {
+    await openPanel(page, 17);
+    await page.evaluate(() => {
+      _tpv2.started = true;
+      _v2SetPtr(3);
+    });
+    const label = page.locator("#tpPageLabel");
+    const dialog = page.getByRole("alertdialog", { name: "الانتقال في المصحف" });
+    await swipe(page, 160, 0);
+    await dialog.getByRole("button", { name: "إلغاء" }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(label).toHaveText("صفحة ١٧");
+    expect(await page.evaluate(() => _tpv2.ptr)).toBe(3);
+    await swipe(page, 160, 0);
+    await dialog.getByRole("button", { name: "انتقل" }).click();
+    await expect(label).toHaveText("صفحة ١٨");
+    await expect(page.locator("#tasmeeProPanel")).toBeVisible();
+  });
+});

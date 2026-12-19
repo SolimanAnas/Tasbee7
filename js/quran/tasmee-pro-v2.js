@@ -1112,17 +1112,23 @@ function _v2SubmitPick() {
 
 let _v2Destination = 0;
 let _v2Choosing = false;
-async function _v2Choose(page, surah) {
+async function _v2Choose(page, surah, fromSwipe = false) {
   const dialog = document.getElementById("tpDestination");
-  if (_v2Choosing || !dialog.open) return;
+  const panel = document.getElementById("tasmeeProPanel");
+  const stillAtSource = () =>
+    fromSwipe ? !dialog.open && panel.style.display !== "none" : dialog.open;
+  const announce = (text) => {
+    if (fromSwipe) showCustomToast(text);
+    else document.getElementById("tpPickError").textContent = text;
+  };
+  if (_v2Choosing || !stillAtSource()) return;
   const current = Number(document.getElementById("tpv2Surah").dataset.number);
   if (page === _v2.page && (!surah || current === surah.number)) {
-    dialog.close();
+    if (!fromSwipe) dialog.close();
     return;
   }
   if (_tarteelTasmeeMode) {
-    document.getElementById("tpPickError").textContent =
-      "انتظر انتهاء مراجعة التلاوة ثم أعد المحاولة";
+    announce("انتظر انتهاء مراجعة التلاوة ثم أعد المحاولة");
     return;
   }
   if (_v2.started || _v2.ptr || _v2.errors) {
@@ -1136,17 +1142,18 @@ async function _v2Choose(page, surah) {
         "سيُنهى التسميع الحالي ويُمسح تقدّم الجلسة. هل تريد الانتقال؟",
         { title: "الانتقال في المصحف", ok: "انتقل", danger: true },
       );
-      if (!agreed || !dialog.open || destination !== _v2Destination) return;
+      if (!agreed || !stillAtSource() || destination !== _v2Destination) return;
       if (fromPage !== _v2.page || _tarteelTasmeeMode) {
-        document.getElementById("tpPickError").textContent =
-          "تغيّرت جلسة التسميع. اختر الصفحة أو السورة مرة أخرى.";
+        announce(fromSwipe
+          ? "تغيّرت جلسة التسميع. حاول الانتقال مرة أخرى."
+          : "تغيّرت جلسة التسميع. اختر الصفحة أو السورة مرة أخرى.");
         return;
       }
     } finally {
       _v2Choosing = false;
     }
   }
-  dialog.close();
+  if (!fromSwipe) dialog.close();
   _v2Destination++;
   _v2StopCapture();
   _v2ResetPage(page);
@@ -1157,6 +1164,66 @@ async function _v2Choose(page, surah) {
     if (range?.start) _v2SetPtr(range.start);
   }
   if (typeof goToPage === "function") goToPage(page);
+}
+
+// Use the same RTL direction, distance and flick thresholds as the Mushaf.
+function _v2BindPageSwipe(stage) {
+  stage.style.touchAction = "pan-y pinch-zoom";
+  let start = null;
+  let suppressClickUntil = 0;
+  stage.addEventListener("touchstart", (event) => {
+    if (event.touches.length !== 1) {
+      start = null;
+      return;
+    }
+    const touch = event.touches[0];
+    start = {
+      id: touch.identifier, x: touch.clientX, y: touch.clientY,
+      time: performance.now(), page: _v2.page, destination: _v2Destination,
+      horizontal: false,
+    };
+  }, { passive: true });
+
+  stage.addEventListener("touchmove", (event) => {
+    if (!start) return;
+    const touch = event.touches[0];
+    if (event.touches.length !== 1 || touch.identifier !== start.id) {
+      start = null;
+      return;
+    }
+    const dx = Math.abs(touch.clientX - start.x);
+    const dy = Math.abs(touch.clientY - start.y);
+    if (!start.horizontal && dy > 12 && dy >= dx) {
+      start = null;
+      return;
+    }
+    if (dx >= 10 && dx > dy * 1.2) start.horizontal = true;
+    if (start.horizontal && event.cancelable) event.preventDefault();
+  }, { passive: false });
+
+  stage.addEventListener("touchend", (event) => {
+    const gesture = start;
+    start = null;
+    if (!gesture?.horizontal || event.touches.length) return;
+    suppressClickUntil = performance.now() + 350;
+    const touch = Array.from(event.changedTouches).find((t) => t.identifier === gesture.id);
+    if (!touch || gesture.page !== _v2.page || gesture.destination !== _v2Destination) return;
+    const dx = touch.clientX - gesture.x;
+    if (Math.abs(dx) <= Math.abs(touch.clientY - gesture.y) * 1.2) return;
+    const distance = Math.abs(dx);
+    const threshold = Math.min(100, Math.max(55, stage.clientWidth * 0.19));
+    const flick = distance > 30 && distance / Math.max(1, performance.now() - gesture.time) > 0.55;
+    if (distance < threshold && !flick) return;
+    const next = _v2.page + Math.sign(dx);
+    if (next >= 1 && next <= 604) void _v2Choose(next, null, true);
+  }, { passive: true });
+
+  stage.addEventListener("touchcancel", () => { start = null; }, { passive: true });
+  stage.addEventListener("click", (event) => {
+    if (performance.now() >= suppressClickUntil) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }, true);
 }
 
 // The page where an ayah starts, from the mushaf layout database.
@@ -1866,6 +1933,8 @@ if (document.fonts && document.fonts.ready) {
       _v2FitFont();
   });
 }
+
+_v2BindPageSwipe(document.getElementById("tpv2Stage"));
 
 // Test/demo hook: open the panel without the speech model (mic disabled
 // until the model is downloaded, but rendering is fully inspectable).
