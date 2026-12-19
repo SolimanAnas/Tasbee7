@@ -210,6 +210,32 @@ test("a model download can be cancelled, and a failed one offers a retry", async
   await expect(page.locator("#tarteelStatusText")).toContainText("تعذر التحميل");
 });
 
+test("retry creates a fresh worker after its script fails to load", async ({ page }) => {
+  await openTasmeeLink(page);
+  await expect(page.locator("#tarteelSheet")).toHaveClass(/visible/, { timeout: 25000 });
+  await page.evaluate(() => {
+    if (_tarteelWorker) _tarteelWorker.terminate();
+    window.__workers = [];
+    window.Worker = class {
+      constructor() { window.__workers.push(this); }
+      postMessage(message) { this.lastMessage = message; }
+      terminate() { this.terminated = true; }
+    };
+    _tarteelWorker = null;
+    tarteelDownload();
+    window.__workers[0].onerror({ preventDefault() {} });
+  });
+  const download = page.locator("#tarteelDownloadBtn");
+  await expect(download).toBeEnabled();
+  await expect(download).toContainText("إعادة المحاولة");
+  await download.click();
+  expect(await page.evaluate(() => ({
+    previousStopped: window.__workers[0].terminated,
+    workers: window.__workers.length,
+    retry: window.__workers[1].lastMessage.type,
+  }))).toEqual({ previousStopped: true, workers: 2, retry: "init" });
+});
+
 test("the tasmee panel opens once the speech model is ready", async ({
   page,
 }) => {

@@ -186,9 +186,22 @@ test('dragging on the preview moves it, the corner handle sizes it, and a drag d
 });
 
 test('remembered, at most thirty, Escape and «تم» let go, and not on the long video', async ({ page }) => {
-  test.setTimeout(120000);          // thirty stickers, each through the folding picker
+  // Start one below the limit; the picker still has to accept #30 and reject #31.
+  // Seed independently of beforeEach's injection order and leave the reload alone.
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem('stickerLimitSeeded')) return;
+    sessionStorage.setItem('stickerLimitSeeded', '1');
+    sessionStorage.setItem('vmTestStarted', '1');
+    localStorage.setItem('zad_lang', 'ar');
+    localStorage.setItem('vmMiniMin', '1');
+    const stickers = Array.from({ length: 29 }, (_, i) => ({
+      id: 's' + String(i + 1).padStart(2, '0'), x: 0.5, y: 0.7, s: 0.6, flip: false,
+    }));
+    localStorage.setItem('vm_settings', JSON.stringify({ mode: 'short', bg: 'g0', motion: false, stickers }));
+  });
   await open(page);
-  for (let i = 1; i <= 30; i++) await pick(page, `s${String(i).padStart(2, '0')}`);
+  await expect(page.locator('#vmStAdded .st-chip')).toHaveCount(29);
+  await pick(page, 's30');
   expect((await stickers(page)).length).toBe(30);
   await pick(page, 's35');
   expect((await stickers(page)).length).toBe(30);

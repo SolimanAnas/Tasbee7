@@ -1787,6 +1787,7 @@ async function tpToggleRecord() {
       _v2SetMic("ready");
     }
   } else {
+    if (!(await _tpMicExplain())) return;
     try {
       const destination = _v2Destination;
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -1846,6 +1847,7 @@ async function tpToggleRecord() {
       _v2KeepAwake();
     } catch (err) {
       _tpShowError(_tarteelMicErrorText(err));
+      _tpMicRetryDialog(err);
     }
   }
 }
