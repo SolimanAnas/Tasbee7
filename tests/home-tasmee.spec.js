@@ -171,6 +171,71 @@ test("entering tasmee names the download for tasmee, with its size and a later b
   await expect(page.locator("#tarteelDownloadBtn")).toContainText("تحميل النموذج");
 });
 
+test("a model download can be cancelled, and a failed one offers a retry", async ({
+  page,
+}) => {
+  await openTasmeeLink(page);
+  await expect(page.locator("#tarteelSheet")).toHaveClass(/visible/, {
+    timeout: 25000,
+  });
+  const cancel = page.locator("#tarteelCancelBtn");
+  const download = page.locator("#tarteelDownloadBtn");
+  await expect(cancel).toBeHidden();
+  // a worker that is mid-download
+  await page.evaluate(() => {
+    window.__terminated = 0;
+    _tarteelWorker = { postMessage() {}, terminate() { window.__terminated++; } };
+    // the replacement worker is not needed here (it would also try the network)
+    window._tarteelInitWorker = () => { _tarteelWorker = { postMessage() {}, terminate() {} }; };
+    tarteelDownload();
+  });
+  await expect(cancel).toBeVisible();
+  await expect(download).toBeDisabled();
+  await cancel.click();
+  expect(await page.evaluate(() => window.__terminated)).toBe(1);
+  await expect(cancel).toBeHidden();
+  await expect(download).toBeEnabled();
+  await expect(download).toContainText("تحميل وبدء التسميع");
+  await expect(page.locator("#tarteelStatusText")).toContainText("أُلغي التحميل");
+  await expect(page.locator("#tarteelProgressBar")).toBeHidden();
+  // a failed download: the button says «إعادة المحاولة», nothing is left to cancel
+  await page.evaluate(() => {
+    _tarteelWorker = { postMessage() {}, terminate() {} };
+    tarteelDownload();
+    _tarteelOnMsg({ data: { type: "error", during: "init", message: "fetch failed" } });
+  });
+  await expect(cancel).toBeHidden();
+  await expect(download).toBeEnabled();
+  await expect(download).toContainText("إعادة المحاولة");
+  await expect(page.locator("#tarteelStatusText")).toContainText("تعذر التحميل");
+});
+
+test("retry creates a fresh worker after its script fails to load", async ({ page }) => {
+  await openTasmeeLink(page);
+  await expect(page.locator("#tarteelSheet")).toHaveClass(/visible/, { timeout: 25000 });
+  await page.evaluate(() => {
+    if (_tarteelWorker) _tarteelWorker.terminate();
+    window.__workers = [];
+    window.Worker = class {
+      constructor() { window.__workers.push(this); }
+      postMessage(message) { this.lastMessage = message; }
+      terminate() { this.terminated = true; }
+    };
+    _tarteelWorker = null;
+    tarteelDownload();
+    window.__workers[0].onerror({ preventDefault() {} });
+  });
+  const download = page.locator("#tarteelDownloadBtn");
+  await expect(download).toBeEnabled();
+  await expect(download).toContainText("إعادة المحاولة");
+  await download.click();
+  expect(await page.evaluate(() => ({
+    previousStopped: window.__workers[0].terminated,
+    workers: window.__workers.length,
+    retry: window.__workers[1].lastMessage.type,
+  }))).toEqual({ previousStopped: true, workers: 2, retry: "init" });
+});
+
 test("the tasmee panel opens once the speech model is ready", async ({
   page,
 }) => {

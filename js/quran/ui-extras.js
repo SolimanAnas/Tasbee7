@@ -81,6 +81,8 @@ function openTarteelSheet() {
 // through Tasmee, say what the download is for, so it does not look like a
 // different feature opened.
 let _tarteelSizeMB = 0;
+let _tarteelDlFailed = false; // the last download failed: the button offers a retry
+let _tarteelDownloading = false; // a download the user started is under way
 function _tarteelApplyMode() {
   const tasmee = _tarteelOpenTasmee;
   const set = (id, text) => {
@@ -137,6 +139,12 @@ function _tarteelLabelDownload(mb) {
     .reverse()
     .find((n) => n.nodeType === 3 && n.textContent.trim());
   const note = document.getElementById("tarteelSizeNote");
+  if (_tarteelDlFailed) {
+    if (label) label.textContent = " إعادة المحاولة ";
+    if (note) note.style.display = mb ? "" : "none";
+    if (note && mb) note.textContent = "حجم التحميل حوالي " + _tpArabicNum(mb) + " م.ب.";
+    return;
+  }
   if (_tarteelOpenTasmee) {
     if (label) label.textContent = " تحميل وبدء التسميع ";
     if (note) {
@@ -304,14 +312,32 @@ function closeTarteelSheet() {
 }
 
 function _tarteelInitWorker() {
-  _tarteelWorker = new Worker("../js/tarteel-worker.js", { type: "module" });
-  _tarteelWorker.onmessage = _tarteelOnMsg;
-  _tarteelWorker.onerror = (e) => {
+  const worker = new Worker("../js/tarteel-worker.js", { type: "module" });
+  _tarteelWorker = worker;
+  worker.onmessage = (e) => {
+    if (_tarteelWorker === worker) _tarteelOnMsg(e);
+  };
+  worker.onerror = (e) => {
     e.preventDefault();
+    if (_tarteelWorker !== worker) return;
+    if (!_tarteelReady) {
+      worker.terminate();
+      _tarteelWorker = null;
+      _tarteelAutoInit = false;
+    }
+    // a worker that cannot load (offline, runtime not cached) reports no message or line
     const msg =
       e.message ||
       (e.error && e.error.message) ||
-      "سطر " + e.lineno + " في " + e.filename;
+      (e.lineno
+        ? "سطر " + e.lineno + " في " + e.filename
+        : "تعذر تحميل مكوّنات التعرّف — تحقق من الاتصال بالإنترنت وأعد المحاولة");
+    if (!_tarteelReady && _tarteelDownloading) {
+      _tarteelDownloading = false;
+      _tarteelDlFailed = true;
+      _tarteelLabelDownload(_tarteelSizeMB);
+      _tarteelShowCancel(false);
+    }
     _tarteelShowError(msg);
   };
 }
@@ -375,16 +401,50 @@ function _tarteelInitFailed(data) {
       "يلزم تحميل النموذج من جديد";
     document.getElementById("tarteelProgressBar").style.display = "none";
     document.getElementById("tarteelDownloadBtn").disabled = false;
+    _tarteelShowCancel(false);
     return;
   }
+  _tarteelDownloading = false;
+  _tarteelDlFailed = true;
+  _tarteelLabelDownload(_tarteelSizeMB);
+  _tarteelShowCancel(false);
   _tarteelShowError(_tarteelFriendlyError(data.message));
 }
 
 function tarteelDownload() {
+  if (!_tarteelWorker) _tarteelInitWorker();
   _tarteelAutoInit = false;
+  _tarteelDlFailed = false;
+  _tarteelDownloading = true;
+  _tarteelLabelDownload(_tarteelSizeMB);
   document.getElementById("tarteelDownloadBtn").disabled = true;
   document.getElementById("tarteelProgressBar").style.display = "block";
+  _tarteelShowCancel(true);
   _tarteelWorker.postMessage({ type: "init" });
+}
+
+function _tarteelShowCancel(on) {
+  const b = document.getElementById("tarteelCancelBtn");
+  if (b) b.style.display = on ? "" : "none";
+}
+
+// Stop a download in progress: ending the worker ends its fetches. A fresh worker
+// takes its place, and nothing half-downloaded is kept as a ready model.
+function tarteelCancelDownload() {
+  if (_tarteelReady) return;
+  if (_tarteelWorker) _tarteelWorker.terminate();
+  _tarteelWorker = null;
+  _tarteelInitWorker();
+  _tarteelDlFailed = false;
+  _tarteelDownloading = false;
+  _tarteelShowCancel(false);
+  document.getElementById("tarteelProgressBar").style.display = "none";
+  document.getElementById("tarteelProgressFill").style.width = "0%";
+  document.getElementById("tarteelDot").className = "tarteel-status-dot";
+  document.getElementById("tarteelStatusText").textContent =
+    "أُلغي التحميل — يمكنك البدء من جديد";
+  document.getElementById("tarteelDownloadBtn").disabled = false;
+  _tarteelLabelDownload(_tarteelSizeMB);
 }
 
 function _tarteelSetLoading(pct, status) {
@@ -401,6 +461,8 @@ function _tarteelReadyText() {
 }
 
 function _tarteelSetReady() {
+  _tarteelDownloading = false;
+  _tarteelShowCancel(false);
   document.getElementById("tarteelDot").className = "tarteel-status-dot ready";
   document.getElementById("tarteelStatusText").textContent =
     _tarteelReadyText();
