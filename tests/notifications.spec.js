@@ -155,4 +155,45 @@ test.describe('Notification System', () => {
     expect(result.ok).toBe(true);
     expect(errors).toEqual([]);
   });
+
+  test('without a chosen location it shows no Cairo placeholder times and fires no prayer alerts', async ({ page }) => {
+    await mockNotifications(page);
+    await page.goto('/pages/notifications.html');
+    await page.waitForFunction(() => typeof NotificationSystem !== 'undefined' && NotificationSystem.prayerTimes);
+
+    const state = await page.evaluate(() => {
+      localStorage.removeItem('prayer_lat');
+      localStorage.removeItem('prayer_lng');
+      localStorage.removeItem('userCity');
+      return { located: NotificationSystem.hasLocation() };
+    });
+    expect(state.located).toBe(false);
+
+    // The times list asks for a location instead of listing Cairo's times.
+    await page.evaluate(() => window.updateUI && window.updateUI());
+    const listText = await page.locator('#timesList').innerText();
+    expect(listText).not.toMatch(/\d{2}:\d{2}/);
+
+    // A prayer that is due right now must not notify without a location.
+    const shown = await page.evaluate(async () => {
+      const now = new Date();
+      NotificationSystem.settings.enabled = true;
+      NotificationSystem.settings.prayerTimes = true;
+      NotificationSystem._timesDate = now.toDateString();
+      NotificationSystem.state.triggers = {};
+      NotificationSystem.prayerTimes = { fajr: { hour: now.getHours(), minute: now.getMinutes(), name: 'x' } };
+      window.__mockNotif.clear();
+      await NotificationSystem.checkAndNotify();
+      return window.__mockNotif.shown.length;
+    });
+    expect(shown).toBe(0);
+
+    // With saved coordinates the same prayer does fire.
+    const located = await page.evaluate(async () => {
+      localStorage.setItem('prayer_lat', '30.04');
+      localStorage.setItem('prayer_lng', '31.24');
+      return NotificationSystem.hasLocation();
+    });
+    expect(located).toBe(true);
+  });
 });

@@ -821,6 +821,17 @@ const NotificationSystem = {
     this.checkAndNotify(); // run immediately on init
   },
 
+  // True when the user has chosen a location (saved coordinates, or a saved
+  // city the bundled database knows). Without one the times are only a Cairo
+  // placeholder, so prayer alerts and the adhan must not fire from them.
+  hasLocation() {
+    try {
+      if (localStorage.getItem('prayer_lat') && localStorage.getItem('prayer_lng')) return true;
+      const city = localStorage.getItem('userCity');
+      return !!(city && typeof cityCoordinatesMap !== 'undefined' && cityCoordinatesMap[city]);
+    } catch (e) { return false; }
+  },
+
   // True when `currentTime` is within [start, start + GRACE] minutes.
   _withinWindow(currentTime, start) {
     return currentTime >= start && currentTime <= start + this.GRACE_MINUTES;
@@ -848,13 +859,15 @@ const NotificationSystem = {
     // stay local: the server can't know today's activity.
     const pushActive = this.state.subscribed && this.settings.pushEnabled && this.serverScheduleActive();
 
-    // Prayer time notifications
-    if (!pushActive && this.settings.prayerTimes) {
+    // Prayer time notifications (only for a chosen location, never for the
+    // Cairo placeholder times)
+    const located = this.hasLocation();
+    if (!pushActive && located && this.settings.prayerTimes) {
       this.checkPrayerTimes(currentTime);
     }
 
     // The adhan itself plays from the open page, whoever delivers the notification.
-    this.checkAdhan(currentTime);
+    if (located) this.checkAdhan(currentTime);
 
     // Morning azkar reminder (4–8 AM)
     if (!pushActive && this.settings.azkarMorning && ctx.isMorning && this.shouldTrigger('azkar-morning')) {
@@ -964,7 +977,7 @@ const NotificationSystem = {
     url.searchParams.delete('adhan');
     url.searchParams.delete('at');
     try { history.replaceState(history.state, '', url.pathname + url.search + url.hash); } catch (e) {}
-    if (!this.settings.adhan || !this.prayerTimes || !this.prayerTimes[key]) return;
+    if (!this.settings.adhan || !this.hasLocation() || !this.prayerTimes || !this.prayerTimes[key]) return;
     if (!at || Date.now() - at > this.ADHAN_TAP_WINDOW_MS) return;
     if (!this.shouldTrigger(`adhan-${key}`)) return;   // already played for this prayer
     this.markTriggered(`adhan-${key}`);

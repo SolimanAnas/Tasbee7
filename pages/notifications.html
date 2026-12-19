@@ -493,7 +493,13 @@
       
       // Prayer times list
       const timesList = document.getElementById('timesList');
-      if (times && Object.keys(times).length > 0) {
+      if (NotificationSystem.hasLocation && !NotificationSystem.hasLocation()) {
+        // No chosen location: the times would only be a Cairo placeholder.
+        timesList.innerHTML = '<div style="text-align:center; color: var(--text-muted); padding: 10px;">' +
+          t('prayer_no_location_desc') +
+          '<br><a href="../index.html" style="color: var(--accent-main); font-weight: 700;">' +
+          t('prayer_set_location') + '</a></div>';
+      } else if (times && Object.keys(times).length > 0) {
         timesList.innerHTML = Object.entries(times).map(([key, prayer]) => `
           <div class="info-row">
             <span class="info-label">${prayer.name}</span>
