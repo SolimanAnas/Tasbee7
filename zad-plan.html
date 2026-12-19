@@ -84,9 +84,9 @@
   </footer>
 </div>
 
-<dialog id="dlg">
+<dialog id="dlg" aria-labelledby="newIssueTitle">
   <form method="dialog" id="newForm">
-    <strong>New issue</strong>
+    <strong id="newIssueTitle">New issue</strong>
     <label class="meta">Title<input class="field" id="nTitle" required></label>
     <div class="row" style="padding-top:0">
       <label>Area<select id="nArea"></select></label>
@@ -125,13 +125,13 @@
   // Starting list, from the mission so far (19 Dec 2026).
   var SEED = [
     { title: 'Apps on solimananas.github.io wipe each other\u2019s caches', area: 'Service worker', priority: 'p1', status: 'done',
-      notes: 'Cache Storage is shared by the whole origin and each worker deleted every cache that was not its own. Tasbee7 fixed and merged (b521a6d, CACHE_NAME v249). Owner reported the other three apps are fixed as well; not re-checked in a browser. Details: D:\\Apps\\docs-shared\\shared-origin-cache-wipe.md',
+      notes: 'Tasbee7 isolated its offline cache cleanup in PR 180. Other apps are tracked separately; their fixes are not all verified live.',
       links: [{ label: 'PR 180', url: REPO + '180' }] },
     { title: 'Late prayer notifications arrive in a burst after reconnecting', area: 'Push server', priority: 'p1', status: 'verify',
-      notes: 'The deployed worker was older than the repo: TTL 86400 s, urgency normal, no push-endpoint check. Redeployed (version 322b1466) with prayer TTL 300 s, others 1800 s, MAX_LATE 5 min. Live source checked against the repo. Check on a phone over a day or two; queued old messages may still arrive once.',
+      notes: 'PR 181 limits late delivery. Verify on a phone after reconnecting; previously queued notifications may still appear.',
       links: [{ label: 'PR 181', url: REPO + '181' }] },
-    { title: 'Cairo prayer times used when no location is chosen', area: 'Notifications', priority: 'p1', status: 'review',
-      notes: 'Alerts and the adhan fired at Cairo times and the notifications page listed them as the user\u2019s. Now gated on hasLocation(); the page asks for a location. CACHE_NAME v250. PR 182 and PR 181 both edit line 1 of sw.js, so the second to merge needs a small conflict fix.',
+    { title: 'Cairo prayer times used when no location is chosen', area: 'Notifications', priority: 'p1', status: 'verify',
+      notes: 'PR 182 is merged and live. Prayer times, alerts, and the adhan wait for a chosen location. Verify alerts and adhan on a physical phone.',
       links: [{ label: 'PR 182', url: REPO + '182' }] },
     { title: 'Local reminders only fire while the app is open', area: 'Notifications', priority: 'p2', status: 'verify',
       notes: 'The local check is a 30 s timer with a 2 minute grace window, throttled when the app is in the background. Only server push reaches a closed app. Test: close the app, do Fajr and Dhuhr arrive on time?' },
@@ -161,14 +161,15 @@
       notes: 'The page logs \u201cCapacitor local notifications plugin loaded\u201d although Play uses a TWA. Probably harmless; confirm it does nothing on the Play build.' },
     { title: 'Decide whether to move Tasbee7 to its own origin', area: 'Platform', priority: 'p3', status: 'open',
       notes: 'Only a separate origin isolates localStorage and IndexedDB as well as caches. Needs a one-time data migration and a TWA update. Revisit when a specific limitation costs users a feature.' },
-    { title: 'Play blocks app updates: must target Android 16 (API 36)', area: 'Platform', priority: 'p1', status: 'open',
-      notes: 'Play Console policy issue, enforced 31 Aug 2026: the live build targets Android 15 (API 35), so any new Android release is rejected until the wrapper is rebuilt for API 36 and published. Last Play release was 14 Jun 2026. Web changes still reach users, because the app loads the live site, but anything that needs a new bundle (new icon, notification or other native changes) is stuck. Play Console findings (19 Dec 2026): one bundle ever uploaded (1.aab, version code 1, 1.0.0.0, 3.31 MB, target SDK 35, min API 23, permissions POST_NOTIFICATIONS and CHECK_LICENSE only), used by Production and the closed Alpha track; Play App Signing is on, so Google holds the signing key and a lost upload key can be reset from App signing; the site assetlinks.json matches Play fingerprint 81:AE:22:DF…D3:8D. The wrapper project is not in this repo or in D:\\Apps\\google play (that folder only has SmartCare and Diwan); find where the bundle was built (Bubblewrap or PWABuilder) before planning the rebuild. Any new bundle needs version code 2 or higher. Do not touch the signing key files.',
-      links: [{ label: 'Play Console policy issue', url: 'https://play.google.com/console/u/3/developers/6880673474966870882/app/4975297986957592814/policy-center' }] },
-    { title: 'Run the full Playwright suite', area: 'Quality', priority: 'p2', status: 'open',
-      notes: 'Only tests/notifications.spec.js was run locally for the notification changes. Run npm test and watch CI on PRs 181 and 182.' }
+    { title: 'Update the Android wrapper for the Play target API', area: 'Platform', priority: 'p1', status: 'open',
+      notes: 'Prepare a new Android wrapper with the target API required by Play Console, and a version code higher than the current release. Verify the wrapper on a clean install before publishing.' },
+    { title: 'Tasmee headers overlap the Android status bar', area: 'Tasmee', priority: 'p2', status: 'verify',
+      notes: 'PR 183 is merged and live. The dashboard and review headers now allow for the status bar. Check both screens on a physical Android device.',
+      links: [{ label: 'PR 183', url: REPO + '183' }] },
+    { title: 'Run the full Playwright suite', area: 'Quality', priority: 'p2', status: 'done',
+      notes: 'The browser suites and build passed on main after PRs 182 and 183.' }
   ];
 
-  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
   function now() { return new Date().toISOString().slice(0, 10); }
   function seed() {
     return SEED.map(function (s, i) {
@@ -180,13 +181,7 @@
       var raw = localStorage.getItem(KEY);
       if (raw) {
         var d = JSON.parse(raw);
-        if (Array.isArray(d) && d.length) {
-          // Add starting-list issues that were created after this list was first saved.
-          var have = {}; d.forEach(function (x) { have[x.title] = true; });
-          var maxId = d.reduce(function (m, x) { return Math.max(m, Number(x.id) || 0); }, 0);
-          seed().forEach(function (s) { if (!have[s.title]) { s.id = ++maxId; d.push(s); } });
-          return d;
-        }
+        if (Array.isArray(d)) return d;
       }
     } catch (e) {}
     return seed();
@@ -341,9 +336,11 @@
         if (!Array.isArray(d) || !d.every(function (x) { return x && typeof x.title === 'string'; })) throw new Error('shape');
         if (!confirm('Replace the current list with ' + d.length + ' imported issues?')) return;
         issues = d.map(function (x, n) {
-          return { id: x.id != null ? x.id : n + 1, title: x.title, area: x.area || AREAS[0],
+          return { id: n + 1, title: x.title, area: AREAS.indexOf(x.area) >= 0 ? x.area : AREAS[0],
             priority: by(PRIORITIES, x.priority) ? x.priority : 'p2', status: by(STATUSES, x.status) ? x.status : 'open',
-            notes: x.notes || '', links: Array.isArray(x.links) ? x.links : [], updated: x.updated || now() };
+            notes: typeof x.notes === 'string' ? x.notes : '',
+            links: Array.isArray(x.links) ? x.links.filter(function (l) { return l && typeof l.label === 'string' && typeof l.url === 'string'; }) : [],
+            updated: typeof x.updated === 'string' ? x.updated : now() };
         });
         save(); render();
       } catch (e) { flash('That file is not a valid issue list'); }
