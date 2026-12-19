@@ -186,6 +186,13 @@ test('dragging on the preview moves it, the corner handle sizes it, and a drag d
 });
 
 test('remembered, at most thirty, Escape and «تم» let go, and not on the long video', async ({ page }) => {
+  // This test covers the picker and saved state, not image rendering. Use small
+  // fixtures so restoring 29 stickers does not decode the full pack and redraw
+  // the canvas repeatedly while Playwright is trying to open Appearance.
+  await page.route('**/images/stickers/*.webp', route => route.fulfill({
+    contentType: 'image/svg+xml',
+    body: '<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"><rect width="8" height="8" fill="white"/></svg>',
+  }));
   // Start one below the limit; the picker still has to accept #30 and reject #31.
   // Seed independently of beforeEach's injection order and leave the reload alone.
   await page.addInitScript(() => {
@@ -197,7 +204,7 @@ test('remembered, at most thirty, Escape and «تم» let go, and not on the lon
     const stickers = Array.from({ length: 29 }, (_, i) => ({
       id: 's' + String(i + 1).padStart(2, '0'), x: 0.5, y: 0.7, s: 0.6, flip: false,
     }));
-    localStorage.setItem('vm_settings', JSON.stringify({ mode: 'short', bg: 'g0', motion: false, stickers }));
+    localStorage.setItem('vm_settings', JSON.stringify({ mode: 'short', bg: 'g0', motion: false, miniPreview: false, stickers }));
   });
   await open(page);
   await expect(page.locator('#vmStAdded .st-chip')).toHaveCount(29);
