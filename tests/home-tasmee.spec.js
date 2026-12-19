@@ -146,6 +146,31 @@ test("?tasmee=1 opens the speech model sheet and drops the parameter", async ({
   await expect(page.locator("#tasmeeProPanel")).toBeHidden();
 });
 
+test("entering tasmee names the download for tasmee, with its size and a later button", async ({
+  page,
+}) => {
+  await openTasmeeLink(page);
+  const sheet = page.locator("#tarteelSheet");
+  await expect(sheet).toHaveClass(/visible/, { timeout: 25000 });
+  await expect(page.locator("#tarteelTitle")).toHaveText("تجهيز التسميع الذكي");
+  await expect(page.locator("#tarteelSubtitle")).toContainText(
+    "حمّل نموذج التعرّف على التلاوة مرة واحدة",
+  );
+  await expect(page.locator("#tarteelSizeNote")).toContainText("حجم التحميل حوالي");
+  await expect(page.locator("#tarteelSizeNote")).toContainText("م.ب");
+  await expect(page.locator("#tarteelDownloadBtn")).toContainText("تحميل وبدء التسميع");
+  const later = page.locator("#tarteelLaterBtn");
+  await expect(later).toBeVisible();
+  await later.click();
+  await expect(sheet).not.toHaveClass(/visible/);
+  // the microphone button keeps the verse-recognition wording
+  await page.evaluate(() => openTarteelSheet());
+  await expect(page.locator("#tarteelTitle")).toHaveText("التعرف على الآية");
+  await expect(page.locator("#tarteelLaterBtn")).toBeHidden();
+  await expect(page.locator("#tarteelSizeNote")).toBeHidden();
+  await expect(page.locator("#tarteelDownloadBtn")).toContainText("تحميل النموذج");
+});
+
 test("the tasmee panel opens once the speech model is ready", async ({
   page,
 }) => {
