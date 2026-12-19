@@ -91,10 +91,10 @@ test('«مزامنة بالنقر»: the recitation plays, each tap starts the n
   await page.locator('#vmKqMark').click();
   await expect(page.locator('#vmKqMarkLabel')).toHaveText('النص ٢ يبدأ هنا');
   await page.waitForTimeout(1500);
-  await page.locator('#vmKqMark').click();
+  // Dispatch the duplicate in the same browser task. Separate Playwright actions can
+  // exceed the 300 ms guard under load and turn the duplicate into a valid mark.
+  await page.locator('#vmKqMark').evaluate(button => { button.click(); button.click(); });
   await expect(page.locator('#vmKqText')).toHaveText('ثانياً');
-  // a second tap at once is a slip, not a text
-  await page.locator('#vmKqMark').click();
   await expect(page.locator('#vmKqMarkLabel')).toHaveText('النص ٣ يبدأ هنا');
   await page.waitForTimeout(1500);
   await page.locator('#vmKqMark').click();

@@ -46,6 +46,8 @@ test.describe('adhkar layout', () => {
     await openWithInsets(page, context);
     await expect(page.locator('.top-bar .icon-btn')).toHaveCount(4);
     await page.locator('.top-bar .icon-btn[onclick="openSettings()"]').tap();
+    // Wait for the opening animation so the touch lands on the settled button.
+    await expect(page.locator('#settingsModal .modal-content')).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 0)');
     await page.locator('#translationBtn').tap();
     await expect(page.locator('#translationModal')).toHaveClass(/active/);
     await expect(page.locator('#settingsModal')).not.toHaveClass(/active/);
