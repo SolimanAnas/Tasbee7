@@ -159,6 +159,8 @@ test('the reciter name can be edited and is used instead of the reciter', async 
 });
 
 test('a long video is made from the uploaded recording', async ({ page }) => {
+  // Allow the existing 90 s render check to finish after the upload and timing setup.
+  test.setTimeout(120000);
   await open(page, { mode: 'long', surah: 1, from: 1, to: 7, tvTemplate: 'moonlit' });
   const fast = await page.evaluate(() => !!(window.VideoEncoder && window.AudioEncoder));
   test.skip(!fast, 'no WebCodecs in this browser');
