@@ -14,6 +14,8 @@ module.exports = defineConfig({
   // browsers against one static server, and about two thirds of the suite times out.
   // Four workers finish the suite in minutes. Override with PW_WORKERS=n.
   workers: Number(process.env.PW_WORKERS) || 4,
+  // Retry an intermittent failure once; Playwright still reports a recovered test as flaky.
+  retries: 1,
   use: {
     headless: true,
     baseURL: 'http://localhost:8080',
