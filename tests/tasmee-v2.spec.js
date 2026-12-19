@@ -529,11 +529,94 @@ for (const size of [
   });
 }
 
+// The app's dialogs queue and the old one lingers while it closes, so wait for a new one.
+async function nextDialog(page, prevId) {
+  const id = await (
+    await page.waitForFunction((prev) => {
+      const d = [...document.querySelectorAll(".app-dlg")].pop();
+      const i = d && d.getAttribute("aria-describedby");
+      return i && i !== prev ? i : false;
+    }, prevId)
+  ).jsonValue();
+  return { id, dlg: page.locator(`.app-dlg[aria-describedby="${id}"]`) };
+}
+
+test("the first recording explains the microphone before the system asks; later ones do not", async ({
+  page,
+}) => {
+  await openPanel(page, 17);
+  await page.evaluate(() => {
+    localStorage.removeItem("tasmee_mic_explained");
+    window.__mic = 0;
+    navigator.mediaDevices.getUserMedia = async () => {
+      window.__mic++;
+      throw Object.assign(new Error("stop"), { name: "NotFoundError" });
+    };
+    _tarteelReady = true;
+    window.__run = tpToggleRecord();
+  });
+  let d = await nextDialog(page, "");
+  await expect(d.dlg).toContainText("يحتاج التسميع إلى الميكروفون");
+  await expect(d.dlg).toContainText("لا يُحفظ لها تسجيل");
+  expect(await page.evaluate(() => window.__mic)).toBe(0);
+  // «ليس الآن»: nothing is asked of the device, and it will be explained again
+  await d.dlg.locator(".app-dlg-cancel").click();
+  await page.evaluate(() => window.__run);
+  expect(await page.evaluate(() => window.__mic)).toBe(0);
+  expect(await page.evaluate(() => localStorage.getItem("tasmee_mic_explained"))).toBeNull();
+  // «متابعة»: remembered, and the device is asked (the stub then fails, which shows its own dialog)
+  await page.evaluate(() => { window.__run = tpToggleRecord(); });
+  d = await nextDialog(page, d.id);
+  await d.dlg.locator(".app-dlg-ok").click();
+  await expect.poll(() => page.evaluate(() => window.__mic)).toBe(1);
+  expect(await page.evaluate(() => localStorage.getItem("tasmee_mic_explained"))).toBe("1");
+  d = await nextDialog(page, d.id);
+  await expect(d.dlg).toContainText("تعذّر استخدام الميكروفون");
+  await d.dlg.locator(".app-dlg-cancel").click();
+  // once explained, it goes straight to the device
+  await page.evaluate(() => { window.__run = tpToggleRecord(); });
+  await expect.poll(() => page.evaluate(() => window.__mic)).toBe(2);
+  d = await nextDialog(page, d.id);
+  await expect(d.dlg).toContainText("تعذّر استخدام الميكروفون");
+});
+
+test("a refused microphone offers to try again or to carry on reading", async ({
+  page,
+}) => {
+  await openPanel(page, 17);
+  await page.evaluate(() => {
+    localStorage.setItem("tasmee_mic_explained", "1");
+    window.__mic = 0;
+    navigator.mediaDevices.getUserMedia = async () => {
+      window.__mic++;
+      throw Object.assign(new Error("denied"), { name: "NotAllowedError" });
+    };
+    _tarteelReady = true;
+    tpToggleRecord();
+  });
+  let d = await nextDialog(page, "");
+  await expect(d.dlg).toContainText("تعذّر استخدام الميكروفون");
+  await expect(d.dlg).toContainText("فعّل إذن الميكروفون");
+  await expect(d.dlg.locator(".app-dlg-ok")).toHaveText("إعادة المحاولة");
+  await expect(d.dlg.locator(".app-dlg-cancel")).toHaveText("متابعة القراءة");
+  // try again asks the device again, and fails the same way here
+  await d.dlg.locator(".app-dlg-ok").click();
+  await expect.poll(() => page.evaluate(() => window.__mic)).toBe(2);
+  d = await nextDialog(page, d.id);
+  await expect(d.dlg).toContainText("تعذّر استخدام الميكروفون");
+  // carry on reading: the window closes, nothing more is asked, the Mushaf is still there
+  await d.dlg.locator(".app-dlg-cancel").click();
+  await expect(page.locator(".app-dlg")).toHaveCount(0);
+  expect(await page.evaluate(() => window.__mic)).toBe(2);
+  await expect(page.locator("#tasmeeProPanel")).toBeVisible();
+});
+
 test("live audio starts promptly, bounds worker input and resets on resume", async ({
   page,
 }) => {
   await openPanel(page, 17);
   const result = await page.evaluate(async () => {
+    localStorage.setItem("tasmee_mic_explained", "1"); // the first-use explanation has its own test
     const messages = [];
     _tarteelReady = true;
     _tarteelWorker = {

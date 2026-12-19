@@ -175,6 +175,48 @@ function _tarteelMicErrorText(err) {
   return "تعذر تشغيل الميكروفون — أعد المحاولة";
 }
 
+// Before the system asks for the microphone the first time, say why Tasmee needs it
+// and where the sound goes. Resolves true to go on. A device that already granted
+// the permission, or a user who has seen this once, is not asked again.
+const _TASMEE_MIC_EXPLAINED_KEY = "tasmee_mic_explained";
+async function _tpMicExplain() {
+  try {
+    if (localStorage.getItem(_TASMEE_MIC_EXPLAINED_KEY) === "1") return true;
+    if (navigator.permissions && navigator.permissions.query) {
+      const st = await navigator.permissions.query({ name: "microphone" });
+      if (st.state === "granted") return true;
+    }
+  } catch (e) {
+    /* no permissions API or storage: just ask */
+  }
+  if (typeof AppDialog === "undefined") return true;
+  const ok = await AppDialog.confirm(
+    "يحتاج التسميع إلى الميكروفون ليسمع تلاوتك. تُعالَج التلاوة على جهازك ولا يُحفظ لها تسجيل. سيطلب منك الجهاز الإذن الآن.",
+    { title: "استخدام الميكروفون", ok: "متابعة", cancel: "ليس الآن", icon: "question" },
+  );
+  if (ok) {
+    try {
+      localStorage.setItem(_TASMEE_MIC_EXPLAINED_KEY, "1");
+    } catch (e) {
+      /* private mode */
+    }
+  }
+  return ok;
+}
+
+// The microphone could not start: a toast alone is gone in seconds, so offer to try
+// again (after allowing it in settings, say) or to carry on reading without it.
+async function _tpMicRetryDialog(err) {
+  if (typeof AppDialog === "undefined") return;
+  const again = await AppDialog.confirm(_tarteelMicErrorText(err), {
+    title: "تعذّر استخدام الميكروفون",
+    ok: "إعادة المحاولة",
+    cancel: "متابعة القراءة",
+    icon: "warn",
+  });
+  if (again) tpToggleRecord();
+}
+
 // ── Upgrade offer: only the general model is saved, the Quran model is online ─
 const _TARTEEL_UPGRADE_KEY = "tarteel_upgrade";
 
