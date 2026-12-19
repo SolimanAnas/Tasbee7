@@ -14,6 +14,10 @@ module.exports = defineConfig({
   // browsers against one static server, and about two thirds of the suite times out.
   // Four workers finish the suite in minutes. Override with PW_WORKERS=n.
   workers: Number(process.env.PW_WORKERS) || 4,
+  // A heavy page (video maker, Quran) now and then stalls on its `load` event for the whole
+  // 30 s while four browsers share one static server, then passes when run alone. One retry
+  // absorbs that; a test that needed it is reported as "flaky", so it is not hidden.
+  retries: 1,
   use: {
     headless: true,
     baseURL: 'http://localhost:8080',
