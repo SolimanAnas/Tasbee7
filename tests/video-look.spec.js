@@ -173,7 +173,8 @@ test('«عدة صور ومقاطع» with several videos: read whole, one decodi
 });
 
 test('a frame is drawn at the video\'s own rate (30 a second), not at every screen refresh; the mini preview copies each new one', async ({ page }) => {
-  await open(page, { mode: 'khatira', kTexts: ['الأول هنا الآن', 'والثاني هنا الآن'], miniPreview: true });
+  await page.clock.install();
+  await open(page, { mode: 'khatira', kTexts: ['الأول هنا الآن', 'والثاني هنا الآن', 'والثالث هنا الآن', 'والرابع هنا الآن', 'والخامس هنا الآن'], miniPreview: true });
   await page.evaluate(() => {
     window.__mini = 0;
     const d = CanvasRenderingContext2D.prototype.drawImage;
@@ -182,16 +183,25 @@ test('a frame is drawn at the video\'s own rate (30 a second), not at every scre
   await page.evaluate(() => scrollTo(0, 0));
   await page.locator('#vmStagePlay').click();
   await expect(page.locator('#vmStagePlay')).toBeHidden({ timeout: 10000 });
-  await page.evaluate(() => scrollTo(0, 1400));                       // the mini preview shows
-  await page.waitForTimeout(400);
-  const r = await page.evaluate(() => new Promise(res => {
-    const m0 = VM.framesDrawn, n0 = window.__mini; let raf = 0; const t0 = performance.now();
-    const f = () => { raf++; if (performance.now() - t0 < 2000) requestAnimationFrame(f); else res({ main: VM.framesDrawn - m0, mini: window.__mini - n0, raf }); };
-    requestAnimationFrame(f);
-  }));
-  expect(r.main / 2).toBeGreaterThan(20);
-  expect(r.main / 2).toBeLessThanOrEqual(32);
-  if (r.raf / 2 > 45) expect(r.main).toBeLessThan(r.raf * 0.7);       // fewer frames than refreshes
-  expect(r.mini).toBeLessThanOrEqual(r.main);
-  expect(r.mini).toBeGreaterThan(r.main * 0.8);
+  await page.evaluate(() => scrollTo(0, 1400));
+  await expect(page.locator('#vmMini')).toHaveClass(/\bplaying\b/);
+
+  // Drive the page's animation frames rather than benchmark how many a shared CI
+  // runner can deliver in two wall-clock seconds.
+  const now = await page.evaluate(() => Date.now());
+  await page.clock.pauseAt(now + 1000);
+  const start = await page.evaluate(() => {
+    window.__refreshes = 0;
+    const countRefresh = () => { window.__refreshes++; requestAnimationFrame(countRefresh); };
+    requestAnimationFrame(countRefresh);
+    return { main: VM.framesDrawn, mini: window.__mini };
+  });
+  await page.clock.runFor(2000);
+  const end = await page.evaluate(() => ({ main: VM.framesDrawn, mini: window.__mini, refreshes: window.__refreshes }));
+  const main = end.main - start.main;
+  const mini = end.mini - start.mini;
+  expect(end.refreshes).toBeGreaterThanOrEqual(120);
+  expect(Math.abs(main - end.refreshes / 2)).toBeLessThanOrEqual(1); // draw on alternate refreshes
+  // The mini callback can be one frame ahead or behind at the sample boundary.
+  expect(Math.abs(mini - main)).toBeLessThanOrEqual(1);
 });
