@@ -72,8 +72,35 @@ function _tarteelRegistry() {
 function openTarteelSheet() {
   document.getElementById("tarteelSheet").classList.add("visible");
   document.getElementById("tarteelBackdrop").classList.add("visible");
+  _tarteelApplyMode();
   if (!_tarteelWorker) _tarteelInitWorker();
   _tarteelPrepareSheet();
+}
+
+// Verse recognition and Tasmee share one speech model and one sheet. Coming in
+// through Tasmee, say what the download is for, so it does not look like a
+// different feature opened.
+let _tarteelSizeMB = 0;
+function _tarteelApplyMode() {
+  const tasmee = _tarteelOpenTasmee;
+  const set = (id, text) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = text;
+  };
+  const show = (id, on, display) => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = on ? display || "" : "none";
+  };
+  set("tarteelTitle", tasmee ? "تجهيز التسميع الذكي" : "التعرف على الآية");
+  set(
+    "tarteelSubtitle",
+    tasmee
+      ? "حمّل نموذج التعرّف على التلاوة مرة واحدة، لتتمكن من التسميع والمراجعة دون اتصال بالإنترنت."
+      : "اتلُ آية ونتعرف عليها بدون إنترنت",
+  );
+  show("tarteelLaterBtn", tasmee, "");
+  show("tarteelCloseRow", !tasmee || _tarteelReady, "");
+  _tarteelLabelDownload(_tarteelSizeMB);
 }
 
 // A model saved earlier loads straight away: no download button to tap again.
@@ -96,8 +123,8 @@ async function _tarteelPrepareSheet() {
         download: false,
       });
     } else {
-      const mb = Math.max(...reg.ORDER.map((id) => reg.MODELS[id].sizeMB));
-      _tarteelLabelDownload(mb);
+      _tarteelSizeMB = Math.max(...reg.ORDER.map((id) => reg.MODELS[id].sizeMB));
+      _tarteelLabelDownload(_tarteelSizeMB);
     }
   } catch (e) {
     // registry unavailable (very old browser): the download button still works
@@ -109,9 +136,20 @@ function _tarteelLabelDownload(mb) {
   const label = [...btn.childNodes]
     .reverse()
     .find((n) => n.nodeType === 3 && n.textContent.trim());
-  if (label)
-    label.textContent =
-      " تحميل النموذج (حتى " + _tpArabicNum(mb) + " م.ب، مرة واحدة) ";
+  const note = document.getElementById("tarteelSizeNote");
+  if (_tarteelOpenTasmee) {
+    if (label) label.textContent = " تحميل وبدء التسميع ";
+    if (note) {
+      note.style.display = mb ? "" : "none";
+      if (mb) note.textContent = "حجم التحميل حوالي " + _tpArabicNum(mb) + " م.ب.";
+    }
+    return;
+  }
+  if (note) note.style.display = "none";
+  if (!label) return;
+  label.textContent = mb
+    ? " تحميل النموذج (حتى " + _tpArabicNum(mb) + " م.ب، مرة واحدة) "
+    : " تحميل النموذج ";
 }
 
 // Worker messages are English or technical; say what happened in Arabic.

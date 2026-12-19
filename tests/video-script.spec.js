@@ -216,7 +216,9 @@ test('the template for an AI: downloaded and copied, with the fonts, the size ra
   await sec(page, 'ayat');
   await page.locator('#vmScCopy').click();
   await expect(page.locator('#vmStatus')).toContainText('نُسخ القالب');
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(t);
+  // Windows turns \n into \r\n on the clipboard; compare the text, not the line endings
+  const copied = (await page.evaluate(() => navigator.clipboard.readText())).replace(/\r\n/g, '\n');
+  expect(copied).toBe(t.replace(/\r\n/g, '\n'));
 });
 
 test('a sticker shown with a chosen text (or set times), and the sticker pack as a ZIP', async ({ page }) => {
