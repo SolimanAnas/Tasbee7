@@ -242,7 +242,7 @@ async function listAllSubKeys(env) {
 // prayer-time math lives on the server.
 async function dispatchDue(env) {
   const now = Date.now();
-  const MAX_LATE = 15 * 60 * 1000; // don't fire events that are >15 min stale (e.g. after a cron outage)
+  const MAX_LATE = 5 * 60 * 1000; // don't fire events that are >5 min stale (e.g. after a cron outage)
 
   const keys = await listAllSubKeys(env);
   await Promise.all(keys.map(async ({ name }) => {
@@ -272,10 +272,12 @@ async function dispatchDue(env) {
           tag:   e.tag   || 'zad-muslim',
           data:  { url: e.url || './index.html', type: e.tag || 'default' }
         }, {
-          // Time-critical: deliver immediately; a prayer alert that can't arrive
-          // within 15 min is worse than none, reminders get an hour.
+          // Time-critical: deliver immediately. The push service holds a message
+          // while the phone is offline and delivers it on reconnect, so a short
+          // TTL makes it drop stale ones itself: a prayer alert that can't arrive
+          // within 5 min is worse than none; other reminders get 30 min.
           urgency: 'high',
-          ttl: /^(prayer|pre)-/.test(e.tag || '') ? 900 : 3600
+          ttl: /^(prayer|pre)-/.test(e.tag || '') ? 300 : 1800
         });
         if (status === 410 || status === 404) { gone = true; break; }
       } catch { /* transient — will retry next minute if still within MAX_LATE */ }
