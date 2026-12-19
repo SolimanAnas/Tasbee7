@@ -156,7 +156,7 @@ test("entering tasmee names the download for tasmee, with its size and a later b
   await expect(page.locator("#tarteelSubtitle")).toContainText(
     "حمّل نموذج التعرّف على التلاوة مرة واحدة",
   );
-  await expect(page.locator("#tarteelSizeNote")).toContainText("حجم التحميل حتى");
+  await expect(page.locator("#tarteelSizeNote")).toContainText("حجم التحميل حوالي");
   await expect(page.locator("#tarteelSizeNote")).toContainText("م.ب");
   await expect(page.locator("#tarteelDownloadBtn")).toContainText("تحميل وبدء التسميع");
   const later = page.locator("#tarteelLaterBtn");

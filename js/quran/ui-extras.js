@@ -141,7 +141,7 @@ function _tarteelLabelDownload(mb) {
     if (label) label.textContent = " تحميل وبدء التسميع ";
     if (note) {
       note.style.display = mb ? "" : "none";
-      if (mb) note.textContent = "حجم التحميل حتى " + _tpArabicNum(mb) + " م.ب.";
+      if (mb) note.textContent = "حجم التحميل حوالي " + _tpArabicNum(mb) + " م.ب.";
     }
     return;
   }
