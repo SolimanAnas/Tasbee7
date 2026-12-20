@@ -119,10 +119,9 @@ test('a sticker\'s place, size and effect for all of them (not their timing)', a
     kTexts: ['أ ب ج', 'د هـ و'],
     stickers: [{ id: 'h05', x: 0.2, y: 0.3, s: 0.3, fx: 'fade', line: 0 }, { id: 'h06', x: 0.8, y: 0.8, s: 0.5, fx: 'pop', line: 1 }, { id: 'h07', x: 0.5, y: 0.5, s: 0.4, fx: 'zoom', from: 2, to: 4 }],
   });
-  // the undo history starts 400 ms after the page opens (histStart in js/video-maker.js); a change made
-  // before that is not a step, so let it begin first
-  await page.waitForTimeout(500);
   await sec(page, 'look');
+  // Wait for the initial undo snapshot before making any changes to this project.
+  await expect.poll(() => page.evaluate(() => VM.history.started)).toBe(true);
   await page.locator('#vmStAdded .st-chip').first().click();
   await expect(page.locator('#vmStAll')).toBeEnabled();
   await page.locator('#vmStAll').click();

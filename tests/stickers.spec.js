@@ -186,20 +186,36 @@ test('dragging on the preview moves it, the corner handle sizes it, and a drag d
 });
 
 test('remembered, at most thirty, Escape and «تم» let go, and not on the long video', async ({ page }) => {
-  // Start one below the limit; the picker still has to accept #30 and reject #31.
-  // Seed independently of beforeEach's injection order and leave the reload alone.
-  await page.addInitScript(() => {
-    if (sessionStorage.getItem('stickerLimitSeeded')) return;
-    sessionStorage.setItem('stickerLimitSeeded', '1');
-    sessionStorage.setItem('vmTestStarted', '1');
-    localStorage.setItem('zad_lang', 'ar');
-    localStorage.setItem('vmMiniMin', '1');
-    const stickers = Array.from({ length: 29 }, (_, i) => ({
-      id: 's' + String(i + 1).padStart(2, '0'), x: 0.5, y: 0.7, s: 0.6, flip: false,
-    }));
-    localStorage.setItem('vm_settings', JSON.stringify({ mode: 'short', bg: 'g0', motion: false, stickers }));
-  });
-  await open(page);
+  // Open the empty editor and use its real tab before loading the near-capacity
+  // fixture. Repeat one sticker at distinct positions to reuse its decoded art.
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  try {
+    await open(page);
+  } catch (error) {
+    const editor = await page.evaluate(() => {
+      const tab = document.getElementById('vmTab-look');
+      const rect = tab?.getBoundingClientRect();
+      const hit = rect && document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
+      return {
+        tab: tab?.outerHTML,
+        tabRect: rect?.toJSON(),
+        hit: hit?.closest('[id]')?.id,
+        surah: document.getElementById('vmSurahLabel')?.textContent,
+        mode: window.VM?.state.mode,
+        section: window.VM?.section,
+      };
+    }).catch(e => ({ snapshotError: e.message }));
+    console.error('Sticker limit editor did not open:', { url: page.url(), editor, errors });
+    throw error;
+  }
+  const seed = Array.from({ length: 29 }, (_, i) => ({
+    id: 's01', x: (i + 1) / 40, y: 0.7, s: 0.6, flip: false,
+  }));
+  await page.evaluate(seed => {
+    VM.state.stickers = seed;
+    VM.stickers.render();
+  }, seed);
   await expect(page.locator('#vmStAdded .st-chip')).toHaveCount(29);
   await pick(page, 's30');
   expect((await stickers(page)).length).toBe(30);
@@ -216,7 +232,10 @@ test('remembered, at most thirty, Escape and «تم» let go, and not on the lon
   await expect(page.locator('#vmStControls')).toBeHidden();
   await page.reload({ waitUntil: 'load' });
   await expect(page.locator('#vmSurahLabel')).not.toBeEmpty({ timeout: 20000 });
-  expect((await stickers(page)).map(s => s.id)).toEqual(Array.from({ length: 30 }, (_, i) => 's' + String(i + 1).padStart(2, '0')));
+  const restored = await stickers(page);
+  expect(restored.slice(0, 29).map(({ id, x, y, s, flip }) => ({ id, x, y, s, flip }))).toEqual(seed);
+  expect(restored[29].id).toBe('s30');
+  expect(restored).toHaveLength(30);
   await sec(page, 'look');
   await expect(page.locator('#vmStAdded .st-chip')).toHaveCount(30);
   // the long video has its own engine: no stickers there
