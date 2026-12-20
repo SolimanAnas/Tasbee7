@@ -1496,7 +1496,7 @@ export default {
   'asr_hanafi': "الحنفي",
 
   // Blocked notifications inside the Google Play app (TWA)
-  'notif_blocked_app': "الإشعارات متوقفة لتطبيق زاد المسلم — افتح إعدادات أندرويد ← التطبيقات ← زاد المسلم ← الإشعارات وفعّلها",
+  'notif_blocked_app': "الإشعارات متوقفة لتطبيق زاد المسلم — افتح إعدادات أندرويد ← التطبيقات ← زاد المسلم ← الإشعارات وفعّلها. وإن كانت مفعّلة فأغلق التطبيق تمامًا ثم افتحه من جديد",
 
   // Notification permission prompt and check card
   'notif_status_needs_permission': "لم يُسمح بالإشعارات بعد",

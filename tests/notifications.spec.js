@@ -156,6 +156,32 @@ test.describe('Notification System', () => {
     expect(errors).toEqual([]);
   });
 
+  test('in the Play app a refused permission points to the Android notification settings', async ({ page }) => {
+    // Android can report "not allowed" to the page even when the app's own switch is on, so the
+    // message must name that switch and the relaunch step, not the generic "not granted".
+    await page.addInitScript(() => {
+      localStorage.setItem('zad_play_app', '1');
+      window.Notification = function Notification() {};
+      window.Notification.permission = 'default';
+      window.Notification.requestPermission = () => Promise.resolve('default');
+    });
+    await page.goto('/pages/notifications.html');
+    await page.waitForFunction(() => typeof NotificationSystem !== 'undefined' && typeof allowNotifications === 'function');
+
+    await page.evaluate(() => allowNotifications());
+    const dialog = page.getByRole('alertdialog').or(page.getByRole('dialog')).last();
+    await expect(dialog).toContainText('إعدادات أندرويد');
+    await expect(dialog).toContainText('أغلق التطبيق تمامًا');
+
+    // Back from the Android settings with notifications allowed: they are switched on by themselves.
+    await page.evaluate(() => {
+      NotificationSystem.toggleSetting('enabled', false);
+      window.Notification.permission = 'granted';
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    await expect.poll(() => page.evaluate(() => NotificationSystem.settings.enabled)).toBe(true);
+  });
+
   test('without a chosen location it shows no Cairo placeholder times and fires no prayer alerts', async ({ page }) => {
     await mockNotifications(page);
     await page.goto('/pages/notifications.html');

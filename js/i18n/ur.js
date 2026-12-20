@@ -1468,7 +1468,7 @@ export default {
   'asr_hanafi': "حنفی",
 
   // Blocked notifications inside the Google Play app (TWA)
-  'notif_blocked_app': "زاد المسلم ایپ کے لیے اطلاعات بند ہیں — اینڈرائیڈ سیٹنگز ← ایپس ← زاد المسلم ← اطلاعات کھول کر انہیں آن کریں",
+  'notif_blocked_app': "زاد المسلم ایپ کے لیے اطلاعات بند ہیں — اینڈرائیڈ سیٹنگز ← ایپس ← زاد المسلم ← اطلاعات کھول کر انہیں آن کریں۔ اگر پہلے سے آن ہیں تو ایپ کو مکمل طور پر بند کر کے دوبارہ کھولیں",
 
   // Notification permission prompt and check card
   'notif_status_needs_permission': "اطلاعات کی ابھی اجازت نہیں دی گئی",
