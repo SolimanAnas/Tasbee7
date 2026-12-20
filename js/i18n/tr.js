@@ -1468,7 +1468,7 @@ export default {
   'asr_hanafi': "Hanefî (Asr-ı sânî)",
 
   // Blocked notifications inside the Google Play app (TWA)
-  'notif_blocked_app': "Zad Al-Muslim uygulaması için bildirimler kapalı — Android Ayarlar → Uygulamalar → Zad Al-Muslim → Bildirimler bölümünden açın",
+  'notif_blocked_app': "Zad Al-Muslim uygulaması için bildirimler kapalı — Android Ayarlar → Uygulamalar → Zad Al-Muslim → Bildirimler bölümünden açın. Zaten açıksa uygulamayı tamamen kapatıp yeniden açın",
 
   // Notification permission prompt and check card
   'notif_status_needs_permission': "Bildirimlere henüz izin verilmedi",

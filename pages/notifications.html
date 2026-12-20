@@ -442,6 +442,22 @@
     // they are rendered again once the dictionary has loaded and when the language changes.
     window.addEventListener('langchange', updateUI);
 
+    // Back from the Android or browser settings: show the permission as it is now.
+    // If the reader was sent there after a refusal and has now allowed notifications, finish
+    // turning them on instead of making them flip the switch again.
+    let wantsNotifications = false;
+    document.addEventListener('visibilitychange', async () => {
+      if (document.hidden) return;
+      try {
+        if (wantsNotifications && typeof NotificationSystem !== 'undefined' && Notification.permission === 'granted') {
+          wantsNotifications = false;
+          await NotificationSystem.enableNotifications();
+          NotificationSystem.toggleSetting('enabled', true);
+        }
+        updateUI();
+      } catch (e) { /* page still loading */ }
+    });
+
     function updateUI() {
       if(typeof NotificationSystem === 'undefined') return;
 
@@ -522,7 +538,7 @@
       if (key === 'enabled' && value === true && Notification.permission !== 'granted') {
         const result = await NotificationSystem.enableNotifications();
         if (result !== 'granted') {
-          AppDialog.alert(t(result === 'denied' ? NotificationSystem.blockedMessageKey('notif_permission_denied') : 'notif_permission_denied'), { icon: 'warn' });
+          wantsNotifications = true; AppDialog.alert(t(NotificationSystem.blockedMessageKey('notif_permission_denied')), { icon: 'warn' });
           document.getElementById('toggleEnabled').checked = false;
           NotificationSystem.toggleSetting('enabled', false);
           updateUI();
@@ -571,7 +587,7 @@
       if (result === 'granted') {
         NotificationSystem.toggleSetting('enabled', true);
       } else {
-        AppDialog.alert(t(result === 'denied' ? NotificationSystem.blockedMessageKey('notif_permission_denied') : 'notif_permission_denied'), { icon: 'warn' });
+        wantsNotifications = true; AppDialog.alert(t(NotificationSystem.blockedMessageKey('notif_permission_denied')), { icon: 'warn' });
       }
       updateUI();
       runDiagnostics();
@@ -668,7 +684,7 @@
       if (Notification.permission !== 'granted') {
         const result = await NotificationSystem.enableNotifications();
         if (result !== 'granted') {
-          AppDialog.alert(t(result === 'denied' ? NotificationSystem.blockedMessageKey('notif_permission_denied') : 'notif_permission_denied'), { icon: 'warn' });
+          wantsNotifications = true; AppDialog.alert(t(NotificationSystem.blockedMessageKey('notif_permission_denied')), { icon: 'warn' });
           updateUI();
           return;
         }
@@ -717,7 +733,7 @@
       if(Notification.permission === 'denied') { AppDialog.alert(t(NotificationSystem.blockedMessageKey('notif_denied')), { icon: 'warn' }); return; }
       if(Notification.permission === 'default') {
         const result = await Notification.requestPermission();
-        if(result !== 'granted') { AppDialog.alert(t('notif_permission_denied'), { icon: 'warn' }); return; }
+        if(result !== 'granted') { wantsNotifications = true; AppDialog.alert(t(NotificationSystem.blockedMessageKey('notif_permission_denied')), { icon: 'warn' }); return; }
         NotificationSystem.subscribeToPush().catch(() => {});
         updateUI();
       }
