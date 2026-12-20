@@ -782,8 +782,12 @@
   .mushaf-swipe-preview {
     position: absolute;
     inset: 0;
-    display: grid;
-    place-items: center;
+    /* Same centering as .page-frame. A grid row grows to fit a scan taller than the frame and
+       starts at the top, so the incoming page sat lower than the real one (Madina 1441 and
+       Tajweed) and jumped up when the preview was removed. A flex box centres the overflow. */
+    display: flex;
+    align-items: center;
+    justify-content: center;
     background: var(--bg-page);
     pointer-events: none;
     z-index: 8;
