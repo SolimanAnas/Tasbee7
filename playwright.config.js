@@ -9,6 +9,8 @@ const executablePath = fs.existsSync(CHROME_1194) ? CHROME_1194
 module.exports = defineConfig({
   testDir: './tests',
   testIgnore: '**/node/**',        // plain Node unit tests: npm run test:unit
+  // warms the heaviest pages once so the first tests of each worker do not stall
+  globalSetup: require.resolve('./tests/global-setup.js'),
   timeout: 30000,
   // Playwright defaults to half the CPU cores. On a 32-thread machine that is 16
   // browsers against one static server, and about two thirds of the suite times out.
