@@ -486,6 +486,14 @@ npx playwright test -g "i18n"     # Run only tests whose title matches
 npm run test:unit                 # Run Node.js unit tests
 ```
 
+How the browser suite is set up (`playwright.config.js`):
+
+- **Workers.** Four by default, because every worker shares one static server and more of them time out on a busy machine. Set `PW_WORKERS=n` to change it.
+- **Retries.** A failed test is retried once. One that only passes on the retry is reported as *flaky*, so it is visible and not hidden. Treat a test that is flaky in several runs as a bug to fix.
+- **Warm-up.** `tests/global-setup.js` loads the six heaviest pages once before the workers start, so the first tests of a run do not stall on a cold start (about a second).
+- **A full run** is about 780 tests and takes about 5 minutes. Do not switch git branches while it runs: the tests read the files you check out.
+- **Screenshots for this README:** `npm run screenshots -- --only=home,quran` regenerates just those pages (dark theme; phone 1442×2730, tablet 1640×2360). Regenerate only the pages whose look changed.
+
 ### CI Pipeline (GitHub Actions)
 
 | Check | Description |
