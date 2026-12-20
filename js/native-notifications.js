@@ -21,10 +21,11 @@
     ? new URL('../', document.currentScript.src).href
     : new URL('./', location.href).href;
 
-  var CH_ADHAN = 'adhan_v1';       // sound: res/raw/azan_short.mp3 in the app
+  var CH_ADHAN = 'adhan_v2';       // sound: res/raw/azan.mp3 in the app, the whole 4-minute adhan
+  var CH_ADHAN_OLD = 'adhan_v1';   // 30-second clip of the first wrapper builds; dropped so Settings shows one adhan channel
   var CH_PRAYER = 'prayer_v1';     // pre-reminders: the phone's normal sound
   var CH_REMIND = 'reminders_v1';  // azkar, Kahf, streak, tests
-  var ADHAN_SOUND = 'azan_short.mp3';
+  var ADHAN_SOUND = 'azan.mp3';
 
   var NN = window.NativeNotifications = { active: true, horizonDays: 14, lastSync: null };
 
@@ -43,6 +44,8 @@
   } catch (e) { window.Notification = NativeNotification; }
 
   function createChannels() {
+    // A channel's sound cannot change once it exists, so the full adhan is a new channel.
+    Promise.resolve(LN.deleteChannel && LN.deleteChannel({ id: CH_ADHAN_OLD })).catch(function () {});
     return Promise.all([
       LN.createChannel({ id: CH_ADHAN, name: 'الأذان', description: 'تنبيه وقت الصلاة بصوت الأذان',
         importance: 5, visibility: 1, vibration: true, sound: ADHAN_SOUND }),

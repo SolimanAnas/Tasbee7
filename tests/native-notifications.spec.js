@@ -56,12 +56,12 @@ test.describe('Android app: native notifications', () => {
     }
     const prayers = list.filter(n => /^prayer-/.test(n.extra.tag));
     expect(prayers.length).toBeGreaterThan(20);
-    expect(prayers.every(n => n.channelId === 'adhan_v1')).toBe(true);
+    expect(prayers.every(n => n.channelId === 'adhan_v2')).toBe(true);
     expect(list.filter(n => /^pre-/.test(n.extra.tag)).every(n => n.channelId === 'prayer_v1')).toBe(true);
     expect(list.filter(n => /^azkar-/.test(n.extra.tag)).every(n => n.channelId === 'reminders_v1')).toBe(true);
 
     const channels = await page.evaluate(() => window.__native.channels);
-    expect(channels.find(c => c.id === 'adhan_v1').sound).toBe('azan_short.mp3');
+    expect(channels.find(c => c.id === 'adhan_v2').sound).toBe('azan.mp3');
   });
 
   test('the page stands down: no Web Push, no page timers for prayers, no second adhan', async ({ page }) => {
