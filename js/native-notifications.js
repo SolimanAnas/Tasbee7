@@ -1,0 +1,146 @@
+/* Native notifications for the Android app (the Capacitor wrapper).
+ *
+ * In a browser, an installed web app or the old Play wrapper this file does nothing.
+ * Inside the Android app it makes the phone itself own the alerts:
+ *   - the permission prompt is Android's own, not Chrome's per-site setting;
+ *   - prayer times, pre-reminders and azkar are handed to Android's alarm clock for the next
+ *     two weeks (js/notifications.js builds the list), so they arrive with the app closed;
+ *   - prayer alerts use a channel whose sound is the adhan clip bundled in the app.
+ * `window.Notification` is replaced by a small stand-in so the rest of the app keeps using the
+ * same calls (`Notification.permission`, `requestPermission()`, `new Notification()`).
+ * Load it before js/notifications.js. */
+(function () {
+  'use strict';
+  var C = window.Capacitor;
+  var LN = C && typeof C.isNativePlatform === 'function' && C.isNativePlatform() &&
+           C.Plugins && C.Plugins.LocalNotifications;
+  if (!LN) return;
+
+  // Where the app lives, so a tapped alert's relative link opens the right page.
+  var ROOT = document.currentScript && document.currentScript.src
+    ? new URL('../', document.currentScript.src).href
+    : new URL('./', location.href).href;
+
+  var CH_ADHAN = 'adhan_v1';       // sound: res/raw/azan_short.mp3 in the app
+  var CH_PRAYER = 'prayer_v1';     // pre-reminders: the phone's normal sound
+  var CH_REMIND = 'reminders_v1';  // azkar, Kahf, streak, tests
+  var ADHAN_SOUND = 'azan_short.mp3';
+
+  var NN = window.NativeNotifications = { active: true, horizonDays: 14, lastSync: null };
+
+  function toPermission(display) {
+    return display === 'granted' ? 'granted' : display === 'denied' ? 'denied' : 'default';
+  }
+
+  // Stand-in for the browser's Notification, so the existing code keeps working.
+  function NativeNotification(title, options) { NN.showNow(title, options); }
+  NativeNotification.permission = 'default';
+  NativeNotification.requestPermission = function (callback) {
+    return NN.request().then(function (result) { if (callback) callback(result); return result; });
+  };
+  try {
+    Object.defineProperty(window, 'Notification', { value: NativeNotification, configurable: true, writable: true });
+  } catch (e) { window.Notification = NativeNotification; }
+
+  function createChannels() {
+    return Promise.all([
+      LN.createChannel({ id: CH_ADHAN, name: 'الأذان', description: 'تنبيه وقت الصلاة بصوت الأذان',
+        importance: 5, visibility: 1, vibration: true, sound: ADHAN_SOUND }),
+      LN.createChannel({ id: CH_PRAYER, name: 'تذكير قبل الصلاة', description: 'تنبيه قبل دخول وقت الصلاة',
+        importance: 4, visibility: 1, vibration: true }),
+      LN.createChannel({ id: CH_REMIND, name: 'الأذكار والتذكيرات', description: 'أذكار الصباح والمساء وسورة الكهف',
+        importance: 4, visibility: 1, vibration: true })
+    ]);
+  }
+
+  // Resolves once the real permission and the channels are known.
+  NN.ready = LN.checkPermissions()
+    .then(function (r) { NativeNotification.permission = toPermission(r.display); return createChannels(); })
+    .catch(function (e) { console.warn('Native notifications are not ready:', e && e.message); });
+
+  NN.request = function () {
+    return NN.ready.then(function () { return LN.requestPermissions(); }).then(function (r) {
+      NativeNotification.permission = toPermission(r.display);
+      return NativeNotification.permission;
+    });
+  };
+
+  // One alert now (a test, or something the page wants shown immediately).
+  var immediateId = 0;
+  NN.showNow = function (title, options) {
+    options = options || {};
+    var url = options.data && options.data.url;
+    return NN.ready.then(function () {
+      return LN.schedule({ notifications: [{
+        id: 100000 + (immediateId++ % 100000),
+        title: String(title || ''), body: options.body || '',
+        channelId: CH_REMIND, extra: { url: url || '', tag: options.tag || '' }
+      }] });
+    });
+  };
+
+  // Replace everything Android is holding with `events` ({ts, title, body, tag, url}).
+  // Calls are queued, so two quick syncs never interleave.
+  var queue = Promise.resolve();
+  NN.sync = function (events, options) {
+    var adhan = !!(options && options.adhan);
+    queue = queue.then(function () { return doSync(events || [], adhan); })
+      .catch(function (e) { console.warn('Native notification sync failed:', e && e.message); return { ok: false, error: e && e.message }; });
+    return queue;
+  };
+
+  function channelFor(tag, adhan) {
+    if (/^prayer-/.test(tag)) return adhan ? CH_ADHAN : CH_PRAYER;
+    if (/^pre-/.test(tag)) return CH_PRAYER;
+    return CH_REMIND;
+  }
+
+  function doSync(events, adhan) {
+    return NN.ready.then(function () {
+      if (NativeNotification.permission !== 'granted') return { ok: false, reason: 'permission' };
+      return LN.getPending().then(function (p) {
+        var old = (p && p.notifications) || [];
+        return old.length ? LN.cancel({ notifications: old }) : null;
+      }).then(function () {
+        var now = Date.now(), end = now + NN.horizonDays * 86400000;
+        var items = events.filter(function (e) { return e.ts > now + 5000 && e.ts < end; })
+          .slice(0, 400)
+          .map(function (e, i) {
+            var item = {
+              id: 1000 + i, title: e.title, body: e.body || '',
+              channelId: channelFor(e.tag, adhan),
+              schedule: { at: new Date(e.ts), allowWhileIdle: true },
+              extra: { url: e.url || '', tag: e.tag || '' }
+            };
+            if (adhan && /^prayer-/.test(e.tag)) item.sound = ADHAN_SOUND;   // Android 7 and older
+            return item;
+          });
+        var chain = Promise.resolve();
+        for (var k = 0; k < items.length; k += 100) {
+          (function (part) { chain = chain.then(function () { return LN.schedule({ notifications: part }); }); })(items.slice(k, k + 100));
+        }
+        return chain.then(function () {
+          NN.lastSync = { at: now, count: items.length };
+          return { ok: true, count: items.length };
+        });
+      });
+    });
+  }
+
+  // Android only keeps exact alarms for apps the user has allowed to; without it alerts can slip by minutes.
+  NN.exactAlarmAllowed = function () {
+    return LN.checkExactNotificationSetting
+      ? LN.checkExactNotificationSetting().then(function (r) { return r.exact_alarm === 'granted'; }, function () { return true; })
+      : Promise.resolve(true);
+  };
+
+  // A tapped alert opens the page it names.
+  LN.addListener('localNotificationActionPerformed', function (event) {
+    var url = event && event.notification && event.notification.extra && event.notification.extra.url;
+    if (!url) return;
+    try {
+      var target = new URL(url, ROOT);
+      if (target.origin === location.origin && target.href !== location.href) location.href = target.href;
+    } catch (e) { /* ignore a bad link */ }
+  });
+})();

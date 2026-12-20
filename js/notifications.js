@@ -58,13 +58,20 @@ const NotificationSystem = {
 
   // ========== SUPPORT CHECK ==========
   get isSupported() {
-    return ('Notification' in window) && ('serviceWorker' in navigator);
+    return this.isNative || (('Notification' in window) && ('serviceWorker' in navigator));
+  },
+
+  // True inside the Android app (js/native-notifications.js): the phone schedules and fires the
+  // alerts itself, so this page's timers, Web Push and adhan player stay out of the way.
+  get isNative() {
+    return !!(window.NativeNotifications && window.NativeNotifications.active);
   },
 
   // True inside the Google Play app (TWA). Android passes this referrer only
   // on the launch navigation, so remember it for the other pages. There the
   // notification switch is the Android app's, not Chrome's site setting.
   get isPlayApp() {
+    if (this.isNative) return true;
     try {
       if ((document.referrer || '').startsWith('android-app://io.github.solimananas.twa')) {
         localStorage.setItem('zad_play_app', '1');
@@ -141,6 +148,9 @@ const NotificationSystem = {
       this.prayerTimes = { ...this.defaultTimes };
     }
 
+    // Android app: wait until the real permission is known, so the first render is right.
+    if (this.isNative) await window.NativeNotifications.ready;
+
     if (!this.isSupported) {
       console.warn('⚠️ Notifications not supported in this browser');
       return;
@@ -160,8 +170,11 @@ const NotificationSystem = {
     // Local scheduling is the source of truth — always compute times + run checks.
     await this.initLocalMode();
 
+    // Android app: hand the next two weeks of alerts to the phone's alarm clock.
+    this.syncNative();
+
     // Best-effort push subscription (additive; for server/admin broadcasts only).
-    if (this.config.serverUrl && this.swRegistration && Notification.permission === 'granted') {
+    if (!this.isNative && this.config.serverUrl && this.swRegistration && Notification.permission === 'granted') {
       this.subscribeToPush().catch(err => console.warn('⚠️ Push subscribe skipped:', err.message));
     }
 
@@ -257,7 +270,9 @@ const NotificationSystem = {
 
       // Authoritative subscription state (clears a stale `true` if the user revoked it,
       // which would otherwise make the local scheduler wrongly defer to the server).
-      const existingSub = await this.swRegistration.pushManager.getSubscription();
+      // (The Android app's web view has no Push API: alerts there come from the phone itself.)
+      const existingSub = this.swRegistration.pushManager
+        ? await this.swRegistration.pushManager.getSubscription() : null;
       this.state.subscribed = !!existingSub;
 
       dlog('✅ SW attached, scope:', this.swRegistration.scope);
@@ -339,6 +354,7 @@ const NotificationSystem = {
   // opts.force sends even when nothing changed; opts.extraEvents are added to
   // the schedule (the background test). Returns { ok, events, skipped, error }.
   async uploadSchedule(subscription, opts = {}) {
+    this._syncNativeSoon();   // Android app: settings or location changed, so refresh the phone's alarms too
     if (!this.config.serverUrl || !this.swRegistration) return { ok: false, error: 'no_worker' };
     subscription = subscription || await this.swRegistration.pushManager.getSubscription();
     if (!subscription) return { ok: false, error: 'no_subscription' };
@@ -488,6 +504,20 @@ const NotificationSystem = {
     };
   },
 
+  // Android app: give the phone's alarm clock the next two weeks of alerts (replacing the old
+  // ones), so they arrive with the app closed. Nothing to do in a browser.
+  _syncNativeSoon() {
+    if (!this.isNative) return;
+    clearTimeout(this._nativeSyncTimer);
+    this._nativeSyncTimer = setTimeout(() => this.syncNative(), 600);
+  },
+  async syncNative() {
+    if (!this.isNative) return { ok: false, reason: 'not_native' };
+    const nn = window.NativeNotifications;
+    const events = (this.settings.enabled && this.hasLocation()) ? this.buildSchedule(nn.horizonDays) : [];
+    return nn.sync(events, { adhan: !!this.settings.adhan });
+  },
+
   // Build absolute-time notification events for the next `days` days.
   // Delegates to the shared builder (js/schedule-builder.js) — the same code
   // the service worker runs on periodicsync. Returns [] if we can't compute
@@ -564,8 +594,11 @@ const NotificationSystem = {
         this.settings.enabled = true;
         this.saveState();
       }
+      // Android app: schedule at once (the web view holds its timers while Android's own
+      // permission window is open, so a short delay here could slip).
+      if (this.isNative) this.syncNative();
       // Mirror init()'s best-effort push subscribe now that we're allowed to.
-      if (this.config.serverUrl && this.swRegistration) {
+      if (!this.isNative && this.config.serverUrl && this.swRegistration) {
         this.subscribeToPush().catch(err => console.warn('⚠️ Push subscribe skipped:', err.message));
       }
     }
@@ -726,6 +759,11 @@ const NotificationSystem = {
       if (Notification.permission !== 'granted') { dlog('🔕 Notification permission not granted'); this._lastError = 'permission_denied'; return false; }
     }
 
+    if (this.isNative) {
+      try { await window.NativeNotifications.showNow(title, options); return true; }
+      catch (e) { this._lastError = e && e.message; return false; }
+    }
+
     // Only use fields supported by both SW showNotification and Notification constructor
     const notifOptions = {
       body: options.body || '',
@@ -857,7 +895,8 @@ const NotificationSystem = {
     // background too) — skip them locally to avoid duplicates. If the upload
     // failed or expired, local delivery takes over. Streak reminders always
     // stay local: the server can't know today's activity.
-    const pushActive = this.state.subscribed && this.settings.pushEnabled && this.serverScheduleActive();
+    const pushActive = this.isNative ||
+      (this.state.subscribed && this.settings.pushEnabled && this.serverScheduleActive());
 
     // Prayer time notifications (only for a chosen location, never for the
     // Cairo placeholder times)
@@ -867,7 +906,8 @@ const NotificationSystem = {
     }
 
     // The adhan itself plays from the open page, whoever delivers the notification.
-    if (located) this.checkAdhan(currentTime);
+    // (In the Android app the adhan is the alert's own sound, so the page must not play it too.)
+    if (located && !this.isNative) this.checkAdhan(currentTime);
 
     // Morning azkar reminder (4–8 AM)
     if (!pushActive && this.settings.azkarMorning && ctx.isMorning && this.shouldTrigger('azkar-morning')) {
@@ -969,6 +1009,7 @@ const NotificationSystem = {
   // Called once on load: plays the adhan when the page was opened from a
   // prayer notification shown less than ADHAN_TAP_WINDOW_MS ago.
   adhanFromNotification() {
+    if (this.isNative) return;
     let url;
     try { url = new URL(window.location.href); } catch (e) { return; }
     const key = url.searchParams.get('adhan');

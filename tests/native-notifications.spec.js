@@ -1,0 +1,151 @@
+const { test, expect } = require('@playwright/test');
+
+// Inside the Android app (Capacitor) the phone schedules the alerts itself. The real plugin only
+// exists on a phone, so a stand-in records what the app hands to Android.
+async function installNativeApp(page, { permission = 'granted', located = true } = {}) {
+  await page.addInitScript(({ permission, located }) => {
+    const state = { pending: [], channels: [], cancelled: 0, requested: 0, perm: permission, listeners: {} };
+    window.__native = state;
+    window.Capacitor = {
+      isNativePlatform: () => true,
+      Plugins: { LocalNotifications: {
+        checkPermissions: async () => ({ display: state.perm }),
+        requestPermissions: async () => { state.requested++; state.perm = 'granted'; return { display: 'granted' }; },
+        createChannel: async c => { state.channels.push(c); },
+        getPending: async () => ({ notifications: state.pending.map(n => ({ id: n.id })) }),
+        cancel: async ({ notifications }) => {
+          const ids = new Set(notifications.map(n => n.id));
+          state.cancelled += notifications.length;
+          state.pending = state.pending.filter(n => !ids.has(n.id));
+        },
+        schedule: async ({ notifications }) => { state.pending.push(...notifications); return { notifications }; },
+        addListener: async (name, cb) => { state.listeners[name] = cb; return { remove() {} }; },
+        checkExactNotificationSetting: async () => ({ exact_alarm: 'granted' })
+      } }
+    };
+    localStorage.setItem('app_lang', 'ar');
+    if (located) {
+      localStorage.setItem('prayer_lat', '30.04');
+      localStorage.setItem('prayer_lng', '31.24');
+      localStorage.setItem('current_location_name', 'Cairo');
+    }
+  }, { permission, located });
+}
+
+const pending = page => page.evaluate(() => window.__native.pending);
+async function open(page, url = '/pages/notifications.html') {
+  await page.goto(url);
+  await page.waitForFunction(() => typeof NotificationSystem !== 'undefined' && window.__native);
+}
+
+test.describe('Android app: native notifications', () => {
+  test('hands the next two weeks of alerts to Android, prayers on the adhan channel', async ({ page }) => {
+    await installNativeApp(page);
+    await open(page);
+    await expect.poll(async () => (await pending(page)).length, { timeout: 8000 }).toBeGreaterThan(30);
+
+    const list = await pending(page);
+    const ids = list.map(n => n.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    const now = Date.now();
+    for (const n of list) {
+      const at = new Date(n.schedule.at).getTime();
+      expect(at).toBeGreaterThan(now);
+      expect(at).toBeLessThan(now + 14 * 86400000 + 60000);
+      expect(n.schedule.allowWhileIdle).toBe(true);
+    }
+    const prayers = list.filter(n => /^prayer-/.test(n.extra.tag));
+    expect(prayers.length).toBeGreaterThan(20);
+    expect(prayers.every(n => n.channelId === 'adhan_v1')).toBe(true);
+    expect(list.filter(n => /^pre-/.test(n.extra.tag)).every(n => n.channelId === 'prayer_v1')).toBe(true);
+    expect(list.filter(n => /^azkar-/.test(n.extra.tag)).every(n => n.channelId === 'reminders_v1')).toBe(true);
+
+    const channels = await page.evaluate(() => window.__native.channels);
+    expect(channels.find(c => c.id === 'adhan_v1').sound).toBe('azan_short.mp3');
+  });
+
+  test('the page stands down: no Web Push, no page timers for prayers, no second adhan', async ({ page }) => {
+    await installNativeApp(page);
+    await open(page);
+    const r = await page.evaluate(() => ({
+      native: NotificationSystem.isNative, play: NotificationSystem.isPlayApp,
+      permission: Notification.permission, hasAdhanFromTap: typeof NotificationSystem.adhanFromNotification
+    }));
+    expect(r).toMatchObject({ native: true, play: true, permission: 'granted' });
+    // a prayer that is due right now would normally make the page play the adhan; it must not
+    const played = await page.evaluate(() => {
+      let calls = 0; const orig = NotificationSystem.playAdhan; NotificationSystem.playAdhan = () => { calls++; };
+      const d = new Date(); NotificationSystem.settings.adhan = true; NotificationSystem.settings.prayerTimes = true;
+      NotificationSystem.prayerTimes = { fajr: { hour: d.getHours(), minute: d.getMinutes() } };
+      NotificationSystem.checkAdhan && NotificationSystem.checkAndNotify();
+      NotificationSystem.playAdhan = orig; return calls;
+    });
+    expect(played).toBe(0);
+  });
+
+  test('the permission prompt is Android\'s, and allowing it schedules the alerts', async ({ page }) => {
+    await installNativeApp(page, { permission: 'prompt' });
+    await open(page);
+    expect(await page.evaluate(() => Notification.permission)).toBe('default');
+    expect(await pending(page)).toHaveLength(0);
+
+    const result = await page.evaluate(() => NotificationSystem.enableNotifications());
+    expect(result).toBe('granted');
+    expect(await page.evaluate(() => window.__native.requested)).toBe(1);
+    await expect.poll(async () => (await pending(page)).length, { timeout: 8000 }).toBeGreaterThan(30);
+  });
+
+  test('turning notifications off, or having no location, clears what Android holds', async ({ page }) => {
+    await installNativeApp(page);
+    await open(page);
+    await expect.poll(async () => (await pending(page)).length, { timeout: 8000 }).toBeGreaterThan(30);
+    await page.evaluate(() => NotificationSystem.toggleSetting('enabled', false));
+    await expect.poll(async () => (await pending(page)).length, { timeout: 8000 }).toBe(0);
+
+    await page.evaluate(() => { NotificationSystem.toggleSetting('enabled', true); });
+    await expect.poll(async () => (await pending(page)).length, { timeout: 8000 }).toBeGreaterThan(30);
+    await page.evaluate(() => { localStorage.removeItem('prayer_lat'); localStorage.removeItem('prayer_lng'); localStorage.removeItem('userCity'); localStorage.removeItem('current_location_name'); NotificationSystem.toggleSetting('prayerTimes', true); });
+    await expect.poll(async () => (await pending(page)).length, { timeout: 8000 }).toBe(0);
+  });
+
+  test('with the adhan switch off, prayers use the normal-sound channel', async ({ page }) => {
+    await installNativeApp(page);
+    await open(page);
+    await expect.poll(async () => (await pending(page)).length, { timeout: 8000 }).toBeGreaterThan(30);
+    await page.evaluate(() => NotificationSystem.toggleSetting('adhan', false));
+    await expect.poll(async () => (await pending(page)).filter(n => /^prayer-/.test(n.extra.tag)).every(n => n.channelId === 'prayer_v1'), { timeout: 8000 }).toBe(true);
+    expect((await pending(page)).some(n => n.sound)).toBe(false);
+  });
+
+  test('a test alert is shown at once through Android', async ({ page }) => {
+    await installNativeApp(page);
+    await open(page);
+    await expect.poll(async () => (await pending(page)).length, { timeout: 8000 }).toBeGreaterThan(30);
+    const before = (await pending(page)).length;
+    const ok = await page.evaluate(() => NotificationSystem.showNotification('اختبار', { body: 'نص', forceEnable: true, data: { url: './index.html' } }));
+    expect(ok).toBe(true);
+    const list = await pending(page);
+    const shown = list.find(n => n.title === 'اختبار');
+    expect(list.length).toBe(before + 1);
+    expect(shown.schedule).toBeUndefined();   // no schedule means: show now
+    expect(shown.id).toBeGreaterThanOrEqual(100000);
+  });
+
+  test('tapping an alert opens the page it names', async ({ page }) => {
+    await installNativeApp(page);
+    await open(page);
+    await page.waitForFunction(() => window.__native.listeners.localNotificationActionPerformed);
+    await Promise.all([
+      page.waitForURL('**/pages/azkar.html*'),
+      page.evaluate(() => window.__native.listeners.localNotificationActionPerformed({ notification: { extra: { url: './pages/azkar.html?type=morning' } } }))
+    ]);
+    expect(page.url()).toContain('/pages/azkar.html?type=morning');
+  });
+
+  test('in a plain browser nothing changes', async ({ page }) => {
+    await page.goto('/pages/notifications.html');
+    await page.waitForFunction(() => typeof NotificationSystem !== 'undefined');
+    const r = await page.evaluate(() => ({ nn: typeof window.NativeNotifications, native: NotificationSystem.isNative, ctor: String(window.Notification).includes('[native code]') }));
+    expect(r).toEqual({ nn: 'undefined', native: false, ctor: true });
+  });
+});
