@@ -120,13 +120,15 @@ test('a sticker\'s place, size and effect for all of them (not their timing)', a
     stickers: [{ id: 'h05', x: 0.2, y: 0.3, s: 0.3, fx: 'fade', line: 0 }, { id: 'h06', x: 0.8, y: 0.8, s: 0.5, fx: 'pop', line: 1 }, { id: 'h07', x: 0.5, y: 0.5, s: 0.4, fx: 'zoom', from: 2, to: 4 }],
   });
   await sec(page, 'look');
+  // Wait for the initial undo snapshot before making any changes to this project.
+  await expect.poll(() => page.evaluate(() => VM.history.started)).toBe(true);
   await page.locator('#vmStAdded .st-chip').first().click();
   await expect(page.locator('#vmStAll')).toBeEnabled();
   await page.locator('#vmStAll').click();
   const st = await page.evaluate(() => VM.state.stickers.map(s => [s.x, s.y, s.s, s.fx, s.line, s.from, s.to]));
   expect(st).toEqual([[0.2, 0.3, 0.3, 'fade', 0, 0, null], [0.2, 0.3, 0.3, 'fade', 1, 0, null], [0.2, 0.3, 0.3, 'fade', null, 2, 4]]);
   await expect(page.locator('#vmStatus')).toContainText('٢');
-  await page.waitForTimeout(450);
+  await expect(page.locator('#vmUndo')).toBeEnabled();   // the step is recorded after a 350 ms pause
   await page.locator('#vmUndo').click();
   expect(await page.evaluate(() => VM.state.stickers.map(s => s.fx))).toEqual(['fade', 'pop', 'zoom']);
   // alone, there is nothing to apply it to
