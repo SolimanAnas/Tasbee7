@@ -52,6 +52,28 @@ test('scanned page follows the finger and advances only on release; mute persist
   await expect(sound).toHaveAttribute('aria-checked', 'false');
 });
 
+// The incoming page shown while turning must sit exactly where the real page will be. These
+// scans are taller than the frame, and the preview used to start at the top instead of being
+// centred, so it showed lower and the page jumped up when the turn finished.
+for (const edition of ['mushaf-colored', 'mushaf-madina1441', 'mushaf-tajweed']) {
+  test(edition + ': the page being turned to sits where the real page does', async ({ page }) => {
+    await openReader(page, edition);
+    const client = await page.context().newCDPSession(page);
+    const point = x => [{ x, y: 380, id: 1 }];
+    await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: point(116) });
+    await client.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: point(250) });
+    const preview = page.locator('.mushaf-swipe-preview img');
+    await expect(preview).toHaveCount(1);
+    await expect.poll(() => preview.evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
+    const tops = await page.evaluate(() => ({
+      real: document.getElementById('pageImg').getBoundingClientRect().top,
+      next: document.querySelector('.mushaf-swipe-preview img').getBoundingClientRect().top
+    }));
+    expect(Math.abs(tops.next - tops.real)).toBeLessThan(1);
+    await client.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] });
+  });
+}
+
 for (const edition of ['mushaf-borderd', 'mushaf-green']) {
   test(edition + ' has one border-removal zoom level', async ({ page }) => {
     await openReader(page, edition);
