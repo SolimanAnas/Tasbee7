@@ -1497,6 +1497,9 @@ export default {
 
   // Blocked notifications inside the Google Play app (TWA)
   'notif_blocked_app': "الإشعارات متوقفة لتطبيق زاد المسلم — افتح إعدادات أندرويد ← التطبيقات ← زاد المسلم ← الإشعارات وفعّلها. وإن كانت مفعّلة فأغلق التطبيق تمامًا ثم افتحه من جديد",
+  'notif_exact_title': "لتصل التنبيهات في وقتها بالضبط",
+  'notif_exact_body': "يؤخّر أندرويد التنبيهات أحيانًا عدة دقائق لتوفير البطارية. اسمح لزاد المسلم بـ«المنبّهات والتذكيرات» لتصلك الصلاة والأذكار في دقيقتها.",
+  'notif_exact_btn': "فتح الإعدادات",
 
   // Notification permission prompt and check card
   'notif_status_needs_permission': "لم يُسمح بالإشعارات بعد",

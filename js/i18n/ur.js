@@ -1469,6 +1469,9 @@ export default {
 
   // Blocked notifications inside the Google Play app (TWA)
   'notif_blocked_app': "زاد المسلم ایپ کے لیے اطلاعات بند ہیں — اینڈرائیڈ سیٹنگز ← ایپس ← زاد المسلم ← اطلاعات کھول کر انہیں آن کریں۔ اگر پہلے سے آن ہیں تو ایپ کو مکمل طور پر بند کر کے دوبارہ کھولیں",
+  'notif_exact_title': "تاکہ اطلاعات عین وقت پر پہنچیں",
+  'notif_exact_body': "اینڈرائیڈ بیٹری بچانے کے لیے کبھی کبھی اطلاعات کئی منٹ کی تاخیر سے دیتا ہے۔ زاد المسلم کو «الارم اور ریمائنڈر» کی اجازت دیں تاکہ نماز اور اذکار عین وقت پر آئیں۔",
+  'notif_exact_btn': "سیٹنگز کھولیں",
 
   // Notification permission prompt and check card
   'notif_status_needs_permission': "اطلاعات کی ابھی اجازت نہیں دی گئی",

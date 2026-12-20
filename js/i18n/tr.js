@@ -1469,6 +1469,9 @@ export default {
 
   // Blocked notifications inside the Google Play app (TWA)
   'notif_blocked_app': "Zad Al-Muslim uygulaması için bildirimler kapalı — Android Ayarlar → Uygulamalar → Zad Al-Muslim → Bildirimler bölümünden açın. Zaten açıksa uygulamayı tamamen kapatıp yeniden açın",
+  'notif_exact_title': "Bildirimler tam zamanında gelsin",
+  'notif_exact_body': "Android, pil tasarrufu için bildirimleri bazen birkaç dakika geciktirir. Namaz ve zikirlerin tam vaktinde gelmesi için Zad Al-Muslim'e “Alarmlar ve hatırlatıcılar” izni verin.",
+  'notif_exact_btn': "Ayarları aç",
 
   // Notification permission prompt and check card
   'notif_status_needs_permission': "Bildirimlere henüz izin verilmedi",

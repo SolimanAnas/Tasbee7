@@ -1497,6 +1497,9 @@ export default {
 
   // Blocked notifications inside the Google Play app (TWA)
   'notif_blocked_app': "Notifications are off for the Zad Al-Muslim app — open Android Settings → Apps → Zad Al-Muslim → Notifications and turn them on. If they are already on, close the app completely and open it again",
+  'notif_exact_title': "So alerts arrive right on time",
+  'notif_exact_body': "Android sometimes delays alerts by several minutes to save battery. Allow Zad Al-Muslim to use “Alarms & reminders” so prayers and azkar arrive in their own minute.",
+  'notif_exact_btn': "Open settings",
 
   // Notification permission prompt and check card
   'notif_status_needs_permission': "Notifications are not allowed yet",
