@@ -2,9 +2,9 @@ const { test, expect } = require('@playwright/test');
 
 // Inside the Android app (Capacitor) the phone schedules the alerts itself. The real plugin only
 // exists on a phone, so a stand-in records what the app hands to Android.
-async function installNativeApp(page, { permission = 'granted', located = true } = {}) {
-  await page.addInitScript(({ permission, located }) => {
-    const state = { pending: [], channels: [], cancelled: 0, requested: 0, perm: permission, listeners: {} };
+async function installNativeApp(page, { permission = 'granted', located = true, exact = 'granted' } = {}) {
+  await page.addInitScript(({ permission, located, exact }) => {
+    const state = { pending: [], channels: [], cancelled: 0, requested: 0, perm: permission, listeners: {}, exact, exactOpened: 0 };
     window.__native = state;
     window.Capacitor = {
       isNativePlatform: () => true,
@@ -20,7 +20,8 @@ async function installNativeApp(page, { permission = 'granted', located = true }
         },
         schedule: async ({ notifications }) => { state.pending.push(...notifications); return { notifications }; },
         addListener: async (name, cb) => { state.listeners[name] = cb; return { remove() {} }; },
-        checkExactNotificationSetting: async () => ({ exact_alarm: 'granted' })
+        checkExactNotificationSetting: async () => ({ exact_alarm: state.exact }),
+        changeExactNotificationSetting: async () => { state.exactOpened++; return { exact_alarm: state.exact }; }
       } }
     };
     localStorage.setItem('app_lang', 'ar');
@@ -29,7 +30,7 @@ async function installNativeApp(page, { permission = 'granted', located = true }
       localStorage.setItem('prayer_lng', '31.24');
       localStorage.setItem('current_location_name', 'Cairo');
     }
-  }, { permission, located });
+  }, { permission, located, exact });
 }
 
 const pending = page => page.evaluate(() => window.__native.pending);
@@ -142,10 +143,49 @@ test.describe('Android app: native notifications', () => {
     expect(page.url()).toContain('/pages/azkar.html?type=morning');
   });
 
+  test.describe('Android «Alarms & reminders»', () => {
+    const card = page => page.locator('#exactAlarmCard');
+
+    test('the card shows while Android has not allowed exact alarms, and its button opens the setting', async ({ page }) => {
+      await installNativeApp(page, { exact: 'denied' });
+      await open(page);
+      await expect(card(page)).toBeVisible();
+      await card(page).getByRole('button').click();
+      expect(await page.evaluate(() => window.__native.exactOpened)).toBe(1);
+    });
+
+    test('no card once it is allowed', async ({ page }) => {
+      await installNativeApp(page, { exact: 'granted' });
+      await open(page);
+      await expect.poll(async () => (await pending(page)).length, { timeout: 8000 }).toBeGreaterThan(30);
+      await expect(card(page)).toBeHidden();
+    });
+
+    test('no card before notifications are allowed (that comes first)', async ({ page }) => {
+      await installNativeApp(page, { permission: 'prompt', exact: 'denied' });
+      await open(page);
+      await expect(card(page)).toBeHidden();
+    });
+
+    test('back from Android\'s setting with it allowed, the card goes and the alarms are sent again', async ({ page }) => {
+      await installNativeApp(page, { exact: 'denied' });
+      await open(page);
+      await expect(card(page)).toBeVisible();
+      await expect.poll(async () => (await pending(page)).length, { timeout: 8000 }).toBeGreaterThan(30);
+      const cancelledBefore = await page.evaluate(() => window.__native.cancelled);
+
+      await page.evaluate(() => { window.__native.exact = 'granted'; document.dispatchEvent(new Event('visibilitychange')); });
+      await expect(card(page)).toBeHidden();
+      await expect.poll(() => page.evaluate(() => window.__native.cancelled), { timeout: 8000 }).toBeGreaterThan(cancelledBefore);
+      await expect.poll(async () => (await pending(page)).length, { timeout: 8000 }).toBeGreaterThan(30);
+    });
+  });
+
   test('in a plain browser nothing changes', async ({ page }) => {
     await page.goto('/pages/notifications.html');
     await page.waitForFunction(() => typeof NotificationSystem !== 'undefined');
     const r = await page.evaluate(() => ({ nn: typeof window.NativeNotifications, native: NotificationSystem.isNative, ctor: String(window.Notification).includes('[native code]') }));
     expect(r).toEqual({ nn: 'undefined', native: false, ctor: true });
+    await expect(page.locator('#exactAlarmCard')).toBeHidden();
   });
 });

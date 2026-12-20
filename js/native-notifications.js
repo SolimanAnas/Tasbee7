@@ -137,6 +137,12 @@
       : Promise.resolve(true);
   };
 
+  // Opens Android's "Alarms & reminders" screen for this app. (Android restarts the app when the
+  // switch changes, and the page then schedules everything again.)
+  NN.openExactAlarmSettings = function () {
+    return LN.changeExactNotificationSetting ? LN.changeExactNotificationSetting() : Promise.resolve();
+  };
+
   // A tapped alert opens the page it names.
   LN.addListener('localNotificationActionPerformed', function (event) {
     var url = event && event.notification && event.notification.extra && event.notification.extra.url;
