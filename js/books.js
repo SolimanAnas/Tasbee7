@@ -35,7 +35,6 @@
   let cat = 'all', query = '';
   const saved = new Set();      // PDF URLs kept on the device
   const saving = {};            // url → { pct, ctrl }
-  const openDesc = new Set();
   let allRunning = false;
 
   async function loadSaved() {
@@ -128,24 +127,23 @@
     const readBtn = `<button class="bk-btn" data-act="read">${ICON.read}<span>${esc(T('bk_read', 'قراءة'))}</span></button>`;
     if (s) return readBtn + `<button class="bk-btn busy" data-act="cancel" style="--pct:${s.pct}%" aria-label="${esc(T('bk_cancel', 'إيقاف التحميل'))}"><span>${num(s.pct)}%</span><span>${esc(T('bk_cancel', 'إيقاف التحميل'))}</span></button>`;
     if (saved.has(b.pdf)) return `<button class="bk-btn primary" data-act="read">${ICON.read}<span>${esc(T('bk_read', 'قراءة'))}</span></button>
-      <button class="bk-btn done" data-act="file" title="${esc(T('bk_to_device', 'حفظ الملف في تنزيلات الجهاز'))}">${ICON.ok}<span>${esc(T('bk_on_device', 'محفوظ'))}</span></button>
+      <button class="bk-btn done" data-act="file" aria-label="${esc(T('bk_to_device', 'حفظ الملف في تنزيلات الجهاز'))}"  title="${esc(T('bk_to_device', 'حفظ الملف في تنزيلات الجهاز'))}">${ICON.ok}<span>${esc(T('bk_on_device', 'محفوظ'))}</span></button>
       <button class="bk-del" data-act="del" aria-label="${esc(T('bk_delete', 'حذف من الجهاز'))}" title="${esc(T('bk_delete', 'حذف من الجهاز'))}">${ICON.del}</button>`;
-    return readBtn + `<button class="bk-btn primary" data-act="save">${ICON.down}<span>${esc(T('bk_download', 'تحميل'))} · ${size(b.size)}</span></button>`;
+    return readBtn + `<button class="bk-btn primary" data-act="save" aria-label="${esc(T('bk_download', 'تحميل') + ' ' + b.title)}" >${ICON.down}<span>${esc(T('bk_download', 'تحميل'))} · ${size(b.size)}</span></button>`;
   }
   function bookHtml(b) {
     const isSaved = saved.has(b.pdf);
-    return `<article class="bk${isSaved ? ' is-saved' : ''}" id="${esc(b.id)}">
+    return `<article class="bk${isSaved ? ' is-saved' : ''}" data-id="${esc(b.id)}">
       <div class="bk-cover"><img src="../${esc(b.cover)}" alt="" loading="lazy" decoding="async" width="240" height="340">${isSaved ? `<span class="ok" title="${esc(T('bk_on_device', 'محفوظ'))}">${ICON.ok}</span>` : ''}</div>
       <div class="bk-body">
-        <h3 lang="ar" dir="rtl">${esc(b.title)}</h3>
+        <h3 id="bookTitle" lang="ar" dir="rtl">${esc(b.title)}</h3>
         <div class="bk-author" lang="ar" dir="rtl">${esc(b.author)}</div>
         <div class="bk-meta">
           <span>${ICON.pages}${esc(T('bk_pages', '{n} صفحة', { n: num(b.pages) }))}</span>
           <span>${ICON.size}${size(b.size)}</span>
           ${b.translations ? `<span>${ICON.lang}${esc(T('bk_translations', 'مترجم إلى {n} لغة', { n: num(b.translations) }))}</span>` : ''}
         </div>
-        <p class="bk-desc${openDesc.has(b.id) ? ' open' : ''}" lang="ar" dir="rtl">${esc(b.desc)}</p>
-        ${b.desc.length > 150 ? `<button class="bk-more" data-act="more">${esc(openDesc.has(b.id) ? T('bk_less', 'أقل') : T('bk_more', 'المزيد'))}</button>` : ''}
+        <p class="bk-desc" lang="ar" dir="rtl">${esc(b.desc)}</p>
       </div>
       <div class="bk-acts">${actsHtml(b)}</div>
     </article>`;
@@ -155,17 +153,37 @@
     return L.books.filter(b => (cat === 'all' || (cat === 'saved' ? saved.has(b.pdf) : b.cat === cat)) &&
       (!q || norm(b.title + ' ' + b.author + ' ' + b.desc).includes(q)));
   };
+  function tile(b) {
+    return `<article class="tile" id="${esc(b.id)}" data-id="${esc(b.id)}">
+      <button class="inspect" data-act="info"><span class="bk-cover"><img src="../${esc(b.cover)}" alt="" loading="lazy"></span><span class="title" lang="ar" dir="rtl">${esc(b.title)}</span></button>
+      <div class="bk-acts">${actsHtml(b)}</div></article>`;
+  }
+  function shelf(name, books) {
+    const arrow = d => `<button data-step="${d}" aria-label="${esc(d===1?T('hb_next','التالي'):T('hb_prev','السابق'))}"><svg class="i" viewBox="0 0 24 24"><path d="${d===1?'M15 5l-7 7 7 7':'M9 5l7 7-7 7'}"/></svg></button>`;
+    return `<div class="shelf"><h2 class="bk-cat">${esc(name)}<small>${books.length}</small></h2>${arrow(-1)}${arrow(1)}</div><div class="bk-list">${books.map(tile).join('')}</div>`;
+  }
+  const shelfResize = new ResizeObserver(entries => {
+    for (const {target} of entries) target.onscroll();
+  });
   function render() {
+    shelfResize.disconnect();
     const list = visible();
-    if (!list.length) { $('bkBody').innerHTML = `<div class="bk-empty">${esc(T('bk_none', 'لا توجد كتب مطابقة.'))}</div>`; return; }
-    let html = '';
-    if (cat === 'all' && !query.trim()) {
-      L.cats.forEach(c => {
-        const bs = list.filter(b => b.cat === c.id); if (!bs.length) return;
-        html += `<h2 class="bk-cat">${esc(c.name)}<small class="n">${num(bs.length)}</small></h2><div class="bk-list">${bs.map(bookHtml).join('')}</div>`;
-      });
-    } else html = `<div class="bk-list">${list.map(bookHtml).join('')}</div>`;
-    $('bkBody').innerHTML = html;
+    $('bkBody').innerHTML = !list.length ? `<div class="bk-empty">${esc(T('bk_none','لا توجد كتب مطابقة.'))}</div>` :
+      cat === 'all' && !query.trim() ? L.cats.filter(c=>list.some(b=>b.cat===c.id)).map(c=>shelf(c.name,list.filter(b=>b.cat===c.id))).join('') :
+      shelf(query.trim()?query.trim():cat==='saved'?T('bk_saved_chip','المحفوظة'):L.cats.find(c=>c.id===cat).name,list);
+    document.querySelectorAll('.bk-list').forEach(row=>{
+      const [prev,next]=row.previousElementSibling.querySelectorAll('button');
+      const update=()=>{
+        prev.disabled=Math.abs(row.scrollLeft)<2;
+        next.disabled=Math.abs(row.scrollLeft)+row.clientWidth>=row.scrollWidth-2;
+        prev.hidden=next.hidden=row.scrollWidth<=row.clientWidth;
+
+      };
+      row.onscroll=update;
+      for(const btn of [prev,next])btn.onclick=()=>row.scrollBy({left:(getComputedStyle(row).direction === "rtl" ? -1 : 1)*btn.dataset.step*(row.firstElementChild.offsetWidth+16),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+      shelfResize.observe(row);
+      update();
+    });
   }
   function paintChips() {
     const n = id => (id === 'all' ? L.books.length : id === 'saved' ? saved.size : L.books.filter(b => b.cat === id).length);
@@ -173,27 +191,34 @@
     $('bkChips').innerHTML = cs.map(c => `<button class="chip${c.id === cat ? ' active' : ''}" role="tab" aria-selected="${c.id === cat}" data-cat="${esc(c.id)}">${esc(c.name)}<span class="n">${num(n(c.id))}</span></button>`).join('');
   }
   function paintStats() {
-    const bs = L.books.filter(b => saved.has(b.pdf));
-    $('stBooks').textContent = num(L.books.length);
-    $('stSaved').textContent = num(bs.length);
-    $('stSize').textContent = mb(bs.reduce((a, b) => a + b.size, 0));
     const left = L.books.filter(b => !saved.has(b.pdf));
     $('bkAll').hidden = !left.length && !allRunning;
-    $('bkAllLabel').textContent = allRunning ? T('bk_all_stop', 'إيقاف حفظ الكل')
-      : T('bk_all_save', 'حفظ الكل للقراءة دون اتصال ({mb} MB)', { mb: '\u2066' + mb(left.reduce((a, b) => a + b.size, 0)) }).replace(' MB)', ' MB\u2069)');
+    const lang = document.documentElement.lang.split('-')[0];
+    const label = {ar:'تحميل الكل', en:'Save all', tr:'Tümünü kaydet', ur:'سب محفوظ کریں', ckb:'هەمووی پاشەکەوت بکە'};
+    $('bkAllLabel').textContent = allRunning ? T('bk_all_stop','إيقاف حفظ الكل') : label[lang] || label.ar;
+    if (!allRunning) {
+      const remaining = document.createElement('small');
+      remaining.dir = 'ltr';
+      remaining.textContent = size(left.reduce((a,b)=>a+b.size,0));
+      $('bkAllLabel').append(remaining);
+    }
     paintChips();
   }
   function paintBook(b) {
     const el = $(b.id);
-    if (!el) return;
-    if (cat === 'saved' && !saved.has(b.pdf) && !saving[b.pdf]) { render(); return; }
-    el.outerHTML = bookHtml(b);
+    const detail = $('detail').firstElementChild;
+    if (detail?.dataset.id === b.id) detail.querySelector('.bk-acts').innerHTML = actsHtml(b);
+    if (cat === 'saved' && !!el !== saved.has(b.pdf)) { render(); return; }
+    if (el) el.querySelector('.bk-acts').innerHTML = actsHtml(b);
   }
   function paintProgress(b) {
-    const card = $(b.id), btn = card && card.querySelector('.bk-btn.busy');
-    if (!btn) { paintBook(b); return; }
-    btn.style.setProperty('--pct', saving[b.pdf].pct + '%');
-    btn.firstElementChild.textContent = num(saving[b.pdf].pct) + '%';
+    for (const card of [$(b.id), $('detail').firstElementChild]) {
+      if (card?.dataset.id !== b.id) continue;
+      const btn = card.querySelector('.bk-btn.busy');
+      if (!btn) continue;
+      btn.style.setProperty('--pct', saving[b.pdf].pct + '%');
+      btn.firstElementChild.textContent = num(saving[b.pdf].pct) + '%';
+    }
   }
   async function saveAll() {
     if (allRunning) { allRunning = false; Object.values(saving).forEach(s => s.ctrl.abort()); paintStats(); return; }
@@ -210,16 +235,16 @@
   }
 
   // ---------- events ----------
-  $('bkBody').addEventListener('click', e => {
+  document.addEventListener('click', e => {
     const btn = e.target.closest('[data-act]'); if (!btn) return;
-    const card = btn.closest('.bk'); const b = card && L.books.find(x => x.id === card.id); if (!b) return;
+    const card = btn.closest('[data-id]'); const b = card && L.books.find(x => x.id === card.dataset.id); if (!b) return;
     switch (btn.dataset.act) {
+      case 'info': $('detail').innerHTML=bookHtml(b); $('info').showModal(); $('info').scrollTop = 0;break;
       case 'read': read(b); break;
       case 'save': save(b); break;
       case 'file': save(b); break;          // already saved: hand the file to the device again
       case 'cancel': if (saving[b.pdf]) saving[b.pdf].ctrl.abort(); break;
-      case 'del': AppDialog.confirm(T('bk_delete_confirm', 'حذف «{t}» من الجهاز؟', { t: b.title }), { icon: 'delete', danger: true }).then(ok => { if (ok) remove(b); }); break;
-      case 'more': if (openDesc.has(b.id)) openDesc.delete(b.id); else openDesc.add(b.id); paintBook(b); break;
+      case 'del': $('info').close(); AppDialog.confirm(T('bk_delete_confirm', 'حذف «{t}» من الجهاز؟', { t: b.title }), { icon: 'delete', danger: true }).then(ok => { if (ok) remove(b); }); break;
     }
   });
   $('bkChips').addEventListener('click', e => {
@@ -239,9 +264,7 @@
       $('bkBody').innerHTML = `<div class="bk-empty">${esc(T('bk_load_error', 'تعذّر تحميل قائمة الكتب. تحقق من الاتصال وحاول مرة أخرى.'))}</div>`;
       return;
     }
-    $('bkTitle').textContent = L.title;
-    $('bkPublisher').textContent = L.publisher;
-    $('bkIntro').textContent = T('bk_intro', 'كتب مختارة من إصدارات «رسالة الحرمين»، لكل كتاب مؤلفه ونبذة عنه. اقرأه، أو حمّله واحفظه على جهازك ليُقرأ دون اتصال.');
+    $('tagline').textContent = L.books.length.toLocaleString('ar-EG') + ' كتيّبًا للقراءة والحفظ دون اتصال';
     $('bkSrc').innerHTML = `${esc(T('bk_source', 'المصدر: «رسالة الحرمين» — رئاسة الشؤون الدينية بالمسجد الحرام والمسجد النبوي. العناوين والمؤلفون والنبذ كما نُشرت هناك، والكتب تُحمَّل من موقعها:'))}
       <a href="${esc(L.source)}" target="_blank" rel="noopener">${esc(L.source)}</a>`;
     paintStats(); render();

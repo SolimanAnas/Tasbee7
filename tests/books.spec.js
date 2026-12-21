@@ -27,15 +27,26 @@ test('the library: every book with its author, pages and size, in its category',
   // the owner asked for these two to stay in the list
   expect(LIB.books.map(b => b.title)).toEqual(expect.arrayContaining(['حصن المسلم من أذكار الكتاب والسنة', 'الدعاء من الكتاب والسنة']));
   await page.goto(`${BASE_URL}/pages/books.html`, { waitUntil: 'load' });
-  await expect(page.locator('.bk')).toHaveCount(LIB.books.length);
+  await expect(page.locator('.bk-list > .tile')).toHaveCount(LIB.books.length);
   await expect(page.locator('.bk-cat')).toHaveCount(LIB.cats.length);
-  await expect(page.locator('#risala-106 .bk-author')).toContainText('بن باز');
+  const card = page.locator('#risala-106');
+  const book = LIB.books.find(b => b.id === 'risala-106');
+  await card.locator('[data-act="info"]').click();
+  const detail = page.getByRole('dialog');
+  await expect(detail).toBeVisible();
+  await expect(detail.locator('#bookTitle')).toHaveText(book.title);
+  await expect(detail.locator('.bk-author')).toContainText('بن باز');
+  await expect(detail.locator('.bk-desc')).toHaveText(book.desc);
+  await expect(detail.locator('.bk-meta span').nth(0)).toContainText('صفحة');
+  await expect(detail.locator('.bk-meta span').nth(1)).toHaveText(/\d/);
+  await detail.locator('form button').click();
+  await expect(detail).toBeHidden();
   // search ignores the vowel marks
   await page.fill('#bkSearch', 'العثيمين');
-  await expect(page.locator('.bk')).toHaveCount(LIB.books.filter(b => b.author.includes('العثيمين')).length);
+  await expect(page.locator('.bk-list > .tile')).toHaveCount(LIB.books.filter(b => b.author.includes('العثيمين')).length);
   await page.fill('#bkSearch', '');
   await page.click('#bkChips [data-cat="hajj"]');
-  await expect(page.locator('.bk')).toHaveCount(LIB.books.filter(b => b.cat === 'hajj').length);
+  await expect(page.locator('.bk-list > .tile')).toHaveCount(LIB.books.filter(b => b.cat === 'hajj').length);
 });
 
 test('download: kept on the device, handed to the downloads, listed, deleted', async ({ page }) => {
@@ -44,8 +55,12 @@ test('download: kept on the device, handed to the downloads, listed, deleted', a
   const dl = page.waitForEvent('download');
   await card.locator('[data-act="save"]').click();
   expect((await dl).suggestedFilename()).toMatch(/\.pdf$/);
-  await expect(card.locator('[data-act="del"]')).toBeVisible();
-  await expect(page.locator('#stSaved')).toHaveText('1');
+  await card.locator('[data-act="info"]').click();
+  const detail = page.getByRole('dialog');
+  await expect(detail.locator('[data-act="del"]')).toBeVisible();
+  await detail.locator('form button').click();
+  await expect(detail).toBeHidden();
+  await expect(page.locator('#bkChips [data-cat="saved"] .n')).toHaveText('1');
   const keys = await page.evaluate(async () => (await (await caches.open('quran-offline-books-v1')).keys()).map(r => r.url));
   expect(keys).toEqual([LIB.books.find(b => b.id === 'risala-106').pdf]);
   // offline, the saved book still opens (from the device)
@@ -55,7 +70,7 @@ test('download: kept on the device, handed to the downloads, listed, deleted', a
   await expect.poll(() => page.evaluate(() => window.__opened)).toEqual([expect.stringMatching(/^blob:/)]);
   await page.context().setOffline(false);
   await page.click('#bkChips [data-cat="saved"]');
-  await expect(page.locator('.bk')).toHaveCount(1);
+  await expect(page.locator('.bk-list > .tile')).toHaveCount(1);
   // the download center counts it
   await page.goto(`${BASE_URL}/index.html`, { waitUntil: 'load' });
   await page.evaluate(() => openDownloadsSheet());
@@ -63,10 +78,12 @@ test('download: kept on the device, handed to the downloads, listed, deleted', a
   await expect(page.locator('#dlBooks')).toHaveAttribute('onclick', /pages\/books\.html/);
   // delete
   await page.goto(`${BASE_URL}/pages/books.html`, { waitUntil: 'load' });
-  await page.locator('#risala-106 [data-act="del"]').click();
+  await card.locator('[data-act="info"]').click();
+  await detail.locator('[data-act="del"]').click();
   await page.locator('.app-dlg-ok').click();   // the app's own question window
   await expect(page.locator('#risala-106 [data-act="save"]')).toBeVisible();
-  await expect(page.locator('#stSaved')).toHaveText('0');
+  await expect(page.locator('#bkChips [data-cat="saved"] .n')).toHaveText('0');
+  expect(await page.evaluate(async () => (await (await caches.open('quran-offline-books-v1')).keys()).length)).toBe(0);
 });
 
 test('a reply that is not a PDF is never kept', async ({ page }) => {
