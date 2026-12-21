@@ -394,7 +394,15 @@ test("the homepage picker art and both build labels use the current shell versio
   const art = await page.locator("#quranChoiceModal .qc-option img").evaluateAll((images) =>
     images.map((img) => img.getAttribute("src")),
   );
-  expect(art).toEqual(["mushaf-picker-madina.png", "mushaf-picker-text.png"]);
+  expect(art).toEqual([
+    "mushaf-picker-madina.png",
+    "img/reader/versions-text.webp",
+  ]);
+  await page.evaluate(() => openQuranChoiceFromSettings());
+  for (const icon of await page.locator("#quranChoiceModal .qc-option img").all()) {
+    await expect(icon).toBeVisible();
+    await expect.poll(() => icon.evaluate((img) => img.naturalWidth)).toBeGreaterThan(0);
+  }
   await page.goto(`${BASE_URL}/pages/about.html`, { waitUntil: "load" });
   await expect(page.locator(".app-version [data-app-build]")).toHaveText(version);
 });
