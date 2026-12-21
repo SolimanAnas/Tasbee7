@@ -603,6 +603,8 @@ label { font-size:14px; color:var(--accent-main); font-weight:bold; }
 
 </style>
 <link rel="stylesheet" href="../css/a11y.css">
+<link rel="stylesheet" href="../css/surah-picker.css">
+<script src="../js/surah-picker.js"></script>
 </head>
 <body>
 
@@ -695,12 +697,12 @@ label { font-size:14px; color:var(--accent-main); font-weight:bold; }
 </div>
 
 <!-- Surah Sheet -->
-<div class="bottom-sheet" id="surahSheet">
+<div class="bottom-sheet" id="surahSheet" role="dialog" aria-modal="true" aria-labelledby="surahSheetTitle">
   <div class="drag-handle"></div>
-  <div class="sheet-header"><h2 data-i18n="takrar_choose_surah">اختر السورة</h2><button class="icon-btn" onclick="closeSheet()"><img src="../img/SVG/close.svg" class="close-icon" style="width:1em;height:1em;vertical-align:-0.125em;"></button></div>
+  <div class="sheet-header"><h2 id="surahSheetTitle" data-i18n="takrar_choose_surah">اختر السورة</h2><button class="icon-btn" onclick="closeSheet()"><img src="../img/SVG/close.svg" class="close-icon" style="width:1em;height:1em;vertical-align:-0.125em;"></button></div>
   <div class="sheet-content">
     <input type="text" class="sheet-search" id="surahSearch" placeholder="ابحث عن سورة..." oninput="filterSurahs()" data-i18n-placeholder="takrar_search_surah">
-    <div id="surahList"></div>
+    <div id="surahList" class="sheet-list"></div>
   </div>
 </div>
 
@@ -1338,11 +1340,11 @@ function pickReciter(id) {
 function normalize(t) { return (t || '').replace(/[\u064B-\u065F\u0670]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/ـ/g, ''); }
 function renderSurahs(f = '') {
   const n = normalize(f);
-  const num = parseInt(f);
+  const num = parseInt(SurahPicker.digits(f), 10);
   document.getElementById('surahList').innerHTML = SURAH_NAMES
     .map((nm, i) => ({ nm, num: i + 1 }))
     .filter(s => !n || normalize(s.nm).includes(n) || s.num === num)
-    .map(s => `<div class="sheet-item ${S.surah === s.num ? 'selected' : ''}" onclick="pickSurah(${s.num})"><span class="item-num" style="margin-inline-start:6px;">${s.num}.</span>${s.nm}</div>`).join('');
+    .map(s => `<button type="button" class="sheet-item sp-row${S.surah === s.num ? ' selected' : ''}" onclick="pickSurah(${s.num})">${SurahPicker.row(s.num, s.nm)}</button>`).join('');
 }
 function filterSurahs() { renderSurahs(document.getElementById('surahSearch').value); }
 function pickSurah(n) {
