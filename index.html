@@ -3084,6 +3084,25 @@ window.addEventListener('load', async () => {
   if (asrSel && typeof PrayerService !== 'undefined') asrSel.value = PrayerService.asrSetting();
 });
 
+// Android only: settle any launcher taps before refreshing the home's totals.
+window.addEventListener('load', () => {
+  const capacitor = window.Capacitor;
+  if (capacitor?.getPlatform?.() !== 'android' || !capacitor.Plugins?.ZadTasbihWidget) return;
+  const script = document.createElement('script');
+  script.src = 'js/native-tasbih-widget.js';
+  const syncTasbihLauncher = () => window.ZadLauncherTasbih?.sync().then(changed => {
+    if (changed) updateStats();
+  }).catch(() => {});
+  script.onload = () => {
+    syncTasbihLauncher();
+    window.ZadLauncherTasbih?.openIfRequested(go).catch(() => {});
+  };
+  document.head.appendChild(script);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) syncTasbihLauncher();
+  });
+});
+
 // Re-render prayer widget and Quran hero when language changes
 window.addEventListener('langchange', () => {
   refreshPrayerTimes();
