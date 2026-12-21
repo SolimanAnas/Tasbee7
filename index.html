@@ -2490,6 +2490,39 @@ function updateUIWithPrayerTimes(lat, lng) {
 function refreshPrayerTimes() {
   const lat = localStorage.getItem('prayer_lat'), lng = localStorage.getItem('prayer_lng');
   updateUIWithPrayerTimes(lat ? parseFloat(lat) : null, lng ? parseFloat(lng) : null);
+  const launcher = window.ZadLauncherPrayer;
+  if (launcher?.available && window.PrayerService && window.I18n) {
+    const names = launcher.keys.map(getPrayerName);
+    const lang = I18n.getLang();
+    launcher.publish({
+      now: new Date(), lat: lat ? Number(lat) : NaN, lng: lng ? Number(lng) : NaN,
+      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone, lang,
+      city: localStorage.getItem('current_location_name') || t('prayer_saved_location'),
+      labels: names, upcoming: names.map((name, i) => launcher.keys[i] === 'sunrise'
+        ? name : (lang === 'ar' ? 'الصلاة القادمة: ' + name : name)),
+      setup: t('prayer_set_location'),
+      stale: lang === 'ar' ? 'افتح زاد لتحديث المواقيت' : 'Open Zad to refresh times',
+      calculate: (a, b, day) => PrayerService.times(a, b, day, calcMethod),
+      formatTime: day => day.toLocaleTimeString('en-GB', {hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}),
+      formatHijri: day => formatHijriDate(day, false),
+    }).catch(() => {}); // A bridge failure never affects the prayer card.
+  }
+}
+
+function initPrayerWidgetBridge() {
+  const capacitor = window.Capacitor;
+  if (capacitor?.getPlatform?.() !== 'android' || !capacitor.Plugins?.ZadPrayerWidget) return;
+  // Only the native wrapper that registers the widget loads this optional script.
+  const bridge = document.createElement('script');
+  bridge.src = 'js/native-prayer-widget.js';
+  bridge.onload = () => {
+    refreshPrayerTimes();
+    window.ZadLauncherPrayer?.openIfRequested(openPrayerModal).catch(() => {});
+  };
+  document.head.appendChild(bridge);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && window.ZadLauncherPrayer?.available) refreshPrayerTimes();
+  });
 }
 
 /* ===== Pro prayer times viewer (dated) ===== */
@@ -3082,6 +3115,7 @@ window.addEventListener('load', async () => {
   if(saved2) { calcMethod=saved2; const sel=document.getElementById('calcMethod'); if(sel) sel.value=calcMethod; }
   const asrSel = document.getElementById('asrMadhab');
   if (asrSel && typeof PrayerService !== 'undefined') asrSel.value = PrayerService.asrSetting();
+  initPrayerWidgetBridge();
 });
 
 // Android only: settle any launcher taps before refreshing the home's totals.
