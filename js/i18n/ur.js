@@ -263,6 +263,8 @@ export default {
   'hisn_no_bookmarks': 'ابھی تک پسندیدہ میں کوئی اذکار نہیں',
   'hisn_times': '({n} مرتبہ)',
 
+  'hadith_finder_title': 'حدیث کی تلاش',
+  'hadith_finder_hint': 'حدیث کی کتابوں میں تلاش کریں…',
   'hadith_title': 'کتاب پڑھیں | زاد المسلم',
   'hadith_back_to_search': 'تلاش پر واپس',
   'hadith_search_placeholder': 'اس کتاب میں تلاش کریں...',

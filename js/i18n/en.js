@@ -278,6 +278,8 @@ export default {
   'hisn_times': '({n} times)',
 
   // Hadith Viewer
+  'hadith_finder_title': 'Hadith Search',
+  'hadith_finder_hint': 'Search Hadith collections…',
   'hadith_title': 'Read the Book | Zad Al-Muslim',
   'hadith_back_to_search': 'Back to search',
   'hadith_search_placeholder': 'Search this book...',

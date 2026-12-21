@@ -278,6 +278,8 @@ export default {
   'hisn_times': '({n} جار)',
 
   // Hadith Viewer
+  'hadith_finder_title': 'گەڕان لە فەرموودەکان',
+  'hadith_finder_hint': 'لە کتێبەکانی فەرموودە بگەڕێ…',
   'hadith_title': 'خوێنەوەی کتێب | زادالمسلم',
   'hadith_back_to_search': 'گەڕانەوە بۆ گەڕان',
   'hadith_search_placeholder': 'لەم کتێبەدا بگەڕە...',

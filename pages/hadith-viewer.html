@@ -399,6 +399,7 @@
     }
   </style>
   <link rel="stylesheet" href="../css/fonts.css">  <!-- shared faces (real Tajawal Bold) + form-control font -->
+  <link rel="stylesheet" href="../css/hadith-hero.css">
 </head>
 <body data-theme="light">
 
@@ -420,7 +421,7 @@
 </header>
 
 <main>
-  <div class="section-header">
+  <div class="section-header hadith-hero">
     <h1 id="book-title">جاري التحميل...</h1>
     <h2 id="main-title" class="section-title"></h2>
     <div class="ornament"></div>
@@ -600,8 +601,9 @@
     const targetSectionNum = urlParams.get('section');
 
     if (!App.bookId) {
+      document.body.classList.add("hadith-library");
       document.getElementById('book-title').textContent = "المكتبة الحديثية";
-      document.getElementById('main-title').textContent = "اختر كتاباً للقراءة";
+      document.getElementById('main-title').textContent = "زاد المسلم";
       document.getElementById('bottomNav').style.display = 'none';
       const si = document.getElementById('search-input');
       si.disabled = true; si.placeholder = "اختر الكتاب أولاً...";
@@ -631,7 +633,7 @@
         const thumb = MAIN_THUMBS[b.id] || OTHER_THUMBS[b.id];
         const isMain = !!MAIN_THUMBS[b.id];
         const coverContent = thumb
-          ? `<img class="book-card-thumb${isMain ? ' book-card-thumb--round' : ''}" src="${thumb}" alt="${b.name}" loading="lazy">`
+          ? `<img class="book-card-thumb${isMain ? ' book-card-thumb--round' : ''}" src="${thumb}" alt="" loading="lazy">`
           : `<div class="book-card-flourish"></div><div class="book-card-icon"></div>`;
         return `
         <a href="${BOOK_PAGES[b.id] || '?book=' + b.id}" class="book-card">
@@ -645,14 +647,16 @@
       const mainHtml = MAIN_BOOKS.map(bookCard).join('');
       const otherHtml = OTHER_BOOKS.map(bookCard).join('');
 
-      document.getElementById('content-area').innerHTML = `
-        <button class="advanced-search-btn" onclick="window.location.href='hadith.html'">
+      document.querySelector('.hadith-hero').insertAdjacentHTML('beforeend', `
+        <a class="advanced-search-btn" href="hadith.html">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:20px;height:20px;"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-            <span>البحث المتقدم في جميع الكتب</span>
-        </button>
-        <div class="group-head">الكتب الأمّهات</div>
-        <div class="book-grid">${mainHtml}</div>
-        <div class="group-head">كتب أخرى</div>
+            <span>البحث في جميع الكتب</span>
+        </a>
+      `);
+      document.getElementById('content-area').innerHTML = `
+        <div class="group-head">الكتب الستة</div>
+        <div class="book-grid primary-books">${mainHtml}</div>
+        <div class="group-head">المزيد من الكتب</div>
         <div class="book-grid">${otherHtml}</div>`;
       return false;
     }
