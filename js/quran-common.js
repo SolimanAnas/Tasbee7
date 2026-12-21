@@ -749,3 +749,36 @@ function tafsirDropdownHTML(selected) {
   html += '</select></div>';
   return html;
 }
+
+
+// Pass the current position to the optional launcher plugin from either reader.
+// The DOM and regular web-reader storage behavior are unchanged.
+let pendingLauncherReading;
+let launcherScriptLoading = false;
+function publishQuranWidgetReading(page, mode, surah, juz) {
+  const capacitor = window.Capacitor;
+  if (capacitor?.getPlatform?.() !== 'android' || !capacitor.Plugins?.ZadQuranWidget) return;
+  if (!Number.isInteger(page) || page < 1 || page > 604 || !surah || !juz) return;
+  const lang = window.I18n?.getLang?.() || document.documentElement.lang || 'ar';
+  const rtl = ['ar', 'ckb', 'ur'].includes(lang);
+  const translate = (key, params, fallback) => window.t?.(key, params) || fallback;
+  const name = window.I18n?.surahName?.(surah.number) || surah.name;
+  pendingLauncherReading = {
+    page, mode, lang, rtl, lastRead: Date.now(),
+    title: translate('quran_hero_surah', {name}, rtl ? 'سورة ' + name : name),
+    caption: translate('quran_hero_continue_label', {}, rtl ? 'واصل القراءة' : 'Continue reading'),
+    pageLabel: translate('quran_hero_page', {page}, rtl ? 'صفحة ' + page : 'Page ' + page),
+    juzLabel: translate('quran_hero_juz', {n: juz.number}, rtl ? 'الجزء ' + juz.number : 'Juz ' + juz.number),
+  };
+  const flush = () => window.ZadLauncherQuran?.publish(pendingLauncherReading).catch(() => {});
+  if (window.ZadLauncherQuran) {
+    flush();
+  } else if (!launcherScriptLoading) {
+    launcherScriptLoading = true;
+    const script = document.createElement('script');
+    script.src = '../js/native-quran-widget.js';
+    script.onload = flush;
+    script.onerror = () => { launcherScriptLoading = false; };
+    document.head.appendChild(script);
+  }
+}
