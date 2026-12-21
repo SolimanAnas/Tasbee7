@@ -713,6 +713,7 @@
       </div>
       
       <div class="action-btn-group">
+          <button type="button" class="action-btn" id="saveAyahBtn" data-ayah-save hidden onclick="toggleSavedAyah()"><img src="../img/SVG/bookmark.svg" alt="" width="18" height="18"> <span data-ayah-save-label>حفظ الآية</span></button>
           <button class="action-btn" onclick="playSelectedAyah()"><span style="font-size:1.2rem;"><img src="../img/SVG/volume.svg" class="action-icon" style="width:1em;height:1em;vertical-align:-0.125em;"></span> <span data-i18n="qt_listen">استماع للآية</span></button>
           <button class="action-btn" onclick="copySelectedAyah()"><span style="font-size:1.2rem;"><img src="../img/SVG/copy.svg" class="action-icon" style="width:1em;height:1em;vertical-align:-0.125em;"></span> <span data-i18n="qt_copy">نسخ الآية</span></button>
           <button class="action-btn" onclick="fetchTranslation()"><span style="font-size:1.2rem;"><img src="../img/SVG/globe.svg" class="action-icon" style="width:1em;height:1em;vertical-align:-0.125em;"></span> <span data-i18n="qt_translation">ترجمة (English)</span></button>
@@ -863,7 +864,7 @@
         </button>
       </div>
       <div class="modal-body">
-        <div class="rs-shortcuts rs-quick-three">
+        <div class="rs-shortcuts rs-quick-four">
           <button type="button" class="setting-row" onclick="openSurahSelector(); closeModal('settingsModal');">
             <span class="setting-label"><img alt="" src="../img/SVG/book.svg" class="setting-icon" style="width:1em;height:1em;vertical-align:-0.125em;"> <span data-i18n="qt_surah_index">فهرس السور</span></span>
             <span class="setting-control"><span class="rs-chevron" aria-hidden="true"></span></span>
@@ -875,9 +876,13 @@
 </button>
           
           <button type="button" class="setting-row" onclick="openBookmarksModal(); closeModal('settingsModal');">
-            <span class="setting-label"><img alt="" src="../img/SVG/bookmark.svg" class="setting-icon" style="width:1em;height:1em;vertical-align:-0.125em;"> <span data-i18n="qt_favorites">المفضلة</span></span>
+            <span class="setting-label"><img alt="" src="../img/SVG/bookmark.svg" class="setting-icon" style="width:1em;height:1em;vertical-align:-0.125em;"> <span data-i18n="qt_favorites">الصفحات المحفوظة</span></span>
             <span class="setting-control"><span class="rs-chevron" aria-hidden="true"></span></span>
 </button>
+          <button type="button" class="setting-row" onclick="openSavedAyahs()">
+            <span class="setting-label"><img src="../img/SVG/bookmark.svg" alt="" width="18" height="18"> <span data-i18n="qt_saved_ayahs">الآيات المحفوظة</span></span>
+            <span class="setting-control"><span class="rs-chevron" aria-hidden="true"></span></span>
+          </button>
 
         </div>
         <section class="rs-group">
@@ -996,7 +1001,16 @@
   </div>
 
   <div class="modal-overlay" id="pageSelectorModal" onclick="handleOverlayClick(event,'pageSelectorModal')"><div class="modal-content"><div class="modal-header"><span data-i18n="qt_goto_page">الذهاب لصفحة</span><button class="close-btn" onclick="closeModal('pageSelectorModal')"><img src="../img/SVG/close.svg" class="close-icon" style="width:1em;height:1em;vertical-align:-0.125em;"></button></div><div class="picker-container"><div class="picker-highlight"></div><div class="picker-scroll" id="pagePickerScroll" onscroll="updatePickerInput()"></div></div><div class="manual-input-group"><input type="number" id="gotoPageInput" min="1" max="604" placeholder="رقم الصفحة" data-i18n-placeholder="qt_page_number_ph" oninput="syncPickerWithInput()" onkeydown="if(event.key==='Enter') confirmPageSelection()"><button class="btn-go" onclick="confirmPageSelection()" data-i18n="qt_go">انتقال</button></div></div></div>
-  <div class="modal-overlay" id="bookmarksModal" onclick="handleOverlayClick(event,'bookmarksModal')"><div class="modal-content"><div class="modal-header"><span data-i18n="qt_favorites">المفضلة</span><button class="close-btn" onclick="closeModal('bookmarksModal')"><img src="../img/SVG/close.svg" class="close-icon" style="width:1em;height:1em;vertical-align:-0.125em;"></button></div><div class="selector-scroll" id="bookmarksList"></div></div></div>
+  <div class="modal-overlay" id="savedAyahsModal" role="dialog" aria-modal="true" aria-labelledby="savedAyahsTitle" onclick="handleOverlayClick(event,'savedAyahsModal')">
+    <div class="modal-content">
+      <div class="modal-header">
+        <span id="savedAyahsTitle" data-i18n="qt_saved_ayahs">الآيات المحفوظة</span>
+        <button type="button" class="close-btn" onclick="closeModal('savedAyahsModal')" aria-label="إغلاق" data-i18n-aria="modal_close">×</button>
+      </div>
+      <div class="saved-ayah-list" id="savedAyahList"></div>
+    </div>
+  </div>
+  <div class="modal-overlay" id="bookmarksModal" onclick="handleOverlayClick(event,'bookmarksModal')"><div class="modal-content"><div class="modal-header"><span data-i18n="qt_favorites">الصفحات المحفوظة</span><button class="close-btn" onclick="closeModal('bookmarksModal')"><img src="../img/SVG/close.svg" class="close-icon" style="width:1em;height:1em;vertical-align:-0.125em;"></button></div><div class="selector-scroll" id="bookmarksList"></div></div></div>
   <div class="modal-overlay" id="surahSelectorModal" onclick="handleOverlayClick(event,'surahSelectorModal')"><div class="modal-content"><div class="modal-header"><span data-i18n="qt_surah_index">فهرس السور</span><button class="close-btn" onclick="closeModal('surahSelectorModal')"><img src="../img/SVG/close.svg" class="close-icon" style="width:1em;height:1em;vertical-align:-0.125em;"></button></div><input class="search-input" id="surahSearch" type="search" placeholder="ابحث عن سورة..." data-i18n-placeholder="qt_search_surah_ph" oninput="filterSurahs(this.value)" autocomplete="off"><div class="selector-scroll" id="surahList"></div></div></div>
   <div class="modal-overlay" id="juzSelectorModal" onclick="handleOverlayClick(event,'juzSelectorModal')"><div class="modal-content"><div class="modal-header"><span data-i18n="qt_juz_index">فهرس الأجزاء</span><button class="close-btn" onclick="closeModal('juzSelectorModal')" type="button" aria-label="إغلاق" data-i18n-aria="modal_close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="selector-scroll" id="juzList"></div></div></div>
 
@@ -1004,6 +1018,7 @@
   <div id="contextOverlay" style="display:none;position:fixed;inset:0;z-index:199;" onclick="closeContextMenu()"></div>
 
   <script src="../js/quran-common.js"></script>
+  <script src="../js/reader-saved-ayahs.js"></script>
   <script src="../js/dhikr-stats.js"></script>
   <script src="../js/quran-text-source.js"></script>
   <script src="../js/wird-core.js"></script>
@@ -1041,6 +1056,7 @@
     let selectedAyahGlobalNumber = 0;
     let selectedAyahLocalIndex = 0;
     let selectedAyahText = '';
+    let selectedAyahSaveRef = null;
     let currentAyahViewMode = 'none'; 
     let pendingAyahAction = null; 
 
@@ -1335,6 +1351,8 @@
         selectedAyahGlobalNumber = ayah.number; 
         selectedAyahLocalIndex = index; 
         selectedAyahText = ayah.text;
+        selectedAyahSaveRef = { surah: ayah.surah, ayah: ayah.numberInSurah, page: currentPage, reader: "text" };
+        ReaderSavedAyahs.refresh(document.getElementById("saveAyahBtn"), selectedAyahSaveRef);
         
         const cleanName = plainSurahName(ayah.surahName);
         document.getElementById('ayahMenuTitle').textContent = T('qt_surah_ayah', { name: surahDisplay(ayah.surah, cleanName), n: num(ayah.numberInSurah) });
@@ -1346,6 +1364,24 @@
         if (currentAyahViewMode === 'tafsir') { fetchTafsir(); } 
         else if (currentAyahViewMode === 'translation') { fetchTranslation(); } 
         else { box.classList.remove('active'); box.textContent = T('qt_choose_option'); }
+    }
+
+    function toggleSavedAyah() {
+      ReaderSavedAyahs.toggle(document.getElementById("saveAyahBtn"), selectedAyahSaveRef);
+    }
+    function openSavedAyahs() {
+      ReaderSavedAyahs.open(async (ref) => {
+        const index = await QuranTextSource.loadIndex();
+        const page = index.pageOf(ref.surah, ref.ayah);
+        const verse = page && index.pageAyahs(page).find(a => a.surah === ref.surah && a.numberInSurah === ref.ayah);
+        if (!verse) throw new Error("Missing verse");
+        if (page === currentPage && currentPageAyahsData.some(a => a.number === verse.number)) flashAyah(verse.number);
+        else {
+          pendingFlashAyah = verse.number;
+          if (page === currentPage) updateContent();
+          else goToPage(page);
+        }
+      });
     }
 
     function closeAyahMenu() {

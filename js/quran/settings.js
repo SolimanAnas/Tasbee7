@@ -41,8 +41,25 @@
       sheet.addEventListener('touchend', onEnd, {passive:true});
     }
 
+    let scannedSavedAyahRef = null;
+    function toggleSavedAyah() {
+      ReaderSavedAyahs.toggle(document.getElementById("saveAyahBtn"), scannedSavedAyahRef);
+    }
+    function openSavedAyahs() {
+      ReaderSavedAyahs.open(async (ref) => {
+        let page = ref.page;
+        if (ref.reader !== currentMushafVariant) {
+          page = (await QuranTextSource.loadIndex()).pageOf(ref.surah, ref.ayah);
+        }
+        if (!page) throw new Error("Missing verse");
+        pendingSearchJump = { surah: ref.surah, ayah: ref.ayah };
+        goToPage(page);
+      });
+    }
     function showContextMenu(surah, ayah) {
       windowCurrentAyahGlobal = { surah: parseInt(surah), ayah: parseInt(ayah) };
+      scannedSavedAyahRef = { ...windowCurrentAyahGlobal, page: currentPage, reader: currentMushafVariant };
+      ReaderSavedAyahs.refresh(document.getElementById("saveAyahBtn"), scannedSavedAyahRef);
       document.getElementById('contextPlayBtn').style.display = 'flex';
       document.getElementById('contextCopyBtn').style.display = 'flex';
       document.getElementById('contextTafsirBtn').style.display = 'flex';
@@ -53,6 +70,7 @@
     }
 
     function showGeneralMenu() {
+        document.getElementById("saveAyahBtn").hidden = true;
         document.getElementById('contextPlayBtn').style.display = 'none';
         document.getElementById('contextCopyBtn').style.display = 'none';
         document.getElementById('contextTafsirBtn').style.display = 'none';
