@@ -173,145 +173,57 @@ body.is-playing .hero-card{
   box-shadow:var(--glass-shadow),0 0 0 1.5px rgba(var(--accent-rgb),.25),0 8px 40px rgba(var(--accent-rgb),.12);
 }
 
-/* LIVE badge */
+/* Playback status and the album's two mirrored banks of lights. */
 .live-badge{
-  display:inline-flex;align-items:center;gap:6px;
-  padding:4px 13px;border-radius:100px;
-  font-size:.7rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
-  background:rgba(239,68,68,.08);color:rgba(239,68,68,.45);
-  border:1px solid rgba(239,68,68,.12);
-  margin-bottom:16px;
-  transition:background .3s,color .3s,border-color .3s,box-shadow .3s;
+  display:inline-flex;align-items:center;gap:7px;border-radius:99px;
+  padding:5px 14px;font-size:.88rem;font-weight:700;line-height:1.35;
+  color:var(--text-secondary);background:var(--list-hover);border:1px solid var(--glass-border)
 }
-body.is-playing .live-badge{
-  background:rgba(239,68,68,.15);color:var(--live-color);
-  border-color:rgba(239,68,68,.3);
-  box-shadow:0 0 14px rgba(239,68,68,.18);
-}
-.live-dot{
-  width:7px;height:7px;border-radius:50%;
-  background:rgba(239,68,68,.3);flex:0 0 7px;
-  transition:background .3s;
-}
-body.is-playing .live-dot{
-  background:var(--live-color);
-  animation:livePulse 1.4s ease-in-out infinite;
-}
-@keyframes livePulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.7)}}
+.live-dot{width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+body.is-playing .live-dot{animation:livePulse 1.6s ease-in-out infinite}
+@keyframes livePulse{50%{opacity:.48;transform:scale(.78)}}
 
-/* Mandala rings */
 .mandala-wrap{
-  position:relative;width:220px;height:220px;
-  display:flex;align-items:center;justify-content:center;
-  margin-bottom:14px;flex-shrink:0;
+  --art:min(49vw,24dvh,236px);
+  width:var(--art);height:var(--art);flex:none;position:relative;
+  border-radius:50%;cursor:pointer;outline-offset:5px;
+  border:2px solid var(--glass-border);box-shadow:0 0 26px var(--accent-glow)
 }
-.mandala-glow{
-  position:absolute;inset:-20px;border-radius:50%;
-  background:radial-gradient(circle,rgba(var(--accent-rgb),.18),transparent 68%);
-  transition:opacity .4s;opacity:0;
-}
-body.is-playing .mandala-glow{opacity:1;animation:glowPulse 3s ease-in-out infinite}
-@keyframes glowPulse{0%,100%{transform:scale(.95);opacity:.7}50%{transform:scale(1.05);opacity:1}}
-.m-ring{
-  position:absolute;border-radius:50%;border:1px solid rgba(var(--accent-rgb),.18);
-  animation:ringRotate 20s linear infinite;opacity:0;transition:opacity .4s;
-}
-body.is-playing .m-ring{opacity:1}
-.m-ring-1{inset:4px;animation-duration:18s}
-.m-ring-2{inset:14px;animation-duration:26s;animation-direction:reverse}
-.m-ring-3{inset:24px;animation-duration:34s;border-style:dashed}
-@keyframes ringRotate{to{transform:rotate(360deg)}}
-.m-dots{
-  position:absolute;inset:0;border-radius:50%;
-  animation:ringRotate 14s linear infinite;opacity:0;transition:opacity .4s;
-}
-body.is-playing .m-dots{opacity:1}
-.m-dot{
-  position:absolute;top:50%;left:50%;width:4px;height:4px;
-  border-radius:50%;background:var(--accent-main);
-  transform-origin:0 0;opacity:.5;transition:opacity .3s,width .3s,height .3s;
-}
-body.is-playing .m-dot{opacity:.8;width:5px;height:5px}
-
-/* Album art */
 .m-album-wrap{
-  position:absolute;top:50%;left:50%;
-  transform:translate(-50%,-50%);
-  width:162px;height:162px;border-radius:50%;z-index:2;
-  overflow:hidden;
-  box-shadow:0 6px 28px var(--accent-glow);
-  border:2.5px solid rgba(var(--accent-rgb),.22);
-  transition:box-shadow .4s;
-}
-body.is-playing .m-album-wrap{
-  box-shadow:0 8px 36px var(--accent-glow),0 0 0 3px rgba(var(--accent-rgb),.15);
+  position:absolute;inset:4%;border-radius:50%;overflow:hidden;
+  border:2px solid #e3bb71;box-shadow:0 0 0 2px #ffffffba,0 4px 18px #182b471a
 }
 .m-album{width:100%;height:100%;object-fit:cover;display:block}
-
-/* ── RADIO WAVE SPECTRUM ── */
 .waveform{
-  display:flex;align-items:flex-end;justify-content:center;gap:3px;
-  height:42px;margin:0 auto 16px;
-  opacity:0;transition:opacity .6s ease;
-  position:relative;
+  position:absolute;top:33%;height:34%;width:min(37%,17vw);
+  display:flex;align-items:center;justify-content:space-between;
+  direction:ltr;pointer-events:none;color:var(--accent-main);
+  mask-image:linear-gradient(90deg,transparent,#000 65%)
 }
-body.is-playing .waveform{opacity:1}
-/* Frequency glow bed */
-.waveform::before{
-  content:'';position:absolute;inset:0;
-  background:linear-gradient(to top,rgba(var(--accent-rgb),.14),transparent 70%);
-  border-radius:40px;opacity:0;transition:opacity .8s;
-  pointer-events:none;
-}
-body.is-playing .waveform::before{opacity:1;animation:freqGlow 2.4s ease-in-out infinite alternate}
-@keyframes freqGlow{0%{opacity:.5}100%{opacity:1}}
-
+.waveform:first-child{right:102%}
+.waveform:nth-child(2){left:102%;transform:scaleX(-1)}
 .bar{
-  width:4px;border-radius:4px;
-  background:linear-gradient(to top,var(--accent-main),rgba(var(--accent-rgb),.5));
-  flex-shrink:0;transform-origin:bottom;
-  transition:opacity .4s;
+  width:4%;height:var(--peak);border-radius:99px;
+  background:currentColor;opacity:.45;transform:scaleY(.14)
 }
-body.is-playing .bar{animation:radioWave var(--wave-dur,1.1s) ease-in-out infinite}
-@keyframes radioWave{
-  0%,100%{transform:scaleY(.1);opacity:.4}
-  30%{transform:scaleY(1);opacity:1}
-  60%{transform:scaleY(.6);opacity:.7}
+body.is-playing .bar{
+  opacity:1;transform:scaleY(.82);
+  animation:radioWave var(--beat) ease-in-out var(--delay) infinite alternate
 }
-/* 15 bars — organic frequency spectrum */
-.bar:nth-child(1){height:14px;--wave-dur:1.3s;animation-delay:0s;width:3px}
-.bar:nth-child(2){height:22px;--wave-dur:1.0s;animation-delay:.08s;width:4px}
-.bar:nth-child(3){height:30px;--wave-dur:1.4s;animation-delay:.18s;width:5px}
-.bar:nth-child(4){height:36px;--wave-dur:.95s;animation-delay:.05s;width:4px}
-.bar:nth-child(5){height:26px;--wave-dur:1.2s;animation-delay:.22s;width:3px}
-.bar:nth-child(6){height:38px;--wave-dur:1.1s;animation-delay:.12s;width:5px}
-.bar:nth-child(7){height:20px;--wave-dur:1.5s;animation-delay:.28s;width:3px}
-.bar:nth-child(8){height:40px;--wave-dur:.85s;animation-delay:.02s;width:5px}
-.bar:nth-child(9){height:32px;--wave-dur:1.25s;animation-delay:.15s;width:4px}
-.bar:nth-child(10){height:24px;--wave-dur:1.05s;animation-delay:.20s;width:3px}
-.bar:nth-child(11){height:35px;--wave-dur:1.35s;animation-delay:.10s;width:4px}
-.bar:nth-child(12){height:18px;--wave-dur:.90s;animation-delay:.25s;width:3px}
-.bar:nth-child(13){height:28px;--wave-dur:1.15s;animation-delay:.06s;width:4px}
-.bar:nth-child(14){height:34px;--wave-dur:1.45s;animation-delay:.16s;width:5px}
-.bar:nth-child(15){height:16px;--wave-dur:1.0s;animation-delay:.30s;width:3px}
+@keyframes radioWave{from{transform:scaleY(.24)}to{transform:scaleY(1)}}
 
-/* Track info / station name ticker */
-.track-info{
-  text-align:center;width:100%;margin-bottom:16px;
-  min-height:52px;display:flex;flex-direction:column;
-  align-items:center;justify-content:center;overflow:hidden;
-}
-.hero-station-wrap{overflow:hidden;width:100%;text-align:center}
+/* Wrap the station once, even if the language changes after load. */
+.track-info{text-align:center;width:100%;min-width:0}
 #nowStation{
-  font-family:'Amiri',serif;font-size:1.6rem;font-weight:700;
-  display:inline-block;white-space:nowrap;
-  color:var(--text-primary);
+  display:block;font-size:clamp(1.26rem,6.8vw,2rem);font-weight:700;
+  text-wrap:balance;line-height:1.36;overflow-wrap:anywhere
 }
-#nowStation.ticker-active{animation:heroTicker var(--ticker-dur,9s) linear infinite}
-@keyframes heroTicker{0%{transform:translateX(-50%)}100%{transform:translateX(0)}}
-.hero-country{font-size:.8rem;color:var(--text-secondary);margin-top:3px}
+.now-cat{display:flex;gap:5px;align-items:center;justify-content:center}
+.now-cat.location::before{
+  content:"";width:.95em;height:1.1em;background:currentColor;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M12 23S3 14 3 9a9 9 0 1118 0c0 5-9 14-9 14ZM12 6a3 3 0 100 6 3 3 0 000-6Z'/%3E%3C/svg%3E") center/contain no-repeat
+}
 
-/* Controls */
 .controls-main{
   display:flex;justify-content:center;align-items:center;gap:26px;
   margin-bottom:4px;
@@ -381,12 +293,6 @@ body.is-playing .play-ring{opacity:1;animation:spinRing 6s linear infinite}
 }
 .sel-text{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
 .sel-label{font-size:.7rem;color:var(--accent-main);font-weight:700}
-.sel-value-wrap{overflow:hidden;width:100%;min-width:0}
-.sel-value{
-  font-size:.9rem;font-weight:600;color:var(--text-primary);
-  white-space:nowrap;display:inline-block;
-}
-.sel-value.ticker-active{animation:heroTicker var(--ticker-dur,6s) linear infinite}
 .sel-chevron{
   color:var(--text-secondary);flex:0 0 auto;
   transition:transform .2s;
@@ -539,41 +445,66 @@ body.is-playing .selection-item.active .sel-eq{display:flex}
 .toast.error{background:var(--live-color)}
 @media (prefers-reduced-motion: reduce){.sel-eq i,body.is-connecting .live-dot{animation:none}}
 
-/* ============================================================
-   COMPACT PLAYER — fits one phone screen without scrolling
-   ============================================================ */
-.hero-card{padding:16px 16px 18px}
-.live-badge{margin-bottom:10px}
-/* art scales with the screen height: bigger on tall phones, still no scroll on short ones */
-.mandala-wrap{--art:clamp(130px,22vh,200px);width:var(--art);height:var(--art);margin-bottom:6px;cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:50%}
-.m-album-wrap{width:calc(var(--art)*.74);height:calc(var(--art)*.74)}
-.mandala-wrap:focus-visible{outline:2px solid var(--accent-main);outline-offset:6px}
-.waveform{height:24px;margin:0 auto 8px;gap:2px}
-.bar{transform-origin:bottom}
-.bar:nth-child(odd){height:16px}.bar:nth-child(even){height:22px}.bar:nth-child(3n){height:12px}
-.track-info{min-height:0;margin-bottom:12px}
-#nowStation{font-size:1.4rem}
-.now-cat{margin-top:2px}
-.play-pause-btn{width:64px;height:64px}
-.controls-main{gap:20px}
-.skip-btn{width:46px;height:46px}
-.skip-btn svg{width:20px;height:20px}
-.controls-secondary{margin-top:12px;gap:12px;align-items:center}
-.controls-secondary .action-btn{width:42px;height:42px}
-/* short screens: shrink the art a bit more */
-@media (max-height:700px){
-  .live-badge{margin-bottom:6px}
-  .track-info{margin-bottom:8px}
+/* Live radio layout. Size the cover from the available screen height. */
+:root{--radio-ink:#007452;--radio-sky:#247abd}
+[data-theme="dark"]{--radio-ink:#66f3c3;--radio-sky:#c3b7ff}
+[data-theme="sepia"]{--radio-ink:#774917;--radio-sky:#975c21}
+[data-theme="light"] body{
+  --accent-main:#00ad78;--accent-rgb:0,173,120;
+  --glass:linear-gradient(145deg,#ffffffa3,#f5fdffcf);
+  background-image:linear-gradient(180deg,#42b9ff44,transparent 48%,#e2f5ffbb),var(--bg-image)
 }
-/* station selector card below the player (compact) */
+.radio-sky{position:fixed;inset:0;z-index:-1;pointer-events:none;color:var(--radio-sky);overflow:hidden}
+.radio-sky .horizon{
+  position:absolute;bottom:-1px;left:50%;transform:translateX(-50%);
+  width:100%;height:17dvh;opacity:.24;mask-image:linear-gradient(#000 15%,transparent 99%)
+}
+.radio-sky .lattice{position:absolute;inset:0;width:100%;height:23dvh;color:white;opacity:.22;
+  mask-image:radial-gradient(ellipse 42% 97% at top left,#000,transparent),radial-gradient(ellipse 42% 97% at top right,#000,transparent)}
+.header{display:grid;grid-template-columns:1fr auto 1fr;padding:5px 8px}
+.header-actions{display:flex;align-items:center}
+.header-actions:last-child{justify-self:end}
+.header .icon-btn{width:clamp(40px,11.3vw,48px);height:44px}
+.header-title{text-align:center;line-height:1.3;font-size:clamp(.95rem,4.6vw,1.25rem)}
+html:not(.player-wide) .app{gap:clamp(8px,1.65dvh,16px)}
+html:not(.player-wide) .hero-card{
+  padding:clamp(12px,2.2dvh,26px) 14px;gap:clamp(9px,2dvh,22px);
+  min-height:min(60dvh,674px);justify-content:space-between;border-radius:28px
+}
+html:not(.player-wide) .now-cat{font-size:1rem;margin-top:4px}
+html:not(.player-wide) .controls-main{margin:0;gap:clamp(16px,7vw,34px)}
+html:not(.player-wide) .play-pause-btn{width:clamp(60px,9.2dvh,78px);aspect-ratio:1;height:auto}
+html:not(.player-wide) .skip-btn{width:clamp(46px,13vw,58px);aspect-ratio:1;height:auto}
+.play-pause-btn{background:linear-gradient(155deg,var(--accent-main),color-mix(in srgb,var(--accent-main) 80%,black))}
+.play-pause-btn svg{width:42%;height:42%}
+.controls-secondary{width:min(100%,336px);margin:0;gap:0}
+.controls-secondary .action-btn{
+  width:50%;min-height:46px;height:auto;border:0;background:transparent;
+  flex-direction:column;gap:4px;position:relative;font:700 .87rem/1.25 'Tajawal',sans-serif;
+  border-radius:12px;color:var(--text-primary)
+}
+.controls-secondary .action-btn+.action-btn::before{
+  content:'';position:absolute;inset-inline-start:0;top:16%;bottom:16%;border-inline-start:1px solid rgba(var(--accent-rgb),.32)
+}
+.controls-secondary .action-btn svg{width:23px;height:23px;flex:none}
+.controls-secondary #favBtn:not(.active) svg{fill:none;stroke:currentColor;stroke-width:1.8}
+.controls-secondary #favBtn.active svg,.controls-secondary .sleep-btn.on svg{color:var(--radio-ink);filter:none}
+.controls-secondary .sleep-badge{top:0;inset-inline-end:auto;inset-inline-start:calc(50% + 10px)}
 .sel-card{padding:10px 14px}
-.sel-count{font-size:.68rem;font-weight:800;padding:0 7px;border-radius:999px;background:var(--accent-muted);color:var(--accent-main);font-variant-numeric:tabular-nums}
+.sel-label{display:flex;align-items:center;gap:9px;font-size:1.05rem;color:var(--text-primary);line-height:1.4}
+.sel-count{font-size:.82rem;font-weight:700;padding:1px 9px;border-radius:99px;background:var(--accent-muted);color:var(--radio-ink)}
 .sel-count:empty{display:none}
-/* tap the art to pause / resume the decorative motion */
-body.calm .m-ring,body.calm .m-dots,body.calm .mandala-glow,body.calm .bar,body.calm .play-ring,
-body.calm .waveform::before{animation-play-state:paused!important}
-@media (prefers-reduced-motion: reduce){
-  .m-ring,.m-dots,.mandala-glow,.bar,.play-ring,.waveform::before{animation-play-state:paused!important}
+.sel-chevron{transform:rotate(90deg)}
+[dir=ltr] .sel-chevron{transform:rotate(-90deg)}
+@media(max-height:700px){
+  html:not(.player-wide) body{padding-block:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-bottom))}
+  html:not(.player-wide) .hero-card{gap:9px;padding-block:12px}
+  html:not(.player-wide) .mandala-wrap{--art:min(43vw,21dvh)}
+  html:not(.player-wide) .app{gap:8px}
+}
+body.calm :is(.bar,.play-ring,.live-dot){animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){
+  body :is(.bar,.play-ring,.live-dot){animation:none!important}
 }
 
 /* Install prompt */
@@ -617,20 +548,17 @@ html:not(.big-screen) .layout-btn{display:none}   /* regular phones: no layout b
   html.player-wide .hero-controls{grid-column:1;grid-row:2;align-self:start}
   html.player-wide .hero-now{grid-column:2;grid-row:1 / span 2;align-self:stretch;border-inline-start:1px solid var(--glass-border);padding-inline-start:clamp(16px,3vw,44px)}
 
-  /* live: a small, quiet indicator above the station name — grey when
-     stopped, amber while connecting, red with a pulsing dot and the time on air */
+  /* Keep the status above the station name on wide displays. */
   html.player-wide .live-badge{grid-column:1;grid-row:1;justify-self:center;align-self:end;margin:0 0 clamp(6px,1.6vh,14px);
     font-size:clamp(.7rem,1.9vh,.88rem);letter-spacing:.06em;padding:clamp(3px,.6vh,5px) clamp(10px,1.4vw,14px);
     background:rgba(255,255,255,.05);color:var(--text-secondary);border-color:var(--glass-border)}
   html.player-wide .live-dot{background:var(--text-secondary);opacity:.7}
-  html.player-wide body.is-playing .live-badge{background:rgba(239,68,68,.12);color:var(--live-color);border-color:rgba(239,68,68,.28);box-shadow:none}
-  html.player-wide body.is-playing .live-dot{background:var(--live-color);opacity:1}
   html.player-wide body.is-connecting .live-badge{background:rgba(245,158,11,.12);color:#d97706;border-color:rgba(245,158,11,.28)}
   html.player-wide body.is-connecting .live-dot{background:#f59e0b;opacity:1}
 
   /* the art: as large as its column and the height allow */
-  html.player-wide .mandala-wrap{--art:min(clamp(150px,48vh,350px),30vw);margin-bottom:clamp(4px,1.4vh,10px)}
-  html.player-wide .waveform{margin:0 auto}
+  html.player-wide .mandala-wrap{--art:min(clamp(150px,48vh,350px),24vw);margin-bottom:clamp(4px,1.4vh,10px)}
+  html.player-wide .waveform{width:min(30%,6vw)}
 
   /* the station name leads: large and bold, the category clearly secondary */
   html.player-wide .track-info{margin:0 0 clamp(12px,3vh,28px)}
@@ -661,8 +589,7 @@ html:not(.big-screen) .layout-btn{display:none}   /* regular phones: no layout b
   html.player-wide .sel-icon{width:clamp(40px,8vh,54px);height:clamp(40px,8vh,54px);flex:none;border-radius:clamp(10px,1.8vh,14px)}
   html.player-wide .sel-icon svg{width:52%;height:52%}
   html.player-wide .sel-chevron{width:clamp(16px,2.8vh,22px);height:clamp(16px,2.8vh,22px)}
-  html.player-wide .sel-label{font-size:clamp(12px,2.1vh,15px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  html.player-wide .sel-value{font-size:clamp(16px,3vh,22px)}
+  html.player-wide .sel-label{font-size:clamp(16px,3vh,22px)}
 
   /* the station list and the sleep timer open as a centred panel */
   html.player-wide .bottom-sheet{width:min(100%,760px);margin-inline:auto}
@@ -682,21 +609,71 @@ html:not(.big-screen) .layout-btn{display:none}   /* regular phones: no layout b
   html.player-wide .play-pause-btn{width:64px;height:64px}
   html.player-wide .skip-btn{width:50px;height:50px}
   html.player-wide .controls-secondary{margin-top:6px;padding:2px 6px}
-  html.player-wide .controls-secondary .action-btn{height:44px}
+  html.player-wide .controls-secondary .action-btn{min-height:44px;height:44px;gap:2px}
   html.player-wide .sel-card{min-height:50px;padding:4px 14px}
   html.player-wide .sel-icon{width:34px;height:34px}
 }
+html.player-wide .radio-sky{display:none}
+html.player-wide .hero-now{overflow:hidden}
+html.player-wide .header .icon-btn{width:auto}
+html.player-wide .header-actions{min-width:0}
+html.player-wide .hero-card:has(.radio-error:not([hidden])){overflow-y:auto;align-content:start}
+@media(max-width:350px){
+  .header{padding-inline:3px}
+  .header .icon-btn{width:37px}
+  .header-title{font-size:.89rem}
+}
+@media(max-height:440px){
+  html.player-wide .controls-secondary .action-btn{font-size:.78rem}
+  html.player-wide .live-badge{line-height:1.15}
+  html.player-wide .controls-main{margin-bottom:0}
+}
+html.player-wide .controls-secondary .action-btn{flex-direction:row;gap:7px}
+html.player-wide .sleep-badge{inset-inline-start:0}
+.now-cat{color:var(--radio-ink)}
+body.is-playing .live-badge,html.player-wide body.is-playing .live-badge{
+  color:var(--radio-ink);background:rgba(var(--accent-rgb),.14);border-color:rgba(var(--accent-rgb),.36);box-shadow:none
+}
+html.player-wide body.is-playing .live-dot{background:currentColor}
 </style>
 </head>
 <body>
 
 <div class="toast" id="toast"></div>
 
+<!-- Vector decoration shares the theme and costs no extra network request. -->
+<div class="radio-sky" aria-hidden="true">
+  <svg class="lattice" xmlns="http://www.w3.org/2000/svg">
+    <pattern id="starTile" width="52" height="52" patternUnits="userSpaceOnUse">
+      <path fill="none" stroke="currentColor" stroke-width="1.5" d="M26 0 34 8H44V18L52 26 44 34V44H34L26 52 18 44H8V34L0 26 8 18V8H18ZM8 8 44 44M44 8 8 44M0 26H52M26 0V52"/>
+    </pattern>
+    <rect width="100%" height="100%" fill="url(#starTile)"/>
+  </svg>
+  <svg class="horizon" viewBox="0 0 400 130" fill="currentColor" preserveAspectRatio="xMidYMax meet">
+    <defs>
+      <path id="tower" d="M-3 0V-46L-6-50H-3V-67L-5-70H-3V-78L0-93 3-78V-70H5L3-67V-50H6L3-46V0Z"/>
+      <path id="dome" d="M-34 0V-42H-36V-45H-33Q-34-61-12-71L0-79 12-71Q34-61 33-45H36V-42H34V0Z"/>
+      <g id="arcade">
+        <use href="#tower" x="139"/><use href="#tower" x="104" transform="translate(21 26) scale(.8)"/>
+        <use href="#dome" transform="translate(137 0) scale(.69)"/>
+        <use href="#dome" transform="translate(97 0) scale(.46)"/>
+        <use href="#dome" transform="translate(70 0) scale(.35)"/>
+        <use href="#tower" transform="translate(54 0) scale(.52)"/>
+        <path d="M0 0V-11H31V-17H96V-22H160V-34H200V0Z"/>
+      </g>
+    </defs>
+    <g transform="translate(0 130)">
+      <use href="#arcade"/><use href="#arcade" transform="translate(400) scale(-1 1)"/>
+      <use href="#dome" transform="translate(200 0) scale(1.13)"/>
+      <path d="M199-88V-99A10 10 0 0 1 200-119A9 9 0 1 0 211-109Q210-101 201-99V-88Z"/>
+    </g>
+  </svg>
+</div>
 <div class="app">
 
   <!-- Header -->
   <div class="header">
-    <div style="display:flex;gap:4px">
+    <div class="header-actions">
       <button class="icon-btn" onclick="haptic();appNavigate('../index.html')" title="الرئيسية" data-i18n-title="home" aria-label="الرئيسية">
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
@@ -716,19 +693,21 @@ html:not(.big-screen) .layout-btn{display:none}   /* regular phones: no layout b
           <circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M18.36 5.64l1.41-1.41"/>
         </svg>
       </button>
-      <button class="icon-btn" onclick="if(window.I18n)I18n.openLangSheet()" title="اللغة" aria-label="اللغة">
-        <div style="width:22px;height:22px;background:currentColor;-webkit-mask:url('../img/translate.svg') no-repeat center/contain;mask:url('../img/translate.svg') no-repeat center/contain;"></div>
-      </button>
       <button class="icon-btn layout-btn" id="layoutBtn" onclick="haptic();toggleLayout()" aria-pressed="false" aria-label="العرض الأفقي" title="العرض الأفقي" data-i18n-aria="player_layout_wide" data-i18n-title="player_layout_wide">
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7.5" width="11" height="14.5" rx="2"/><line x1="7.5" y1="18.5" x2="9.5" y2="18.5"/><path d="M13 2.5a7.5 7.5 0 0 1 7.5 7.5"/><path d="M18.3 7.8l2.2 2.2 2.2-2.2"/></svg>
       </button>
     </div>
     <div class="header-title" data-i18n="radio_header">راديو القرآن</div>
+    <div class="header-actions">
     <button class="icon-btn" onclick="openStationSheet('fav')" title="المفضلة" aria-label="المفضلة" data-i18n-title="radio_fav_title">
       <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+        <path d="M9 19 2.6 12.4a4.4 4.4 0 0 1 6.4-6 4.4 4.4 0 0 1 6.4 6ZM19 9h3m-5 5h5m-9 5h9"/>
       </svg>
     </button>
+      <button class="icon-btn" onclick="if(window.I18n)I18n.openLangSheet()" title="اللغة" aria-label="اللغة">
+        <div style="width:22px;height:22px;background:currentColor;-webkit-mask:url('../img/translate.svg') no-repeat center/contain;mask:url('../img/translate.svg') no-repeat center/contain;"></div>
+      </button>
+    </div>
   </div>
 
   <!-- Hero Player Card -->
@@ -737,33 +716,21 @@ html:not(.big-screen) .layout-btn{display:none}   /* regular phones: no layout b
     <!-- LIVE badge -->
     <div class="live-badge" id="liveBadge">
       <div class="live-dot"></div>
-      <span id="liveText">متوقف</span>
+      <span id="liveText" role="status">متوقف</span>
       <span class="live-time" id="liveTime"></span>
     </div>
 
     <!-- two halves: side by side on wide landscape screens, a plain column otherwise (display: contents) -->
     <div class="hero-side hero-now">
-    <!-- Mandala + album art -->
+    <!-- Album art and mirrored signal bars -->
     <div class="mandala-wrap" id="mandalaWrap" role="button" tabindex="0" aria-pressed="false"
          aria-label="إيقاف / تشغيل الحركة" data-i18n-title="radio_motion_toggle"
          onclick="toggleMotion()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleMotion()}">
-      <div class="mandala-glow"></div>
-      <div class="m-ring m-ring-1"></div>
-      <div class="m-ring m-ring-2"></div>
-      <div class="m-ring m-ring-3"></div>
-      <div class="m-dots" id="mDots"></div>
+      <div class="waveform" aria-hidden="true"></div>
+      <div class="waveform" aria-hidden="true"></div>
       <div class="m-album-wrap">
-        <img class="m-album" src="../images/album.png" alt="album" loading="lazy">
+        <img class="m-album" src="../images/album.png" alt="" fetchpriority="high">
       </div>
-    </div>
-
-    <!-- Radio Wave Spectrum -->
-    <div class="waveform" aria-hidden="true">
-      <div class="bar"></div><div class="bar"></div><div class="bar"></div>
-      <div class="bar"></div><div class="bar"></div><div class="bar"></div>
-      <div class="bar"></div><div class="bar"></div><div class="bar"></div>
-      <div class="bar"></div><div class="bar"></div><div class="bar"></div>
-      <div class="bar"></div><div class="bar"></div><div class="bar"></div>
     </div>
 
     </div>
@@ -772,7 +739,7 @@ html:not(.big-screen) .layout-btn{display:none}   /* regular phones: no layout b
     <!-- Station name -->
     <div class="track-info">
       <div class="hero-station-wrap">
-        <span id="nowStation">اختر إذاعة للبدء</span>
+        <span id="nowStation" dir="auto">اختر إذاعة للبدء</span>
       </div>
       <div class="now-cat" id="nowCategory"></div>
     </div>
@@ -805,11 +772,13 @@ html:not(.big-screen) .layout-btn{display:none}   /* regular phones: no layout b
     </div>
 
     <div class="controls-secondary">
-      <button class="action-btn" id="favBtn" onclick="toggleFavorite()" aria-label="إضافة للمفضلة" data-i18n-title="radio_add_fav">
+      <button class="action-btn" id="favBtn" onclick="toggleFavorite()" aria-label="المفضلة" data-i18n-aria="radio_fav_title" data-i18n-title="radio_fav_title">
         <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        <span data-i18n="radio_fav_title">المفضلة</span>
       </button>
-      <button class="action-btn sleep-btn" id="sleepBtn" onclick="haptic();openSheet('sleepSheet')" aria-label="مؤقت النوم" data-i18n-title="radio_sleep_title">
+      <button class="action-btn sleep-btn" id="sleepBtn" onclick="haptic();openSheet('sleepSheet')" aria-label="مؤقت النوم" data-i18n-aria="radio_sleep_title" data-i18n-title="radio_sleep_title">
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <span data-i18n="radio_sleep_title">مؤقت النوم</span>
         <span class="sleep-badge" id="sleepBadge" hidden></span>
       </button>
     </div>
@@ -829,11 +798,7 @@ html:not(.big-screen) .layout-btn{display:none}   /* regular phones: no layout b
       </svg>
     </div>
     <div class="sel-text">
-      <div class="sel-label"><span data-i18n="radio_choose">اختر الإذاعة</span> <small class="sel-count" id="stationsCount"></small></div>
-      <div class="sel-value-wrap">
-        <!-- filled by JS: a data-i18n placeholder here was re-applied by I18n.init() after a station loaded -->
-        <span class="sel-value" id="stationSelectBtn"></span>
-      </div>
+      <div class="sel-label"><span data-i18n="radio_choose">تصفح الإذاعات</span> <small class="sel-count" id="stationsCount"></small></div>
     </div>
     <svg class="sel-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
       <polyline points="6 9 12 15 18 9"/>
@@ -944,24 +909,19 @@ function closeAllSheets(){
   hideAllSheets();
 }
 
-// ── ticker helpers ────────────────────────────────────────
-function ticker(el,text,speed,minDur){
-  if(!el)return;
-  el.classList.remove('ticker-active');el.style.removeProperty('--ticker-dur');el.textContent=text;el.dataset.text=text;
-  requestAnimationFrame(()=>{
-    const wrap=el.parentElement;if(!wrap)return;
-    if(el.scrollWidth>wrap.offsetWidth+2){
-      const sep='        ';el.textContent=text+sep+text+sep;
-      el.style.setProperty('--ticker-dur',Math.max(minDur,el.scrollWidth/speed).toFixed(1)+'s');
-      el.classList.add('ticker-active');
-    }
-  });
+// Only stations named for a city get a pin. Keep the original catalog
+// string for search, saved stations and the OS media session.
+function renderStationTitle(){
+  const name=displayName(current);
+  const city=/^إذاعة القرآن الكريم - /.test(current.name)
+    && name.match(/^(.+?)\s+[-–—]\s+([^()]+?)(?:\s*\([^()]*\))?$/u);
+  const title=document.getElementById('nowStation');
+  title.dataset.text=title.textContent=city?city[1]:name;
+  const detail=document.getElementById('nowCategory');
+  detail.textContent=city?city[2]:catLabel(current.cat);
+  detail.classList.toggle('location',!!city);
 }
-function setHeroTicker(text){ticker(document.getElementById('nowStation'),text,80,5)}
-function setSelTicker(text){ticker(document.getElementById('stationSelectBtn'),text,70,4)}
-// The wide layout: the name wraps (two lines at most) instead of scrolling;
-// switching into or out of that layout lays the names out again.
-window.addEventListener('playerlayoutchange',()=>{['nowStation','stationSelectBtn'].forEach(id=>{const el=document.getElementById(id);if(el&&el.dataset.text)(id==='nowStation'?setHeroTicker:setSelTicker)(el.dataset.text)})});
+
 // The header layout button: the wide two-column layout and the vertical one.
 // It first tries to turn the screen (allowed in the installed app and in full
 // screen); if the screen can't turn, the layout switches in place when the
@@ -987,22 +947,18 @@ async function toggleLayout(){
 window.addEventListener('playerlayoutchange',syncLayoutBtn);
 syncLayoutBtn();
 
-// ── mandala dots (generate once) ─────────────────────────
-// orbit radius follows the art size (it shrinks on short screens)
-function layoutDots(){
-  const wrap=document.getElementById('mDots');if(!wrap)return;
-  const R=Math.max(40,wrap.offsetWidth/2-4),count=12;
-  if(wrap.dataset.r===String(R))return;
-  wrap.dataset.r=R;wrap.innerHTML='';
-  for(let i=0;i<count;i++){
-    const a=(360/count)*i*(Math.PI/180);
-    const d=document.createElement('div');d.className='m-dot';
-    d.style.cssText=`margin-left:${R*Math.cos(a)}px;margin-top:${R*Math.sin(a)}px`;
-    wrap.appendChild(d);
-  }
-}
-layoutDots();
-window.addEventListener('resize',layoutDots);
+// Decorative waveform. The live state is driven by the audio element;
+// no Web Audio connection or extra request to the stream is needed.
+document.querySelectorAll('.waveform').forEach(wave=>{
+  [9,16,29,17,42,33,56,38,75,97,67,46,28,54,31].forEach((peak,i)=>{
+    const bar=document.createElement('i');
+    bar.className='bar';
+    bar.style.setProperty('--peak',peak+'%');
+    bar.style.setProperty('--beat',(550+(i%5)*95)+'ms');
+    bar.style.setProperty('--delay',(-i*137)+'ms');
+    wave.appendChild(bar);
+  });
+});
 
 // Tap the art: pause / resume the decorative motion (remembered).
 function applyMotion(calm){
@@ -1245,7 +1201,7 @@ function setState(s){
     connecting:rt('radio_connecting','جارٍ الاتصال…'),
     reconnecting:rt('radio_reconnecting','جارٍ إعادة الاتصال ({n}/5)…',{n:reconnectTries}),
     offline:rt('radio_offline','لا يوجد اتصال بالإنترنت'),
-    live:rt('radio_live','مباشر')
+    live:rt('radio_live','بث مباشر')
   }[s];
   document.getElementById('liveText').textContent=txt;
   if(live)startClock();else if(s==='stopped')stopClock();
@@ -1299,9 +1255,7 @@ function selectStation(st,opts={}){
   if(!st)return;
   const changed=!current||current.url!==st.url;
   current=stationByUrl(st.url)||Object.assign({cat:categorize(st.name)},st);
-  const disp=displayName(current);
-  setHeroTicker(disp);setSelTicker(disp);
-  document.getElementById('nowCategory').textContent=catLabel(current.cat);
+  renderStationTitle();
   try{localStorage.setItem('lastStation',JSON.stringify({name:current.name,url:current.url}))}catch(e){}
   checkFavStatus();
   if(changed){
@@ -1507,7 +1461,7 @@ function init(){
   selectStation(st||allStations[0]);
 }
 window.addEventListener('langchange',()=>{
-  if(current){const d=displayName(current);setHeroTicker(d);setSelTicker(d);document.getElementById('nowCategory').textContent=catLabel(current.cat);setState(state);updateMediaSession()}
+  if(current){renderStationTitle();setState(state);updateMediaSession()}
   if(document.getElementById('stationSheet').classList.contains('active'))renderStationSheet();
 });
 window.addEventListener('load',()=>{
