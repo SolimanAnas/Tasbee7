@@ -2068,7 +2068,9 @@
 
     function updateContent() { 
         if(typeof updateMeta === 'function') updateMeta(); 
-        localStorage.setItem('lastPageText', currentPage); 
+        localStorage.setItem('lastPageText', currentPage);
+        if (typeof publishQuranWidgetReading === 'function')
+          publishQuranWidgetReading(currentPage, 'text', getCurrentSurah(), getCurrentJuz());
         if(typeof updateBookmarkStar === 'function') updateBookmarkStar(); 
         
         // --- تحديث الإحصائيات (صفحة جديدة مقروءة) ---

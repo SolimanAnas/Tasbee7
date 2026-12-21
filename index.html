@@ -2340,6 +2340,35 @@ function initQuranHero() {
 }
 window.addEventListener('langchange', () => initQuranHero());
 
+function publishQuranWidgetHero() {
+  if (!window.ZadLauncherQuran) return;
+  const page = Number(localStorage.getItem('lastPage'));
+  const valid = Number.isInteger(page) && page >= 1 && page <= 604;
+  const lang = window.I18n?.getLang?.() || document.documentElement.lang || 'ar';
+  const mode = localStorage.getItem('preferredQuranVersion');
+  const text = id => document.getElementById(id)?.textContent || '';
+  ZadLauncherQuran.publish({
+    page: valid ? page : 0, lastRead: valid ? Number(localStorage.getItem('lastPageTime')) || 0 : 0,
+    mode: mode === 'image' || mode === 'text' ? mode : '',
+    lang, rtl: document.documentElement.dir === 'rtl',
+    title: text('quranHeroTitle'), caption: text('quranHeroContinue'),
+    pageLabel: valid ? text('quranHeroPage') : '', juzLabel: valid ? text('quranHeroJuz') : '',
+  }).catch(() => {});
+}
+
+function initQuranWidgetBridge() {
+  const capacitor = window.Capacitor;
+  if (capacitor?.getPlatform?.() !== 'android' || !capacitor.Plugins?.ZadQuranWidget) return;
+  const script = document.createElement('script');
+  script.src = 'js/native-quran-widget.js';
+  script.onload = () => {
+    ZadLauncherQuran.openIfRequested(go, handleQuranClick).catch(() => {});
+    publishQuranWidgetHero();
+  };
+  document.head.appendChild(script);
+  window.addEventListener('langchange', publishQuranWidgetHero);
+}
+
 function startCountdown(nextObj, nameAr, nextKey) {
   if(countdownInterval) clearInterval(countdownInterval);
   const lbl = document.getElementById('homeNextLabel');
@@ -3078,6 +3107,7 @@ window.addEventListener('load', async () => {
     dl.innerHTML = Object.keys(cityCoordinatesMap).map(c=>`<option value="${c}">`).join('');
 
   initQuranHero();
+  initQuranWidgetBridge();
   refreshPrayerTimes();
   updateDailyStreak();
 
@@ -3086,6 +3116,25 @@ window.addEventListener('load', async () => {
   const asrSel = document.getElementById('asrMadhab');
   if (asrSel && typeof PrayerService !== 'undefined') asrSel.value = PrayerService.asrSetting();
   initPrayerWidgetBridge();
+});
+
+// Android only: settle any launcher taps before refreshing the home's totals.
+window.addEventListener('load', () => {
+  const capacitor = window.Capacitor;
+  if (capacitor?.getPlatform?.() !== 'android' || !capacitor.Plugins?.ZadTasbihWidget) return;
+  const script = document.createElement('script');
+  script.src = 'js/native-tasbih-widget.js';
+  const syncTasbihLauncher = () => window.ZadLauncherTasbih?.sync().then(changed => {
+    if (changed) updateStats();
+  }).catch(() => {});
+  script.onload = () => {
+    syncTasbihLauncher();
+    window.ZadLauncherTasbih?.openIfRequested(go).catch(() => {});
+  };
+  document.head.appendChild(script);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) syncTasbihLauncher();
+  });
 });
 
 // Re-render prayer widget and Quran hero when language changes

@@ -1372,6 +1372,7 @@ function loadAzkarData() {
   .then(data => {
     azkarData = isPoster ? data : data[type];
     loadZikr();
+    syncAdhkarLauncher();
   })
   .catch(err => {
     console.error('Failed to load azkar data:', err);
@@ -1396,6 +1397,7 @@ function renderZikrSource(z) {
 
 /* --- Counts are kept for the rest of the day, per list (morning / night / …) --- */
 const COUNTS_KEY = 'azkar_counts_' + type;
+const launcherAdhkarReadDay = new Date().toDateString();
 let savedCounts = {};
 try {
   const c = JSON.parse(localStorage.getItem(COUNTS_KEY) || 'null');
@@ -1404,6 +1406,22 @@ try {
 function saveCounts() {
   const today = new Date().toDateString();
   try { localStorage.setItem(COUNTS_KEY, JSON.stringify({ date: today, counts: savedCounts })); } catch (e) { /* ignore */ }
+  syncAdhkarLauncher();
+}
+function syncAdhkarLauncher() {
+  const capacitor = window.Capacitor;
+  if (capacitor?.getPlatform?.() !== 'android' || !['morning', 'night', 'sleeping'].includes(type)) return;
+  const plugin = capacitor.Plugins?.ZadAdhkarWidget;
+  if (!plugin || !Array.isArray(azkarData) || !azkarData.length || azkarData.length > 200) return;
+  const today = new Date();
+  if (today.toDateString() !== launcherAdhkarReadDay) return;
+  const completed = azkarData.reduce((sum, item, i) => {
+    const target = Number(item?.count);
+    return sum + (Number.isFinite(target) && target > 0 && Number(savedCounts[i] || 0) >= target ? 1 : 0);
+  }, 0);
+  const day = [today.getFullYear(), String(today.getMonth() + 1).padStart(2, '0'),
+    String(today.getDate()).padStart(2, '0')].join('-');
+  plugin.update({type, day, completed, total: azkarData.length}).catch(() => {});
 }
 function allDone() {
   return !!azkarData && azkarData.every((z, i) => (savedCounts[i] || 0) >= z.count);

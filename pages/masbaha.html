@@ -1023,6 +1023,28 @@
         loadCounter();
     }
 
+    function syncTasbihLauncher() {
+        window.ZadLauncherTasbih?.sync().then(changed => {
+            if (changed) loadCounter();
+        }).catch(() => {});
+    }
+
+    (function initTasbihLauncher() {
+        const capacitor = window.Capacitor;
+        if (capacitor?.getPlatform?.() !== 'android' || !capacitor.Plugins?.ZadTasbihWidget) return;
+        const script = document.createElement('script');
+        script.src = '../js/native-tasbih-widget.js';
+        script.onload = () => {
+            // Recover before allowing an asynchronous import to modify the existing counter.
+            if (window.ZadLauncherTasbih?.recover(localStorage)) loadCounter();
+            syncTasbihLauncher();
+        };
+        document.head.appendChild(script);
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) syncTasbihLauncher();
+        });
+    })();
+
     // --- Daily Tracking Function ---
     function checkDailyReset() {
         const today = new Date().toDateString();
@@ -1108,6 +1130,7 @@
             const opt = document.getElementById("dhikrSelect").selectedOptions[0];
             DhikrStats.tap(currentDhikr, opt ? opt.text : '');
         }
+        syncTasbihLauncher();
 
         document.getElementById("count").innerText = count;
         document.getElementById("powerCount").innerText = count;
@@ -1138,6 +1161,7 @@
         checkDailyReset();
         dec("masbaha_today");
         if (window.DhikrStats && DhikrStats.untap) DhikrStats.untap(currentDhikr);
+        syncTasbihLauncher();
         document.getElementById("count").innerText = count;
         document.getElementById("powerCount").innerText = count;
         updateProgress(count, localStorage.getItem(tKey()));

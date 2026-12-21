@@ -82,6 +82,8 @@
       if(typeof updateMeta === 'function') updateMeta();
       localStorage.setItem('lastPage', currentPage);
       localStorage.setItem('lastPageTime', Date.now());
+      if (typeof publishQuranWidgetReading === 'function')
+        publishQuranWidgetReading(currentPage, 'image', getCurrentSurah(), getCurrentJuz());
       updateBookmarkStar();
       updatePageLabels();
       trackQuranReading();
