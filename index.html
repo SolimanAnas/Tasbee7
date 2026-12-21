@@ -1457,6 +1457,148 @@ body:not(.home-compact) .grid-only { display: none; }
   .feature-card:hover, .feature-card:active { transform: none; }
 }
 </style>
+<style>
+/* Tone only the background artwork, not the cards, icons or banner art. */
+html[data-theme="dark"] body {
+  --home-image-shade: rgba(7, 12, 27, 0.12);
+  --home-image-desaturate: rgba(128, 128, 128, 0.18);
+}
+html[data-theme="sepia"] body {
+  --home-image-shade: rgba(50, 33, 19, 0.09);
+  --home-image-desaturate: rgba(128, 128, 128, 0.22);
+}
+html:is([data-theme="dark"], [data-theme="sepia"]) body {
+  background-image:
+    linear-gradient(var(--home-image-shade), var(--home-image-shade)),
+    linear-gradient(var(--home-image-desaturate), var(--home-image-desaturate)),
+    var(--bg-image);
+  background-blend-mode: normal, saturation, normal;
+}
+.bottom-nav {
+  -webkit-backdrop-filter: blur(22px) saturate(1.4);
+  backdrop-filter: blur(22px) saturate(1.4);
+}
+[data-theme="dark"] .bottom-nav {
+  -webkit-backdrop-filter: blur(24px) saturate(115%);
+  backdrop-filter: blur(24px) saturate(115%);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .bottom-nav,
+  [data-theme="dark"] .bottom-nav {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* Large landscape only: keep the existing flow and bottom bar on phones. */
+@media (orientation: landscape) and (min-width: 880px) and (min-height: 540px) {
+  body:has(.home-wide-layout) {
+    --wide-rail: clamp(72px, 7.3vw, 116px);
+    --wide-edge: clamp(16px, 2vw, 32px);
+  }
+  .page-wrapper.home-wide-layout {
+    width: 100%;
+    max-width: 1630px;
+    display: grid;
+    box-sizing: border-box;
+    flex: 0 0 auto;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.03fr);
+    grid-template-areas:
+      "prayer hero"
+      "quran-title azkar-title"
+      "quran azkar"
+      "quran tools-title"
+      "hadith-title tools"
+      "hadith tools";
+    column-gap: clamp(22px, 2.65vw, 42px);
+    row-gap: clamp(8px, 1.05vw, 16px);
+    padding-block: max(14px, env(safe-area-inset-top)) 26px;
+    padding-inline-start: calc(var(--wide-rail) + var(--wide-edge) + clamp(17px, 2vw, 32px));
+    padding-inline-end: clamp(20px, 2.8vw, 44px);
+    align-content: start;
+    align-items: start;
+  }
+  .home-wide-layout > .pw-wrap { grid-area: prayer; margin: 0; }
+  .home-wide-layout > .quran-hero {
+    grid-area: hero;
+    margin: 0;
+    align-self: end;
+    width: auto;
+    min-height: clamp(135px, 12.2vw, 194px);
+    padding-inline: clamp(14px, 2.1vw, 32px);
+    background-position-y: 72%;
+    border-radius: clamp(18px, 2vw, 32px);
+  }
+  .home-wide-layout .quran-hero .quran-hero-title { font-size: clamp(1.55rem, 2.65vw, 2.6rem); }
+  .home-wide-layout .quran-hero .quran-hero-continue { font-size: clamp(.8rem, 1.3vw, 1.25rem); }
+  .home-wide-layout .quran-hero .qh-chip { font-size: clamp(.68rem, 1.1vw, 1.06rem); }
+  .home-wide-layout .quran-hero-bar { inset-inline-start: 4%; inset-inline-end: 39%; bottom: 14px; height: 5px; border-radius: 5px; overflow: hidden; }
+  .home-wide-layout .prayer-widget .prayer-timer { font-size: clamp(1.2rem, 2.5vw, 2.1rem); }
+  .home-wide-layout .prayer-widget :is(.prayer-city,.prayer-hijri,.prayer-next-label) { font-size: clamp(.69rem, 1.14vw, 1.12rem); }
+  .home-wide-layout .prayer-widget .prayer-card { padding-block: clamp(3px,.45vw,7px); gap: 1px; }
+  .home-wide-layout .prayer-widget .prayer-card .pc-icon { display: none; }
+  .home-wide-layout .prayer-widget .prayer-card :is(.pc-name,.pc-time) { font-size: clamp(.64rem, 1.28vw, 1.16rem); }
+  .home-wide-layout > .wide-quran-title { grid-area: quran-title; }
+  .home-wide-layout > .wide-azkar-title { grid-area: azkar-title; }
+  .home-wide-layout > .wide-hadith-title { grid-area: hadith-title; }
+  .home-wide-layout > .wide-tools-title { grid-area: tools-title; }
+  .home-wide-layout > .wide-quran { grid-area: quran; }
+  .home-wide-layout > .wide-azkar { grid-area: azkar; }
+  .home-wide-layout > .wide-hadith { grid-area: hadith; }
+  .home-wide-layout > .wide-tools { grid-area: tools; }
+  .home-wide-layout > :is(.sec-row,.section-title) { margin: 3px 4px 0; padding: 0; min-height: 25px; align-self: end; }
+  .home-wide-layout .section-title { font-size: clamp(1.12rem, 2.03vw, 2rem); }
+  .home-wide-layout > .grid { padding: 0; min-width: 0; gap: clamp(7px,.88vw,14px); }
+  body.home-compact .home-wide-layout > .grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  body.home-compact .home-wide-layout .feature-card:not(.feature-wide) {
+    min-height: clamp(68px, 7.35vw, 115px);
+    padding: 5px 5px 7px;
+    border-radius: clamp(12px, 1.55vw, 24px);
+    gap: 4px;
+  }
+  body.home-compact .home-wide-layout .feature-card:not(.feature-wide) .fc-icon-wrap { width: clamp(34px, 4.3vw, 67px); height: clamp(34px, 4.3vw, 67px); }
+  body.home-compact .home-wide-layout .feature-card:not(.feature-wide) .fc-text { font-size: clamp(.75rem, 1.45vw, 1.38rem); }
+  body.home-compact .home-wide-layout .grid > .feature-card.feature-wide { min-height: clamp(44px, 4.65vw, 74px); padding-block: 5px; }
+  body.home-compact .home-wide-layout .feature-wide .fc-icon-wrap { width: clamp(30px, 4.3vw, 66px); height: clamp(30px, 4.3vw, 66px); }
+  body.home-compact .home-wide-layout .feature-wide .fc-text { font-size: clamp(.88rem, 1.55vw, 1.5rem); }
+  .home-wide-layout .feature-wide .fw-sub { font-size: clamp(.68rem, 1.2vw, 1.12rem); }
+  .home-wide-layout ~ .bottom-nav {
+    top: 50%; bottom: auto; left: auto; right: auto; inset-inline-start: var(--wide-edge);
+    transform: translateY(-50%);
+    max-width: none; width: var(--wide-rail);
+    height: min(78dvh, 780px);
+    padding: 7px;
+    grid-template-columns: minmax(0,1fr);
+    grid-template-rows: repeat(5,minmax(0,1fr));
+    border-radius: clamp(23px, 4vw, 60px);
+  }
+  .home-wide-layout ~ .bottom-nav .nav-pill { display: none; }
+  .home-wide-layout ~ .bottom-nav .nav-item { border-radius: 18px; gap: clamp(3px,.75vw,11px); }
+  .home-wide-layout ~ .bottom-nav .nav-item.active { background: var(--nav-pill); }
+  .home-wide-layout ~ .bottom-nav .nav-item + .nav-item::before {
+    content: ""; position: absolute; inset-block-start: 0; inset-inline: 25%;
+    border-block-start: 1px solid var(--nav-border);
+  }
+  .home-wide-layout ~ .bottom-nav .nav-item svg { width: clamp(24px, 3.2vw, 48px); height: clamp(24px, 3.2vw, 48px); }
+  .home-wide-layout ~ .bottom-nav .nav-label { font-size: clamp(.69rem, 1.35vw, 1.25rem); }
+  html[data-theme="dark"] body:has(.home-wide-layout) {
+    background-image: radial-gradient(ellipse at 5% 2%, #15507066, transparent 31%),
+      linear-gradient(#08172dca, #07162de2), var(--bg-image);
+    background-blend-mode: normal;
+  }
+  [data-theme="dark"] body.home-compact .home-wide-layout .feature-card:not(.feature-wide) {
+    background: linear-gradient(155deg, #284973e8, #0a2142e8);
+    border: 1px solid #6b99cf87;
+    box-shadow: inset 0 0 16px #84b7ee1a, 0 5px 14px #0002;
+  }
+  [data-theme="dark"] .home-wide-layout ~ .bottom-nav {
+    --nav-bg: rgba(15,31,58,.81);
+    --nav-border: rgba(139,174,218,.47);
+    --nav-muted: #f1f4ff;
+  }
+}
+
+</style>
 </head>
 <body>
 
@@ -1467,7 +1609,7 @@ body:not(.home-compact) .grid-only { display: none; }
 // A new key, so a list view saved by the earlier layout doesn't carry over.
 try { if (localStorage.getItem('homeGridView') !== 'list') document.body.classList.add('home-compact'); } catch (e) { document.body.classList.add('home-compact'); }
 </script>
-<div class="page-wrapper">
+<div class="page-wrapper home-wide-layout">
 
   <h1 class="sr-only" data-i18n="app_name">زاد المسلم</h1>
 
@@ -1544,7 +1686,7 @@ try { if (localStorage.getItem('homeGridView') !== 'list') document.body.classLi
 
   <!-- ===== Section 1: Quran & Recitation ===== -->
   <!-- Cards are listed right to left, row by row, as they show in Arabic. -->
-  <div class="sec-row">
+  <div class="sec-row wide-quran-title">
     <div class="section-title" data-i18n="section_quran">القرآن والتلاوة</div>
     <button type="button" class="view-switch" id="viewSwitch" role="switch" aria-checked="false"
             data-i18n-aria="home_view_toggle" aria-label="Switch section layout" onclick="toggleHomeView()">
@@ -1553,7 +1695,7 @@ try { if (localStorage.getItem('homeGridView') !== 'list') document.body.classLi
       <svg class="vs-grid" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/></svg>
     </button>
   </div>
-  <div class="grid">
+  <div class="grid wide-quran">
     <div class="feature-card glass-panel" onclick="go('pages/audio.html')">
       <div class="fc-icon-wrap"><img class="home-ic" src="icons/home/audio.webp" alt="" width="192" height="192" decoding="async"></div>
       <div class="fc-text" data-i18n="card_quran_audio">الاستماع للقرآن</div>
@@ -1593,8 +1735,8 @@ try { if (localStorage.getItem('homeGridView') !== 'list') document.body.classLi
   <!-- تقرير التسميع (pages/tasmee-dashboard.html) is hidden for now -->
 
   <!-- ===== Section 2: Azkar & Duaa ===== -->
-  <div class="section-title" data-i18n="section_azkar">الأذكار والأدعية</div>
-  <div class="grid">
+  <div class="section-title wide-azkar-title" data-i18n="section_azkar">الأذكار والأدعية</div>
+  <div class="grid wide-azkar">
     <div class="feature-card glass-panel" onclick="go('pages/azkar.html?type=morning')">
       <div class="fc-icon-wrap"><img class="home-ic" src="icons/home/morning.webp" alt="" width="192" height="192" decoding="async"></div>
       <div class="fc-text" data-i18n="card_morning">أذكار الصباح</div>
@@ -1622,8 +1764,8 @@ try { if (localStorage.getItem('homeGridView') !== 'list') document.body.classLi
   </div>
 
   <!-- ===== Section 3: Hadith ===== -->
-  <div class="section-title" data-i18n="section_hadith">الحديث وعلومه</div>
-  <div class="grid">
+  <div class="section-title wide-hadith-title" data-i18n="section_hadith">الحديث وعلومه</div>
+  <div class="grid wide-hadith">
     <div class="feature-card glass-panel" onclick="go('pages/hadith-viewer.html')">
       <div class="fc-icon-wrap"><img class="home-ic" src="icons/home/hadith.webp" alt="" width="192" height="192" decoding="async"></div>
       <div class="fc-text" data-i18n="card_hadith">موسوعة الحديث</div>
@@ -1639,8 +1781,8 @@ try { if (localStorage.getItem('homeGridView') !== 'list') document.body.classLi
   </div>
 
   <!-- ===== Section 4: Tools & Services ===== -->
-  <div class="section-title" data-i18n="section_tools">أدوات وخدمات</div>
-  <div class="grid">
+  <div class="section-title wide-tools-title" data-i18n="section_tools">أدوات وخدمات</div>
+  <div class="grid wide-tools">
     <div class="feature-card glass-panel" onclick="go('pages/masbaha.html')">
       <div class="fc-icon-wrap"><img class="home-ic" src="icons/home/masbaha.webp" alt="" width="192" height="192" decoding="async"></div>
       <div class="fc-text" data-i18n="card_tasbih">المسبحة</div>
