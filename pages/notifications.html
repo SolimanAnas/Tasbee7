@@ -3,6 +3,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <script>
+    // Use the saved home theme from the first paint.
+    const notifThemes = ['light', 'dark', 'plain-dark', 'sepia'];
+    const notifThemeColors = { light:'#f8fafc', dark:'#0b1020', 'plain-dark':'#000000', sepia:'#efe3cc' };
+    let notifTheme = 'light';
+    try {
+      const saved = localStorage.getItem('themeMode');
+      notifTheme = notifThemes.includes(saved) ? saved : saved === 'warm' ? 'sepia' : 'light';
+    } catch (_) {}
+    document.documentElement.dataset.theme = notifTheme;
+  </script>
   <style>html{touch-action:manipulation}</style>  <!-- pinch-zoom on, double-tap zoom off -->
   <title>الإشعارات الذكية — زاد المسلم | Smart Notifications</title>
   <link rel="stylesheet" href="../css/svg-theme.css">
@@ -26,153 +37,177 @@
   <link rel="stylesheet" href="../css/fonts.css">
   
   <style>
-    /* --- THEME VARIABLES --- */
-    :root {
-      --bg-image: url('../images/Background-light.webp');
-      --bg-surface: #F8FAFC;
-      --card-bg: rgba(255, 255, 255, 0.85);
-      --text-primary: #0F172A;
-      --text-secondary: #526074;
-      --accent-main: #10B981;
-      --accent-text: #047857; /* emerald for text and links: 5.5:1 on white, the plain emerald is 2.5:1 */
-      --accent-muted: rgba(16, 185, 129, 0.15);
-      --glass-border: rgba(0, 0, 0, 0.05);
-      --shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    /* Match the four home themes, using the same wallpaper assets and accent families. */
+    :root, [data-theme="light"] {
+      color-scheme:light;
+      --bg-image:url('../images/Background-light.webp'); --bg-surface:#f8fafc;
+      --card-bg:rgba(255,255,255,.86); --bar-bg:rgba(248,250,252,.92);
+      --text-primary:#10284d; --text-secondary:#425570; --text-muted:var(--text-secondary);
+      --accent-text:#13569e; --accent-main:#1565c0; --accent-muted:rgba(30,136,229,.13);
+      --glass-border:rgba(43,90,147,.16); --subtle:rgba(237,245,255,.86); --gold:#9a6419;
+      --switch-off:#64748b; --warning-bg:#fff4df; --warning:#794810;
+      --hero-image:linear-gradient(140deg,#1764ad,#203e76); --tile-image:linear-gradient(150deg,#edf7ff,#cee7ff);
+      --shadow:inset 0 1px 0 #fff9,0 8px 21px -12px #2b5a9390;
     }
-    
     [data-theme="dark"] {
-      --bg-image: url('../images/Background-dark.webp');
-      --bg-surface: #0F172A;
-      --card-bg: rgba(30, 41, 59, 0.7);
-      --text-primary: #F8FAFC;
-      --text-secondary: #94A3B8;
-      --accent-main: #10B981;
-      --accent-text: #10B981;
-      --accent-muted: rgba(16, 185, 129, 0.15);
-      --glass-border: rgba(255, 255, 255, 0.1);
-      --shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+      color-scheme:dark;
+      --bg-image:url('../images/Background-dark.webp'); --bg-surface:#0f172a;
+      --card-bg:rgba(29,28,58,.86); --bar-bg:rgba(26,24,49,.94);
+      --text-primary:#f3f0ff; --text-secondary:#cfc6ea;
+      --accent-text:#e2d6ff; --accent-main:#7844d7; --accent-muted:rgba(167,139,250,.18);
+      --glass-border:rgba(196,181,253,.24); --subtle:rgba(69,53,113,.32); --gold:#e5b86c;
+      --switch-off:#6d6484; --warning-bg:#43322c; --warning:#ffdc93;
+      --hero-image:linear-gradient(140deg,#4b327f,#262045); --tile-image:linear-gradient(150deg,#5a3a95,#3b2d68);
+      --shadow:inset 0 1px 0 #ffffff16,0 8px 21px -12px #0a061be0;
     }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    
-    body { 
-      font-family: 'Tajawal', sans-serif; 
-      background-color: var(--bg-surface); 
-      background-image: var(--bg-image);
-      background-size: cover;
-      background-attachment: fixed;
-      color: var(--text-primary); 
-      padding-bottom: 80px; 
-      transition: background 0.3s, color 0.3s;
+    [data-theme="sepia"] {
+      color-scheme:light;
+      --bg-image:url('../images/background-sepia.webp'); --bg-surface:#efe3cc;
+      --card-bg:rgba(255,248,236,.9); --bar-bg:rgba(250,244,231,.94);
+      --text-primary:#3b2412; --text-secondary:#6c5136;
+      --accent-text:#754b17; --accent-main:#895918; --accent-muted:rgba(176,125,43,.17);
+      --glass-border:rgba(140,100,40,.22); --subtle:rgba(243,233,213,.8); --gold:#8d5b1c;
+      --switch-off:#7a6c5e; --warning-bg:#fff0d0; --warning:#784209;
+      --hero-image:linear-gradient(140deg,#936124,#60401d); --tile-image:linear-gradient(150deg,#fff0d2,#ead1a1);
+      --shadow:inset 0 1px 0 #ffffffa0,0 8px 21px -12px #6e461c80;
     }
-
-    /* Top Bar */
-    .top-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: calc(15px + env(safe-area-inset-top)) 20px 15px;
-      background: var(--card-bg);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border-bottom: 1px solid var(--glass-border);
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      margin-bottom: 20px;
+    [data-theme="plain-dark"] {
+      color-scheme:dark;
+      --bg-image:none; --bg-surface:#000;
+      --card-bg:#161616; --bar-bg:#101010;
+      --text-primary:#f1f5f9; --text-secondary:#c0c7ce;
+      --accent-text:#a3e5ce; --accent-main:#256e58; --accent-muted:rgba(52,211,153,.14);
+      --glass-border:rgba(255,255,255,.16); --subtle:#1e1e1e; --gold:#e5b86c;
+      --switch-off:#68747c; --warning-bg:#3d3021; --warning:#ffdc93;
+      --hero-image:linear-gradient(140deg,#285544,#162c25); --tile-image:linear-gradient(150deg,#284c3c,#1b332a);
+      --shadow:inset 0 1px 0 #ffffff12;
     }
-
-    .top-bar h1 { font-size: 1.2rem; margin: 0; font-weight: 800; color: var(--text-primary); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-    #diagCard[hidden] { display: none; }
-    .icon-btn { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-primary); width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: 0.2s; background: var(--accent-muted); }
-    .icon-btn:active { transform: scale(0.9); }
-
-    .container { max-width: 500px; margin: 0 auto; padding: 0 16px; }
-    
-    .subtitle { text-align: center; margin: 0 auto 20px; width: fit-content; max-width: 100%; padding: 6px 14px; border-radius: 999px; background: var(--card-bg); color: var(--text-secondary); font-size: 0.9rem; font-weight: 500; }
-    
-    /* Status & Streak */
-    .status-bar { display: flex; align-items: center; justify-content: space-between; background: var(--card-bg); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid var(--glass-border); padding: 14px 20px; border-radius: 16px; margin-bottom: 16px; box-shadow: var(--shadow); }
-    .status-dot { width: 12px; height: 12px; border-radius: 50%; margin-left: 10px; box-shadow: 0 0 8px currentColor; }
-    .status-dot.active { background: #10B981; color: #10B981; }
-    .status-dot.inactive { background: #EF4444; color: #EF4444; }
-    .status-text-wrap { display: flex; align-items: center; font-weight: bold; font-size: 1rem; }
-    
-    .streak-display { display: flex; align-items: center; justify-content: space-between; padding: 20px; background: linear-gradient(135deg, #047857, #065f46); border-radius: 16px; margin-bottom: 20px; color: white; box-shadow: 0 8px 20px rgba(16, 185, 129, 0.3); }
-    .streak-number { font-size: 2.5rem; font-weight: 800; line-height: 1; margin-bottom: 4px; }
-    .streak-label { color: #fff; font-size: 0.9rem; font-weight: 500; }
-    .streak-icon { font-size: 3rem; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.2)); }
-    
-    /* Cards */
-    .card { background: var(--card-bg); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid var(--glass-border); border-radius: 20px; padding: 20px; margin-bottom: 16px; box-shadow: var(--shadow); }
-    .card-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; border-bottom: 1px solid var(--glass-border); padding-bottom: 12px; }
-    .card-icon { font-size: 1.5rem; background: var(--accent-muted); width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; }
-    .card h2 { font-size: 1.1rem; margin: 0; font-weight: 700; color: var(--text-primary); }
-    .card p { font-size: 0.8rem; color: var(--text-secondary); margin-top: 4px; font-weight: 500; }
-    
-    /* Toggles */
-    .toggle-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--glass-border); }
-    .toggle-row:last-child { border-bottom: none; padding-bottom: 0; }
-    .toggle-label { display: flex; flex-direction: column; flex: 1; padding-left: 15px; }
-    .toggle-label span { font-weight: 700; font-size: 0.95rem; color: var(--text-primary); }
-    .toggle-label small { font-size: 0.75rem; color: var(--text-secondary); margin-top: 4px; line-height: 1.4; }
-    
-    /* Custom Switch */
-    .switch { position: relative; width: 50px; height: 28px; flex-shrink: 0; }
-    .switch input { opacity: 0; width: 0; height: 0; }
-    .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background: rgba(128,128,128,0.3); border-radius: 34px; transition: .3s; }
-    .slider:before { position: absolute; content: ""; height: 22px; width: 22px; left: 3px; bottom: 3px; background: white; border-radius: 50%; transition: .3s; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
-    input:checked + .slider { background: var(--accent-main); }
-    input:checked + .slider:before { transform: translateX(22px); }
-    
-    .info-row { display: flex; justify-content: space-between; padding: 10px 0; font-size: 0.95rem; border-bottom: 1px dashed var(--glass-border); }
-    .info-row:last-child { border-bottom: none; }
-    .info-label { color: var(--text-secondary); font-weight: 600;}
-    .info-value { font-weight: 800; color: var(--accent-text); font-family: monospace; font-size: 1.1rem; }
-    
-    /* Buttons */
-    .btn-group { display: flex; gap: 10px; margin-top: 15px; }
-    .btn { flex: 1; padding: 14px; border: none; border-radius: 12px; font-family: inherit; font-size: 0.95rem; font-weight: 700; cursor: pointer; transition: 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px; }
-    .btn-primary { background: #047857; color: white; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3); }
-    .btn-secondary { background: var(--accent-muted); color: var(--accent-text); border: 1px solid rgba(16, 185, 129, 0.2); }
-    .btn:active { transform: scale(0.96); }
-    
-    .location-card { background: linear-gradient(135deg, #2563eb, #1d4ed8); border: none; }
-    .location-card h2, .location-card p { color: white; }
-    .location-card .card-icon { background: rgba(255,255,255,0.2); }
-    .location-card .toggle-row { border-color: rgba(255,255,255,0.1); }
-    .diag-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 10px 0; font-size: 0.92rem; border-bottom: 1px dashed var(--glass-border); }
-    .diag-row:last-child { border-bottom: none; }
-    .diag-label { color: var(--text-secondary); }
-    .diag-val { font-weight: 700; text-align: end; overflow-wrap: anywhere; }
-    .diag-val.ok { color: var(--accent-text); }
-    .diag-val.bad { color: #EF4444; }
-    .diag-val.warn { color: #D97706; }
-    .diag-note { font-size: 0.85rem; color: var(--text-secondary); margin-top: 8px; line-height: 1.6; }
+    * { box-sizing:border-box; }
+    [hidden] { display:none !important; }
+    body { margin:0; font-family:'Tajawal',sans-serif; color:var(--text-primary);
+      background:var(--bg-surface) var(--bg-image) center/cover fixed; min-height:100dvh; padding-block-end:calc(32px + env(safe-area-inset-bottom)); }
+    h1,h2,h3,p { margin:0; }
+    button { font:inherit; }
+    :focus-visible { outline:3px solid var(--accent-text); outline-offset:3px; }
+    .top-bar { position:sticky; top:0; z-index:10; display:grid; grid-template-columns:44px minmax(0,1fr) 44px;
+      align-items:center; gap:9px; padding:calc(8px + env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 8px max(14px, env(safe-area-inset-left));
+      background:var(--bar-bg); backdrop-filter:blur(16px) saturate(125%); border-bottom:1px solid var(--glass-border); text-align:center; }
+    .top-bar .brand { font-size:1rem; font-weight:800; user-select:none; -webkit-touch-callout:none; }
+    .icon-btn { color:var(--text-primary); background:var(--subtle); border:1px solid var(--glass-border);
+      border-radius:13px; display:grid; place-items:center; width:44px; height:44px; cursor:pointer; font-size:1.2rem; }
+    .container { width:min(100%, 920px); padding:16px clamp(12px,4vw,26px) 0; margin:auto; }
+    .overview { overflow:hidden; border-radius:22px; background:var(--card-bg); border:1px solid var(--glass-border);
+      margin-block-end:14px; box-shadow:var(--shadow); }
+    .intro { display:flex; align-items:center; gap:13px; padding:18px 16px;
+      background:var(--hero-image); color:#fff; }
+    .intro h1 { user-select:none; -webkit-touch-callout:none; font-size:clamp(1.25rem,5vw,1.65rem); font-weight:800; }
+    .intro p { margin-top:3px; font-size:.89rem; line-height:1.45; color:#f1effa; }
+    .hero-icon { color:#ffdc93; flex:none; width:48px; height:48px; border-radius:15px;
+      display:grid; place-items:center; background:#ffdf9220; border:1px solid #ffdf924d; }
+    .status-bar { padding:12px 15px; }
+    .status-text-wrap { display:flex; align-items:center; gap:9px; font-weight:700; line-height:1.5; }
+    .status-dot { flex:none; width:9px; height:9px; border-radius:50%; background:var(--switch-off); }
+    .status-bar[data-state="active"] .status-dot { background:var(--accent-main); }
+    .status-bar[data-state="pending"] { background:var(--warning-bg); color:var(--warning); }
+    .status-bar[data-state="pending"] .status-dot { background:currentColor; }
+    .quick-actions:not(:empty) .btn { margin-block-start:9px; }
+    .quick-actions { display:flex; flex-wrap:wrap; gap:8px; }
+    .settings-grid { display:grid; gap:14px; align-items:start; }
+    .prayer-column,.reminder-column { display:grid; gap:14px; min-width:0; }
+    .card { background:var(--card-bg); border:1px solid var(--glass-border); border-radius:19px; padding:14px; box-shadow:var(--shadow); }
+    .card-header { display:flex; align-items:center; gap:10px; padding-block-end:11px; }
+    .card-icon { flex:none; display:grid; place-items:center; width:39px; height:39px; border-radius:12px;
+      background:var(--tile-image); color:var(--accent-text); font-size:1.18rem; }
+    .card h2 { font-size:1.11rem; font-weight:800; }
+    .card p { color:var(--text-secondary); font-size:.86rem; line-height:1.45; margin-top:2px; }
+    .exact-alarm-card { margin-block-end:14px; }
+    .location-card { background:var(--subtle); border:1px solid var(--glass-border); border-radius:13px; padding:10px; margin-bottom:7px; }
+    .location-card .card-header { padding-block-end:6px; }
+    .location-actions { display:flex; flex-wrap:wrap; gap:6px; }
+    .location-card h3 { font-size:.97rem; }
+    .toggle-row { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:9px 0;
+      border-top:1px solid var(--glass-border); cursor:pointer; min-height:57px; }
+    .toggle-label { min-width:0; display:flex; flex-direction:column; gap:2px; }
+    .toggle-label span { font-size:.96rem; font-weight:700; }
+    .toggle-label small { font-size:.83rem; color:var(--text-secondary); line-height:1.45; }
+    .master-switch { margin-top:7px; }
+    .switch { position:relative; width:47px; height:26px; flex-shrink:0; }
+    .switch input { position:absolute; inset:0; opacity:0; margin:0; width:100%; height:100%; }
+    .slider { position:absolute; inset:0; background:var(--switch-off); border-radius:99px; pointer-events:none; }
+    .slider::before { content:""; position:absolute; width:20px; height:20px; inset-block-start:3px; inset-inline-start:3px;
+      background:#fff; border-radius:50%; transition:transform .15s; }
+    input:checked + .slider { background:var(--accent-main); }
+    input:checked + .slider::before { transform:translateX(21px); }
+    [dir="rtl"] input:checked + .slider::before { transform:translateX(-21px); }
+    input:focus-visible + .slider { outline:3px solid var(--accent-text); outline-offset:3px; }
+    .btn-group { display:flex; flex-wrap:wrap; gap:8px; margin-block-start:8px; }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:44px; max-width:100%; padding:7px 12px;
+      border:1px solid transparent; border-radius:11px; font-size:.93rem; line-height:1.35; font-weight:700; cursor:pointer; }
+    .btn-primary { background:var(--accent-main); color:#fff; }
+    .btn-secondary { background:var(--accent-muted); color:var(--accent-text); border-color:var(--glass-border); }
+    .btn[href] { text-decoration:none; }
+    .btn:disabled { opacity:.65; cursor:default; }
+    .times-panel { margin-block:0 7px; }
+    .times-panel summary { list-style:none; display:flex; justify-content:space-between; align-items:center; gap:12px;
+      padding:8px; color:var(--accent-text); font-weight:700; cursor:pointer; min-height:44px; border-radius:10px; }
+    .times-panel summary::-webkit-details-marker { display:none; }
+    .summary-chevron { flex:none; width:9px; height:9px; border:solid currentColor; border-width:0 2px 2px 0; transform:rotate(45deg); margin-inline:6px; }
+    .times-panel[open] .summary-chevron { transform:rotate(225deg); }
+    .info-row,.diag-row { display:flex; justify-content:space-between; gap:9px; padding:8px 5px; border-top:1px solid var(--glass-border); }
+    .info-label,.diag-label { color:var(--text-secondary); }
+    .info-value { font-variant-numeric:tabular-nums; direction:ltr; font-weight:800; color:var(--accent-text); }
+    .streak-display { display:flex; align-items:center; justify-content:space-between; gap:10px; color:var(--text-secondary);
+      border:1px solid var(--glass-border); border-radius:14px; margin-block:14px; padding:10px 14px; background:var(--card-bg); }
+    .streak-display > div:first-child { display:flex; align-items:baseline; gap:7px; }
+    .streak-number { color:var(--text-primary); font-weight:800; font-size:1.2rem; }
+    .streak-label { font-size:.88rem; }
+    .streak-icon { color:var(--gold); }
+    .diag-val { text-align:end; overflow-wrap:anywhere; font-weight:700; }
+    .diag-val.ok { color:var(--accent-text); }
+    .diag-val.bad,.diag-val.warn { color:var(--warning); }
+    .card .diag-note { line-height:1.6; }
+    @media (min-width:680px) { .settings-grid { grid-template-columns:1.1fr 1fr; } .intro { padding:22px; } }
+    @media (prefers-reduced-motion:reduce) { .slider::before { transition:none; } }
   </style>
 </head>
-<body data-theme="light">
+<body>
 
   <header class="top-bar">
-    <button class="icon-btn" onclick="window.location.href='../index.html'" title="الرئيسية"><img src="../img/SVG/home.svg" class="action-icon" style="width:1em;height:1em;vertical-align:-0.125em;"></button>
-    <h1 id="pageTitle" data-i18n="notif_title">الإشعارات الذكية</h1>
-    <button class="icon-btn" id="themeToggleBtn" onclick="toggleTheme()" title="تغيير المظهر"><img src="../img/SVG/moon.svg" class="option-icon" style="width:1em;height:1em;vertical-align:-0.125em;"></button>
+    <button class="icon-btn" onclick="window.location.href='../index.html'" title="الرئيسية" aria-label="الرئيسية"><img src="../img/SVG/home.svg" class="action-icon" alt="" style="width:1em;height:1em;vertical-align:-0.125em;"></button>
+    <span class="brand" data-i18n="app_name">زاد المسلم</span>
+    <button class="icon-btn" id="themeToggleBtn" onclick="toggleTheme()" title="تغيير المظهر" aria-label="تغيير المظهر"><img src="../img/SVG/moon.svg" class="option-icon" alt="" style="width:1em;height:1em;vertical-align:-0.125em;"></button>
   </header>
 
-  <div class="container">
-    <p class="subtitle" data-i18n="notif_subtitle">تحكم كامل في تنبيهاتك وعباداتك اليومية</p>
-    
-    <div class="status-bar">
-      <div class="status-text-wrap">
-        <div class="status-dot active" id="statusDot"></div>
-        <span id="statusText">نظام الإشعارات نشط</span>
+  <main class="container">
+    <section class="overview" aria-labelledby="pageTitle">
+      <div class="intro">
+        <span class="hero-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21a2 2 0 0 0 4 0"/></svg></span>
+        <div>
+          <h1 id="pageTitle" data-i18n="notif_title">الإشعارات الذكية</h1>
+          <p data-i18n="notif_subtitle">تحكم كامل في تنبيهاتك وعباداتك اليومية</p>
+        </div>
       </div>
-      <span style="font-size:0.85rem; color:var(--text-secondary); font-weight: bold;">
-        الاستمرارية: <strong id="streakCount" style="color:var(--accent-text); font-size:1rem;">0</strong> <span data-i18n="notif_day">يوم</span>
-      </span>
-    </div>
-    
-    <button class="btn btn-primary" id="allowNotifBtn" style="width: 100%; margin-bottom: 16px; display: none;" onclick="allowNotifications()" data-i18n="notif_allow_btn">السماح بالإشعارات</button>
+      <div class="status-bar" id="permissionPanel">
+        <div class="status-text-wrap" role="status">
+          <span class="status-dot" id="statusDot" aria-hidden="true"></span>
+          <span id="statusText"></span>
+        </div>
+      <label class="toggle-row master-switch" id="masterSwitchRow" hidden>
+        <span class="toggle-label">
+          <span id="notif_toggle_enabled" data-i18n="notif_toggle_enabled">تفعيل التنبيهات الأساسية</span>
+          <small id="notif_toggle_enabled_desc" data-i18n="notif_toggle_enabled_desc">السماح للتطبيق بإرسال إشعارات الصلوات والأذكار</small>
+        </span>
+        <span class="switch">
+          <input type="checkbox" role="switch" aria-labelledby="notif_toggle_enabled" aria-describedby="notif_toggle_enabled_desc" id="toggleEnabled" onchange="toggleSetting('enabled', this.checked)">
+          <span class="slider"></span>
+        </span>
+      </label>
+        <div class="quick-actions">
+          <button class="btn btn-primary" id="allowNotifBtn" style="display:none;" onclick="allowNotifications()" data-i18n="notif_allow_btn">السماح بالإشعارات</button>
+          <button class="btn btn-secondary" id="testNotifBtn" style="display:none;" onclick="testNotification()" data-i18n-html="notif_test_btn">إرسال إشعار تجريبي الآن</button>
+        </div>
+      </div>
+    </section>
 
     <!-- Android app only: without «Alarms & reminders» Android may delay alerts by minutes. -->
     <div class="card exact-alarm-card" id="exactAlarmCard" style="display:none;" role="status">
@@ -186,189 +221,176 @@
       <button class="btn btn-primary" style="width: 100%;" onclick="openExactAlarmSettings()" data-i18n="notif_exact_btn">فتح الإعدادات</button>
     </div>
 
-    <div class="streak-display">
-      <div>
-        <div class="streak-number" id="bigStreak">0</div>
-        <div class="streak-label" data-i18n="notif_streak_label">يوم متتالي من العبادة</div>
-      </div>
-      <div class="streak-icon"><img src="../img/SVG/zap.svg" class="setting-icon" style="width:1em;height:1em;vertical-align:-0.125em;"></div>
-    </div>
-    
-    <div class="card location-card">
-      <div class="card-header">
-        <span class="card-icon"><img src="../img/SVG/location.svg" class="setting-icon" style="width:1em;height:1em;vertical-align:-0.125em;"></span>
-        <div>
-          <h2 data-i18n="notif_location_title">الموقع الجغرافي (تلقائي)</h2>
-          <p id="locationInfo">جاري تحديد الموقع...</p>
-        </div>
-      </div>
-      <button class="btn" style="background:rgba(15,23,42,0.35); color:white;" onclick="refreshLocation()" data-i18n-html="notif_refresh_location">
-        <img src="../img/SVG/refresh.svg" class="action-icon" style="width:1em;height:1em;vertical-align:-0.125em;"> تحديث الموقع الآن
-      </button>
-    </div>
-    
+    <div class="settings-grid">
+    <div class="prayer-column">
     <div class="card">
       <div class="card-header">
-        <span class="card-icon"><img src="../img/SVG/quran.svg" class="option-icon" style="width:1em;height:1em;vertical-align:-0.125em;"></span>
+        <span class="card-icon"><img src="../img/SVG/quran.svg" class="option-icon" alt="" style="width:1em;height:1em;vertical-align:-0.125em;"></span>
         <div>
           <h2 data-i18n="notif_prayer_title">أوقات الصلاة</h2>
           <p data-i18n="notif_prayer_desc">جلب المواقيت تلقائياً حسب مدينتك</p>
         </div>
       </div>
       
-      <div class="toggle-row">
-        <div class="toggle-label">
-          <span data-i18n="notif_toggle_enabled">تفعيل التنبيهات الأساسية</span>
-          <small data-i18n="notif_toggle_enabled_desc">السماح للتطبيق بإرسال إشعارات الصلوات والأذكار</small>
+    <div class="location-card">
+      <div class="card-header">
+        <span class="card-icon"><img src="../img/SVG/location.svg" class="setting-icon" alt="" style="width:1em;height:1em;vertical-align:-0.125em;"></span>
+        <div>
+          <h3 data-i18n="notif_location_title">الموقع الجغرافي (تلقائي)</h3>
+          <p id="locationInfo" role="status">جاري تحديد الموقع...</p>
         </div>
-        <label class="switch">
-          <input type="checkbox" id="toggleEnabled" onchange="toggleSetting('enabled', this.checked)">
-          <span class="slider"></span>
-        </label>
       </div>
-      
-      <div class="toggle-row">
-        <div class="toggle-label">
-          <span data-i18n="notif_toggle_preremind">تذكير مسبق للصلاة</span>
-          <small data-i18n="notif_toggle_preremind_desc">تنبيه قبل دخول وقت الصلاة بـ 10 دقائق لتستعد</small>
-        </div>
-        <label class="switch">
-          <input type="checkbox" id="togglePreReminders" onchange="toggleSetting('preReminders', this.checked)">
-          <span class="slider"></span>
-        </label>
-      </div>
-
-      <div class="toggle-row">
-        <div class="toggle-label">
-          <span data-i18n="notif_toggle_adhan">الأذان عند دخول الوقت</span>
-          <small data-i18n="notif_toggle_adhan_desc">يُرفع الأذان والتطبيق مفتوح، أو عند الضغط على إشعار الصلاة</small>
-        </div>
-        <label class="switch">
-          <input type="checkbox" id="toggleAdhan" onchange="toggleSetting('adhan', this.checked)">
-          <span class="slider"></span>
-        </label>
-      </div>
-      
-      <div class="toggle-row">
-        <div class="toggle-label">
-          <span data-i18n="notif_toggle_autoloc">الضبط التلقائي للموقع</span>
-          <small data-i18n="notif_toggle_autoloc_desc">الاعتماد على إحداثياتك لتحديد المواقيت بدقة</small>
-        </div>
-        <label class="switch">
-          <input type="checkbox" id="toggleAutoLocation" onchange="toggleSetting('autoLocation', this.checked)">
-          <span class="slider"></span>
-        </label>
-      </div>
-      
-      <div class="btn-group">
-        <button class="btn btn-secondary" onclick="refreshTimes()" data-i18n-html="notif_refresh_times"><img src="../img/SVG/refresh.svg" class="action-icon" style="width:1em;height:1em;vertical-align:-0.125em;"> تحديث الأوقات</button>
-        <button class="btn btn-secondary" onclick="showManualTimes()" data-i18n-html="notif_manual_setup"><img src="../img/SVG/settings.svg" class="action-icon" style="width:1em;height:1em;vertical-align:-0.125em;"> ضبط يدوي</button>
+      <div class="location-actions">
+      <a class="btn btn-secondary" id="chooseCityLink" href="../index.html#prayerWidget" data-i18n="prayer_set_location" hidden>تحديد الموقع</a>
+      <button class="btn btn-secondary" onclick="refreshLocation()" data-i18n-html="notif_refresh_location">
+        <img src="../img/SVG/refresh.svg" class="action-icon" alt="" style="width:1em;height:1em;vertical-align:-0.125em;"> تحديث الموقع الآن
+      </button>
       </div>
     </div>
     
+    <details class="times-panel">
+      <summary><span data-i18n="notif_current_times_title">مواقيت الصلاة الحالية</span><span class="summary-chevron" aria-hidden="true"></span></summary>
+      <div id="timesList"></div>
+    </details>
+
+      <label class="toggle-row">
+        <span class="toggle-label">
+          <span id="notif_toggle_preremind" data-i18n="notif_toggle_preremind">تذكير مسبق للصلاة</span>
+          <small id="notif_toggle_preremind_desc" data-i18n="notif_toggle_preremind_desc">تنبيه قبل دخول وقت الصلاة بـ 10 دقائق لتستعد</small>
+        </span>
+        <span class="switch">
+          <input type="checkbox" role="switch" aria-labelledby="notif_toggle_preremind" aria-describedby="notif_toggle_preremind_desc" id="togglePreReminders" onchange="toggleSetting('preReminders', this.checked)">
+          <span class="slider"></span>
+        </span>
+      </label>
+
+      <label class="toggle-row">
+        <span class="toggle-label">
+          <span id="notif_toggle_adhan" data-i18n="notif_toggle_adhan">الأذان عند دخول الوقت</span>
+          <small id="notif_toggle_adhan_desc" data-i18n="notif_toggle_adhan_desc">يُرفع الأذان والتطبيق مفتوح، أو عند الضغط على إشعار الصلاة</small>
+        </span>
+        <span class="switch">
+          <input type="checkbox" role="switch" aria-labelledby="notif_toggle_adhan" aria-describedby="notif_toggle_adhan_desc" id="toggleAdhan" onchange="toggleSetting('adhan', this.checked)">
+          <span class="slider"></span>
+        </span>
+      </label>
+      
+      <label class="toggle-row">
+        <span class="toggle-label">
+          <span id="notif_toggle_autoloc" data-i18n="notif_toggle_autoloc">الضبط التلقائي للموقع</span>
+          <small id="notif_toggle_autoloc_desc" data-i18n="notif_toggle_autoloc_desc">الاعتماد على إحداثياتك لتحديد المواقيت بدقة</small>
+        </span>
+        <span class="switch">
+          <input type="checkbox" role="switch" aria-labelledby="notif_toggle_autoloc" aria-describedby="notif_toggle_autoloc_desc" id="toggleAutoLocation" onchange="toggleSetting('autoLocation', this.checked)">
+          <span class="slider"></span>
+        </span>
+      </label>
+      
+      <div class="btn-group">
+        <button class="btn btn-secondary" onclick="refreshTimes()" data-i18n-html="notif_refresh_times"><img src="../img/SVG/refresh.svg" class="action-icon" alt="" style="width:1em;height:1em;vertical-align:-0.125em;"> تحديث الأوقات</button>
+      </div>
+    </div>
+    
+    </div>
+    <div class="reminder-column">
     <div class="card">
       <div class="card-header">
-        <span class="card-icon"><img src="../img/SVG/azkar.svg" class="setting-icon" style="width:1em;height:1em;vertical-align:-0.125em;"></span>
+        <span class="card-icon"><img src="../img/SVG/azkar.svg" class="setting-icon" alt="" style="width:1em;height:1em;vertical-align:-0.125em;"></span>
         <div>
           <h2 data-i18n="notif_azkar_title">الأذكار اليومية</h2>
           <p data-i18n="notif_azkar_desc">تنبيهات أذكار الصباح والمساء</p>
         </div>
       </div>
       
-      <div class="toggle-row">
-        <div class="toggle-label">
-          <span data-i18n="notif_toggle_morning">تذكير أذكار الصباح</span>
-          <small data-i18n="notif_toggle_morning_desc">بين الساعة 4 و 8 صباحاً</small>
-        </div>
-        <label class="switch">
-          <input type="checkbox" id="toggleMorning" onchange="toggleSetting('azkarMorning', this.checked)">
+      <label class="toggle-row">
+        <span class="toggle-label">
+          <span id="notif_toggle_morning" data-i18n="notif_toggle_morning">تذكير أذكار الصباح</span>
+          <small id="notif_toggle_morning_desc" data-i18n="notif_toggle_morning_desc">بين الساعة 4 و 8 صباحاً</small>
+        </span>
+        <span class="switch">
+          <input type="checkbox" role="switch" aria-labelledby="notif_toggle_morning" aria-describedby="notif_toggle_morning_desc" id="toggleMorning" onchange="toggleSetting('azkarMorning', this.checked)">
           <span class="slider"></span>
-        </label>
-      </div>
+        </span>
+      </label>
       
-      <div class="toggle-row">
-        <div class="toggle-label">
-          <span data-i18n="notif_toggle_evening">تذكير أذكار المساء</span>
-          <small data-i18n="notif_toggle_evening_desc">بين الساعة 3 و 6 مساءً</small>
-        </div>
-        <label class="switch">
-          <input type="checkbox" id="toggleEvening" onchange="toggleSetting('azkarEvening', this.checked)">
+      <label class="toggle-row">
+        <span class="toggle-label">
+          <span id="notif_toggle_evening" data-i18n="notif_toggle_evening">تذكير أذكار المساء</span>
+          <small id="notif_toggle_evening_desc" data-i18n="notif_toggle_evening_desc">بين الساعة 3 و 6 مساءً</small>
+        </span>
+        <span class="switch">
+          <input type="checkbox" role="switch" aria-labelledby="notif_toggle_evening" aria-describedby="notif_toggle_evening_desc" id="toggleEvening" onchange="toggleSetting('azkarEvening', this.checked)">
           <span class="slider"></span>
-        </label>
-      </div>
+        </span>
+      </label>
       
-      <div class="toggle-row">
-        <div class="toggle-label">
-          <span data-i18n="notif_toggle_streak">الرسائل التحفيزية</span>
-          <small data-i18n="notif_toggle_streak_desc">تشجيع يومي للحفاظ على الاستمرارية (الستريك)</small>
-        </div>
-        <label class="switch">
-          <input type="checkbox" id="toggleStreak" onchange="toggleSetting('streakReminders', this.checked)">
+      <label class="toggle-row">
+        <span class="toggle-label">
+          <span id="notif_toggle_streak" data-i18n="notif_toggle_streak">الرسائل التحفيزية</span>
+          <small id="notif_toggle_streak_desc" data-i18n="notif_toggle_streak_desc">تشجيع يومي للحفاظ على الاستمرارية (الستريك)</small>
+        </span>
+        <span class="switch">
+          <input type="checkbox" role="switch" aria-labelledby="notif_toggle_streak" aria-describedby="notif_toggle_streak_desc" id="toggleStreak" onchange="toggleSetting('streakReminders', this.checked)">
           <span class="slider"></span>
-        </label>
-      </div>
+        </span>
+      </label>
     </div>
     
     <div class="card">
       <div class="card-header">
-        <span class="card-icon"><img src="../img/SVG/quran.svg" class="setting-icon" style="width:1em;height:1em;vertical-align:-0.125em;"></span>
+        <span class="card-icon"><img src="../img/SVG/quran.svg" class="setting-icon" alt="" style="width:1em;height:1em;vertical-align:-0.125em;"></span>
         <div>
           <h2 data-i18n="notif_special_title">المناسبات الخاصة</h2>
           <p data-i18n="notif_special_desc">يوم الجمعة وشهر رمضان المبارك</p>
         </div>
       </div>
       
-      <div class="toggle-row">
-        <div class="toggle-label">
-          <span data-i18n="notif_toggle_friday">سورة الكهف - الجمعة</span>
-          <small data-i18n="notif_toggle_friday_desc">تذكير أسبوعي بقراءة السورة يوم الجمعة</small>
-        </div>
-        <label class="switch">
-          <input type="checkbox" id="toggleFriday" onchange="toggleSetting('fridayKahf', this.checked)">
+      <label class="toggle-row">
+        <span class="toggle-label">
+          <span id="notif_toggle_friday" data-i18n="notif_toggle_friday">سورة الكهف - الجمعة</span>
+          <small id="notif_toggle_friday_desc" data-i18n="notif_toggle_friday_desc">تذكير أسبوعي بقراءة السورة يوم الجمعة</small>
+        </span>
+        <span class="switch">
+          <input type="checkbox" role="switch" aria-labelledby="notif_toggle_friday" aria-describedby="notif_toggle_friday_desc" id="toggleFriday" onchange="toggleSetting('fridayKahf', this.checked)">
           <span class="slider"></span>
-        </label>
-      </div>
+        </span>
+      </label>
     </div>
     
     <div class="card">
       <div class="card-header">
-        <span class="card-icon"><img src="../img/SVG/moon.svg" class="option-icon" style="width:1em;height:1em;vertical-align:-0.125em;"></span>
+        <span class="card-icon"><img src="../img/SVG/moon.svg" class="option-icon" alt="" style="width:1em;height:1em;vertical-align:-0.125em;"></span>
         <div>
           <h2 data-i18n="notif_quiet_title">ساعات الهدوء</h2>
           <p data-i18n="notif_quiet_desc">نوم هادئ وبدون إزعاج</p>
         </div>
       </div>
       
-      <div class="toggle-row">
-        <div class="toggle-label">
-          <span data-i18n="notif_toggle_quiet">تفعيل وضع السكون</span>
-          <small data-i18n="notif_toggle_quiet_desc">إيقاف الإشعارات مؤقتاً من 11 مساءً حتى 5 صباحاً</small>
-        </div>
-        <label class="switch">
-          <input type="checkbox" id="toggleQuiet" onchange="toggleSetting('quietHours', this.checked)">
+      <label class="toggle-row">
+        <span class="toggle-label">
+          <span id="notif_toggle_quiet" data-i18n="notif_toggle_quiet">تفعيل وضع السكون</span>
+          <small id="notif_toggle_quiet_desc" data-i18n="notif_toggle_quiet_desc">إيقاف الإشعارات مؤقتاً من 11 مساءً حتى 5 صباحاً</small>
+        </span>
+        <span class="switch">
+          <input type="checkbox" role="switch" aria-labelledby="notif_toggle_quiet" aria-describedby="notif_toggle_quiet_desc" id="toggleQuiet" onchange="toggleSetting('quietHours', this.checked)">
           <span class="slider"></span>
-        </label>
-      </div>
+        </span>
+      </label>
     </div>
     
-    <div class="card">
-      <div class="card-header">
-        <span class="card-icon">⏱️</span>
-        <div>
-          <h2 data-i18n="notif_current_times_title">مواقيت الصلاة الحالية</h2>
-          <p data-i18n="notif_current_times_desc">بناءً على موقعك الجغرافي المسجل</p>
-        </div>
+    </div>
+    </div>
+    <div class="streak-display">
+      <div>
+        <div class="streak-number" id="streakCount">0</div>
+        <div class="streak-label" data-i18n="notif_streak_label">يوم متتالي من العبادة</div>
       </div>
-      <div id="timesList" style="margin-top: 10px;"></div>
+      <div class="streak-icon" aria-hidden="true"><img src="../img/SVG/zap.svg" class="setting-icon" alt="" style="width:1em;height:1em;vertical-align:-0.125em;"></div>
     </div>
     
-    <button class="btn btn-primary" style="width: 100%; margin-bottom: 20px;" onclick="testNotification()" data-i18n-html="notif_test_btn">
-      <img src="../img/SVG/info.svg" class="setting-icon" style="width:1em;height:1em;vertical-align:-0.125em;"> إرسال إشعار تجريبي الآن
-    </button>
-
     <div class="card" id="diagCard" hidden>
       <div class="card-header">
-        <span class="card-icon"><img src="../img/SVG/settings.svg" class="setting-icon" style="width:1em;height:1em;vertical-align:-0.125em;"></span>
+        <span class="card-icon"><img src="../img/SVG/settings.svg" class="setting-icon" alt="" style="width:1em;height:1em;vertical-align:-0.125em;"></span>
         <div>
           <h2 data-i18n="notif_diag_title">فحص الإشعارات</h2>
           <p data-i18n="notif_diag_desc">ما يلزم لتصل الإشعارات والتطبيق مغلق</p>
@@ -381,7 +403,7 @@
         <button class="btn btn-secondary" onclick="copyDiagnostics()" data-i18n="notif_diag_copy">نسخ التقرير</button>
       </div>
     </div>
-  </div>
+  </main>
   
   <script src="../data/adhan.js"></script>
   <script src="../js/prayer-service.js"></script>
@@ -391,37 +413,40 @@
   <meta name="i18n-title" content="notif_title">
   <script src="../js/i18n.js"></script>
   <script src="../js/app-dialog.js"></script>
-  <script>if (window.I18n) I18n.init().then(() => { if (window.updateUI) updateUI(); });</script>
+  <script>if (window.I18n) I18n.init().then(() => { if (window.updateUI) updateUI(); if (window.initTheme) initTheme(); });</script>
   <script>
-    // Theme logic
+    // Keep the notifications page in sync with the same theme setting as home.
     function initTheme() {
-      const savedTheme = localStorage.getItem('themeMode') || 'light';
-      document.body.setAttribute('data-theme', savedTheme);
-      updateThemeIcon(savedTheme);
+      document.documentElement.dataset.theme = notifTheme;
+      document.querySelector('meta[name="theme-color"]').content = notifThemeColors[notifTheme];
+      const themeBtn = document.getElementById('themeToggleBtn');
+      const next = notifThemes[(notifThemes.indexOf(notifTheme) + 1) % notifThemes.length];
+      const labelKey = 'theme_' + (next === 'plain-dark' ? 'oled' : next);
+      const label = typeof t === 'function' ? t(labelKey) : labelKey;
+      if (label !== labelKey) {
+        themeBtn.setAttribute('aria-label', label);
+        themeBtn.title = label;
+      }
+      const icon = next === 'light' || next === 'sepia' ? 'sun' : 'moon';
+      if (themeBtn.dataset.icon !== icon) {
+        themeBtn.innerHTML = '<img src="../img/SVG/' + icon + '.svg" class="action-icon" alt="" width="20" height="20">';
+        themeBtn.dataset.icon = icon;
+      }
     }
 
     function toggleTheme() {
-      const currentTheme = document.body.getAttribute('data-theme');
-      const newTheme = currentTheme === 'light' ? 'dark' : 'light';
-      document.body.setAttribute('data-theme', newTheme);
-      localStorage.setItem('themeMode', newTheme);
-      updateThemeIcon(newTheme);
+      notifTheme = notifThemes[(notifThemes.indexOf(notifTheme) + 1) % notifThemes.length];
+      try { localStorage.setItem('themeMode', notifTheme); } catch (_) {}
+      initTheme();
     }
 
-    function updateThemeIcon(theme) {
-      const themeBtn = document.getElementById('themeToggleBtn');
-      if(theme === 'dark') {
-        themeBtn.innerHTML = '<img src="../img/SVG/sun.svg" class="setting-icon" style="width:1em;height:1em;vertical-align:-0.125em;">';
-      } else {
-        themeBtn.innerHTML = '<img src="../img/SVG/moon.svg" class="option-icon" style="width:1em;height:1em;vertical-align:-0.125em;">';
-      }
-    }
+    window.addEventListener('langchange', initTheme);
 
     // App logic
     document.addEventListener('DOMContentLoaded', () => {
       initTheme();
       
-      // <img src="../img/SVG/check-circle.svg" class="setting-icon" style="width:1em;height:1em;vertical-align:-0.125em;"> FIX: فرض القيم الافتراضية (True) لأي إعداد غير موجود مسبقاً
+      // <img src="../img/SVG/check-circle.svg" class="setting-icon" alt="" style="width:1em;height:1em;vertical-align:-0.125em;"> FIX: فرض القيم الافتراضية (True) لأي إعداد غير موجود مسبقاً
       if (typeof NotificationSystem !== 'undefined') {
         let settingsChanged = false;
         const defaultKeys = ['enabled', 'azkarMorning', 'azkarEvening', 'fridayKahf', 'preReminders', 'adhan', 'autoLocation', 'quietHours', 'streakReminders'];
@@ -515,12 +540,13 @@
         : needsPermission ? 'notif_status_needs_permission'
         : isEnabled ? 'notif_status_active' : 'notif_status_inactive';
       put('statusText', statusKey, t(statusKey));
-      document.getElementById('statusDot').className = (isEnabled && perm === 'granted') ? 'status-dot active' : 'status-dot inactive';
+      document.getElementById('permissionPanel').dataset.state = perm === 'granted' ? (isEnabled ? 'active' : 'paused') : 'pending';
+      document.getElementById('testNotifBtn').style.display = perm === 'granted' ? '' : 'none';
+      document.getElementById('masterSwitchRow').hidden = perm !== 'granted';
       document.getElementById('allowNotifBtn').style.display = needsPermission ? '' : 'none';
       
       // Streak
       document.getElementById('streakCount').textContent = state.streak || 0;
-      document.getElementById('bigStreak').textContent = state.streak || 0;
       
       // Settings toggles (سيتم تفعيلها افتراضياً إذا كانت undefined)
       document.getElementById('toggleEnabled').checked = isEnabled && perm === 'granted';
@@ -542,12 +568,13 @@
       
       // Prayer times list
       const timesList = document.getElementById('timesList');
-      if (NotificationSystem.hasLocation && !NotificationSystem.hasLocation()) {
+      const noLocation = NotificationSystem.hasLocation && !NotificationSystem.hasLocation();
+      document.getElementById('chooseCityLink').hidden = !noLocation;
+      if (noLocation) {
         // No chosen location: the times would only be a Cairo placeholder.
         timesList.innerHTML = '<div style="text-align:center; color: var(--text-muted); padding: 10px;">' +
           t('prayer_no_location_desc') +
-          '<br><a href="../index.html" style="color: var(--accent-text); font-weight: 700;">' +
-          t('prayer_set_location') + '</a></div>';
+          '</div>';
       } else if (times && Object.keys(times).length > 0) {
         timesList.innerHTML = Object.entries(times).map(([key, prayer]) => `
           <div class="info-row">
@@ -604,10 +631,6 @@
       
       updateUI();
       AppDialog.alert(stripTags(t('notif_location_updated')), { icon: 'success' });
-    }
-
-    function showManualTimes() {
-      AppDialog.alert(t('notif_manual_coming_soon'), { icon: 'info' });
     }
 
     // The «allow» button: asks for the permission from a tap (inside the Play
