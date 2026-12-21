@@ -2025,7 +2025,7 @@ export default {
   "qt_color_navy": "أزرق داكن",
   "qt_color_brown": "بني كلاسيكي",
   "qt_color_oled": "وضع ليلي حقيقي (OLED)",
-  "qt_offline_mode": "الوضع بدون إنترنت",
+  "qt_offline_mode": "الاستخدام بدون إنترنت",
   "qt_language": "اللغة",
   "qt_bm_remove": "★ إزالة من المفضلة",
   "qt_bm_add": "☆ إضافة للمفضلة",

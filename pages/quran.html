@@ -52,6 +52,7 @@
   <link rel="stylesheet" href="../css/tasmee-pro-v2.css">
 <link rel="stylesheet" href="../css/a11y.css">
 <link rel="stylesheet" href="../css/surah-picker.css">
+<link rel="stylesheet" href="../css/reader-settings.css">
 <script src="../js/surah-picker.js"></script>
 </head>
 <body data-picker-scan>
@@ -731,45 +732,89 @@
 
   <!-- ===== SETTINGS MODAL ===== -->
   <div class="modal-overlay" id="settingsModal" onclick="handleOverlayClick(event,'settingsModal')">
-    <div class="modal-content">
+    <div class="modal-content reader-settings" role="dialog" aria-modal="true" aria-labelledby="readerSettingsTitle">
       <div class="modal-header">
-        <div class="modal-title">
-          <div class="modal-title-icon">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-              <circle cx="12" cy="12" r="3"/>
-              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-            </svg>
-          </div>
-          الإعدادات
-        </div>
-        <button class="close-btn" onclick="closeModal('settingsModal')">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
-            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
-          </svg>
+        <h2 class="modal-title" id="readerSettingsTitle">
+          <span class="modal-title-icon" aria-hidden="true"><img src="../img/SVG/settings.svg" alt="" width="19" height="19" class="setting-icon"></span>
+          <span data-i18n="qt_settings">الإعدادات</span>
+        </h2>
+        <button type="button" class="close-btn" onclick="closeModal('settingsModal')" aria-label="إغلاق" data-i18n-aria="qt_close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
         </button>
       </div>
       <div class="modal-body">
         <!-- Mushaf version -->
-        <div class="setting-row clickable" onclick="closeModal('settingsModal'); openMushafSelectorModal();">
-          <div class="setting-label">
+        <button type="button" class="setting-row clickable" onclick="closeModal('settingsModal'); openMushafSelectorModal();">
+          <span class="setting-label">
             <span class="row-icon accent">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
                 <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
                 <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
               </svg>
             </span>
-            <div class="label-text">
-              <div class="label-main">إصدار المصحف</div>
-              <div class="label-sub" id="currentMushafLabel">مصحف المدينة</div>
-            </div>
-          </div>
+            <span class="label-text">
+              <span class="label-main">إصدار المصحف</span>
+              <span class="label-sub" id="currentMushafLabel">مصحف المدينة</span>
+            </span>
+          </span>
           <span class="row-chevron">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
               <polyline points="15 18 9 12 15 6"/>
             </svg>
           </span>
+</button>
+
+        <div class="rs-shortcuts rs-quick-three">
+          <button type="button" class="setting-row clickable" onclick="closeModal('settingsModal'); openSurahSelector();">
+            <span class="setting-label">
+              <span class="row-icon" aria-hidden="true"><img src="../img/SVG/book.svg" alt="" width="18" height="18" class="setting-icon"></span>
+              <span class="label-main" data-i18n="qt_surah_index">فهرس السور</span>
+            </span>
+          </button>
+        <!-- Search -->
+        <button type="button" class="setting-row clickable" onclick="closeModal('settingsModal'); toggleSearchOverlay('toggle');">
+          <span class="setting-label">
+            <span class="row-icon">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+            </span>
+            <span class="label-text">
+              <span class="label-main">البحث في القرآن</span>
+              <span class="label-sub">بحث دقيق في كل الآيات</span>
+            </span>
+          </span>
+          <span class="row-chevron">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <polyline points="15 18 9 12 15 6"/>
+            </svg>
+          </span>
+</button>
+
+        <!-- Bookmarks -->
+        <button type="button" class="setting-row clickable" onclick="openBookmarksModal(); closeModal('settingsModal');">
+          <span class="setting-label">
+            <span class="row-icon gold">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+              </svg>
+            </span>
+            <span class="label-text">
+              <span class="label-main">المفضلة</span>
+              <span class="label-sub">الصفحات المحفوظة</span>
+            </span>
+          </span>
+          <span class="row-chevron">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <polyline points="15 18 9 12 15 6"/>
+            </svg>
+          </span>
+</button>
+
         </div>
 
+        <section class="rs-group">
+<h3 class="rs-section-title" data-i18n="takrar_set_appearance">المظهر</h3>
         <!-- Page-turn sound -->
         <div class="setting-row">
           <div class="setting-label">
@@ -789,48 +834,8 @@
           </button>
         </div>
 
-        <!-- Search -->
-        <div class="setting-row clickable" onclick="closeModal('settingsModal'); toggleSearchOverlay('toggle');">
-          <div class="setting-label">
-            <span class="row-icon">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-              </svg>
-            </span>
-            <div class="label-text">
-              <div class="label-main">البحث في القرآن</div>
-              <div class="label-sub">بحث دقيق في كل الآيات</div>
-            </div>
-          </div>
-          <span class="row-chevron">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-              <polyline points="15 18 9 12 15 6"/>
-            </svg>
-          </span>
-        </div>
-
-        <!-- Bookmarks -->
-        <div class="setting-row clickable" onclick="openBookmarksModal(); closeModal('settingsModal');">
-          <div class="setting-label">
-            <span class="row-icon gold">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
-              </svg>
-            </span>
-            <div class="label-text">
-              <div class="label-main">المفضلة</div>
-              <div class="label-sub">الصفحات المحفوظة</div>
-            </div>
-          </div>
-          <span class="row-chevron">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-              <polyline points="15 18 9 12 15 6"/>
-            </svg>
-          </span>
-        </div>
-
         <!-- Color Theme -->
-        <div class="setting-row" style="flex-direction:column; align-items:stretch; gap:10px; padding:12px 16px;">
+        <div class="setting-row rs-theme-row">
           <div class="setting-label" style="margin-bottom:4px;">
             <span class="row-icon">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
@@ -847,40 +852,22 @@
             </div>
           </div>
           <div class="theme-grid">
-            <div class="theme-swatch" data-theme="golden" style="background:#A9791D" onclick="setColorTheme('golden')" title="ذهبي"></div>
-            <div class="theme-swatch" data-theme="teal" style="background:#4AA7A3" onclick="setColorTheme('teal')" title="فيروزي"></div>
-            <div class="theme-swatch" data-theme="crimson" style="background:#9A1418" onclick="setColorTheme('crimson')" title="قرمزي"></div>
-            <div class="theme-swatch" data-theme="camel" style="background:#AF8356" onclick="setColorTheme('camel')" title="عسلي"></div>
-            <div class="theme-swatch" data-theme="olive" style="background:#739326" onclick="setColorTheme('olive')" title="زيتوني"></div>
-            <div class="theme-swatch" data-theme="royal" style="background:#0D6FAF" onclick="setColorTheme('royal')" title="ملكي"></div>
+            <button type="button" class="theme-swatch" data-theme="golden" style="background:#A9791D" onclick="setColorTheme('golden')" title="ذهبي"></button>
+            <button type="button" class="theme-swatch" data-theme="teal" style="background:#4AA7A3" onclick="setColorTheme('teal')" title="فيروزي"></button>
+            <button type="button" class="theme-swatch" data-theme="crimson" style="background:#9A1418" onclick="setColorTheme('crimson')" title="قرمزي"></button>
+            <button type="button" class="theme-swatch" data-theme="camel" style="background:#AF8356" onclick="setColorTheme('camel')" title="عسلي"></button>
+            <button type="button" class="theme-swatch" data-theme="olive" style="background:#739326" onclick="setColorTheme('olive')" title="زيتوني"></button>
+            <button type="button" class="theme-swatch" data-theme="royal" style="background:#0D6FAF" onclick="setColorTheme('royal')" title="ملكي"></button>
           </div>
         </div>
 
-        <!-- How to use -->
-        <div class="setting-row clickable" onclick="closeModal('settingsModal'); openHowToUse();">
-          <div class="setting-label">
-            <span class="row-icon" style="background:rgba(138,90,220,0.12);color:#8A5ADC;">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                <circle cx="12" cy="12" r="10"/>
-                <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
-                <line x1="12" y1="17" x2="12.01" y2="17"/>
-              </svg>
-            </span>
-            <div class="label-text">
-              <div class="label-main">كيفية الاستخدام</div>
-              <div class="label-sub">دليل الميزات والتنقل</div>
-            </div>
-          </div>
-          <span class="row-chevron">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-              <polyline points="15 18 9 12 15 6"/>
-            </svg>
-          </span>
-        </div>
+        </section>
 
+        <details class="rs-group rs-offline">
+          <summary><span data-i18n="qt_offline_mode">الاستخدام بدون إنترنت</span><span class="rs-caret" aria-hidden="true"></span></summary>
         <!-- Tarteel engine download -->
-        <div class="setting-row clickable" id="tarteelEngineRow" onclick="tarteelSettingsAction()">
-          <div class="setting-label">
+        <button type="button" class="setting-row clickable" id="tarteelEngineRow" onclick="tarteelSettingsAction()">
+          <span class="setting-label">
             <span class="row-icon accent">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/>
@@ -888,17 +875,17 @@
                 <line x1="12" y1="19" x2="12" y2="22"/>
               </svg>
             </span>
-            <div class="label-text">
-              <div class="label-main">نموذج التعرف على الآيات</div>
-              <div class="label-sub" id="tarteelEngineStatus">جاري التحقق...</div>
-            </div>
-          </div>
+            <span class="label-text">
+              <span class="label-main">نموذج التعرف على الآيات</span>
+              <span class="label-sub" id="tarteelEngineStatus">جاري التحقق...</span>
+            </span>
+          </span>
           <span class="row-chevron" id="tarteelEngineChevron">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
               <polyline points="15 18 9 12 15 6"/>
             </svg>
           </span>
-        </div>
+</button>
 
         <!-- Download -->
         <button class="offline-btn" id="offlineDownloadBtn" onclick="dlOpenFromSettings()">
@@ -907,7 +894,7 @@
             <polyline points="7 10 12 15 17 10"/>
             <line x1="12" y1="15" x2="12" y2="3"/>
           </svg>
-          تحميل جميع الصفحات للقراءة بدون إنترنت
+          تحميل صفحات المصحف
         </button>
 
         <!-- Audio Cache Management -->
@@ -923,14 +910,14 @@
               <div class="label-sub" id="audioCacheStatus">جاري التحقق...</div>
             </div>
           </div>
-          <div style="display:flex;gap:8px;">
-            <button class="offline-btn" style="flex:1;margin:0;padding:10px;font-size:0.8rem;" onclick="prefetchCurrentSurahAudio()">
+          <div class="rs-audio-actions">
+            <button class="offline-btn"  onclick="prefetchCurrentSurahAudio()">
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
               </svg>
               تحميل السورة الحالية
             </button>
-            <button class="offline-btn" style="flex:1;margin:0;padding:10px;font-size:0.8rem;background:rgba(239,68,68,0.08);color:var(--danger);" onclick="clearAudioCache()">
+            <button class="offline-btn rs-clear" onclick="clearAudioCache()">
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
                 <polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
               </svg>
@@ -938,6 +925,29 @@
             </button>
           </div>
         </div>
+        </details>
+        <!-- How to use -->
+        <button type="button" class="setting-row clickable" onclick="closeModal('settingsModal'); openHowToUse();">
+          <span class="setting-label">
+            <span class="row-icon" style="background:rgba(138,90,220,0.12);color:#8A5ADC;">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+                <line x1="12" y1="17" x2="12.01" y2="17"/>
+              </svg>
+            </span>
+            <span class="label-text">
+              <span class="label-main">كيفية الاستخدام</span>
+              <span class="label-sub">دليل الميزات والتنقل</span>
+            </span>
+          </span>
+          <span class="row-chevron">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <polyline points="15 18 9 12 15 6"/>
+            </svg>
+          </span>
+</button>
+
       </div>
     </div>
   </div>

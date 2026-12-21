@@ -538,6 +538,7 @@
           </style>
 <link rel="stylesheet" href="../css/a11y.css">
 <link rel="stylesheet" href="../css/surah-picker.css">
+<link rel="stylesheet" href="../css/reader-settings.css">
 <script src="../js/surah-picker.js"></script>
 </head>
 <body data-theme="light">
@@ -851,29 +852,41 @@
   </div>
 
   <div class="modal-overlay" id="settingsModal" onclick="handleOverlayClick(event,'settingsModal')">
-      <div class="modal-content">
-          <div class="modal-header"><span data-i18n="qt_settings">الإعدادات</span><button class="close-btn" onclick="closeModal('settingsModal')"><img src="../img/SVG/close.svg" class="close-icon" style="width:1em;height:1em;vertical-align:-0.125em;"></button></div>
-          
-          <div class="setting-row" style="cursor: pointer;" onclick="openSurahSelector(); closeModal('settingsModal');">
-            <div class="setting-label"><img src="../img/SVG/book.svg" class="setting-icon" style="width:1em;height:1em;vertical-align:-0.125em;"> <span data-i18n="qt_surah_index">فهرس السور</span></div>
-            <div class="setting-control"><span style="color: var(--text-muted); font-size: 1.5rem;">›</span></div>
-          </div>
+      <div class="modal-content reader-settings" role="dialog" aria-modal="true" aria-labelledby="readerSettingsTitle">
+          <div class="modal-header">
+        <h2 class="modal-title" id="readerSettingsTitle">
+          <span class="modal-title-icon" aria-hidden="true"><img src="../img/SVG/settings.svg" alt="" width="19" height="19" class="setting-icon"></span>
+          <span data-i18n="qt_settings">الإعدادات</span>
+        </h2>
+        <button type="button" class="close-btn" onclick="closeModal('settingsModal')" aria-label="إغلاق" data-i18n-aria="qt_close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="rs-shortcuts rs-quick-three">
+          <button type="button" class="setting-row" onclick="openSurahSelector(); closeModal('settingsModal');">
+            <span class="setting-label"><img alt="" src="../img/SVG/book.svg" class="setting-icon" style="width:1em;height:1em;vertical-align:-0.125em;"> <span data-i18n="qt_surah_index">فهرس السور</span></span>
+            <span class="setting-control"><span class="rs-chevron" aria-hidden="true"></span></span>
+</button>
 
-          <div class="setting-row" style="cursor: pointer;" onclick="closeModal('settingsModal'); toggleSearchOverlay('toggle');">
-            <div class="setting-label"><img src="../img/SVG/search.svg" class="action-icon" style="width:1em;height:1em;vertical-align:-0.125em;"> <span data-i18n="qt_search_quran">بحث في القرآن</span></div>
-            <div class="setting-control"><span style="color: var(--text-muted); font-size: 1.5rem;">›</span></div>
-          </div>
+          <button type="button" class="setting-row" onclick="closeModal('settingsModal'); toggleSearchOverlay('toggle');">
+            <span class="setting-label"><img alt="" src="../img/SVG/search.svg" class="action-icon" style="width:1em;height:1em;vertical-align:-0.125em;"> <span data-i18n="qt_search_quran">بحث في القرآن</span></span>
+            <span class="setting-control"><span class="rs-chevron" aria-hidden="true"></span></span>
+</button>
           
-          <div class="setting-row" style="cursor: pointer;" onclick="openBookmarksModal(); closeModal('settingsModal');">
-            <div class="setting-label"><img src="../img/SVG/bookmark.svg" class="setting-icon" style="width:1em;height:1em;vertical-align:-0.125em;"> <span data-i18n="qt_favorites">المفضلة</span></div>
-            <div class="setting-control"><span style="color: var(--text-muted); font-size: 1.5rem;">›</span></div>
-          </div>
+          <button type="button" class="setting-row" onclick="openBookmarksModal(); closeModal('settingsModal');">
+            <span class="setting-label"><img alt="" src="../img/SVG/bookmark.svg" class="setting-icon" style="width:1em;height:1em;vertical-align:-0.125em;"> <span data-i18n="qt_favorites">المفضلة</span></span>
+            <span class="setting-control"><span class="rs-chevron" aria-hidden="true"></span></span>
+</button>
 
-          <div class="setting-row"><div class="setting-label"><img src="../img/SVG/text.svg" class="setting-icon" style="width:1em;height:1em;vertical-align:-0.125em;"> <span data-i18n="qt_font_size">حجم الخط</span></div><div class="setting-control"><input type="range" id="fontSizeSlider" class="range-slider" min="20" max="80" value="40" step="1" oninput="changeFontSizeSlider(this.value)"><span id="fontSizeDisplay" class="font-size-indicator">40</span></div></div>
+        </div>
+        <section class="rs-group">
+<h3 class="rs-section-title" data-i18n="takrar_set_appearance">المظهر</h3>
+          <div class="setting-row rs-form-row"><div class="setting-label"><img alt="" src="../img/SVG/text.svg" class="setting-icon" style="width:1em;height:1em;vertical-align:-0.125em;"> <span id="fontSizeSliderLabel" data-i18n="qt_font_size">حجم الخط</span></div><div class="setting-control"><input type="range" id="fontSizeSlider" aria-labelledby="fontSizeSliderLabel" class="range-slider" min="20" max="80" value="40" step="1" oninput="changeFontSizeSlider(this.value)"><span id="fontSizeDisplay" class="font-size-indicator">40</span></div></div>
           
-          <div class="setting-row"><div class="setting-label"><img src="../img/SVG/palette.svg" class="setting-icon" style="width:1em;height:1em;vertical-align:-0.125em;"> <span data-i18n="qt_font_type">نوع الخط</span></div>
+          <div class="setting-row rs-form-row"><div class="setting-label"><img alt="" src="../img/SVG/palette.svg" class="setting-icon" style="width:1em;height:1em;vertical-align:-0.125em;"> <span id="fontFamilySelectLabel" data-i18n="qt_font_type">نوع الخط</span></div>
             <div class="setting-control">
-              <select id="fontFamilySelect" class="custom-select" onchange="changeFontFamily(this.value)">
+              <select id="fontFamilySelect" aria-labelledby="fontFamilySelectLabel" class="custom-select" onchange="changeFontFamily(this.value)">
                 <option value="MadinahFont" style="font-family: 'MadinahFont', sans-serif;" data-i18n="qt_font_madinah">الخط العثماني (مجمع الملك فهد)</option>
                 <option value="ScheherazadeFont" style="font-family: 'ScheherazadeFont', serif;" data-i18n="qt_font_scheherazade">خط شهرذاد (Scheherazade)</option>
                 <option value="AmiriFont" style="font-family: 'AmiriFont', serif;" data-i18n="qt_font_amiri">خط أميري (Amiri)</option>
@@ -882,33 +895,40 @@
             </div>
           </div>
 
-          <div class="setting-row"><div class="setting-label"><img src="../img/SVG/settings.svg" class="setting-icon" style="width:1em;height:1em;vertical-align:-0.125em;"> <span data-i18n="qt_scroll_speed">سرعة التمرير</span></div><div class="setting-control"><input type="range" id="scrollSpeedSlider" class="range-slider" min="1" max="10" value="5" step="1" oninput="changeScrollSpeed(this.value)"><span id="scrollSpeedDisplay" class="font-size-indicator" style="background:#888;">5</span></div></div>
+          <div class="setting-row rs-form-row"><div class="setting-label"><img alt="" src="../img/SVG/settings.svg" class="setting-icon" style="width:1em;height:1em;vertical-align:-0.125em;"> <span id="scrollSpeedSliderLabel" data-i18n="qt_scroll_speed">سرعة التمرير</span></div><div class="setting-control"><input type="range" id="scrollSpeedSlider" aria-labelledby="scrollSpeedSliderLabel" class="range-slider" min="1" max="10" value="5" step="1" oninput="changeScrollSpeed(this.value)"><span id="scrollSpeedDisplay" class="font-size-indicator">5</span></div></div>
 
-          <div class="setting-row"><div class="setting-label"><img src="../img/SVG/palette.svg" class="setting-icon" style="width:1em;height:1em;vertical-align:-0.125em;"> <span data-i18n="qt_text_color">لون النص</span></div><div class="setting-control">
-              <select id="textColorSelect" class="custom-select" onchange="changeTextColor(this.value)">
+          <div class="setting-row rs-form-row"><div class="setting-label"><img alt="" src="../img/SVG/palette.svg" class="setting-icon" style="width:1em;height:1em;vertical-align:-0.125em;"> <span id="textColorSelectLabel" data-i18n="qt_text_color">لون النص</span></div><div class="setting-control">
+              <select id="textColorSelect" aria-labelledby="textColorSelectLabel" class="custom-select" onchange="changeTextColor(this.value)">
                   <option value="#1e2a3a" data-i18n="qt_color_black">أسود (فاتح)</option>
                   <option value="#2a1f14" data-i18n="qt_color_brown_dark">بني (داكن)</option>
                   <option value="#1e3a5f" data-i18n="qt_color_navy">أزرق داكن</option>
                   <option value="#5f4b3a" data-i18n="qt_color_brown">بني كلاسيكي</option>
-                  <option value="REAL_DARK" data-i18n="qt_color_oled"><img src="../img/SVG/moon.svg" class="option-icon" style="width:1em;height:1em;vertical-align:-0.125em;"> وضع ليلي حقيقي (OLED)</option>
+                  <option value="REAL_DARK" data-i18n="qt_color_oled"> وضع ليلي حقيقي (OLED)</option>
               </select>
           </div></div>
-          <div class="setting-row"><div class="setting-label"><img src="../img/SVG/globe.svg" class="setting-icon" style="width:1em;height:1em;vertical-align:-0.125em;"> <span data-i18n="qt_translation_choice">الترجمة</span></div><div class="setting-control">
-              <select id="translationSelect" class="custom-select" onchange="changeTranslation(this.value)"></select>
+        </section>
+        <section class="rs-group">
+<h3 class="rs-section-title" data-i18n="qt_translation_choice">الترجمة</h3>
+          <div class="setting-row rs-form-row"><div class="setting-label"><img alt="" src="../img/SVG/globe.svg" class="setting-icon" style="width:1em;height:1em;vertical-align:-0.125em;"> <span id="translationSelectLabel" data-i18n="qt_translation_choice">الترجمة</span></div><div class="setting-control">
+              <select id="translationSelect" aria-labelledby="translationSelectLabel" class="custom-select" onchange="changeTranslation(this.value)"></select>
           </div></div>
-          <div class="setting-row"><div class="setting-label"><img src="../img/SVG/text.svg" class="setting-icon" style="width:1em;height:1em;vertical-align:-0.125em;"> <span data-i18n="qt_trans_under_ayah">الترجمة تحت كل آية</span></div><div class="setting-control">
-              <label class="tasmee-toggle"><input type="checkbox" id="transUnderAyah" onchange="toggleTranslationUnderAyah(this.checked)"><span class="tasmee-toggle-slider"></span></label>
+          <div class="setting-row rs-toggle-row"><div class="setting-label"><img alt="" src="../img/SVG/text.svg" class="setting-icon" style="width:1em;height:1em;vertical-align:-0.125em;"> <span id="transUnderAyahLabel" data-i18n="qt_trans_under_ayah">الترجمة تحت كل آية</span></div><div class="setting-control">
+              <label class="tasmee-toggle"><input type="checkbox" id="transUnderAyah" aria-labelledby="transUnderAyahLabel" onchange="toggleTranslationUnderAyah(this.checked)"><span class="tasmee-toggle-slider"></span></label>
           </div></div>
           <div class="trans-credit" data-i18n-html="qt_trans_credit">الترجمات من <a href="https://tanzil.net/trans/" target="_blank" rel="noopener">مشروع تنزيل</a> (Tanzil.net)، كما نشرها أصحابها.</div>
           
-          <div class="setting-row" style="cursor: pointer;" onclick="closeModal(settingsModal); OfflineDownload.open();">
-            <div class="setting-label"><img src="../img/SVG/download.svg" class="setting-icon" style="width:1em;height:1em;vertical-align:-0.125em;"> <span data-i18n="qt_offline_mode">الوضع بدون إنترنت</span></div>
-            <div class="setting-control"><span style="color: var(--text-muted); font-size: 1.5rem;">›</span></div>
-          </div>
-          <div class="setting-row" style="cursor: pointer;" onclick="closeModal('settingsModal'); if (window.I18n) I18n.openLangSheet();">
-            <div class="setting-label"><img src="../img/SVG/globe.svg" class="setting-icon" style="width:1em;height:1em;vertical-align:-0.125em;"> <span data-i18n="qt_language">اللغة</span></div>
-            <div class="setting-control"><span style="color: var(--text-muted); font-size: 1.5rem;">›</span></div>
-          </div>
+        </section>
+        <div class="rs-shortcuts rs-footer">
+          <button type="button" class="setting-row" onclick="closeModal('settingsModal'); OfflineDownload.open();">
+            <span class="setting-label"><img alt="" src="../img/SVG/download.svg" class="setting-icon" style="width:1em;height:1em;vertical-align:-0.125em;"> <span data-i18n="qt_offline_mode">الاستخدام بدون إنترنت</span></span>
+            <span class="setting-control"><span class="rs-chevron" aria-hidden="true"></span></span>
+</button>
+          <button type="button" class="setting-row" onclick="closeModal('settingsModal'); if (window.I18n) I18n.openLangSheet();">
+            <span class="setting-label"><img alt="" src="../img/SVG/globe.svg" class="setting-icon" style="width:1em;height:1em;vertical-align:-0.125em;"> <span data-i18n="qt_language">اللغة</span></span>
+            <span class="setting-control"><span class="rs-chevron" aria-hidden="true"></span></span>
+</button>
+        </div>
+      </div>
       </div>
   </div>
 
