@@ -864,6 +864,18 @@
         </button>
       </div>
       <div class="modal-body">
+        <a id="settingsViewToggle" class="setting-row rs-version-link" href="quran.html?page=1">
+          <span class="setting-label">
+            <span class="row-icon rs-version-icon">
+              <img src="../img/reader/versions-text.webp" width="33" height="33" alt="">
+            </span>
+            <span class="label-text">
+              <span class="label-main" data-i18n="qt_text_reader_mode">المصحف النصي</span>
+              <span class="label-sub" data-i18n="qt_to_image_mushaf">التبديل للمصحف المصور</span>
+            </span>
+          </span>
+          <span class="setting-control"><span class="rs-chevron" aria-hidden="true"></span></span>
+        </a>
         <div class="rs-shortcuts rs-quick-three">
           <button type="button" class="setting-row" onclick="openSurahSelector(); closeModal('settingsModal');">
             <span class="setting-label"><img alt="" src="../img/SVG/book.svg" class="setting-icon" style="width:1em;height:1em;vertical-align:-0.125em;"> <span data-i18n="qt_surah_index">فهرس السور</span></span>
@@ -2068,8 +2080,10 @@
     }
     
     function updateToggleLink() { 
-        const tb = document.getElementById('viewToggleBtn'); 
-        if (tb) tb.href = `quran.html?page=${currentPage}`; 
+        for (const id of ['viewToggleBtn', 'settingsViewToggle']) {
+          const link = document.getElementById(id);
+          if (link) link.href = `quran.html?page=${currentPage}`;
+        }
     }
 
     const orgNav = typeof navigateTo === 'function' ? navigateTo : function(){};

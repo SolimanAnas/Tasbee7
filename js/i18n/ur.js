@@ -1873,6 +1873,7 @@ export default {
   "qt_choose_page": "صفحہ منتخب کریں",
   "qt_autoscroll": "خودکار اسکرول",
   "qt_bookmark_add": "بک مارک",
+  "qt_text_reader_mode": "متنی مصحف",
   "qt_to_image_mushaf": "تصویری مصحف پر جائیں",
   "qt_tasmee_mode": "تسمیع (حفظ جانچ)",
   "qt_settings": "ترتیبات",

@@ -1901,6 +1901,7 @@ export default {
   "qt_choose_page": "اختر صفحة",
   "qt_autoscroll": "تمرير تلقائي",
   "qt_bookmark_add": "إضافة علامة",
+  "qt_text_reader_mode": "المصحف النصي",
   "qt_to_image_mushaf": "التبديل للمصحف المصور",
   "qt_tasmee_mode": "وضع التسميع",
   "qt_settings": "الإعدادات",

@@ -1901,6 +1901,7 @@ export default {
   "qt_choose_page": "Choose a page",
   "qt_autoscroll": "Auto-scroll",
   "qt_bookmark_add": "Bookmark",
+  "qt_text_reader_mode": "Text Mushaf",
   "qt_to_image_mushaf": "Switch to the printed mushaf",
   "qt_tasmee_mode": "Recitation check",
   "qt_settings": "Settings",
