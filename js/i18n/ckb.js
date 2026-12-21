@@ -1901,6 +1901,7 @@ export default {
   "qt_choose_page": "پەڕەیەک هەڵبژێرە",
   "qt_autoscroll": "خشاندنی خۆکار",
   "qt_bookmark_add": "نیشانەکردن",
+  "qt_text_reader_mode": "موسحەفی دەقی",
   "qt_to_image_mushaf": "گۆڕین بۆ قورئانی وێنەیی",
   "qt_tasmee_mode": "تاقیکردنەوەی لەبەرکردن",
   "qt_settings": "ڕێکخستنەکان",

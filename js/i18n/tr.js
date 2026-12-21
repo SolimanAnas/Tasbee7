@@ -1873,6 +1873,7 @@ export default {
   "qt_choose_page": "Sayfa seç",
   "qt_autoscroll": "Otomatik kaydırma",
   "qt_bookmark_add": "Yer imi ekle",
+  "qt_text_reader_mode": "Metin mushafı",
   "qt_to_image_mushaf": "Basılı mushafa geç",
   "qt_tasmee_mode": "Ezber kontrolü",
   "qt_settings": "Ayarlar",
