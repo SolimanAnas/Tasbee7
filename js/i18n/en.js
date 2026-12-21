@@ -2012,6 +2012,7 @@ export default {
   "qt_surah_index": "Surah index",
   "qt_search_quran": "Search the Quran",
   "qt_favorites": "Saved pages",
+  "qt_saved_collection": "Bookmarks",
   "qt_saved_ayahs": "Saved verses",
   "qt_font_size": "Text size",
   "qt_font_type": "Font",

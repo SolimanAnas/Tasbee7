@@ -2012,6 +2012,7 @@ export default {
   "qt_surah_index": "فهرس السور",
   "qt_search_quran": "بحث في القرآن",
   "qt_favorites": "الصفحات المحفوظة",
+  "qt_saved_collection": "علامات مرجعية",
   "qt_saved_ayahs": "الآيات المحفوظة",
   "qt_font_size": "حجم الخط",
   "qt_font_type": "نوع الخط",
