@@ -327,7 +327,7 @@ export default {
   // Radio
   'radio_title': 'إذاعة القرآن الكريم — زاد المسلم',
   'radio_header': 'راديو القرآن',
-  'radio_choose': 'اختر الإذاعة',
+  'radio_choose': 'تصفح الإذاعات',
   'radio_loading': 'جاري تحميل الإذاعات...',
   'radio_search_placeholder': 'ابحث عن قارئ أو إذاعة...',
   'radio_default': 'اختر إذاعة للبدء',
@@ -622,7 +622,7 @@ export default {
   'radio_select_first': 'اختر إذاعة أولاً',
   'radio_play_error': 'تعذر التشغيل، تحقق من الاتصال بالإنترنت',
   'radio_playback_error': 'خطأ في تشغيل البث',
-  'radio_live': 'مباشر',
+  'radio_live': 'بث مباشر',
   'radio_fav_added': 'تمت الإضافة للمفضلة',
   'radio_fav_removed': 'تمت الإزالة من المفضلة',
   'radio_fav_delete': 'حذف',
