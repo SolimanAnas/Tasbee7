@@ -60,7 +60,7 @@ test('download: kept on the device, handed to the downloads, listed, deleted', a
   await expect(detail.locator('[data-act="del"]')).toBeVisible();
   await detail.locator('form button').click();
   await expect(detail).toBeHidden();
-  await expect(page.locator('#stSaved')).toHaveText('1');
+  await expect(page.locator('#bkChips [data-cat="saved"] .n')).toHaveText('1');
   const keys = await page.evaluate(async () => (await (await caches.open('quran-offline-books-v1')).keys()).map(r => r.url));
   expect(keys).toEqual([LIB.books.find(b => b.id === 'risala-106').pdf]);
   // offline, the saved book still opens (from the device)
@@ -82,7 +82,7 @@ test('download: kept on the device, handed to the downloads, listed, deleted', a
   await detail.locator('[data-act="del"]').click();
   await page.locator('.app-dlg-ok').click();   // the app's own question window
   await expect(page.locator('#risala-106 [data-act="save"]')).toBeVisible();
-  await expect(page.locator('#stSaved')).toHaveText('0');
+  await expect(page.locator('#bkChips [data-cat="saved"] .n')).toHaveText('0');
   expect(await page.evaluate(async () => (await (await caches.open('quran-offline-books-v1')).keys()).length)).toBe(0);
 });
 
