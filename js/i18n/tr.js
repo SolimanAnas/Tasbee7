@@ -263,6 +263,8 @@ export default {
   'hisn_no_bookmarks': 'Henüz favorilerde zikir yok',
   'hisn_times': '({n} kez)',
 
+  'hadith_finder_title': 'Hadis Arama',
+  'hadith_finder_hint': 'Hadis kitaplarında ara…',
   'hadith_title': 'Kitabı Oku | Zad Al-Muslim',
   'hadith_back_to_search': 'Aramaya dön',
   'hadith_search_placeholder': 'Bu kitapta ara...',

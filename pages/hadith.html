@@ -12,7 +12,7 @@
 <meta name="author" content="Anas Soliman">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://solimananas.github.io/Tasbee7/pages/hadith.html">
-<meta name="i18n-title" content="hadith_title">
+<meta name="i18n-title" content="hadith_finder_title">
 <meta property="og:type" content="website">
 <meta property="og:title" content="باحث الأحاديث — زاد المسلم | Hadith Search">
 <meta property="og:description" content="ابحث في 12+ مجموعة حديثية: البخاري، مسلم، أبو داود، الترمذي، النسائي، ابن ماجه، ورياض الصالحين. Search 12+ hadith collections.">
@@ -315,6 +315,7 @@
     @keyframes spin{ to{ transform:rotate(360deg); } }
     @keyframes fadeInUp{ from{ opacity:0; transform:translateY(12px); } to{ opacity:1; transform:translateY(0); } }
 </style>
+  <link rel="stylesheet" href="../css/hadith-hero.css">
 </head>
 <body>
 
@@ -338,8 +339,7 @@
         </div>
 
         <div class="brand">
-            <h1 class="page-title" data-i18n="hadith_title">باحث الأحاديث</h1>
-            <span class="page-sub">زاد المسلم</span>
+            <span class="page-title">زاد المسلم</span>
         </div>
 
         <div class="top-actions">
@@ -353,22 +353,16 @@
     <div class="main-area">
         <div id="dbStatus" data-i18n="hadith_loading_db">جاري تحميل الكتب... ⏳</div>
 
-        <div class="daily-card" id="dailyCard">
-           <div class="daily-title">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="stroke-linecap:round;stroke-linejoin:round;"><path d="M3 21c3 0 7-1 7-8V5c0-1.25-.756-2.017-2-2H4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V20c0 1 0 1 1 1z"></path></svg>
-                <span data-i18n="hadith_daily_title">حديث من زادك</span>
-           </div>
-           <div class="daily-text" id="dailyHadithText" data-i18n="hadith_loading">جاري التحميل...</div>
+        <div class="hadith-hero search-hero">
+            <h1 class="hero-title" data-i18n="hadith_finder_title">باحث الأحاديث</h1>
+            <button class="action-btn" onclick="window.location.href='hadith-viewer.html'">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+                <span data-i18n="hadith_browse_btn">تصفح الكتب الحديثية</span>
+            </button>
         </div>
-
-        <button class="action-btn" onclick="window.location.href='hadith-viewer.html'">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
-            <span data-i18n="hadith_browse_btn">تصفح الكتب الحديثية</span>
-        </button>
-
         <div class="search-wrapper">
             <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-            <input type="search" id="searchInput" class="search-input" enterkeyhint="search" autocomplete="off" placeholder="ابحث في السُنّة النبوية..." data-i18n-placeholder="hadith_search_placeholder" disabled>
+            <input type="search" id="searchInput" class="search-input" enterkeyhint="search" autocomplete="off" placeholder="ابحث في السُنّة النبوية..." data-i18n-placeholder="hadith_finder_hint" disabled>
             <button class="clear-input-btn" id="clearInputBtn" onclick="clearSearchField()" aria-label="مسح"><img src="../img/SVG/close.svg" class="close-icon" style="width:1em;height:1em;vertical-align:-0.125em;"></button>
         </div>
 
@@ -384,6 +378,14 @@
         </label>
 
         <div class="history-container" id="historyTags"></div>
+
+        <div class="daily-card" id="dailyCard">
+           <div class="daily-title">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="stroke-linecap:round;stroke-linejoin:round;"><path d="M3 21c3 0 7-1 7-8V5c0-1.25-.756-2.017-2-2H4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V20c0 1 0 1 1 1z"></path></svg>
+                <span data-i18n="hadith_daily_title">حديث من زادك</span>
+           </div>
+           <div class="daily-text" id="dailyHadithText" data-i18n="hadith_loading">جاري التحميل...</div>
+        </div>
 
         <div class="loader" id="loader"></div>
         <div id="resultsSummary" class="results-summary"></div>

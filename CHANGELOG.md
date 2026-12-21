@@ -1,5 +1,11 @@
 # Changelog
 
+## Hadith library, 21 December 2026
+
+- The library shows the six main collections as book covers and adapts the waterfront artwork to the selected theme.
+- Search opens directly from the library. Book filters appear above the daily hadith, which hides during searches.
+- The reader places the hadith number, grade and actions above the narration.
+
 ## Rescue mission, 19-20 December 2026
 
 ### Added

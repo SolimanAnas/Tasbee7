@@ -1,0 +1,238 @@
+/* The lake and sky follow the app theme. Leave the horizon clear of text. */
+body {
+  --scene:url('../images/masbaha-scene-light.webp');
+  --sky-ink:#102e53;
+  --paper:#f7f5ef;
+  --ink:#172c46;
+  --metal:#83551f;
+  --glass:#ffffffeb;
+  --rule:#96713645;
+  --sub:#485b70;
+  background:var(--paper);
+  color:var(--ink);
+}
+body[data-theme=sepia]{
+  --scene:url('../images/masbaha-scene-sepia.webp');
+  --sky-ink:#39200f;
+  --paper:#f2e3c7;
+  --ink:#482a1b;
+  --glass:#fff5e0ef;
+}
+body[data-theme=dark]{
+  --scene:url('../images/masbaha-scene-dark.webp');
+  --sky-ink:#fff8ea;
+  --paper:#091525;
+  --ink:#f6f1e6;
+  --metal:#efcc89;
+  --glass:#12253bf5;
+  --rule:#d1af784d;
+  --sub:#c0cedf;
+  --accent:#e5c48a;
+  --accent-deep:#ffe2a7;
+  --card-bg:#102136;
+  --surface:#102136;
+  --text-muted:var(--sub);
+  --primary:#e6bf7d;
+  --primary-soft:#d9b3691a;
+  --muted:var(--sub);
+}
+body::before{display:none}
+.hadith-library,.app-container{
+  background:linear-gradient(transparent 195px,var(--paper) 296px),var(--scene) center top / 100% 462px no-repeat,var(--paper);
+}
+.hadith-library header,.app-container .top-bar{
+  background:none;
+  border:0;
+  box-shadow:none;
+  position:relative;
+  margin:0;
+}
+.hadith-library .toolbar{justify-content:space-between}
+.hadith-library .search-box,.hadith-library #readingModeBtn,.top-bar .brand{display:none}
+.hadith-library .theme-dock{
+  border:1px solid #fff4;
+  background:#0a152b70;
+  padding:10px 13px;
+  gap:12px;
+  border-radius:30px;
+  backdrop-filter:blur(10px);
+}
+.hadith-library .home-btn,.app-container .icon-btn{
+  color:white;
+  background:#08172880;
+  border:1px solid #ffffff50;
+  border-radius:50%;
+}
+.hadith-library main{padding:0 16px 44px;max-width:660px}
+.hadith-library .hadith-hero,.search-hero{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  text-align:center;
+  color:var(--sky-ink);
+  margin:0;
+}
+.hadith-library #main-title{
+  order:-1;
+  color:inherit;
+  display:flex;
+  align-items:center;
+  gap:9px;
+  font:700 15px/1.6 Tajawal,sans-serif;
+}
+.hadith-library #main-title::before,.hadith-library #main-title::after{
+  content:"";width:30px;height:1px;background:currentColor;opacity:.65;
+}
+.hadith-library #book-title,.search-hero .hero-title{
+  color:inherit;
+  font:700 clamp(34px,10vw,46px)/1.5 Amiri,serif;
+  margin:0;
+  letter-spacing:0;
+  text-shadow:0 2px 14px #ffffff66;
+}
+[data-theme=dark] .hadith-hero :is(#book-title,.hero-title,#main-title){
+  text-shadow:0 2px 10px #031128;
+}
+.hadith-hero .ornament{display:none}
+.hadith-library .advanced-search-btn{
+  margin:clamp(48px, calc(120px - 15vw),72px) 0 0;
+  padding:14px 18px;
+  background:var(--glass);
+  color:var(--ink);
+  justify-content:flex-start;
+  font-size:16px;
+  text-decoration:none;
+  border:1px solid var(--rule);
+  box-shadow:0 10px 22px -9px #02102280;
+  border-radius:18px;
+}
+.hadith-library .advanced-search-btn svg{stroke:var(--metal)}
+.hadith-library .advanced-search-btn::after{
+  content:"";width:8px;height:8px;transform:rotate(45deg);margin-inline-start:auto;
+  border:solid var(--metal);border-width:0 0 2px 2px;
+}
+.hadith-library .group-head{
+  justify-content:center;
+  color:var(--metal);
+  font-size:17px;
+  margin:22px 0 15px;
+}
+.hadith-library .group-head::before,.hadith-library .group-head::after{background:var(--rule)}
+.hadith-library .book-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:19px clamp(10px,4vw,26px);padding:0 3px}
+.hadith-library .book-card{
+  overflow:visible;
+  border:0;
+  box-shadow:none;
+  background:none;
+  color:var(--ink);
+  border-radius:5px;
+}
+.hadith-library .book-card::after{display:none}
+.hadith-library .book-card-body{padding:9px 0 0}
+.hadith-library .book-card-title{font-size:clamp(15px,4.3vw,20px);line-height:1.5}
+.hadith-library .book-card-cover{
+  aspect-ratio: .74;
+  border-radius:4px 8px 8px 4px;
+  box-shadow:0 2px 0 #eeddbd,0 3px 0 #ad946f,0 5px 0 #e1cca3,0 7px 0 var(--leather,#51381e),0 13px 14px -7px #000a;
+}
+.primary-books .book-card:nth-child(1){--leather:#07565a}
+.primary-books .book-card:nth-child(2){--leather:#602032}
+.primary-books .book-card:nth-child(3){--leather:#935a23}
+.primary-books .book-card:nth-child(4){--leather:#245032}
+.primary-books .book-card:nth-child(5){--leather:#512754}
+.primary-books .book-card:nth-child(6){--leather:#224880}
+.primary-books .book-card-cover{
+  padding-inline-start:9%;
+  background:
+    linear-gradient(to left,#0005, #fff2 3%,transparent 8%,#0005 10%,#fff2 11%,transparent 13%,transparent 97%,#0004),
+    repeating-linear-gradient(37deg,#ffffff06 0 1px,transparent 1px 3px),
+    radial-gradient(ellipse at 55% 40%, transparent 24%,#0005 90%),var(--leather);
+}
+.primary-books .book-card-cover::before{
+  content:"";
+  position:absolute;
+  inset:5% 16% 5% 6%;
+  border:1px solid #fad78985;
+  outline:1px solid #fad78960;
+  outline-offset:3px;
+  background:radial-gradient(circle at center,#f5cf83 0 2px,transparent 2.5px) center 4%/100% 12% no-repeat,
+             radial-gradient(circle at center,#f5cf83 0 2px,transparent 2.5px) center 96%/100% 12% no-repeat;
+}
+.primary-books .book-card-cover::after{
+  inset:8% 0 8% auto;
+  width:10%;
+  border-block:5px double #edc071;
+  opacity:.85;
+}
+.primary-books .book-card-thumb--round{width:80%;transform:translateX(-1%);filter:drop-shadow(0 4px 4px #0006)}
+.hadith-library .book-card:focus-visible{outline:3px solid var(--metal);outline-offset:4px}
+@media(min-width:620px){
+  .hadith-library{background-size:100% 300px,100% 485px;background-repeat:no-repeat}
+  .hadith-library .book-grid{padding-inline:32px}
+}
+
+/* Keep navigation and search available as the long text scrolls. */
+body:not(.hadith-library) header{
+  background:#0a1b31;
+  border-color:var(--rule);
+}
+body:not(.hadith-library) main{
+  padding:0 14px 112px;
+  background:linear-gradient(transparent 104px,var(--paper) 173px),var(--scene) center -47px/100% 372px no-repeat;
+}
+body:not(.hadith-library) .section-header{
+  padding:15px 14% 38px;
+  margin:0;
+  color:var(--sky-ink);
+}
+body:not(.hadith-library) #book-title{font:700 27px/1.5 Amiri,serif;color:inherit;margin:0}
+body:not(.hadith-library) #main-title{font:700 17px/1.65 Tajawal,sans-serif;color:inherit}
+body:not(.hadith-library) .bottom-nav{background:var(--glass);border-color:var(--rule)}
+body:not(.reading-mode) .hadith-card{border-color:var(--rule);padding:15px 17px;background:var(--glass)}
+body:not(.reading-mode) .hadith-card:not(.warn)::before{display:none}
+body:not(.reading-mode) .hadith-card[data-item]:has(.card-actions){
+  display:flex;flex-direction:column;
+}
+body:not(.reading-mode) .hadith-card[data-item]:has(.card-actions) .card-ref{
+  order:-1;
+  padding:0 0 10px;
+  margin-bottom:13px;
+  border:0;
+  border-bottom:1px solid var(--rule);
+  flex-wrap:wrap;
+}
+body:not(.reading-mode) .card-arabic{font-size:1.55rem;line-height:1.92;word-spacing:0;margin:0}
+.card-arabic .isnad{color:var(--sub);font-size:.84em}
+body[data-theme=dark] .card-arabic .matn{color:#ffe0a6}
+body[data-theme=dark] .scroll-top{color:#12253b}
+
+/* Search uses its own scrolling pane so the input can stick below the controls. */
+.app-container{padding: max(10px,env(safe-area-inset-top)) 0 0}
+.app-container .top-bar{padding:0 15px 6px}
+.app-container .main-area{padding:0 16px 60px}
+.search-hero .action-btn{
+  margin:5px auto 46px;
+  padding:8px 16px;
+  width:auto;
+  max-width:100%;
+  background:#08182bbf;
+  color:#fff;
+  border:1px solid #fff6;
+  backdrop-filter:blur(10px);
+  border-radius:30px;
+}
+.search-hero .action-btn svg{stroke:#ffdc94}
+.main-area .search-wrapper{background:var(--glass);border-color:var(--rule)}
+.main-area .filter-label{font-size:14px;color:var(--metal);margin:20px 0 10px}
+.main-area .books-filter{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.main-area .book-label{justify-content:center;padding:10px 2px;font-size:13px;border-radius:12px}
+.main-area .book-label:has(input:checked){border-color:var(--metal);background:var(--glass);color:var(--ink)}
+.main-area .book-label:has(input:checked)::before{content:"✓";color:var(--metal)}
+.main-area:has(#searchInput:not(:placeholder-shown)) #dailyCard{display:none}
+.main-area .daily-card{background:var(--glass);border-color:var(--rule)}
+.main-area .daily-text{color:var(--ink)}
+.main-area .daily-title{color:var(--metal)}
+@media(prefers-reduced-motion:no-preference){
+  .search-hero,.hadith-library .hadith-hero{animation:hadith-arrive .5s ease-out}
+  @keyframes hadith-arrive{from{opacity:0;transform:translateY(8px)}}
+}

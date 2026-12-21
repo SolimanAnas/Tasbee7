@@ -278,6 +278,8 @@ export default {
   'hisn_times': '({n} مرات)',
 
   // Hadith Viewer
+  'hadith_finder_title': 'باحث الأحاديث',
+  'hadith_finder_hint': 'ابحث في كتب الحديث…',
   'hadith_title': 'قراءة الكتاب | زاد المسلم',
   'hadith_back_to_search': 'العودة للبحث',
   'hadith_search_placeholder': 'ابحث في هذا الكتاب...',
