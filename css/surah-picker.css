@@ -1,0 +1,58 @@
+
+/* Juz and Surah pickers share Quran Text's modal layout. */
+body[data-picker-scan] :is(#surahSelectorModal,#juzSelectorModal).modal-overlay{padding:20px;background:rgba(0,0,0,.35);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+body[data-picker-scan] :is(#surahSelectorModal,#juzSelectorModal) .modal-content{width:min(360px,100%);max-height:85dvh;padding:22px 20px;overflow:auto;border-radius:var(--radius-modal,22px);box-shadow:var(--shadow,0 20px 60px rgba(0,0,0,.22));backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px)}
+body[data-picker-scan] :is(#surahSelectorModal,#juzSelectorModal) .modal-header{padding:0;margin:0 0 16px;border-bottom:0;font-size:1.15rem;font-weight:700}
+body[data-picker-scan] :is(#surahSelectorModal,#juzSelectorModal) .modal-body{padding:0;overflow:visible}
+body[data-picker-scan] :is(#surahSelectorModal,#juzSelectorModal) .modal-title-icon{display:none}
+body[data-picker-scan] :is(#surahSelectorModal,#juzSelectorModal) .close-btn{background:none;opacity:.6}
+body[data-picker-scan] :is(#surahSelectorModal,#juzSelectorModal) .selector-scroll{display:block;gap:0;padding:0;max-height:55dvh}
+body[data-picker-scan] :is(#surahSelectorModal,#juzSelectorModal) :is(.selection-item,.juz-card,.selector-item){display:flex;align-items:center;gap:12px;padding:11px 6px;border:0;border-bottom:1px solid var(--glass-border);margin:0;border-radius:8px;background:transparent;text-align:start;min-height:0;font-size:.97rem}
+body[data-picker-scan] :is(#surahSelectorModal,#juzSelectorModal) :is(.selection-item,.juz-card,.selector-item):last-child{border-bottom:0}
+body[data-picker-scan] :is(#surahSelectorModal,#juzSelectorModal) :is(.selection-item,.juz-card,.selector-item):active{background:rgba(128,128,128,.1)}
+body[data-picker-scan] :is(#surahSelectorModal,#juzSelectorModal) :is(.num-badge,.item-num,.juz-card-badge){min-width:28px;height:28px;background:rgba(179,139,93,.15);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.78rem;color:var(--accent);font-weight:700;flex:none}
+body[data-picker-scan] :is(#surahSelectorModal,#juzSelectorModal) :is(.page-tag,.juz-card-pages){font-size:.75rem;opacity:.65;background:rgba(128,128,128,.1);padding:2px 8px;border-radius:20px}
+body[data-picker-scan] #surahSelectorModal .search-input{width:100%;padding:10px 14px;border-radius:40px;border:1px solid var(--glass-border);background:rgba(128,128,128,.08);color:inherit;font-size:.95rem;margin:0 0 12px}
+body[data-picker-scan] #surahSelectorModal .search-input:focus{border-color:var(--accent);box-shadow:none}
+body[data-picker-scan] #juzSelectorModal .juz-card-body{display:flex;align-items:baseline;gap:6px;flex:1;min-width:0}
+@media(max-width:380px){body[data-picker-scan] :is(#surahSelectorModal,#juzSelectorModal) .modal-content{padding:16px 14px}}
+
+/* Match the Takrar Surah sheet while keeping the editor behind it subdued. */
+#vmSurahSheet{background:#f8f5ee;backdrop-filter:none;-webkit-backdrop-filter:none}
+[data-theme="dark"] #vmSurahSheet{background:#1d252a}
+[data-theme="sepia"] #vmSurahSheet{background:#f1e6d1}
+#vmSurahSheet .sheet-header{padding:10px 20px 15px}
+#vmSurahSheet .sheet-header h2{font-size:1.4rem}
+#vmSurahSheet .sheet-search{transition:.2s;margin-bottom:5px}
+#vmSurahSheet .sheet-search:focus{box-shadow:none}
+#vmSurahSheet .sheet-item{padding:16px 15px;font-weight:700;gap:10px}
+#vmSurahSheet .sheet-item .item-num{flex:none;margin-inline-end:6px}
+
+@font-face{font-family:"Picker Surah Names";src:url("../fonts/pickers/surah-names.ttf") format("truetype");font-display:swap}
+@font-face{font-family:"Picker Metadata";src:url("../fonts/pickers/metadata.ttf") format("truetype");font-display:swap}
+@font-face{font-family:"Picker Juz";src:url("../fonts/pickers/juz-madina.ttf") format("truetype");font-display:swap}
+@font-face{font-family:"Picker Juz Surahs";src:url("../fonts/pickers/juz-surah-names.ttf") format("truetype");font-display:swap}
+.sp-art{position:relative;display:inline-block;white-space:nowrap}
+.sp-shape{display:none;font-variant-ligatures:common-ligatures contextual;font-feature-settings:"liga" 1,"calt" 1;font-weight:400;line-height:1;letter-spacing:0;font-synthesis:none}
+.sp-shape::before{content:attr(data-glyph)}
+.sp-loaded-surah .sp-surah .sp-shape,.sp-loaded-meta .sp-meta .sp-shape,.sp-loaded-juz .sp-juz .sp-shape,.sp-loaded-juz-surah .sp-juz-surah .sp-shape{display:inline-block}
+.sp-loaded-surah .sp-surah .sp-reader,.sp-loaded-meta .sp-meta .sp-reader,.sp-loaded-juz .sp-juz .sp-reader,.sp-loaded-juz-surah .sp-juz-surah .sp-reader{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.sp-surah .sp-shape{font-family:"Picker Surah Names";font-size:1.32em}
+.sp-meta .sp-shape{font-family:"Picker Metadata";font-size:1.2em}
+.sp-juz .sp-shape{font-family:"Picker Juz";font-size:2.58em}
+.sp-juz-surah .sp-shape{font-family:"Picker Juz Surahs";font-size:1.1em}
+.sp-row,.sp-juz-row{display:flex;align-items:center;gap:12px}
+.sp-row .sp-badge,.sp-juz-row .sp-badge{flex:none;min-inline-size:28px;text-align:center;margin-inline:0}
+.sp-details{display:flex;flex:1 1 0;min-inline-size:0;align-items:center;flex-wrap:wrap;gap:2px 8px}
+.sp-details .sp-name{flex:none;min-inline-size:0}
+.sp-metadata{display:inline-flex;align-items:baseline;gap:5px;font-size:.82em;font-weight:400;opacity:.85;white-space:nowrap}
+.sp-page{flex:none;margin-inline-start:auto;white-space:nowrap;padding:3px 6px;border-radius:999px;font-size:.74em;background:rgba(128,128,128,.09);opacity:.76}
+.sp-juz-details{flex:1 1 0;min-inline-size:0;display:flex;align-items:center;gap:8px;justify-content:space-between;white-space:nowrap}
+.sp-juz-title,.sp-juz-note{flex:none}
+.sp-juz-note{color:#344b72}
+[data-theme="dark"] .sp-juz-note,[data-theme="plain-dark"] .sp-juz-note,body.real-dark-mode .sp-juz-note{color:#adcbf9}
+.sp-juz-row .sp-page{flex:0 0 60px;box-sizing:border-box;text-align:center}
+#surahSheet .sheet-list{display:flex;flex-direction:column;gap:8px}
+#surahSheet .sheet-item{display:flex;align-items:center;gap:12px;width:100%;padding:14px 15px;font-family:inherit;font-weight:700}
+#surahSheet .sheet-item:focus-visible{outline:2px solid var(--accent-ink,var(--accent-main));outline-offset:2px}
+#juzSelectorModal .close-btn svg{display:block}

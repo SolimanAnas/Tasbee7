@@ -139,8 +139,8 @@
       list.innerHTML = '';
       SURAH_MAP.forEach(s => {
         const div = document.createElement('div');
-        div.className = 'selection-item';
-        div.innerHTML = `<span class="item-num">${s.number}</span><span>${s.name}</span>`;
+        div.className = 'selector-item sp-row';
+        div.innerHTML = SurahPicker.row(s.number, s.name);
         div.onclick = () => { goToPage(s.page); closeModal('surahSelectorModal'); };
         list.appendChild(div);
       });
@@ -156,18 +156,13 @@
         const surah = [...SURAH_MAP].reverse().find(s => j.page >= s.page);
         const active = currentPage >= j.page && currentPage <= nextPage;
         const div = document.createElement('div');
-        div.className = 'juz-card' + (active ? ' juz-card-active' : '');
-        div.innerHTML = `
-          <div class="juz-card-badge juz-card-badge-${j.number}">${j.number}</div>
-          <div class="juz-card-body">
-            <span class="juz-card-ordinal">الجزء ${ordinals[i]}</span>
-            <span class="juz-card-surah">${surah ? surah.name : ''}</span>
-          </div>
-          <span class="juz-card-pages">${j.page}–${nextPage}</span>`;
+        div.className = 'selector-item sp-juz-row' + (active ? ' juz-card-active' : '');
+        div.innerHTML = SurahPicker.juz(j.number, 'الجزء ' + ordinals[i], surah && surah.number, surah && surah.name, j.page, nextPage);
         div.onclick = () => { goToPage(j.page); closeModal('juzSelectorModal'); };
         list.appendChild(div);
       }
       document.getElementById('juzSelectorModal').classList.add('active');
+      SurahPicker.fitSoon();
     }
     function openPageSelector() {
       const scroll = document.getElementById('pagePickerScroll');
@@ -186,12 +181,13 @@
     }
     function filterSurahs(query) {
       const list = document.getElementById('surahList');
-      const filtered = query ? SURAH_MAP.filter(s => s.name.includes(query)) : SURAH_MAP;
+      const q = SurahPicker.digits(query.trim());
+      const filtered = q ? SURAH_MAP.filter(s => s.name.includes(q) || String(s.number) === q) : SURAH_MAP;
       list.innerHTML = '';
       filtered.forEach(s => {
         const div = document.createElement('div');
-        div.className = 'selection-item';
-        div.innerHTML = `<span class="item-num">${s.number}</span><span>${s.name}</span>`;
+        div.className = 'selector-item sp-row';
+        div.innerHTML = SurahPicker.row(s.number, s.name);
         div.onclick = () => { goToPage(s.page); closeModal('surahSelectorModal'); };
         list.appendChild(div);
       });
