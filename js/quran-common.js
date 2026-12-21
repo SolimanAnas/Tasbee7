@@ -472,11 +472,8 @@ function buildSurahList(surahs) {
   const fragment = document.createDocumentFragment();
   surahs.forEach(s => {
     const div = document.createElement('div');
-    div.className = 'selector-item';
-    div.innerHTML = `
-      <span class="num-badge">${s.number}</span>
-      <span class="name">${qcT('qt_surah_n', 'سورة {name}', { name: qcName(s) })}</span>
-      <span class="page-tag">${qcT('qt_page_short', 'ص {n}', { n: s.page })}</span>`;
+    div.className = 'selector-item sp-row';
+    div.innerHTML = SurahPicker.row(s.number, qcName(s), qcT('qt_page_short', 'ص {n}', { n: s.page }));
 
     div.onclick = () => {
       goToPage(s.page);
@@ -493,7 +490,7 @@ function filterSurahs(query) {
   const ql = q.toLowerCase();
   const filtered = SURAH_MAP.filter(s =>
     s.name.includes(q) ||
-    s.number.toString().includes(q) ||
+    s.number.toString().includes(SurahPicker.digits(q)) ||
     qcName(s).toLowerCase().includes(ql)   // Latin name in en / tr
   );
   buildSurahList(filtered);
@@ -512,11 +509,8 @@ function openJuzSelector() {
     const surah = [...SURAH_MAP].reverse().find(s => j.page >= s.page);
 
     const div = document.createElement('div');
-    div.className = 'selector-item';
-    div.innerHTML = `
-      <span class="num-badge">${j.number}</span>
-      <span class="name">${qcT('qt_juz_n', 'الجزء {n}', { n: j.number })}${surah ? ' — ' + qcName(surah) : ''}</span>
-      <span class="page-tag">${qcT('qt_page_short', 'ص {n}', { n: j.page })}</span>`;
+    div.className = 'selector-item sp-juz-row';
+    div.innerHTML = SurahPicker.juz(j.number, qcT('qt_juz_n', 'الجزء {n}', { n: j.number }), surah && surah.number, surah && qcName(surah), j.page, null, qcT('qt_page_short', 'ص {n}', { n: j.page }));
 
     div.onclick = () => {
       goToPage(j.page);
@@ -526,6 +520,7 @@ function openJuzSelector() {
   });
   list.appendChild(fragment);
   openModal('juzSelectorModal');
+  SurahPicker.fitSoon();
 }
 
 // ============================================================

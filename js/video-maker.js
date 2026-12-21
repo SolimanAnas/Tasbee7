@@ -3411,12 +3411,12 @@
 
   function renderSurahList() {
     const q = normalize($('vmSurahSearch').value.trim());
-    const num = parseInt(q, 10);
+    const num = parseInt(SurahPicker.digits(q), 10);
     const rows = surahs.filter(s => !q || s.n === num ||
       normalize(surahPlain(s)).includes(q) || normalize(surahLatin(s)).includes(q));
     $('vmSurahList').innerHTML = rows.map(s =>
-      '<button type="button" class="sheet-item' + (s.n === state.surah ? ' selected' : '') + '" data-surah="' + s.n + '">' +
-      '<span class="item-num">' + s.n + '.</span>' + esc(surahLabel(s)) + '</button>'
+      '<button type="button" class="sheet-item sp-row' + (s.n === state.surah ? ' selected' : '') + '" data-surah="' + s.n + '">' +
+      SurahPicker.row(s.n, surahLabel(s)) + '</button>'
     ).join('') || '<div class="sheet-empty">' + esc(tr('takrar_no_results')) + '</div>';
   }
   function renderReciterList() {

@@ -2,6 +2,8 @@
 // the mushaf straight into tasmee (pages/quran.html?tasmee=1): the speech
 // model sheet first, then the tasmee panel once the model is ready.
 const { test, expect } = require("@playwright/test");
+const fs = require("node:fs");
+const path = require("node:path");
 
 const BASE_URL = "http://localhost:8080";
 test.use({ serviceWorkers: "block" });
@@ -72,7 +74,8 @@ test("«القرآن والتلاوة» ends with the تسميع banner after ت
   await expect(page.locator(".new-badge")).toHaveCount(0);
 });
 
-test("the تسميع banner takes its colours from each theme", async ({ page }) => {
+test("the phone تسميع banner keeps its colours and compact height", async ({ page }) => {
+  await page.setViewportSize({ width: 412, height: 915 });
   await page.goto(`${BASE_URL}/index.html`, { waitUntil: "load" });
   const looks = await page.evaluate(() => {
     const el = document.querySelector(".feature-wide");
@@ -102,6 +105,36 @@ test("the تسميع banner takes its colours from each theme", async ({ page })
     expect(l.height).toBeCloseTo(45, 1); // thin, with a full-size touch target
     expect(Math.abs(l.width - l.grid)).toBeLessThan(2); // full width
   }
+});
+
+test("the wide homepage uses a side rail and a larger tasmee banner", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`${BASE_URL}/index.html`, { waitUntil: "load" });
+  const banner = page.getByRole("link", { name: "تسميع القرآن", exact: true });
+  await expect(banner).toHaveAttribute("href", "pages/quran.html?tasmee=1");
+  await expect(banner).toBeVisible();
+  const boxes = await page.evaluate(() => {
+    const bounds = (selector) => {
+      const { left, right, width, height } = document.querySelector(selector).getBoundingClientRect();
+      return { left, right, width, height };
+    };
+    return {
+      banner: bounds(".feature-wide"),
+      section: bounds(".wide-quran"),
+      prayer: bounds(".pw-wrap"),
+      hero: bounds(".quran-hero"),
+      navigation: bounds(".bottom-nav"),
+      viewport: innerWidth,
+      content: document.documentElement.scrollWidth,
+    };
+  });
+  expect(boxes.banner.height).toBeGreaterThan(60);
+  expect(boxes.banner.height).toBeLessThan(77);
+  expect(boxes.banner.width).toBeCloseTo(boxes.section.width, 1);
+  expect(boxes.hero.height).toBeLessThan(boxes.prayer.height);
+  expect(boxes.navigation.left).toBeGreaterThan(boxes.section.right);
+  expect(boxes.navigation.height).toBeGreaterThan(boxes.navigation.width);
+  expect(boxes.content).toBe(boxes.viewport);
 });
 
 test("the narrow home banner opens the saved Mushaf with Enter", async ({ page }) => {
@@ -349,4 +382,19 @@ test("settings changes or clears the saved mushaf without opening it", async ({
     await page.evaluate(() => localStorage.getItem("preferredQuranVersion")),
   ).toBeNull();
   await expect(desc).toHaveText("يسألك عند كل فتح");
+});
+
+
+test("the homepage picker art and both build labels use the current shell version", async ({ page }) => {
+  const worker = fs.readFileSync(path.join(__dirname, "../sw.js"), "utf8");
+  const version = worker.match(/const CACHE_NAME = "zad-muslim-(v\d+)";/)?.[1];
+  expect(version).toBeTruthy();
+  await page.goto(`${BASE_URL}/index.html`, { waitUntil: "load" });
+  await expect(page.locator("#settingsSheet #langSwitcher + .settings-build-version [data-app-build]")).toHaveText(version);
+  const art = await page.locator("#quranChoiceModal .qc-option img").evaluateAll((images) =>
+    images.map((img) => img.getAttribute("src")),
+  );
+  expect(art).toEqual(["mushaf-picker-madina.png", "mushaf-picker-text.png"]);
+  await page.goto(`${BASE_URL}/pages/about.html`, { waitUntil: "load" });
+  await expect(page.locator(".app-version [data-app-build]")).toHaveText(version);
 });
