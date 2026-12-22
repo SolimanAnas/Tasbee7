@@ -65,6 +65,15 @@ test.describe('Android app: native notifications', () => {
     expect(channels.find(c => c.id === 'adhan_v2').sound).toBe('azan.mp3');
   });
 
+  test('without exact-alarm access alerts are scheduled inexact, so Android settings never open by themselves', async ({ page }) => {
+    await installNativeApp(page, { exact: 'denied' });
+    await open(page);
+    await expect.poll(async () => (await pending(page)).length, { timeout: 8000 }).toBeGreaterThan(30);
+    expect((await pending(page)).every(n => n.isExactNotification === false)).toBe(true);
+    await page.evaluate(() => { window.__native.exact = 'granted'; return NotificationSystem.syncNative(); });
+    expect((await pending(page)).every(n => n.isExactNotification === true)).toBe(true);
+  });
+
   test('the page stands down: no Web Push, no page timers for prayers, no second adhan', async ({ page }) => {
     await installNativeApp(page);
     await open(page);

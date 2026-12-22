@@ -87,6 +87,19 @@ test('index.html has install prompt container rendered by pwa-install.js', async
   expect(hasPrompt).toBeDefined();
 });
 
+test('Android browsers get the Google Play banner, but the Android app itself does not', async ({ browser }) => {
+  for (const native of [false, true]) {
+    const context = await browser.newContext({ userAgent: 'Mozilla/5.0 (Linux; Android 16) Chrome/140.0 Mobile Safari/537.36' });
+    const page = await context.newPage();
+    if (native) await page.addInitScript(() => { window.Capacitor = { isNativePlatform: () => true, Plugins: {} }; });
+    await page.clock.install();
+    await page.goto(`${BASE_URL}/index.html`, { waitUntil: 'load' });
+    await page.clock.runFor(20000);
+    await expect(page.locator('#install-prompt')).toHaveCount(native ? 0 : 1);
+    await context.close();
+  }
+});
+
 // ========== 4. pwa-install.js loads without error ==========
 test('pwa-install.js loads without error on both pages', async ({ page }) => {
   // Test on index.html
