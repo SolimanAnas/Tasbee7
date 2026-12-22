@@ -15,6 +15,8 @@
     window.matchMedia('(display-mode: fullscreen)').matches  ||
     navigator.standalone === true;
   if (isStandalone) return;
+  // The Android app is already installed, but its WebView reports an ordinary browser tab.
+  if (window.Capacitor?.isNativePlatform?.()) return;
   if (localStorage.getItem(NEVER_KEY) === '1') return;
   const snoozeUntil = parseInt(localStorage.getItem(SNOOZE_KEY) || '0', 10);
   if (Date.now() < snoozeUntil) return;

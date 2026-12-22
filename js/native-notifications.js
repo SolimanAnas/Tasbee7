@@ -77,7 +77,7 @@
       return LN.schedule({ notifications: [{
         id: 100000 + (immediateId++ % 100000),
         title: String(title || ''), body: options.body || '',
-        channelId: CH_REMIND, extra: { url: url || '', tag: options.tag || '' }
+        channelId: CH_REMIND, isExactNotification: false, extra: { url: url || '', tag: options.tag || '' }
       }] });
     });
   };
@@ -101,7 +101,10 @@
   function doSync(events, adhan) {
     return NN.ready.then(function () {
       if (NativeNotification.permission !== 'granted') return { ok: false, reason: 'permission' };
-      return LN.getPending().then(function (p) {
+      // Asking for exact alarms while they are not allowed makes the plugin open Android's settings
+      // on every sync. Only the card on the notifications page may do that.
+      var exact = false;
+      return NN.exactAlarmAllowed().then(function (allowed) { exact = allowed; return LN.getPending(); }).then(function (p) {
         var old = (p && p.notifications) || [];
         return old.length ? LN.cancel({ notifications: old }) : null;
       }).then(function () {
@@ -112,6 +115,7 @@
             var item = {
               id: 1000 + i, title: e.title, body: e.body || '',
               channelId: channelFor(e.tag, adhan),
+              isExactNotification: exact,
               schedule: { at: new Date(e.ts), allowWhileIdle: true },
               extra: { url: e.url || '', tag: e.tag || '' }
             };
