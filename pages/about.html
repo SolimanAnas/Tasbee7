@@ -10,7 +10,7 @@
 (function () {
   var d = document.documentElement, t = null, l = null;
   try { t = localStorage.getItem('themeMode'); l = localStorage.getItem('zad_lang'); } catch (e) { /* storage blocked */ }
-  if (!t || ['dark', 'light', 'plain-dark'].indexOf(t) < 0) t = 'dark';
+  if (!t || ['dark', 'light', 'plain-dark', 'sepia'].indexOf(t) < 0) t = 'dark';
   d.setAttribute('data-theme', t);
   if (l) { d.lang = l; d.dir = ['ar', 'ckb', 'ur'].indexOf(l) < 0 ? 'ltr' : 'rtl'; }
 })();
@@ -133,13 +133,14 @@ body.fade-out { opacity: 0; transition: opacity 0.25s; }
 <style>
 .top-bar { top: var(--zad-status-top); }
 </style>
+<link rel="stylesheet" href="../css/info-pages.css">
 </head>
-<body>
+<body class="info-page">
 
 <div class="top-bar">
-  <div class="back-btn" onclick="goBack()" title="رجوع">
+  <button type="button" class="back-btn" onclick="goBack()" title="رجوع" data-i18n-aria="back" aria-label="رجوع">
     <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
-  </div>
+  </button>
   <div class="title" data-i18n="about_title">عن التطبيق</div>
   <div class="spacer"></div>
 </div>
@@ -149,39 +150,24 @@ body.fade-out { opacity: 0; transition: opacity 0.25s; }
   <div class="app-header">
     <img src="../icons/icon-192.png" alt="" data-i18n-alt="about_app_logo_alt" class="app-logo" onerror="this.src='../icons/icon-192.png'">
     <h1 class="app-name" data-i18n="about_app_name">زاد المسلم</h1>
+    <p class="info-tagline" data-i18n="about_tagline">رفيقك اليومي للقرآن والذكر</p>
     <div class="app-version"><bdi dir="ltr" data-app-build></bdi></div>
   </div>
 
   <div class="info-card">
     <div class="card-title" data-i18n-html="about_mission_title"><img src="../img/SVG/pin.svg" class="setting-icon" style="width:1em;height:1em;vertical-align:-0.125em;"> رسالتنا</div>
-    <p class="card-text" data-i18n-html="about_mission_text">
-      تطبيق "زاد المسلم" هو رفيقك اليومي الشامل، صُمم ليكون واحة روحانية تجمع لك القرآن الكريم، السنة النبوية، والأذكار في واجهة واحدة عصرية ومريحة للعين. التطبيق <strong>مجاني بالكامل وخالي من الإعلانات</strong>، ويعمل في معظمه بدون الحاجة للاتصال بالإنترنت.
-    </p>
+    <p class="card-text" data-i18n-html="about_mission_text">زاد المسلم يجمع القرآن والسنّة والأذكار وأدوات العبادة والتعلّم في مكان واحد. <strong>مجاني وخالٍ من الإعلانات</strong>، مع إمكانية حفظ المحتوى المتاح للقراءة والاستماع دون إنترنت.</p>
   </div>
 
   <div class="info-card">
-    <div class="card-title" data-i18n-html="about_features_title"><img src="../img/SVG/zap.svg" class="setting-icon" style="width:1em;height:1em;vertical-align:-0.125em;"> أهم المميزات</div>
-    <ul class="features-list">
-      <li>
-        <span class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
-        <span data-i18n="about_feature_quran">مصحف تفاعلي مع ميزة التسميع الذكي</span>
-      </li>
-      <li>
-        <span class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
-        <span data-i18n="about_feature_hadith">محرك بحث متقدم للأحاديث (أوفلاين)</span>
-      </li>
-      <li>
-        <span class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
-        <span data-i18n="about_feature_azkar">أذكار الصباح والمساء وحصن المسلم</span>
-      </li>
-      <li>
-        <span class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
-        <span data-i18n="about_feature_tasbih">مسبحة إلكترونية مع إحصائيات متقدمة</span>
-      </li>
-      <li>
-        <span class="check-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
-        <span data-i18n="about_feature_prayer">مواقيت الصلاة الدقيقة وبوصلة القبلة</span>
-      </li>
+    <div class="card-title" data-i18n="about_features_title">ما ستجده في زاد المسلم</div>
+    <ul class="about-features">
+      <li><img src="../img/reader/versions-scanned.webp" alt="" width="44" height="44"><div><strong data-i18n="howto_quran_title">القرآن الكريم</strong><p data-i18n="about_feature_read">التفسير · البحث · حفظ الصفحات والآيات</p></div></li>
+      <li><img src="../icons/home/tasmee.webp" alt="" width="44" height="44"><div><strong data-i18n="howto_tasmee_title">التعلّم والحفظ</strong><p data-i18n="about_feature_learn">التسميع · التكرار · التجويد والنحو</p></div></li>
+      <li><img src="../icons/home/morning.webp" alt="" width="44" height="44"><div><strong data-i18n="howto_azkar_title">العبادات اليومية</strong><p data-i18n="about_feature_daily">الأذكار · المسبحة · الصلاة والقبلة</p></div></li>
+      <li><img src="../icons/home/hadith.webp" alt="" width="44" height="44"><div><strong data-i18n="howto_hadith_title">الحديث والكتب</strong><p data-i18n="about_feature_library">موسوعة الحديث · الأربعون · كتب الحرمين</p></div></li>
+      <li><img src="../icons/home/audio.webp" alt="" width="44" height="44"><div><strong data-i18n="howto_audio_title">الاستماع والإذاعة</strong><p data-i18n="about_feature_audio">التلاوات · إذاعة القرآن · الحفظ على الجهاز</p></div></li>
+      <li><img src="../icons/home/thabat.webp" alt="" width="44" height="44"><div><strong data-i18n="howto_achievements_title">إنجازاتي والأدوات</strong><p data-i18n="about_feature_tools">الختمة · ثبات · الإنجازات · صانع الفيديو</p></div></li>
     </ul>
   </div>
 
@@ -194,9 +180,8 @@ body.fade-out { opacity: 0; transition: opacity 0.25s; }
     </p>
   </div>
 
-  <div class="info-card" style="text-align: center;">
-    <a href="privacy.html" style="color: var(--accent-main); font-weight: 700; font-size: 14px; text-decoration: none;" data-i18n="setting_privacy">سياسة الخصوصية</a>
-  </div>
+<a class="info-action" href="howto.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3v2m-1 3h.01"/></svg><span data-i18n="howto_title">كيفية الاستخدام</span></a>
+  <a class="info-action" href="privacy.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/></svg><span data-i18n="setting_privacy">سياسة الخصوصية</span></a>
 
   <div class="footer-text" data-i18n-html="about_footer">
     صُنع بحب <span class="heart-icon"><img src="../img/SVG/heart.svg" class="setting-icon" style="width:1em;height:1em;vertical-align:-0.125em;"></span> لخدمة الإسلام والمسلمين<br>
@@ -208,7 +193,7 @@ body.fade-out { opacity: 0; transition: opacity 0.25s; }
 <script>
 window.addEventListener("load", () => {
     let savedMode = localStorage.getItem("themeMode");
-    if(!savedMode || !["dark","light","plain-dark"].includes(savedMode)) savedMode = "dark";
+    if(!savedMode || !["dark","light","plain-dark","sepia"].includes(savedMode)) savedMode = "dark";
     document.documentElement.setAttribute("data-theme", savedMode);
 });
 

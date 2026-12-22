@@ -1601,6 +1601,13 @@ html:is([data-theme="dark"], [data-theme="sepia"]) body {
 </style>
 <style>
 #settingsSheet .settings-build-version { align-self: center; margin: -5px 0 4px; color: var(--on-surface-variant); font-size: .72rem; line-height: 1.3; }
+#settingsSheet .settings-update { display:flex; align-items:center; justify-content:center; flex-direction:column; gap:4px; margin:0 0 12px; }
+#settingsSheet .settings-update-btn { display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:44px; border:1px solid var(--border); border-radius:14px; padding:8px 16px; color:var(--on-surface); background:var(--primary-container); font-family:inherit; font-size:.85rem; font-weight:700; cursor:pointer; }
+#settingsSheet .settings-update-btn svg { width:17px; height:17px; }
+#settingsSheet .settings-update-btn:disabled { opacity:.65; cursor:wait; }
+#settingsSheet .settings-update-status { text-align:center; color:var(--on-surface-variant); font-size:.78rem; line-height:1.4; }
+#settingsSheet .settings-update-status:empty { display:none; }
+
 </style>
 <link rel="stylesheet" href="css/status-bar.css">
 </head>
@@ -1975,6 +1982,13 @@ try { if (localStorage.getItem('homeGridView') !== 'list') document.body.classLi
 
     <div id="langSwitcher"></div>
     <small class="settings-build-version"><bdi dir="ltr" data-app-build></bdi></small>
+    <div class="settings-update">
+      <button id="settingsCheckUpdate" class="settings-update-btn" type="button" aria-describedby="settingsUpdateStatus">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg>
+        <span data-i18n="sw_check_update">التحقق من التحديثات</span>
+      </button>
+      <small id="settingsUpdateStatus" class="settings-update-status" role="status" aria-live="polite"></small>
+    </div>
   </div>
 </div>
 
