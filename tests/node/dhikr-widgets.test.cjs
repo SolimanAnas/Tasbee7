@@ -24,9 +24,13 @@ for (const name of ['Tasbih', 'Adhkar']) {
     assert.ok(layout.includes('@+id/' + id + '"'), id);
   }
 }
+// The wrapper targets Android API 24+, while Resources.getFont requires API 26.
+const textHelper = 'java/com/solimananas/zad/ZadWidgetText.java';
+assert.doesNotMatch(read(textHelper), /getResources\(\)\.getFont\(/);
+assert.match(read(textHelper), /ResourcesCompat\.getFont/);
 console.log('Widget controls and complete Arabic texts with repetition targets match the bundled lists.');
 
-const { sync } = require('../../scripts/sync-dhikr-widgets.cjs');
+const { sync, retired } = require('../../scripts/sync-dhikr-widgets.cjs');
 const temp = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'dhikr-'));
 try {
   const target = path.join(temp, 'android/app/src/main');
@@ -34,6 +38,15 @@ try {
   fs.writeFileSync(path.join(target, 'AndroidManifest.xml'),
     '<application><receiver android:name=".ZadAdhkarWidget"/><receiver android:name=".ZadTasbihWidget"/></application>');
   assert.equal(sync(temp, true), 0);
+  // A wrapper that already shipped the initial v278 helper can update safely.
+  const helper = path.join(target, textHelper);
+  const initialHelper = read(textHelper)
+    .replace('import androidx.core.content.res.ResourcesCompat;\n', '')
+    .replaceAll('ResourcesCompat.getFont(context, ', 'context.getResources().getFont(');
+  fs.writeFileSync(helper, initialHelper);
+  assert.equal(sync(temp, true), 1);
+  assert.equal(sync(temp), 1);
+  assert.equal(fs.readFileSync(helper, 'utf8'), read(textHelper));
   const key = path.join(target, 'res/drawable/zad_adhkar_key.xml');
   fs.unlinkSync(key);
   assert.equal(sync(temp, true), 1);
@@ -42,8 +55,16 @@ try {
   fs.writeFileSync(panel, 'local edit');
   assert.throws(() => sync(temp), /Unexpected wrapper revision/);
   assert.equal(fs.existsSync(key), false, 'no partial writes on conflict');
-  fs.writeFileSync(panel, read('res/drawable/zad_tasbih_panel.xml'));
+  // The previous drawable is removed, since it would duplicate the rendered panel.
+  retired['res/drawable/zad_tasbih_panel.xml'].push(
+    require('node:crypto').createHash('sha256').update('local edit').digest('hex'));
+  assert.equal(sync(temp), 2);
+  assert.equal(fs.existsSync(panel), false);
+  const font = 'res/font/zad_amiri_bold.ttf';
+  fs.unlinkSync(path.join(target, font));
   assert.equal(sync(temp), 1);
+  assert.ok(fs.readFileSync(path.join(target, font)).equals(fs.readFileSync(path.join(root, font))),
+    'fonts are copied byte for byte');
   assert.equal(sync(temp), 0);
 } finally {
   fs.rmSync(temp, { recursive: true, force: true });

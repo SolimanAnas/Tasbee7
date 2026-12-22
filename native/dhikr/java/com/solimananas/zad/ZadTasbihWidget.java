@@ -10,9 +10,6 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.os.Bundle;
-import android.graphics.Bitmap;
-import android.graphics.Canvas;
-import android.graphics.Paint;
 import android.widget.RemoteViews;
 import java.text.NumberFormat;
 import java.text.SimpleDateFormat;
@@ -27,7 +24,11 @@ public class ZadTasbihWidget extends AppWidgetProvider {
     static final String OPEN_KEY = "zad.openTasbihWidget";
     private static final String RESET = "com.solimananas.zad.WIDGET_TASBIH_RESET";
     private static final String INCREMENT = "com.solimananas.zad.WIDGET_TASBIH_INCREMENT";
+    private static final String CHANGE = "com.solimananas.zad.WIDGET_TASBIH_CHANGE";
     private static final String ROLLOVER = "com.solimananas.zad.WIDGET_TASBIH_ROLLOVER";
+    // Short phrases only, so they fit; ids match the in-app tasbih.
+    private static final String[] DHIKR = {"subhan","hamd","takbeer","tahleel","subhanwabihamdih"};
+    private static final int[] LABELS = {R.string.zad_subhan, R.string.zad_hamd, R.string.zad_takbeer, R.string.zad_tahleel, R.string.zad_subhanwabihamdih};
     private static final String PREFS = "zad_tasbih_widget";
     private static final String STATE = "counter_v1";
     private static final int FLAGS = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
@@ -56,6 +57,14 @@ public class ZadTasbihWidget extends AppWidgetProvider {
         return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
     }
 
+    static int dhikrIndex(JSONObject state) {
+        String id = state.optString("dhikr");
+        for (int i = 0; i < DHIKR.length; i++) {
+            if (DHIKR[i].equals(id)) return i;
+        }
+        return 0;
+    }
+
     /*
      * The pending batch and the new-tap queue live in the same transaction.
      * Retrying a fetch returns the same ID; a late ack never removes fresh taps.
@@ -68,8 +77,11 @@ public class ZadTasbihWidget extends AppWidgetProvider {
             JSONObject queue = state.optJSONObject("queue");
             if (queue == null || queue.length() == 0) return new JSONObject();
             active = new JSONObject().put("id", UUID.randomUUID().toString()).put("days", queue);
+            JSONObject queueDhikr = state.optJSONObject("queueDhikr");
+            if (queueDhikr != null) active.put("dhikr", queueDhikr);
             state.put("active", active);
             state.remove("queue");
+            state.remove("queueDhikr");
             save(context, state);
             return active;
         }
@@ -97,7 +109,17 @@ public class ZadTasbihWidget extends AppWidgetProvider {
             if (queue == null) queue = new JSONObject();
             String today = dayKey();
             long value = queue.optLong(today);
-            if (value < Integer.MAX_VALUE) queue.put(today, value + 1);
+            if (value < Integer.MAX_VALUE) {
+                queue.put(today, value + 1);
+                JSONObject queueDhikr = state.optJSONObject("queueDhikr");
+                if (queueDhikr == null) queueDhikr = new JSONObject();
+                JSONObject dayDhikr = queueDhikr.optJSONObject(today);
+                if (dayDhikr == null) dayDhikr = new JSONObject();
+                String id = DHIKR[dhikrIndex(state)];
+                dayDhikr.put(id, dayDhikr.optLong(id) + 1);
+                queueDhikr.put(today, dayDhikr);
+                state.put("queueDhikr", queueDhikr);
+            }
             state.put("queue", queue);
             save(context, state);
         }
@@ -126,15 +148,18 @@ public class ZadTasbihWidget extends AppWidgetProvider {
     @Override public void onReceive(Context context, Intent intent) {
         super.onReceive(context, intent);
         String action = intent.getAction();
-        if (INCREMENT.equals(action) || RESET.equals(action)) {
+        if (INCREMENT.equals(action) || RESET.equals(action) || CHANGE.equals(action)) {
             AppWidgetManager manager = AppWidgetManager.getInstance(context);
             if (manager.getAppWidgetIds(new ComponentName(context, ZadTasbihWidget.class)).length == 0) return;
             try {
-                if (RESET.equals(action)) {
+                if (RESET.equals(action) || CHANGE.equals(action)) {
                     // A session offset never changes the app snapshot or pending batches.
                     synchronized (LOCK) {
                         String day = dayKey();
                         JSONObject state = read(context);
+                        if (CHANGE.equals(action)) {
+                            state.put("dhikr", DHIKR[(dhikrIndex(state) + 1) % DHIKR.length]);
+                        }
                         state.put("sessionDay", day).put("baseline", total(context, day));
                         save(context, state);
                     }
@@ -164,29 +189,6 @@ public class ZadTasbihWidget extends AppWidgetProvider {
         if (alarms != null) alarms.cancel(receiver(context, ROLLOVER, 2662));
     }
 
-    // A small transparent seven-segment strip, scaled by the launcher ImageView.
-    private static Bitmap digits(long number) {
-        String text = Long.toString(number);
-        Bitmap image = Bitmap.createBitmap(text.length() * 48, 78, Bitmap.Config.ARGB_8888);
-        Canvas canvas = new Canvas(image);
-        Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        paint.setColor(0xFFF8FCFF);
-        paint.setStrokeWidth(7);
-        paint.setStrokeCap(Paint.Cap.ROUND);
-        int[] masks = {63, 6, 91, 79, 102, 109, 125, 7, 127, 111};
-        int[][] bars = {{10,6,38,6}, {41,11,41,34}, {41,44,41,67}, {10,72,38,72},
-            {7,44,7,67}, {7,11,7,34}, {10,39,38,39}};
-        for (int i = 0; i < text.length(); i++) {
-            int mask = masks[text.charAt(i) - '0'];
-            for (int j = 0; j < bars.length; j++) {
-                int[] b = bars[j];
-                if ((mask & (1 << j)) != 0) canvas.drawLine(b[0], b[1], b[2], b[3], paint);
-            }
-            canvas.translate(48, 0);
-        }
-        return image;
-    }
-
     private static void refresh(Context context) {
         AppWidgetManager manager = AppWidgetManager.getInstance(context);
         int[] ids = manager.getAppWidgetIds(new ComponentName(context, ZadTasbihWidget.class));
@@ -203,7 +205,7 @@ public class ZadTasbihWidget extends AppWidgetProvider {
         boolean session = day.equals(state.optString("sessionDay"));
         long today = total(context, day);
         long shown = session ? Math.max(0L, today - state.optLong("baseline")) : today;
-        Bitmap display = digits(shown);
+        String phrase = localized.getString(LABELS[dhikrIndex(state)]);
         String label = localized.getString(session ? R.string.zad_session : R.string.zad_today);
         String description = localized.getString(R.string.zad_tasbih_today,
             NumberFormat.getIntegerInstance(widgetLocale).format(today));
@@ -214,15 +216,28 @@ public class ZadTasbihWidget extends AppWidgetProvider {
         PendingIntent add = receiver(context, INCREMENT, 2661);
         for (int id : ids) {
             RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.zad_tasbih_widget);
-            views.setTextViewText(R.id.zad_tasbih_open, label);
-            views.setImageViewBitmap(R.id.zad_tasbih_count, display);
-            views.setTextViewText(R.id.zad_tasbih_phrase, localized.getString(R.string.zad_subhan));
+            int[] card = ZadWidgetFit.apply(context, manager, id, views, R.id.zad_tasbih_frame, 160f / 210f);
+            int w = card[0];
+            int h = card[1];
+            views.setImageViewBitmap(R.id.zad_tasbih_open, ZadWidgetText.draw(
+                localized, label, R.font.zad_tajawal_bold, 0xFFFFF1D8,
+                Math.round(0.60f * w), Math.round(0.062f * h), 1, 0.055f * h));
+            views.setImageViewBitmap(R.id.zad_tasbih_count, ZadWidgetText.digits(
+                localized, shown, Math.round(0.58f * w), Math.round(0.165f * h)));
+            views.setImageViewBitmap(R.id.zad_tasbih_phrase, ZadWidgetText.draw(
+                localized, phrase, R.font.zad_amiri_bold, 0xFFFFDA93,
+                Math.round(0.56f * w), Math.round(0.128f * h), 1, 0.085f * h));
+            boolean compact = w < 110 * context.getResources().getDisplayMetrics().density;
             views.setContentDescription(R.id.zad_tasbih_open, localized.getString(R.string.zad_tasbih_open));
             views.setContentDescription(R.id.zad_tasbih_count, session ? label + " " + shown + ", " + description : description);
-            views.setContentDescription(R.id.zad_tasbih_increment, localized.getString(R.string.zad_tasbih_increment));
-            views.setContentDescription(R.id.zad_tasbih_reset, localized.getString(R.string.zad_reset_session));
-            views.setOnClickPendingIntent(R.id.zad_tasbih_reset, receiver(context, RESET, 2664));
-            views.setOnClickPendingIntent(R.id.zad_tasbih_phrase, add);
+            views.setContentDescription(R.id.zad_tasbih_phrase,
+                compact ? phrase : phrase + ", " + localized.getString(R.string.zad_change_dhikr));
+            views.setContentDescription(R.id.zad_tasbih_increment, phrase + " +1");
+            // On a one-cell widget the reset key is too small to hit safely, so its area counts.
+            views.setContentDescription(R.id.zad_tasbih_reset,
+                compact ? phrase + " +1" : localized.getString(R.string.zad_reset_session));
+            views.setOnClickPendingIntent(R.id.zad_tasbih_reset, compact ? add : receiver(context, RESET, 2664));
+            views.setOnClickPendingIntent(R.id.zad_tasbih_phrase, compact ? add : receiver(context, CHANGE, 2665));
             views.setOnClickPendingIntent(R.id.zad_tasbih_open, open);
             views.setOnClickPendingIntent(R.id.zad_tasbih_count, open);
             views.setOnClickPendingIntent(R.id.zad_tasbih_increment, add);

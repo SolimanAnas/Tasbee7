@@ -164,3 +164,8 @@ fine-tuned from NVIDIA FastConformer Arabic. Used under NPL-1.1 (no-profit use).
   MIT License, unmodified build. Writes the MP4 file from the WebCodecs encoder output.
 - `images/tv-maker/` — painted backgrounds, ornaments and name plates supplied for the app; the original
   ornament sheets are kept in `images/tv-maker/source/`, and every file is listed in `images/tv-maker/README.md`.
+
+## Android home screen widgets (native/dhikr)
+
+- `res/font/zad_dseg7.ttf` — DSEG7 Classic Bold by keshikan (https://www.keshikan.net), SIL Open Font License 1.1
+  (`native/dhikr/OFL-dseg.txt`). `zad_amiri_bold.ttf` and `zad_tajawal_bold.ttf` are copies of the app's own fonts.
