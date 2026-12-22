@@ -46,6 +46,20 @@ days = JSON.parse(state.getItem('dhikr_log'));
 assert.equal(days[yesterday].m, 15);
 assert.equal(days.bad, undefined);
 
+// A widget that counted other adhkar credits each one; unknown ids and any
+// remainder stay with the default, and the day total is never exceeded.
+const mixed = memory({ counter_hamd: 1, total_hamd: 5 });
+assert.equal(importBatch(mixed, { id: 'mixed', days: { [day]: 6 },
+  dhikr: { [day]: { hamd: 3, takbeer: 1, nope: 9 } } }, today), true);
+assert.equal(mixed.getItem('counter_hamd'), '4');
+assert.equal(mixed.getItem('total_hamd'), '8');
+assert.equal(mixed.getItem('total_takbeer'), '1');
+assert.equal(mixed.getItem('total_subhan'), '2');
+assert.equal(mixed.getItem('grand_total'), '6');
+assert.equal(mixed.getItem('total_nope'), null);
+assert.deepEqual(JSON.parse(mixed.getItem('dhikr_log'))[day], { m: 6, d: { hamd: 3, takbeer: 1, subhan: 2 } });
+assert.equal(importBatch(memory(), { id: 'over', days: { [day]: 2 }, dhikr: { [day]: { hamd: 50 } } }, today), true);
+
 // Simulate the process being killed after the first counter write. The durable
 // journal completes exact target writes, and an unacknowledged batch remains safe.
 const interrupted = memory({ counter_subhan: 3, grand_total: 9 });

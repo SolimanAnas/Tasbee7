@@ -4,8 +4,17 @@
 
   const journalKey = 'zad_tasbih_widget_import_v1';
   const dayPattern = /^\d{4}-\d{2}-\d{2}$/;
-  const widgetDhikr = 'subhan';
-  const widgetName = 'سبحان الله';
+  const dhikrNames = {
+    subhan: 'سبحان الله',
+    hamd: 'الحمد لله',
+    takbeer: 'الله أكبر',
+    tahleel: 'لا إله إلا الله',
+    subhanwabihamdih: 'سبحان الله وبحمده',
+  };
+  const allowedKeys = new Set([
+    'grand_total', 'dhikr_log', 'dhikr_names', 'masbaha_today', 'masbaha_last_date',
+    ...Object.keys(dhikrNames).flatMap(id => ['counter_' + id, 'total_' + id]),
+  ]);
 
   function dayKey(date) {
     return date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') +
@@ -35,11 +44,12 @@
       ? number(storage.getItem('masbaha_today')) : 0;
   }
 
-  function getWrites(storage, days, now) {
+  function getWrites(storage, days, now, byDhikr) {
     const log = readObject(storage, 'dhikr_log');
     const names = readObject(storage, 'dhikr_names');
     const today = dayKey(now);
     const todayBefore = reportCount(storage, now);
+    const sums = {};
     let lifetime = 0;
     let currentIncrement = 0;
     for (const [day, raw] of Object.entries(days).sort(([a], [b]) => a.localeCompare(b))) {
@@ -48,21 +58,40 @@
       const entry = log[day] && typeof log[day] === 'object' && !Array.isArray(log[day]) ? log[day] : {};
       const perDhikr = entry.d && typeof entry.d === 'object' && !Array.isArray(entry.d) ? entry.d : {};
       entry.m = added(day === today ? Math.max(number(entry.m), todayBefore) : entry.m, taps);
-      perDhikr[widgetDhikr] = added(perDhikr[widgetDhikr], taps);
+      let remaining = taps;
+      const dayDhikr = byDhikr && typeof byDhikr[day] === 'object' && !Array.isArray(byDhikr[day]) ? byDhikr[day] : null;
+      if (dayDhikr) {
+        for (const [id, rawShare] of Object.entries(dayDhikr)) {
+          if (!Object.prototype.hasOwnProperty.call(dhikrNames, id)) continue;
+          const share = Math.min(number(rawShare), remaining);
+          if (!share) continue;
+          perDhikr[id] = added(perDhikr[id], share);
+          sums[id] = added(sums[id], share);
+          remaining -= share;
+        }
+      }
+      if (remaining > 0) {
+        perDhikr.subhan = added(perDhikr.subhan, remaining);
+        sums.subhan = added(sums.subhan, remaining);
+      }
       entry.d = perDhikr;
       log[day] = entry;
       lifetime = added(lifetime, taps);
       if (day === today) currentIncrement = added(currentIncrement, taps);
     }
     if (!lifetime) return {};
-    names[widgetDhikr] = names[widgetDhikr] || widgetName;
     const writes = {
-      counter_subhan: added(storage.getItem('counter_subhan'), lifetime),
-      total_subhan: added(storage.getItem('total_subhan'), lifetime),
       grand_total: added(storage.getItem('grand_total'), lifetime),
       dhikr_log: JSON.stringify(log),
-      dhikr_names: JSON.stringify(names),
+      dhikr_names: '',
     };
+    for (const [id, sum] of Object.entries(sums)) {
+      if (!sum) continue;
+      names[id] = names[id] || dhikrNames[id];
+      writes['counter_' + id] = added(storage.getItem('counter_' + id), sum);
+      writes['total_' + id] = added(storage.getItem('total_' + id), sum);
+    }
+    writes.dhikr_names = JSON.stringify(names);
     if (currentIncrement) {
       writes.masbaha_today = added(todayBefore, currentIncrement);
       writes.masbaha_last_date = now.toDateString();
@@ -74,8 +103,7 @@
   // import the same native batch ID can be acknowledged again without double-counting.
   function finishJournal(storage, journal) {
     for (const [key, value] of Object.entries(journal.writes || {})) {
-      if (['counter_subhan', 'total_subhan', 'grand_total', 'dhikr_log',
-        'dhikr_names', 'masbaha_today', 'masbaha_last_date'].includes(key)) {
+      if (allowedKeys.has(key)) {
         storage.setItem(key, String(value));
       }
     }
@@ -95,7 +123,9 @@
         !batch.days || typeof batch.days !== 'object') return recovered;
     const prev = readObject(storage, journalKey);
     if (prev.complete && prev.id === batch.id) return recovered;
-    const writes = getWrites(storage, batch.days, now);
+    const byDhikr = batch.dhikr && typeof batch.dhikr === 'object' && !Array.isArray(batch.dhikr)
+      ? batch.dhikr : undefined;
+    const writes = getWrites(storage, batch.days, now, byDhikr);
     const journal = { id: batch.id, writes };
     storage.setItem(journalKey, JSON.stringify(journal));
     finishJournal(storage, journal);

@@ -78,7 +78,7 @@ for (const [platform, hasPlugin] of [['web', false], ['web', true], ['android', 
     context.window.ZadLauncherPrayer = { openIfRequested: async callback => callback() };
     scripts[0].onload();
     assert.equal(events[0][0], 'visibilitychange');
-    assert.deepEqual(events.slice(1), ['refresh', 'open']);
+    assert.deepEqual(events.slice(1), ['refresh'], 'a widget tap stays on the home page');
   } else {
     assert.deepEqual(scripts, []);
     assert.deepEqual(events, []);

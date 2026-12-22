@@ -2532,7 +2532,8 @@ function initPrayerWidgetBridge() {
   bridge.src = 'js/native-prayer-widget.js';
   bridge.onload = () => {
     refreshPrayerTimes();
-    window.ZadLauncherPrayer?.openIfRequested(openPrayerModal).catch(() => {});
+    // A tap on the prayer widget opens the home page itself; only clear the request.
+    window.ZadLauncherPrayer?.openIfRequested(() => {}).catch(() => {});
   };
   document.head.appendChild(bridge);
   document.addEventListener('visibilitychange', () => {

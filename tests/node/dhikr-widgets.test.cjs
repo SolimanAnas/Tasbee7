@@ -26,7 +26,7 @@ for (const name of ['Tasbih', 'Adhkar']) {
 }
 console.log('Widget controls and complete Arabic texts with repetition targets match the bundled lists.');
 
-const { sync } = require('../../scripts/sync-dhikr-widgets.cjs');
+const { sync, retired } = require('../../scripts/sync-dhikr-widgets.cjs');
 const temp = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'dhikr-'));
 try {
   const target = path.join(temp, 'android/app/src/main');
@@ -42,8 +42,16 @@ try {
   fs.writeFileSync(panel, 'local edit');
   assert.throws(() => sync(temp), /Unexpected wrapper revision/);
   assert.equal(fs.existsSync(key), false, 'no partial writes on conflict');
-  fs.writeFileSync(panel, read('res/drawable/zad_tasbih_panel.xml'));
+  // The previous drawable is removed, since it would duplicate the rendered panel.
+  retired['res/drawable/zad_tasbih_panel.xml'].push(
+    require('node:crypto').createHash('sha256').update('local edit').digest('hex'));
+  assert.equal(sync(temp), 2);
+  assert.equal(fs.existsSync(panel), false);
+  const font = 'res/font/zad_amiri_bold.ttf';
+  fs.unlinkSync(path.join(target, font));
   assert.equal(sync(temp), 1);
+  assert.ok(fs.readFileSync(path.join(target, font)).equals(fs.readFileSync(path.join(root, font))),
+    'fonts are copied byte for byte');
   assert.equal(sync(temp), 0);
 } finally {
   fs.rmSync(temp, { recursive: true, force: true });
