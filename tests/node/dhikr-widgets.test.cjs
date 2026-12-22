@@ -24,6 +24,10 @@ for (const name of ['Tasbih', 'Adhkar']) {
     assert.ok(layout.includes('@+id/' + id + '"'), id);
   }
 }
+// The wrapper targets Android API 24+, while Resources.getFont requires API 26.
+const textHelper = 'java/com/solimananas/zad/ZadWidgetText.java';
+assert.doesNotMatch(read(textHelper), /getResources\(\)\.getFont\(/);
+assert.match(read(textHelper), /ResourcesCompat\.getFont/);
 console.log('Widget controls and complete Arabic texts with repetition targets match the bundled lists.');
 
 const { sync, retired } = require('../../scripts/sync-dhikr-widgets.cjs');
@@ -34,6 +38,15 @@ try {
   fs.writeFileSync(path.join(target, 'AndroidManifest.xml'),
     '<application><receiver android:name=".ZadAdhkarWidget"/><receiver android:name=".ZadTasbihWidget"/></application>');
   assert.equal(sync(temp, true), 0);
+  // A wrapper that already shipped the initial v278 helper can update safely.
+  const helper = path.join(target, textHelper);
+  const initialHelper = read(textHelper)
+    .replace('import androidx.core.content.res.ResourcesCompat;\n', '')
+    .replaceAll('ResourcesCompat.getFont(context, ', 'context.getResources().getFont(');
+  fs.writeFileSync(helper, initialHelper);
+  assert.equal(sync(temp, true), 1);
+  assert.equal(sync(temp), 1);
+  assert.equal(fs.readFileSync(helper, 'utf8'), read(textHelper));
   const key = path.join(target, 'res/drawable/zad_adhkar_key.xml');
   fs.unlinkSync(key);
   assert.equal(sync(temp, true), 1);

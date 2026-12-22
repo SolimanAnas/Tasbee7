@@ -9,6 +9,7 @@ import android.text.Layout;
 import android.text.StaticLayout;
 import android.text.TextDirectionHeuristics;
 import android.text.TextPaint;
+import androidx.core.content.res.ResourcesCompat;
 
 final class ZadWidgetText {
     static Bitmap draw(Context context, CharSequence text, int fontRes, int color,
@@ -19,7 +20,7 @@ final class ZadWidgetText {
         if (text == null || text.length() == 0) return bitmap;
         TextPaint paint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
         paint.setColor(color);
-        paint.setTypeface(context.getResources().getFont(fontRes));
+        paint.setTypeface(ResourcesCompat.getFont(context, fontRes));
         String trimmed = text.toString().trim();
         String[] words = trimmed.isEmpty() ? new String[0] : trimmed.split("\\s+");
         float start = Math.max(6f, maxTextPx);
@@ -53,7 +54,7 @@ final class ZadWidgetText {
         for (int i = 0; i < cells; i++) sb.append('8');
         String mask = sb.toString();
         Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        paint.setTypeface(context.getResources().getFont(R.font.zad_dseg7));
+        paint.setTypeface(ResourcesCompat.getFont(context, R.font.zad_dseg7));
         paint.setTextAlign(Paint.Align.RIGHT);
         Rect bounds = new Rect();
         float chosenSize = 6f;

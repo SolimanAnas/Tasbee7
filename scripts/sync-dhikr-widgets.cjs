@@ -9,13 +9,13 @@ const isText = file => /\.(java|xml)$/.test(file);
 const normalized = file => isText(file)
   ? fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n') : fs.readFileSync(file);
 
-// Accepted wrapper files: the original at ffc4bec, then the v276 revision.
+// Accepted wrapper files: the original at ffc4bec, then the v276 and initial v278 revisions.
 // Null means the resource may be missing.
 const accepted = {
   'java/com/solimananas/zad/ZadAdhkarWidget.java': ['15f07a2bf13391405209861874acc52d0fee6065f30ab841865fb6db2f7740b2', '0ee268a7f7d0677f1bfea51864691f9cfce1eb4ce67f1aa91e51d0c70010cf9c'],
   'java/com/solimananas/zad/ZadTasbihWidget.java': ['29ebb582f53dbdf6db8721abbee76a4185a7085b416011fca246fbd5bb9e8ab3', '7f975b0c0a205abf1dfdf907002b68e095296dfa326682d782572554f49308f1'],
   'java/com/solimananas/zad/ZadWidgetFit.java': [null],
-  'java/com/solimananas/zad/ZadWidgetText.java': [null],
+  'java/com/solimananas/zad/ZadWidgetText.java': [null, 'd9eff6cb801a5579fc96efdf3019bc4aaad99315c22376f223f952666f6d7cc0'],
   'res/drawable-nodpi/zad_adhkar_preview.webp': [null],
   'res/drawable-nodpi/zad_tasbih_panel.webp': [null],
   'res/drawable-nodpi/zad_tasbih_preview.webp': [null],
