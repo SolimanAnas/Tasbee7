@@ -1,0 +1,168 @@
+/**
+ * Android Capacitor Back for every Zad document.
+ * The native App plugin is injected by the Android bridge. The common
+ * net-status script loads this only in the top-level Android WebView.
+ * Do not wait for Cordova's deviceready event: Capacitor has its own bridge.
+ */
+(function () {
+  'use strict';
+  if (window.top !== window.self || window.ZadNativeBack) return;
+  const cap = window.Capacitor;
+  if (!cap || (cap.getPlatform?.() || cap.platform) !== 'android' ||
+      (typeof cap.isNativePlatform === 'function' && !cap.isNativePlatform())) return;
+
+  let app;
+  try {
+    app = cap.Plugins?.App;
+    if (!app?.addListener && cap.registerPlugin) app = cap.registerPlugin('App');
+  } catch { return; }
+  if (!app?.addListener) return;
+
+  const home = new URL('../index.html', document.currentScript.src);
+  const root = home.pathname.slice(0, -'index.html'.length);
+  let navigating = false;
+  let timer = 0;
+
+  function homePage() {
+    return location.pathname === root || location.pathname === home.pathname;
+  }
+
+  function internalReferrer() {
+    try {
+      const previous = new URL(document.referrer);
+      return previous.origin === home.origin && previous.pathname.startsWith(root);
+    } catch { return false; }
+  }
+
+  function unlock() {
+    clearTimeout(timer);
+    navigating = false;
+  }
+
+  function historyBack(target = window) {
+    navigating = true;
+    timer = setTimeout(unlock, 500);
+    target.history.back();
+  }
+
+  // popstate is emitted by the history-owning document (including a
+  // continuous-player child document). A brief lock prevents rapid native
+  // events from popping past the intended entry before navigation settles.
+  window.addEventListener('popstate', unlock);
+  window.addEventListener('pageshow', unlock);
+
+  function isVisible(el) {
+    return !!el && el.getClientRects().length > 0 &&
+      el.ownerDocument.defaultView.getComputedStyle(el).visibility !== 'hidden';
+  }
+
+  function closeLanguage(target) {
+    const language = target.document.getElementById('i18nLangSheetWrap');
+    if (language?.classList.contains('open')) {
+      language.click(); // invoke the existing backdrop dismissal / first-run callback
+      return true;
+    }
+    return false;
+  }
+
+  function closeUntrackedOverlay(target) {
+    // Readers have their own controls rather than BackClose for some sheets.
+    const doc = target.document;
+    if (isVisible(doc.getElementById('tasmeeProPanel')) && typeof target.closeTasmeePro === 'function') {
+      target.closeTasmeePro();
+      return true;
+    }
+    const setup = doc.getElementById('tasmeeSetupSheet');
+    if (setup?.classList.contains('visible') && typeof target.closeTasmeeSetup === 'function') {
+      target.closeTasmeeSetup();
+      return true;
+    }
+    if (isVisible(doc.getElementById('ayahMenuOverlay')) && typeof target.closeAyahMenu === 'function') {
+      target.closeAyahMenu();
+      return true;
+    }
+    if (doc.getElementById('searchOverlay')?.classList.contains('active') &&
+        typeof target.toggleSearchOverlay === 'function') {
+      target.toggleSearchOverlay('close');
+      return true;
+    }
+    const dialog = Array.from(doc.querySelectorAll('dialog[open]')).pop();
+    if (dialog) {
+      const cancel = new target.Event('cancel', { cancelable: true });
+      if (dialog.dispatchEvent(cancel) && dialog.open) dialog.close();
+      return true;
+    }
+    const overlays = Array.from(doc.querySelectorAll('.modal-overlay.active')).filter(isVisible);
+    if (overlays.length && typeof target.closeModal === 'function') {
+      const overlay = overlays.sort((a, b) =>
+        (Number(target.getComputedStyle(a).zIndex) || 0) - (Number(target.getComputedStyle(b).zIndex) || 0)).pop();
+      if (overlay.id) { target.closeModal(overlay.id); return true; }
+    }
+    return false;
+  }
+
+  function handleBack(event = {}) {
+    if (navigating) return;
+    const framed = window.ZadShell?.isOpen?.() && document.getElementById('zadFrame')?.contentWindow;
+    if (framed) {
+      try {
+        if (closeLanguage(framed)) return;
+        if (framed.BackClose?.busy?.()) {
+          if (framed.history.state?.backClose) historyBack(framed);
+          return;
+        }
+        if (closeUntrackedOverlay(framed)) return;
+      } catch { /* host history still owns the frame */ }
+      if (event.canGoBack || Number(history.state?.zad) > 0) historyBack();
+      else window.ZadShell.closeFrame();
+      return;
+    }
+
+    if (closeLanguage(window)) return;
+    if (homePage()) {
+      if (document.getElementById('exitOverlay')?.classList.contains('active')) {
+        window.closeExitModal?.(); // Back cancels; only the explicit exit button exits.
+        return;
+      }
+      if (document.querySelector('.modal-overlay.active, .bottom-sheet.active')) {
+        window.closeAllSheets?.();
+        return;
+      }
+      window.openExitModal?.();
+      return;
+    }
+
+    // The existing modal history callbacks must still run; never skip them
+    // by directly leaving the document or calling the native exit method.
+    if (window.BackClose?.busy?.()) {
+      if (history.state?.backClose) historyBack();
+      return;
+    }
+    if (closeUntrackedOverlay(window)) return;
+    if (Number(history.state?.zad) > 0) { historyBack(); return; }
+    if (event.canGoBack && internalReferrer()) { historyBack(); return; }
+
+    // A launcher widget or deep link can open a reader with no prior in-app
+    // history. Back should return to Zad, not the Android launcher.
+    navigating = true;
+    location.replace(home.href);
+  }
+
+  // This method is called only from the existing explicit exit confirmation.
+  window.ZadNativeBack = {
+    navigateBack() {
+      handleBack({ canGoBack: history.length > 1 });
+      return true;
+    },
+    exit() {
+      if (!homePage() || typeof app.exitApp !== 'function') return false;
+      try {
+        Promise.resolve(app.exitApp()).catch(() => {});
+        return true;
+      } catch { return false; }
+    }
+  };
+
+  try { Promise.resolve(app.addListener('backButton', handleBack)).catch(() => { delete window.ZadNativeBack; }); }
+  catch { delete window.ZadNativeBack; }
+})();
