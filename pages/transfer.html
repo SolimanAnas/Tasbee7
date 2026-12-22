@@ -85,8 +85,10 @@ button:disabled{opacity:.6}
       const ls = { ...data.ls };
       for (const name of packed.dropped) delete ls[name];
       const db = packed.dropped.includes('mistakes') ? { ...data.db, mistakes: [] } : data.db;
-      packed = await core.packWithin({ ...data, ls, db, dropped: packed.dropped }, MAX + 2000);
+      packed = { data: await core.pack({ ...data, ls, db, dropped: packed.dropped }), dropped: packed.dropped };
     }
+    // Do not hand Android an oversized link or hide additional omissions.
+    if (packed.data.length > MAX + 2000) throw new Error('Transfer too large');
     link = `intent://data#Intent;scheme=zadtransfer;package=${APP};S.n=${code};S.d=${packed.data};end`;
   } catch (error) {
     console.error(error);

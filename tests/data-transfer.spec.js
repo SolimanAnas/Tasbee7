@@ -6,7 +6,7 @@ const CODE = '0123456789abcdef0123456789abcdef';
 const OLD = {
   zad_lang: 'en', grand_total: '1200', total_subhanallah: '900', themeMode: 'sepia',
   quranBookmarks: JSON.stringify([{ id: 1, page: 50, note: 'آية الكرسي' }]),
-  audioOfflineIndex: '{"x":1}', notificationUserId: 'web-push-id'
+  audioOfflineIndex: '{"x":1}', notificationUserId: 'web-push-id', neon_save: 'unrelated', 'sb-sibling-auth-token': 'private'
 };
 
 async function packFrom(page, saved, withSession = true) {
@@ -56,6 +56,8 @@ test.describe('Moving data from the first Android version', () => {
     expect(ls.grand_total).toBe('1200');
     expect(ls.audioOfflineIndex).toBeUndefined();
     expect(ls.notificationUserId).toBeUndefined();
+    expect(ls.neon_save).toBeUndefined();
+    expect(ls['sb-sibling-auth-token']).toBeUndefined();
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.locator('#send')).toHaveText('Send to the app');
 
@@ -134,6 +136,8 @@ test.describe('Moving data from the first Android version', () => {
     await page.goto('/index.html');
     await expect(dialog(page)).toContainText('Your previous data has been moved.');
     expect(await store(page, 'grand_total')).toBe('1205');
+    expect(await store(page, 'neon_save')).toBeNull();
+    expect(await store(page, 'sb-sibling-auth-token')).toBeNull();
     expect(JSON.parse(await store(page, 'quranBookmarks'))[0].note).toBe('آية الكرسي');
     expect(await store(page, 'zad_lang')).toBe('en');
     expect(await page.evaluate(() => window.__plugin.calls.map(c => c[0]))).toEqual(['finish']);

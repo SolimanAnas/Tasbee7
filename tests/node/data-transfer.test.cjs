@@ -41,6 +41,12 @@ const excluded = [
   'zad_transfer_later',
   'prayerTimes',
   'debug',
+  'sb-sibling-auth-token',
+  'neon_save',
+  'mathScore',
+  'ayah_page_v2_1',
+  'counter_otherApp',
+  'zad_transfer_journal',
   'zad_notif_debug',
   'ayah_page_v1_001',
   'ayah_page_v1_604',
@@ -48,7 +54,7 @@ const excluded = [
 for (const k of excluded) {
   assert.equal(exportable(k), false, `expected ${k} to be non-exportable`);
 }
-for (const k of ['grand_total', 'dhikr_log', 'bookmarks', 'ayah_page_v2_1', 'theme', 'lastPage']) {
+for (const k of ['grand_total', 'dhikr_log', 'bookmarks', 'theme', 'lastPage']) {
   assert.equal(exportable(k), true, `expected ${k} to be exportable`);
 }
 
@@ -57,33 +63,36 @@ const collected = collect(fakeStorage({
   grand_total: '42',
   debug: '1',
   ayah_page_v1_12: '{"cached":true}',
-  custom_ar: 'سبحان الله',
+  counter_custom_123: '7',
+  'sb-sibling-auth-token': 'private',
+  neon_save: 'private',
+  favorites: '[{"poem":7}]',
 }));
-assert.deepEqual(collected, { grand_total: '42', custom_ar: 'سبحان الله' });
+assert.deepEqual(collected, { grand_total: '42', counter_custom_123: '7' });
 
 // 3. merge(): ignore non-exportable & non-string in old, missing/null in current
 assert.deepEqual(
   merge(
-    { existing: 'same', nullable: null },
+    { zad_lang: 'en', quranReciter: null },
     {
       debug: '1',
       ayah_page_v1_1: 'x',
       badNum: 123,
-      existing: 'same',
-      nullable: 'from_old',
-      brandNew: 'hello',
+      zad_lang: 'en',
+      quranReciter: 'from_old',
+      neon_save: 'private',
     }
   ),
-  { nullable: 'from_old', brandNew: 'hello' }
+  { quranReciter: 'from_old' }
 );
 
 // 3a. counters
 assert.deepEqual(
   merge(
-    { grand_total: '10', total_subhan: '5', counter_hamd: 'bad', total_x: '3' },
-    { grand_total: '7', total_subhan: '0', counter_hamd: '9', total_x: '-1' }
+    { grand_total: '10', total_subhan: '5', counter_hamd: 'bad', total_hawqala: '3' },
+    { grand_total: '7', total_subhan: '0', counter_hamd: '9', total_hawqala: '-1' }
   ),
-  { grand_total: '17', counter_hamd: '9', total_x: '-1' }
+  { grand_total: '17', counter_hamd: '9', total_hawqala: '-1' }
 );
 
 // 3b. dhikr_log
@@ -195,21 +204,21 @@ assert.deepEqual(
 // 3f. JSON arrays, plain objects, prototype-pollution protection
 const arrMerge = merge(
   {
-    bookmarks: JSON.stringify([{ id: 1, label: 'cur' }, { id: 2, label: 'two' }, 'x']),
-    prefs: '{"nested":{"a":1,"arr":[1,2]},"keep":true}',
+    quranBookmarks: JSON.stringify([{ id: 1, label: 'cur' }, { id: 2, label: 'two' }, 'x']),
+    notificationSettings: '{"nested":{"a":1,"arr":[1,2]},"keep":true}',
   },
   {
-    bookmarks: JSON.stringify([{ id: 1, label: 'old' }, 'x', { id: 3, label: 'three' }]),
-    prefs: '{"nested":{"a":9,"arr":[3,2]},"__proto__":{"polluted":true},"constructor":{"bad":1},"prototype":{"bad":2}}',
+    quranBookmarks: JSON.stringify([{ id: 1, label: 'old' }, 'x', { id: 3, label: 'three' }]),
+    notificationSettings: '{"nested":{"a":9,"arr":[3,2]},"__proto__":{"polluted":true},"constructor":{"bad":1},"prototype":{"bad":2}}',
   }
 );
-assert.deepEqual(JSON.parse(arrMerge.bookmarks), [
+assert.deepEqual(JSON.parse(arrMerge.quranBookmarks), [
   { id: 1, label: 'old' },
   'x',
   { id: 3, label: 'three' },
   { id: 2, label: 'two' },
 ]);
-const parsedPrefs = JSON.parse(arrMerge.prefs);
+const parsedPrefs = JSON.parse(arrMerge.notificationSettings);
 assert.deepEqual(parsedPrefs, { nested: { a: 9, arr: [3, 2, 1] }, keep: true });
 assert.equal(({}).polluted, undefined);
 assert.equal(Object.prototype.hasOwnProperty.call(parsedPrefs, 'constructor'), false);
@@ -226,6 +235,37 @@ assert.deepEqual(
   ),
   [{ surah: 4, ayah: 7 }]
 );
+
+
+// Export and import never include unrelated apps, even if a supplied copy contains them.
+assert.deepEqual(merge({}, { grand_total: '3', neon_save: 'private', 'sb-sibling-auth-token': 'private',
+  counter_otherApp: '4', bookmarks: '[{"poem":7}]', favorites: '[{"poem":7}]' }), { grand_total: '3' });
+assert.deepEqual(merge({}, { bookmarks: '[1,604]', favorites: '[{"reciter":"R","surah":"S","url":"https://example.com/a.mp3","unrelated":"secret"}]' }),
+  { bookmarks: '[1,604]', favorites: '[{"reciter":"R","surah":"S","url":"https://example.com/a.mp3"}]' });
+
+// Recover a process killed after the first target write without doubling the total.
+const data = new Map([['grand_total','15'], ['zad_transfer_journal', JSON.stringify({
+  id: '0123456789abcdef0123456789abcdef', writes: { grand_total: '15', total_subhan: '5' },
+  before: [['grand_total','10'], ['total_subhan',null]]
+})]]);
+const mem = { getItem: k => data.get(k) ?? null, setItem: (k,v) => data.set(k,v), removeItem: k => data.delete(k) };
+const applyLocal = require('../../js/data-transfer-core.js').applyLocalStorage;
+const copy = { id: '0123456789abcdef0123456789abcdef', ls: { grand_total: '5', total_subhan: '5' } };
+applyLocal(mem, copy);
+applyLocal(mem, copy);
+assert.equal(data.get('grand_total'), '15');
+assert.equal(data.get('total_subhan'), '5');
+assert.equal(data.has('zad_transfer_journal'), false);
+const fresh = new Map([['grand_total','10'], ['themeMode','dark']]);
+const freshMem = {
+  get length() { return fresh.size; }, key: i => [...fresh.keys()][i],
+  getItem: k => fresh.get(k) ?? null, setItem: (k,v) => fresh.set(k,v), removeItem: k => fresh.delete(k)
+};
+applyLocal(freshMem, { ...copy, ls: { ...copy.ls, neon_save: 'private', themeMode: 'sepia' } });
+assert.equal(fresh.get('grand_total'), '15');
+assert.equal(fresh.get('themeMode'), 'sepia');
+assert.equal(fresh.has('neon_save'), false);
+assert.equal(fresh.has('zad_transfer_journal'), false);
 
 // Browser UMD check
 const coreCode = fs.readFileSync(path.join(__dirname, '../../js/data-transfer-core.js'), 'utf8');
@@ -304,6 +344,9 @@ assert.equal(typeof browserGlobal.ZadTransferCore.exportable, 'function');
   assert.equal(fit2.dropped[1], 'large');
   assert.equal(JSON.stringify(original), snapshot, 'packWithin must not mutate input');
 
+  const androidSource = fs.readFileSync(path.join(__dirname, '../../native/transfer/java/com/solimananas/zad/ZadTransferPlugin.java'), 'utf8');
+  assert.match(androidSource, /https:\/\/solimananas\.github\.io\/Tasbee7\/pages\/transfer\.html/);
+  assert.doesNotMatch(androidSource, /Files\.readAllBytes|bridge\.get(?:Server|Local)Url/);
   console.log('Data transfer core: exportable, collect, merge, mergeRows, pack/unpack, and packWithin passed.');
 })().catch(err => {
   console.error(err);

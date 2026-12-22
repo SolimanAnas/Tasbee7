@@ -1,28 +1,37 @@
 (function (root) {
   'use strict';
 
-  const EXCLUDED_KEYS = new Set([
-    'audio-cache-metadata',
-    'audioOfflineIndex',
-    'audioOfflineSizes',
-    'quranV3DlDone',
-    'quranV3DlSnooze',
-    'quranV3DlDismissed',
-    'notificationUserId',
-    'notificationState',
-    'zad_install_never',
-    'zad_install_snooze',
-    'zad_play_app',
-    'zad_offline_notice_shown',
-    'zad_tasbih_widget_import_v1',
-    'zad_transfer_id',
-    'zad_transfer_later',
-    'prayerTimes',
-    'debug',
-    'zad_notif_debug',
+  // GitHub Pages storage is shared by every app under this origin. Never export
+  // unknown keys (including sibling app accounts, tokens, caches and settings).
+  const ZAD_KEYS = new Set([
+    'ach_metric', 'ach_period', 'appTheme', 'appThemeIndex', 'appThemeIdx',
+    'asrMadhab', 'audioAutoPlay', 'audioUI', 'azkar_last_date', 'azkar_today',
+    'calcMethod', 'continuousAudio', 'currentDhikr', 'customDhikrs', 'current_location_name',
+    'dhikr_log', 'dhikr_names', 'favRadios', 'favReciters', 'grand_total',
+    'hadithHistory', 'homeGridCompact', 'homeGridView', 'khatma_last_date', 'khatma_today',
+    'lastPage', 'lastPageText', 'lastPageTime', 'lastReciter', 'lastStation',
+    'lastSurah', 'lastTrack', 'last_lat', 'last_lng', 'last_qibla',
+    'locationAsked', 'masbaha_favs', 'masbaha_last_date', 'masbaha_today', 'notificationSettings',
+    'prayer_lat', 'prayer_lng', 'preferredQuranVersion', 'qibla_cam', 'qibla_sens',
+    'qibla_units', 'quranBookmarks', 'quranColorTheme', 'quranDualPage', 'quranFitWidth',
+    'quranFontFamily', 'quranFontSize', 'quranFullView', 'quranReciter', 'quranScrollSpeed',
+    'quranTextColor', 'quranTextRepeat', 'quranTextSpeed', 'quranTheme', 'quranTransUnder',
+    'quranTranslation', 'quranV3Variant', 'quranPageTurnSound', 'radioCalm', 'recentRadios',
+    'reminderTime', 'review_hide_text', 'soundPref', 'streakDays', 'streak_last_date',
+    'tafsirSelectedBook', 'takrarPrefs', 'takrarSettings', 'takrarWelcomeSeen', 'tasmeeFeedback',
+    'tasmee_audio_feedback', 'tasmee_auto_flip', 'tasmee_hide_text', 'tasmee_lang', 'tasmee_last_range',
+    'tasmee_show_ayah_end', 'tasmee_weak_words', 'tasmee_mic_explained', 'theme', 'themeMode',
+    'total_azkar', 'total_khatma_pages', 'userCity', 'userCountry', 'vibratePref',
+    'vidHistory', 'vmGradeOpen', 'vmMiniMin', 'vmMiniPos', 'zadIslandCollapsed',
+    'zadIslandPos', 'zad_lang', 'zikrAutoFit', 'zikrFontSize', 'zikrSwipeNav',
+    'quran_tasbeeh_settings', 'quran_tasbeeh_bookmarks', 'quran_tasbeeh_recents', 'qudsi40_state', 'nawawi40_state',
+    'hisn_book_state', 'duaa_book_state', 'thabat_v1', 'sc_settings', 'vm_settings',
+    'nahwkids_progress', 'nahw_size', 'nahw_hide', 'tajweed_settings', 'tajweed_repeat',
+    'tajweed_speed', 'tajweed_matn', 'tajweed_hideSharh', 'playerLayout', 'bookmarks',
+    'favorites', 'zad:quran:saved-ayahs:v1',
   ]);
-
-  const EXCLUDED_PREFIX = 'ayah_page_v1_';
+  const ZAD_DHIKR = /^(?:counter|target|total)_(?:subhan|subhanallah|hamd|tahleel|takbeer|wahdahu|hawqala|istighfar|subhanwabihamdih|salawat|subhanazeem|ghars|baqiyat|adadkhalqih|radeetu|tawbah|dhannoon|hayyqayyum|custom_\d+)$/;
+  const ZAD_DYNAMIC = /^(?:azkar_counts_(?:morning|night|sleeping|salah)|qt_wird_seen_\d{4}-\d{2}-\d{2}|hadith_bookmarks_(?:bukhari|muslim|abudawud|tirmidhi|nasai|ibnmajah|riyad_assalihin|bulugh_almaram|mishkat_almasabih|aladab_almufrad|shamail_muhammadiyah|nawawi40|qudsi40)|tajweed_(?:last|reciter_id)_(?:tuhfa|jazariyya))$/;
   const DANGEROUS_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
   const DAILY_PREFIXES = ['masbaha', 'azkar', 'khatma'];
   const READING_KEYS = ['lastPage', 'lastSurah', 'lastPageText', 'lastPageTime'];
@@ -53,10 +62,28 @@
   }
 
   function exportable(key) {
-    if (typeof key !== 'string') return false;
-    if (EXCLUDED_KEYS.has(key)) return false;
-    if (key.startsWith(EXCLUDED_PREFIX)) return false;
-    return true;
+    return typeof key === 'string' && (ZAD_KEYS.has(key) || ZAD_DHIKR.test(key) || ZAD_DYNAMIC.test(key));
+  }
+
+  // Older Zad used a few generic names. Only accept its actual record shape,
+  // and never copy arbitrary fields from another app under those names.
+  function transferableValue(key, value) {
+    if (typeof value !== 'string' || !exportable(key)) return null;
+    if (key === 'theme' && !['dark', 'light'].includes(value)) return null;
+    if (key !== 'bookmarks' && key !== 'favorites') return value;
+    try {
+      const rows = JSON.parse(value);
+      if (!Array.isArray(rows)) return null;
+      if (key === 'bookmarks') {
+        const valid = rows.filter(n => Number.isInteger(n) && n >= 1 && n <= 604);
+        return valid.length || !rows.length ? JSON.stringify(valid) : null;
+      }
+      const valid = rows.filter(r => r && typeof r === 'object' &&
+        typeof r.reciter === 'string' && typeof r.surah === 'string' &&
+        typeof r.url === 'string' && /^https?:\/\//i.test(r.url))
+        .map(({ reciter, surah, url }) => ({ reciter, surah, url }));
+      return valid.length || !rows.length ? JSON.stringify(valid) : null;
+    } catch (_) { return null; }
   }
 
   function collect(storage) {
@@ -65,7 +92,7 @@
     for (let i = 0; i < storage.length; i++) {
       const key = storage.key(i);
       if (!exportable(key) || !isSafeKey(key)) continue;
-      const val = storage.getItem(key);
+      const val = transferableValue(key, storage.getItem(key));
       if (typeof val === 'string') setOwn(out, key, val);
     }
     return out;
@@ -387,8 +414,8 @@
 
     for (const key of Object.keys(prev)) {
       if (handled.has(key) || !exportable(key) || !isSafeKey(key)) continue;
-      const oldVal = prev[key];
-      if (typeof oldVal !== 'string') continue;
+      const oldVal = transferableValue(key, prev[key]);
+      if (oldVal === null) continue;
 
       if (!hasOwnStr(cur, key)) {
         writeIfDiff(out, cur, key, oldVal);
@@ -400,6 +427,42 @@
     }
 
     return out;
+  }
+
+  const TRANSFER_JOURNAL = 'zad_transfer_journal';
+  function applyLocalStorage(storage, data) {
+    const id = data.id;
+    if (typeof id !== 'string' || !/^[0-9a-f]{32}$/.test(id)) throw new Error('Invalid transfer ID');
+    if (storage.getItem('zad_transfer_id') === id) {
+      storage.removeItem(TRANSFER_JOURNAL);
+      return;
+    }
+    const raw = storage.getItem(TRANSFER_JOURNAL);
+    let journal = raw && JSON.parse(raw);
+    if (journal && journal.id !== id) throw new Error('A previous transfer is unfinished');
+    if (!journal) {
+      const writes = merge(collect(storage), data.ls || {});
+      journal = { id, writes, before: Object.keys(writes).map(key => [key, storage.getItem(key)]) };
+      // If there is no room for the journal, fail before changing user data.
+      storage.setItem(TRANSFER_JOURNAL, JSON.stringify(journal));
+    }
+    // Replays absolute target values, never sums a partially-applied copy again.
+    try {
+      for (const [key, value] of Object.entries(journal.writes)) {
+        if (exportable(key) && typeof value === 'string') storage.setItem(key, value);
+      }
+      storage.setItem('zad_transfer_id', id);
+    } catch (error) {
+      // An ordinary storage failure can be rolled back. If rollback itself fails,
+      // retain the journal and the pending payload for a later resume.
+      for (const [key, value] of journal.before) {
+        if (!exportable(key)) continue;
+        value === null ? storage.removeItem(key) : storage.setItem(key, value);
+      }
+      storage.removeItem(TRANSFER_JOURNAL);
+      throw error;
+    }
+    storage.removeItem(TRANSFER_JOURNAL);
   }
 
   function stripId(row) {
@@ -422,7 +485,9 @@
     const out = [];
     for (const row of prev) {
       const stripped = stripId(row);
-      if (!existing.has(stableStringify(stripped))) {
+      const identity = stableStringify(stripped);
+      if (!existing.has(identity)) {
+        existing.add(identity);
         out.push(stripped);
       }
     }
@@ -560,7 +625,7 @@
     return { data, dropped };
   }
 
-  const api = { exportable, collect, merge, mergeRows, pack, unpack, packWithin };
+  const api = { exportable, collect, merge, mergeRows, pack, unpack, packWithin, applyLocalStorage };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.ZadTransferCore = api;
 })(typeof window === 'object' ? window : globalThis);

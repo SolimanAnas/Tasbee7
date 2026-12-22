@@ -15,9 +15,10 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import java.io.File;
 import java.io.FileOutputStream;
+import java.io.FileInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.security.SecureRandom;
 
 /**
@@ -90,8 +91,15 @@ public class ZadTransferPlugin extends Plugin {
         result.put("done", prefs(context).getBoolean(DONE, false));
         File file = inbox(context);
         if (file.exists()) {
-            try {
-                result.put("data", new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8));
+            try (FileInputStream in = new FileInputStream(file);
+                 ByteArrayOutputStream bytes = new ByteArrayOutputStream()) {
+                byte[] buffer = new byte[4096];
+                int count;
+                while ((count = in.read(buffer)) != -1) {
+                    bytes.write(buffer, 0, count);
+                    if (bytes.size() > MAX_CHARS) throw new IOException("Transfer too large");
+                }
+                result.put("data", new String(bytes.toByteArray(), StandardCharsets.UTF_8));
             } catch (IOException error) {
                 call.reject("Could not read the transferred data", error);
                 return;
@@ -107,8 +115,8 @@ public class ZadTransferPlugin extends Plugin {
         for (byte b : random) code.append(String.format("%02x", b));
         prefs(getContext()).edit().putString(CODE, code.toString()).commit();
 
-        String root = bridge.getServerUrl() != null ? bridge.getServerUrl() : bridge.getLocalUrl();
-        Uri page = Uri.parse(root.replaceAll("/+$", "") + "/pages/transfer.html").buildUpon()
+        // Read the browser storage from the original TWA origin, not the bundled WebView URL.
+        Uri page = Uri.parse("https://solimananas.github.io/Tasbee7/pages/transfer.html").buildUpon()
             .encodedFragment("n=" + code + "&lang=" + Uri.encode(call.getString("lang", "ar"))).build();
         Intent view = new Intent(Intent.ACTION_VIEW, page);
         // A null session is what makes a browser show the page as a Custom Tab over the app.

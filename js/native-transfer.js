@@ -120,19 +120,10 @@
     await script('data-transfer-core.js', 'ZadTransferCore');
     const core = window.ZadTransferCore;
     const data = await core.unpack(packed);
-    // One id per copy: counters are added together, so the same copy must never count twice.
-    if (localStorage.getItem(APPLIED) !== data.id) {
-      await applyRows(data.db);
-      const writes = core.merge(core.collect(localStorage), data.ls || {});
-      const before = Object.keys(writes).map(key => [key, localStorage.getItem(key)]);
-      try {
-        for (const [key, value] of Object.entries(writes)) localStorage.setItem(key, value);
-        localStorage.setItem(APPLIED, data.id);
-      } catch (error) { // storage full: leave everything as it was
-        for (const [key, value] of before) value === null ? localStorage.removeItem(key) : localStorage.setItem(key, value);
-        throw error;
-      }
-    }
+    if (typeof data.id !== 'string' || !/^[0-9a-f]{32}$/.test(data.id)) throw new Error('Invalid transfer ID');
+    // The native copy stays available until both local stores have finished.
+    if (localStorage.getItem(APPLIED) !== data.id) await applyRows(data.db);
+    core.applyLocalStorage(localStorage, data);
     await plugin.finish();
     sessionStorage.setItem('zad_transfer_result', data.dropped?.length ? 'partial' : 'done');
     location.reload();
@@ -153,10 +144,12 @@
         try { await apply(state.data); }
         catch (error) {
           console.error('Data transfer failed', error);
-          await plugin.discard();
+          // A journal is already durable: keep its matching payload so a restart
+          // can resume rather than adding the same counts a second time.
+          if (!localStorage.getItem('zad_transfer_journal')) await plugin.discard();
           const w = words();
           sheet(w.failed, [{ label: w.close, main: true, run: d => d.close() }]).addEventListener('close', onSkip);
-          showSetting();
+          if (!localStorage.getItem('zad_transfer_journal')) showSetting();
         }
         return;
       }
