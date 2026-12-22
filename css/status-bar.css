@@ -1,0 +1,19 @@
+/* A strip behind the clock and battery, so scrolled content never runs under them
+   (edge-to-edge Android app and installed PWA). It is exactly as tall as the inset the
+   phone reports, which is 0 in a browser tab. */
+:root {
+  --zad-status-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+}
+html::after {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: env(safe-area-inset-top, 0px);
+  height: var(--zad-status-top);
+  background: var(--zad-status-color, #0F172A);
+  z-index: 900;
+  pointer-events: none;
+}
+html[data-theme="light"]::after { background: var(--zad-status-color, #F8FAFC); }
+html[data-theme="sepia"]::after { background: var(--zad-status-color, #EFE3CC); }
+html[data-theme="plain-dark"]::after { background: var(--zad-status-color, #000); }
