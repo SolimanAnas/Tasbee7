@@ -31,6 +31,20 @@
   // Pages framed by the continuous player would each show their own copy.
   if (window.top !== window.self) return;
 
+  // Capacitor's App plugin must be subscribed on every top-level document,
+  // not only the home page. The native-only bridge leaves PWA/TWA history intact.
+  try {
+    const cap = window.Capacitor;
+    const platform = cap?.getPlatform?.() || cap?.platform;
+    if (platform === 'android' && (typeof cap.isNativePlatform !== 'function' || cap.isNativePlatform()) &&
+        !window.ZadNativeBack && !document.getElementById('zadNativeBackScript')) {
+      const script = document.createElement('script');
+      script.id = 'zadNativeBackScript';
+      script.src = new URL('native-back.js', document.currentScript.src).href;
+      document.head.appendChild(script);
+    }
+  } catch { /* ordinary web pages have no native bridge */ }
+
   var TEXT = {
     ar:  ['لا يوجد اتصال — المحتوى المحفوظ يعمل كالمعتاد', 'عاد الاتصال بالإنترنت'],
     en:  ['You are offline — saved content still works', 'Back online'],
