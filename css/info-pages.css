@@ -1,0 +1,76 @@
+/* Information pages share Zad's current cards, accent colours, and safe-area layout. */
+html[data-theme="dark"] {
+  --info-bg: #111827; --info-image: linear-gradient(#080e2080,#0b102b90),url('../images/Background-dark.webp');
+  --info-text: #f8fafc; --info-sub: #c4c9de; --info-accent: #c6a7ff;
+  --info-card: #17264bc9; --info-border: #738bb94d; --info-chip: #7858bc33;
+}
+html[data-theme="light"] {
+  --info-bg: #f8fafc; --info-image: linear-gradient(#f7fbff50,#edf5ff91),url('../images/Background-light.webp');
+  --info-text: #142b48; --info-sub: #425a75; --info-accent: #155d97;
+  --info-card: #ffffffd9; --info-border: #5f8bbd40; --info-chip: #1364ac12;
+}
+html[data-theme="sepia"] {
+  --info-bg: #efe3cc; --info-image: linear-gradient(#efe3cc78,#efe3ccad),url('../images/background-sepia.webp');
+  --info-text: #413015; --info-sub: #705839; --info-accent: #875715;
+  --info-card: #fff8e7d9; --info-border: #a77b3f42; --info-chip: #aa752516;
+}
+html[data-theme="plain-dark"] {
+  --info-bg: #000; --info-image: none; --info-text: #f7f7f7; --info-sub: #b7becd;
+  --info-accent: #e2bd75; --info-card: #101318; --info-border: #ffffff28; --info-chip: #e2bd751a;
+}
+body.info-page {
+  background: var(--info-bg, #111827); background-image: var(--info-image,none);
+  background-size: cover; background-position: center; background-attachment: fixed;
+  color: var(--info-text);
+  padding-bottom: max(12px,env(safe-area-inset-bottom));
+}
+.info-page .top-bar {
+  top:var(--zad-status-top); max-width:100%; width:100%; min-height:62px; padding-inline:max(20px,calc((100% - 900px)/2));
+  background:var(--info-card); border-bottom:1px solid var(--info-border); color:var(--info-text);
+  backdrop-filter:blur(22px); -webkit-backdrop-filter:blur(22px);
+}
+.info-page .back-btn { width:44px;height:44px;background:var(--info-chip);border-color:var(--info-border);color:var(--info-text); }
+.info-page .spacer {width:44px}
+.info-page .content {max-width:900px; padding:16px 16px 28px; gap:14px;}
+.info-page .info-card,.info-page details {
+  background:var(--info-card);border:1px solid var(--info-border);border-radius:20px;box-shadow:0 5px 18px #07112614;
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+}
+.info-page .info-card {padding:18px;}
+.info-page .card-title {font-size:1.06rem;color:var(--info-text);font-weight:800;margin-bottom:8px}
+.info-page .card-title::before {content:'';width:4px;height:20px;background:var(--info-accent);border-radius:9px;flex:none}
+.info-page .card-text,.info-page .intro-text,.info-page .details-content {color:var(--info-sub);font-size:.94rem;line-height:1.8;opacity:1}
+.info-page .app-header {margin:0;display:flex;flex-direction:column;gap:5px;position:relative;overflow:hidden;padding:22px 16px 19px;background:var(--info-card);border:1px solid var(--info-border);border-radius:24px;}
+.info-page .app-logo {width:94px;height:94px;border-radius:24px;margin:0 0 5px;border:1px solid #d7b56788;box-shadow:0 8px 22px #0004;object-fit:cover;}
+.info-page .app-name {color:var(--info-text);font-size:1.65rem;line-height:1.25;}
+.info-page .app-version {color:var(--info-accent);font-size:.75rem;background:var(--info-chip);border-color:var(--info-border);padding:4px 10px;}
+.info-page .info-tagline {font-size:.95rem;color:var(--info-sub);margin:0;text-align:center}
+.info-page .about-features {display:grid;grid-template-columns:1fr;gap:8px;list-style:none;padding:0;margin:0;}
+.info-page .about-features li {display:flex;gap:12px;align-items:center;min-width:0;padding:10px;border-radius:14px;background:var(--info-chip);}
+.info-page .about-features img,.info-page summary img {width:44px;height:44px;object-fit:contain;flex:none}
+.info-page .about-features strong {display:block;font-size:.94rem;color:var(--info-text);line-height:1.5}
+.info-page .about-features p {font-size:.8rem;color:var(--info-sub);line-height:1.45;margin:2px 0 0}
+.info-page .info-action {display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--info-text);font-weight:700;min-height:46px;padding:12px 15px;border:1px solid var(--info-border);border-radius:14px;background:var(--info-card);}
+.info-page .info-action svg {width:20px;height:20px;color:var(--info-accent);flex:none}
+.info-page .footer-text {color:var(--info-sub);font-size:.8rem;margin:3px 0 0;}
+.info-page .guide-intro {display:flex;align-items:center;gap:14px;text-align:start;margin:0;background:var(--info-card);border:1px solid var(--info-border);border-radius:20px;padding:14px;}
+.info-page .guide-intro img {width:62px;height:62px;object-fit:cover;border-radius:16px;flex:none}
+.info-page .guide-intro .intro-text {margin:0;text-align:start;}
+.info-page .guide-intro strong {color:var(--info-text);font-size:1.06rem;display:block;line-height:1.45;}
+.info-page details {overflow:hidden;margin:0;}
+.info-page summary {min-height:63px;padding:10px 14px;color:var(--info-text);font-size:.98rem;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;font-weight:800}
+.info-page summary .icon-title {min-width:0;gap:12px;}
+.info-page summary .arrow {color:var(--info-accent);font-size:0;width:20px;height:20px;flex:none;display:grid;place-items:center}
+.info-page summary .arrow::before {content:'';width:8px;height:8px;border-bottom:2px solid currentColor;border-inline-end:2px solid currentColor;transform:rotate(45deg)}
+.info-page details[open] summary {background:var(--info-chip)}
+.info-page .details-content {border-top:1px solid var(--info-border);margin:0;padding:12px 16px 14px;}
+.info-page .details-content p {margin:0;}
+.info-page .details-content ul {padding-inline-start:18px;margin:0;}
+.info-page .details-content li {margin-bottom:6px}
+.info-page .details-content strong {color:var(--info-text)}
+.info-page :focus-visible {outline:2px solid var(--info-accent);outline-offset:2px}
+@media(min-width:720px){.info-page .about-features{grid-template-columns:repeat(2,minmax(0,1fr))}.info-page .content{padding-inline:22px;}}
+@media(prefers-reduced-motion:reduce){.info-page .heart-icon,.info-page .details-content{animation:none}}
+.info-page .app-header {padding-block:16px;}
+.info-page details[open] summary .arrow {color:var(--info-accent)}
+.info-page summary .arrow::before {border-inline-end:0;border-right:2px solid currentColor;}

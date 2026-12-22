@@ -11,10 +11,10 @@
  */
 (function () {
   'use strict';
-  if (!('serviceWorker' in navigator)) return;
+  const sw = navigator.serviceWorker;
 
   function t(key, fallback) {
-    try { return (window.I18n && window.I18n.t) ? window.I18n.t(key) : fallback; }
+    try { const value = window.I18n?.t?.(key); return value && value !== key ? value : fallback; }
     catch { return fallback; }
   }
 
@@ -41,7 +41,7 @@
 
     const el = document.createElement('div');
     el.id = 'sw-update-banner';
-    el.setAttribute('dir', 'rtl');
+    el.setAttribute('dir', document.documentElement.dir || 'rtl');
     el.innerHTML =
       '<span>' + escapeHTML(t('sw_update_available', 'نسخة جديدة متاحة')) + '</span>' +
       '<span style="display:flex;gap:8px;">' +
@@ -62,25 +62,120 @@
     return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
 
+  // Only announce once the new worker can actually serve the new shell.
   function watch(reg) {
-    if (!reg) return;
-    // An update already finished installing and is just waiting to activate.
-    if (reg.waiting && navigator.serviceWorker.controller) { showBanner(); return; }
-
-    function trackInstalling(worker) {
-      if (!worker) return;
-      worker.addEventListener('statechange', () => {
-        // 'installed' + an existing controller means this is an UPDATE, not
-        // the first-ever install (which also passes through 'installed' but
-        // has no controller yet).
-        if (worker.state === 'installed' && navigator.serviceWorker.controller) {
-          showBanner();
-        }
-      });
+    if (!reg || !sw) return;
+    let hadController = Boolean(sw.controller);
+    sw.addEventListener('controllerchange', () => {
+      if (hadController && sw.controller) showBanner();
+      hadController = Boolean(sw.controller);
+    });
+    if (reg.waiting && hadController) {
+      // Existing builds auto-activate; this also handles a queued older worker.
+      reg.waiting.postMessage({ type: 'SKIP_WAITING' });
     }
-    trackInstalling(reg.installing);
-    reg.addEventListener('updatefound', () => trackInstalling(reg.installing));
   }
 
-  navigator.serviceWorker.getRegistration().then(watch).catch(() => {});
+  // The active worker knows its own build. This catches a stale open page
+  // even when the worker updated before the user opened Settings.
+  function workerVersion(worker) {
+    if (!worker || typeof MessageChannel !== 'function') return Promise.resolve(null);
+    return new Promise(resolve => {
+      const channel = new MessageChannel();
+      const finish = value => {
+        clearTimeout(timer);
+        channel.port1.close();
+        resolve(value);
+      };
+      const timer = setTimeout(() => finish(null), 900);
+      channel.port1.onmessage = event => finish(event.data?.type === 'ZAD_BUILD_VERSION' ? event.data.version : null);
+      try { worker.postMessage({ type: 'ZAD_GET_BUILD_VERSION' }, [channel.port2]); }
+      catch { finish(null); }
+    });
+  }
+
+  function waitForWorker(worker) {
+    return new Promise(resolve => {
+      const done = outcome => {
+        clearTimeout(timer);
+        worker.removeEventListener('statechange', onState);
+        resolve(outcome);
+      };
+      function onState() {
+        if (worker.state === 'activated') done('ready');
+        else if (worker.state === 'redundant') done('failed');
+        else if (worker.state === 'installed') worker.postMessage({ type: 'SKIP_WAITING' });
+      }
+      const timer = setTimeout(() => done('pending'), 25000);
+      worker.addEventListener('statechange', onState);
+      onState();
+    });
+  }
+
+  const button = document.getElementById('settingsCheckUpdate');
+  const status = document.getElementById('settingsUpdateStatus');
+  function report(key, fallback) {
+    if (status) { status.textContent = t(key, fallback); status.dataset.i18n = key; }
+  }
+
+  async function checkForUpdates() {
+    if (button?.disabled) return;
+    if (!navigator.onLine) {
+      report('sw_check_offline', 'لا يوجد اتصال بالإنترنت. حاول مجددًا عند الاتصال.');
+      return;
+    }
+    // Bundled Capacitor copies follow their Android/iOS release, not Pages.
+    if (window.Capacitor?.isNativePlatform?.() && ['localhost', '127.0.0.1'].includes(location.hostname)) {
+      report('sw_check_native', 'تحقق من تحديث التطبيق من المتجر.');
+      return;
+    }
+    if (!sw) {
+      report('sw_check_unavailable', 'تعذّر التحقق من تحديثات الويب على هذا الجهاز.');
+      return;
+    }
+    button.disabled = true;
+    report('sw_check_checking', 'جارٍ التحقق من التحديثات…');
+    try {
+      const reg = await sw.getRegistration();
+      if (!reg || !sw.controller) {
+        report('sw_check_unavailable', 'تعذّر التحقق من تحديثات الويب على هذا الجهاز.');
+        return;
+      }
+      const previous = sw.controller;
+      let candidate = reg.installing || reg.waiting;
+      const capture = () => { candidate = reg.installing || reg.waiting || candidate; };
+      reg.addEventListener('updatefound', capture);
+      try {
+        await reg.update();
+        capture();
+      } finally {
+        reg.removeEventListener('updatefound', capture);
+      }
+      if (candidate) {
+        const outcome = await waitForWorker(candidate);
+        if (outcome === 'failed') throw new Error('Update installation failed');
+        if (outcome === 'pending') {
+          report('sw_check_pending', 'جارٍ تنزيل التحديث. سيظهر إشعار عندما يصبح جاهزًا.');
+          return;
+        }
+      }
+      const current = document.querySelector('[data-app-build]')?.textContent.trim();
+      const active = await workerVersion(reg.active || sw.controller);
+      if (candidate || sw.controller !== previous || (active && current && active !== current)) {
+        report('sw_check_ready', 'تحديث جاهز. اضغط تحديث لإعادة فتح التطبيق.');
+        showBanner();
+      } else if (active && current && active === current) {
+        report('sw_check_current', 'أنت تستخدم أحدث إصدار.');
+      } else {
+        report('sw_check_no_update', 'لم يُعثر على تحديث جديد.');
+      }
+    } catch {
+      report('sw_check_error', 'تعذّر التحقق من التحديثات. حاول مجددًا.');
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  if (button) button.addEventListener('click', checkForUpdates);
+  if (sw) sw.ready.then(watch).catch(() => {});
 })();
