@@ -1,0 +1,47 @@
+# Wrapping Tasbee7 for Android
+
+Tasbee7 is the web source. Use its current main for the Capacitor web assets.
+Native Android files live outside the web root and need explicit synchronization
+into the Android project. Do not change the existing application ID or signing
+key just to wrap a new web version.
+
+After setting up or updating your existing Capacitor Android project with
+`@capacitor/android`, `@capacitor/app` and `@capacitor/local-notifications`,
+run from the Tasbee7 checkout:
+
+```sh
+node scripts/sync-android-release.cjs /path/to/existing-wrapper
+node scripts/sync-android-release.cjs /path/to/existing-wrapper --check
+```
+
+Use `.` as the wrapper path if Android is already in this checkout. The first
+command copies the 15 approved launcher PNGs, adaptive icon definitions, native
+background color, and the exact full recording `assets/azan.mp3` into
+Android's `res/raw/azan.mp3`. It adds only missing notification, exact-alarm and
+microphone permissions to the existing manifest. It does not create an app,
+install plugins, alter the package ID/signing/version, or replace the web root.
+The second command checks the files without modifying them. For an unexpected
+manifest or missing plugin, fix that wrapper setup first.
+
+For the existing Zad widget implementation, see
+[Masbaha and Daily Athkar](android-dhikr-widgets.md),
+[Prayer times](android-prayer-widget.md), and
+[Continue reading](android-quran-widget.md). The launcher providers and their
+Capacitor bridges must be present in the native project; copying web files
+alone cannot install Android widgets.
+
+Copy the current web assets into the wrapper's configured webDir, preserving
+the chosen offline asset strategy. Run `npx cap sync android` in the wrapper,
+then build; native resources and permissions are not delivered by a PWA update.
+
+Before release, check on a physical Android device:
+
+- Notification permission, selected location and Alarms & reminders; schedule a
+  prayer and check that the full adhan begins with the app closed. Android may
+  preserve old channel settings; check the current adhan channel's sound.
+- System Back from multiple routes and launcher widget deep links.
+- Tasmee microphone allow/deny and user-initiated recordings.
+- All four widgets and the new launcher icon under different launcher masks.
+- Package ID, signing identity and increasing Android version code before Play.
+
+Local resource regression: `node tests/node/android-release.test.cjs`.

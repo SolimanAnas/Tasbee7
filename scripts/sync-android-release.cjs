@@ -1,0 +1,71 @@
+// Apply Tasbee7 release resources to an existing Capacitor Android project.
+// Never create an Android project or alter its package identity/signing.
+const fs = require('node:fs');
+const path = require('node:path');
+const source = path.resolve(__dirname, '..');
+const densities = { mdpi: 48, hdpi: 72, xhdpi: 96, xxhdpi: 144, xxxhdpi: 192 };
+const permissions = ['POST_NOTIFICATIONS', 'SCHEDULE_EXACT_ALARM', 'RECORD_AUDIO'];
+const iconNames = ['ic_launcher', 'ic_launcher_round', 'ic_launcher_foreground'];
+
+function sync(wrapper, check = false) {
+  const project = path.resolve(wrapper);
+  const target = path.join(project, 'android/app/src/main');
+  const manifestFile = path.join(target, 'AndroidManifest.xml');
+  const manifest = fs.readFileSync(manifestFile, 'utf8');
+  const pkg = JSON.parse(fs.readFileSync(path.join(project, 'package.json'), 'utf8'));
+  const deps = { ...pkg.devDependencies, ...pkg.dependencies };
+  for (const plugin of ['@capacitor/android', '@capacitor/app', '@capacitor/local-notifications']) {
+    if (!deps[plugin]) throw new Error('Missing wrapper dependency: ' + plugin);
+  }
+  if (!/<manifest\b/.test(manifest) || !/<\/manifest\s*>/.test(manifest) ||
+      !/xmlns:android\s*=\s*["']http:\/\/schemas\.android\.com\/apk\/res\/android["']/.test(manifest) ||
+      !/android:icon\s*=\s*["']@mipmap\/ic_launcher["']/.test(manifest)) {
+    throw new Error('Unexpected manifest or launcher reference; no changes made.');
+  }
+  // Permission declarations are added only if absent; all other XML remains untouched.
+  let updated = manifest;
+  for (const permission of permissions) {
+    if (!new RegExp(String.raw`<uses-permission\b[^>]*android:name\s*=\s*["']android\.permission\.${permission}["']`).test(updated)) {
+      const newline = updated.includes('\r\n') ? '\r\n' : '\n';
+      updated = updated.replace(/<\/manifest\s*>/, '    <uses-permission android:name="android.permission.' + permission + '" />' + newline + '$&');
+    }
+  }
+  const assets = ['mipmap-anydpi-v26/ic_launcher.xml', 'mipmap-anydpi-v26/ic_launcher_round.xml', 'values/ic_launcher_background.xml'];
+  for (const [density, size] of Object.entries(densities)) {
+    for (const name of iconNames) {
+      const file = 'mipmap-' + density + '/' + name + '.png';
+      const png = fs.readFileSync(path.join(source, 'native/release/res', file));
+      const expected = name.endsWith('_foreground') ? size * 2.25 : size;
+      if (png.subarray(0, 8).toString('hex') !== '89504e470d0a1a0a' ||
+          png.readUInt32BE(16) !== expected || png.readUInt32BE(20) !== expected) {
+        throw new Error('Invalid launcher asset: ' + file);
+      }
+      assets.push(file);
+    }
+  }
+  const files = assets.map(file => ({
+    file: path.join(target, 'res', file),
+    bytes: fs.readFileSync(path.join(source, 'native/release/res', file))
+  }));
+  const adhan = fs.readFileSync(path.join(source, 'assets/azan.mp3'));
+  if (adhan.length < 4000000) throw new Error('Full adhan source missing or incomplete');
+  files.push({file: path.join(target, 'res/raw/azan.mp3'), bytes: adhan});
+  files.push({file: manifestFile, bytes: Buffer.from(updated)});
+  const changes = files.filter(({file, bytes}) => !fs.existsSync(file) || !fs.readFileSync(file).equals(bytes));
+  if (!check) for (const {file, bytes} of changes) {
+    fs.mkdirSync(path.dirname(file), {recursive: true});
+    fs.writeFileSync(file, bytes);
+  }
+  return changes.length;
+}
+
+if (require.main === module) {
+  const [, , wrapper, flag] = process.argv;
+  if (!wrapper || wrapper.startsWith('-') || (flag && flag !== '--check')) {
+    throw new Error('Usage: node scripts/sync-android-release.cjs WRAPPER_ROOT [--check]');
+  }
+  const count = sync(wrapper, flag === '--check');
+  console.log(count, flag ? 'native release files pending' : 'native release files updated');
+  if (flag && count) process.exitCode = 1;
+}
+module.exports = {sync};
