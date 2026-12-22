@@ -607,6 +607,8 @@ const NotificationSystem = {
 
   // ========== PRAYER TIMES ==========
   async initAutoPrayerTimes() {
+    // Android app: the first version's data may bring the location with it (js/native-transfer.js).
+    if (window.ZadTransfer) await window.ZadTransfer.settled;
     // FIX: First try lat/lng already stored by index.html (prayer_lat, prayer_lng)
     const storedLat = localStorage.getItem('prayer_lat');
     const storedLng = localStorage.getItem('prayer_lng');

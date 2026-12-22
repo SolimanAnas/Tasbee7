@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" translate="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0b3d2e">
+<title>نقل بياناتك — زاد المسلم</title>
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="stylesheet" href="../css/fonts.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:24px;background:#0b3d2e;color:#f7f1e3;
+  font-family:'Tajawal',system-ui,sans-serif;text-align:center}
+main{width:min(420px,100%)}
+img{width:92px;height:92px;border-radius:22px;box-shadow:0 14px 34px rgba(0,0,0,.35)}
+h1{margin:22px 0 10px;font:700 1.7rem/1.35 'Amiri',serif;text-wrap:balance}
+p{margin:0 0 24px;font-size:1.05rem;line-height:1.8;color:#e0dccb;text-wrap:pretty}
+#retry{margin:16px 0 0;font-size:.95rem}
+button{width:100%;min-height:54px;border:0;border-radius:16px;background:#e6c068;color:#1f1a0c;font:700 1.1rem 'Tajawal',system-ui,sans-serif;cursor:pointer}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+button:disabled{opacity:.6}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+  <img src="../icons/icon-192.png" alt="" width="92" height="92">
+  <h1 id="title">نقل بياناتك السابقة</h1>
+  <p id="body" role="status"></p>
+  <button id="send" type="button" hidden></button>
+  <p id="retry" role="status" hidden></p>
+</main>
+<script src="../js/data-transfer-text.js"></script>
+<script src="../js/data-transfer-core.js"></script>
+<script>
+/* Opened by the Android app in the browser that ran its first version (see js/native-transfer.js).
+   Sends this browser's saved Zad data to the app on the same phone, and only there: the link
+   names the app's package, and the app checks the one-time code it put in the address. */
+(async function () {
+  'use strict';
+  const APP = 'io.github.solimananas.twa';
+  const MAX = 100000; // Android closes the app when one link carries more than about 500 KB
+  const $ = id => document.getElementById(id);
+  const params = new URLSearchParams(location.hash.slice(1));
+  const code = params.get('n') || '';
+  const { TEXT, pick, rtl } = window.ZadTransferText;
+  let saved = null;
+  try { saved = localStorage.getItem('zad_lang'); } catch { /* storage blocked */ }
+  const lang = pick(saved, params.get('lang'));
+  const w = TEXT[lang];
+  document.documentElement.lang = lang;
+  document.documentElement.dir = rtl(lang) ? 'rtl' : 'ltr';
+  document.title = w.title;
+  $('title').textContent = w.title;
+  $('send').textContent = w.send;
+  $('retry').textContent = w.retry;
+
+  if (!/^[0-9a-f]{32}$/.test(code)) { $('body').textContent = w.direct; return; }
+
+  const request = r => new Promise((resolve, reject) => { r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error); });
+  async function readRows() {
+    const rows = { sessions: [], mistakes: [], revisions: [] };
+    if (!window.indexedDB) return rows;
+    const opening = indexedDB.open('tasmeePro');
+    // Never used here: cancel, so that no empty database is left behind.
+    opening.onupgradeneeded = () => opening.transaction.abort();
+    let db;
+    try { db = await request(opening); } catch { return rows; }
+    for (const name of Object.keys(rows)) {
+      if (db.objectStoreNames.contains(name)) rows[name] = await request(db.transaction(name).objectStore(name).getAll());
+    }
+    db.close();
+    return rows;
+  }
+
+  let link;
+  try {
+    const core = window.ZadTransferCore;
+    const data = { v: 1, id: code, ls: core.collect(localStorage), db: await readRows() };
+    if (!Object.keys(data.ls).length && !Object.values(data.db).some(rows => rows.length)) { $('body').textContent = w.empty; return; }
+    let packed = await core.packWithin(data, MAX);
+    if (packed.dropped.length) {
+      const ls = { ...data.ls };
+      for (const name of packed.dropped) delete ls[name];
+      const db = packed.dropped.includes('mistakes') ? { ...data.db, mistakes: [] } : data.db;
+      packed = await core.packWithin({ ...data, ls, db, dropped: packed.dropped }, MAX + 2000);
+    }
+    link = `intent://data#Intent;scheme=zadtransfer;package=${APP};S.n=${code};S.d=${packed.data};end`;
+  } catch (error) {
+    console.error(error);
+    $('body').textContent = w.failed;
+    return;
+  }
+  $('body').textContent = w.pageBody;
+  $('send').hidden = false;
+  $('send').addEventListener('click', () => {
+    location.href = link;
+    setTimeout(() => { $('retry').hidden = false; }, 1500);
+  });
+})();
+</script>
+<script src="../js/net-status.js"></script>
+</body>
+</html>

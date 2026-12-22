@@ -1055,6 +1055,7 @@ body.home-swap .feature-card { animation: cardSwap .34s var(--ease-smooth) backw
 .sheet-header { padding: 8px var(--spacing-lg) var(--spacing-md); text-align: center; }
 .sheet-title { font-size: 1.2rem; font-weight: 700; color: var(--on-surface); }
 .sheet-content { padding: 0 var(--spacing-md) calc(var(--spacing-lg) + env(safe-area-inset-bottom)); overflow-y: auto; display: flex; flex-direction: column; gap: var(--spacing-sm); }
+.setting-item[hidden] { display: none !important; }
 .setting-item { background: var(--surface-raised); border-radius: var(--radius-md); padding: 16px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: transform var(--ease-smooth); }
 .setting-item:active { transform: scale(0.98); background: var(--surface-active); }
 .setting-info { display: flex; align-items: center; gap: 14px; }
@@ -1973,6 +1974,16 @@ try { if (localStorage.getItem('homeGridView') !== 'list') document.body.classLi
       </div>
     </div>
 
+    <!-- Android app: shown by js/native-transfer.js to readers of the first version -->
+    <div class="setting-item" id="transferDataRow" hidden>
+      <div class="setting-info">
+        <div class="s-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+        </div>
+        <div class="s-text"><div class="s-title"></div><div class="s-desc"></div></div>
+      </div>
+    </div>
+
     <div class="setting-item danger" onclick="resetData()">
       <div class="setting-info">
         <div class="s-icon"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></div>
@@ -2263,6 +2274,7 @@ try { if (localStorage.getItem('homeGridView') !== 'list') document.body.classLi
 
 <script src="js/native-init.js"></script>
 <script src="js/native-notifications.js"></script>
+<script src="js/native-transfer.js"></script>
 <script src="js/schedule-builder.js"></script>
 <script src="js/notifications.js"></script>
 
@@ -2515,6 +2527,7 @@ function refreshPrayerTimes() {
       city: localStorage.getItem('current_location_name') || t('prayer_saved_location'),
       labels: names, upcoming: names.map((name, i) => launcher.keys[i] === 'sunrise'
         ? name : (lang === 'ar' ? 'الصلاة القادمة: ' + name : name)),
+      remaining: names.map(name => t('prayer_time_left', { name })),
       setup: t('prayer_set_location'),
       stale: lang === 'ar' ? 'افتح زاد لتحديث المواقيت' : 'Open Zad to refresh times',
       calculate: (a, b, day) => PrayerService.times(a, b, day, calcMethod),
@@ -3112,7 +3125,9 @@ window.addEventListener('load', async () => {
     await I18n.init();
     I18n.createSwitcher('langSwitcher');
     // First visit: choose a language, then (once) set a location for prayer times.
-    I18n.maybeFirstRun(() => setTimeout(maybeAskLocation, 250));
+    // In the Android app, readers updating from the first version are offered their data before that.
+    const firstRun = () => I18n.maybeFirstRun(() => setTimeout(maybeAskLocation, 250));
+    if (window.ZadTransfer) ZadTransfer.begin(firstRun); else firstRun();
   }
 
   const saved = localStorage.getItem('themeMode');

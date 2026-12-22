@@ -119,6 +119,8 @@
     }
 
     if (closeLanguage(window)) return;
+    const transfer = document.getElementById('zadTransferDialog'); // js/native-transfer.js, above everything
+    if (transfer?.open) { transfer.close(); return; }
     if (homePage()) {
       if (document.getElementById('exitOverlay')?.classList.contains('active')) {
         window.closeExitModal?.(); // Back cancels; only the explicit exit button exits.

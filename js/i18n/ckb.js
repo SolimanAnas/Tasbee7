@@ -61,6 +61,7 @@ export default {
   'prayer_locating': 'دیاریکردنی شوێن...',
   'prayer_calculating': '⏳ حیسابکردن...',
   'prayer_next': 'نوێژی داهاتوو: {name} لە {time} دوای',
+  'prayer_time_left': 'کاتی ماوە تا {name}',
   'prayer_remaining': 'ماوە تا نوێژی {name}',
   'prayer_times_for': 'کاتەکانی نوێژ بۆ {day}',
   'prayer_saved_location': 'شوێنی پاشکراو',
