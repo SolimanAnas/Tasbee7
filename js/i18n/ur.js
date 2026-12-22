@@ -56,6 +56,7 @@ export default {
   'prayer_locating': 'پتہ لگایا جا رہا ہے...',
   'prayer_calculating': '⏳ حساب ہو رہا ہے',
   'prayer_next': 'اگلی نماز: {name} بعد میں {time}',
+  'prayer_time_left': '{name} تک باقی وقت',
   'prayer_remaining': '{name} نماز تک باقی وقت',
   'prayer_times_for': '{day} کے لیے نماز کے اوقات',
   'prayer_saved_location': 'محفوظ شدہ مقام',

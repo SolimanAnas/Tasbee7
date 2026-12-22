@@ -61,6 +61,7 @@ export default {
   'prayer_locating': 'Locating...',
   'prayer_calculating': '⏳ Calculating...',
   'prayer_next': 'Next prayer: {name} in {time}',
+  'prayer_time_left': 'Time left until {name}',
   'prayer_remaining': 'Remaining until {name} prayer',
   'prayer_times_for': 'Prayer times for {day}',
   'prayer_saved_location': 'Saved location',

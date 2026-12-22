@@ -13,7 +13,7 @@
   }
 
   function snapshot(options) {
-    const { now, lat, lng, timezone, lang, city, labels, upcoming, setup, stale,
+    const { now, lat, lng, timezone, lang, city, labels, upcoming, remaining, setup, stale,
       calculate, formatTime, formatHijri } = options;
     const days = [];
     if (Number.isFinite(lat) && Math.abs(lat) <= 90 &&
@@ -41,6 +41,7 @@
       city: days.length ? String(city || '').slice(0, 100) : '',
       labels,
       upcoming,
+      remaining, // captions for the live countdown; app builds before 1.2.3 show upcoming
       setup: days.length ? stale : setup,
       days,
     };

@@ -14,7 +14,7 @@ for (const file of ['data/adhan.js', 'js/prayer-service.js']) {
 const options = {
   now: new Date(2026, 11, 21, 23, 50),
   lat: 25.2048, lng: 55.2708, timezone: 'Asia/Dubai',
-  lang: 'ar', city: 'دبي', labels: keys, upcoming: keys,
+  lang: 'ar', city: 'دبي', labels: keys, upcoming: keys, remaining: keys.map(k => 'until ' + k),
   setup: 'Set location', stale: 'Refresh times',
   calculate: (lat, lng, day) => sandbox.PrayerService.times(lat, lng, day, 'UAE'),
   formatTime: d => d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }),
@@ -24,6 +24,7 @@ const saved = snapshot(options);
 assert.equal(saved.rtl, true);
 assert.equal(saved.days.length, 14);
 assert.equal(saved.city, 'دبي');
+assert.equal(saved.remaining[3], 'until asr');
 assert.equal(saved.days[0].day, '2026-12-21');
 assert.equal(saved.days[1].day, '2026-12-22');
 assert.ok(saved.days[1].epochs[0] > options.now.getTime());

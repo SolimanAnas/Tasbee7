@@ -56,6 +56,7 @@ export default {
   'prayer_locating': 'Konum bulunuyor...',
   'prayer_calculating': '⏳ Hesaplanıyor...',
   'prayer_next': 'Bir sonraki namaz: {name} sonra {time}',
+  'prayer_time_left': '{name} vaktine kalan süre',
   'prayer_remaining': '{name} namazına kalan süre',
   'prayer_times_for': '{day} için namaz vakitleri',
   'prayer_saved_location': 'Kayıtlı konum',

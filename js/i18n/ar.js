@@ -61,6 +61,7 @@ export default {
   'prayer_locating': 'جاري التحديد...',
   'prayer_calculating': '⏳ جاري الحساب',
   'prayer_next': 'الصلاة القادمة: {name} بعد {time}',
+  'prayer_time_left': 'الوقت المتبقي حتى {name}',
   'prayer_remaining': 'متبقي على صلاة {name}',
   'prayer_times_for': 'مواقيت {day}',
   'prayer_saved_location': 'موقع محفوظ',
