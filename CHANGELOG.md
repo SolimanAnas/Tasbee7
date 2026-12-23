@@ -1,5 +1,9 @@
 # Changelog
 
+## Android player widgets, 23 December 2026
+
+- Add compact resizable 4×1 Quran Audio and Radio launcher widgets, individual light/dark and transparency settings, and real player transport controls through the existing Android WebView. The browser remains unchanged.
+
 ## Audio sepia, 23 December 2026
 
 - Soften the background and restore ivory glass surfaces, muted bronze controls and stronger text contrast in both audio layouts. Leave light and dark modes unchanged.

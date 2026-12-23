@@ -849,6 +849,7 @@ html.player-wide body.is-playing .live-dot{background:currentColor}
 
 <script src="../js/back-close.js"></script>
 <script src="../js/continuous-player.js"></script>
+<script src="../js/native-player-widget.js"></script>
 <script>
 // ── helpers ───────────────────────────────────────────────
 // Not named t(): js/i18n.js defines a global t(key, params) after this script.
@@ -1426,7 +1427,17 @@ function homeUrl(){
   try{const r=document.referrer&&new URL(document.referrer);if(r&&r.origin===location.origin&&r.pathname!==location.pathname)return r.href}catch(e){}
   return '../index.html';
 }
+const nativeRadio = window.ZadNativePlayer?.register('radio', {
+  ready:()=>!!current,
+  snapshot:()=>({title:displayName(current),subtitle:document.getElementById('liveText').textContent,
+    art:document.querySelector('.m-album').src,
+    playing:state==='live'&&!audio.paused,
+    busy:userWantsPlay&&state!=='live'&&state!=='stopped',progress:0}),
+  pause:()=>stopPlayback(),
+  command:action=>{if(action==='toggle')togglePlay();else playAdjacent(action==='next'?1:-1)}
+});
 function syncIsland(){
+  nativeRadio?.publish();
   if(!window.ZadShell||!current)return;
   ZadShell.update({title:displayName(current),subtitle:document.getElementById('liveText').textContent,
     playing:userWantsPlay&&state!=='stopped',progress:0,art:document.querySelector('.m-album').src});
@@ -1461,6 +1472,7 @@ function init(){
   const last=readJSON('lastStation',null);
   const st=last&&last.url&&(stationByUrl(last.url)||last.name&&last);
   selectStation(st||allStations[0]);
+  nativeRadio?.ready();
 }
 window.addEventListener('langchange',()=>{
   if(current){renderStationTitle();setState(state);updateMediaSession()}

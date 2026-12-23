@@ -437,6 +437,7 @@ dialog::backdrop{background:rgba(2,6,23,.45);-webkit-backdrop-filter:blur(4px);b
 <script src="../js/back-close.js"></script>
 <script src="../js/reciter-prefs.js"></script>
 <script src="../js/continuous-player.js"></script>
+<script src="../js/native-player-widget.js"></script>
 <script src="../js/audio-offline.js"></script>
 <script>
 'use strict';
@@ -627,6 +628,7 @@ async function loadData(){
     const byTrack=last&&reciters.find(r=>tracksOf(r).some(t=>t.url===last));
     pickReciter(byTrack||reciters.find(r=>r.name===lastName)||reciters[0],false);
     initOffline();
+    nativeAudio?.ready();
   }catch(e){await i18nReady;paintStatic();showDataError()}
 }
 function setLoading(on){
@@ -658,6 +660,7 @@ function pickReciter(r,announce=true){
   if(li>0)requestAnimationFrame(()=>showRow(li,true));
   if(announce)$('live').textContent=T('audio_reciter_now',{name:rNameOf(r),count:countLabel(r)});
   paintOfflineRow();
+  nativeAudio?.publish();
 }
 function paintHero(){
   if(!R)return;
@@ -915,7 +918,23 @@ audio.addEventListener('loadedmetadata',updatePositionState);
 // ---------------------------------------------------------------- continuous playback + floating player (js/continuous-player.js)
 // Other pages open in a frame over this one while a recitation is active, so the audio keeps
 // playing, and the floating island mini player controls it — as on audio.html.
+function lastWidgetTrack(){const i=tracks.findIndex(t=>t.url===store.get('lastTrack'));return i>=0?i:0}
+const nativeAudio=window.ZadNativePlayer?.register('audio',{
+  ready:()=>!!R&&tracks.length>0,
+  snapshot:()=>{const t=curTrack()||tracks[lastWidgetTrack()],r=P||R;return {
+    title:t?trackTitle(t):'',subtitle:r?rNameOf(r):'',
+    art:r?.photo?new URL('../'+r.photo,location.href).href:new URL('../images/album.png',location.href).href,
+    playing:!audio.paused&&!audio.ended&&!audio.error&&audio.readyState>=3,
+    busy:!audio.paused&&!audio.error&&audio.readyState<3,
+    progress:audio.duration?audio.currentTime/audio.duration*100:0}},
+  pause:()=>audio.pause(),
+  command:action=>{
+    if(pcur<0){const i=lastWidgetTrack(),offset=action==='next'?1:action==='previous'?-1:0;play((i+offset+tracks.length)%tracks.length);return}
+    if(action==='toggle')togglePlay();else if(action==='next')next(true);else prev()
+  }
+});
 function syncIsland(){
+  nativeAudio?.publish();
   if(!window.ZadShell||!P)return;
   const t=curTrack(),err=$('err').classList.contains('on');
   ZadShell.update({
@@ -926,7 +945,7 @@ function syncIsland(){
 }
 let lastIsland=0;
 audio.addEventListener('timeupdate',()=>{const n=Date.now();if(n-lastIsland>1000){lastIsland=n;syncIsland()}});
-['play','pause','playing','emptied','error','loadedmetadata'].forEach(ev=>audio.addEventListener(ev,()=>setTimeout(syncIsland,0)));
+['play','pause','playing','waiting','canplay','ended','emptied','error','loadedmetadata'].forEach(ev=>audio.addEventListener(ev,()=>setTimeout(syncIsland,0)));
 // After playback starts, one back press shows the previous page (normally home) in the frame
 // instead of leaving and cutting the audio.
 audio.addEventListener('playing',()=>{

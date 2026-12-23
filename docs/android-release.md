@@ -26,7 +26,8 @@ manifest or missing plugin, fix that wrapper setup first.
 For the existing Zad widget implementation, see
 [Masbaha and Daily Athkar](android-dhikr-widgets.md),
 [Prayer times](android-prayer-widget.md), and
-[Continue reading](android-quran-widget.md). The launcher providers and their
+[Continue reading](android-quran-widget.md), and
+[Audio and Radio players](android-player-widgets.md). The launcher providers and their
 Capacitor bridges must be present in the native project; copying web files
 alone cannot install Android widgets.
 
@@ -41,7 +42,7 @@ Before release, check on a physical Android device:
   preserve old channel settings; check the current adhan channel's sound.
 - System Back from multiple routes and launcher widget deep links.
 - Tasmee microphone allow/deny and user-initiated recordings.
-- All four widgets and the new launcher icon under different launcher masks.
+- All six widgets and the new launcher icon under different launcher masks.
 - Package ID, signing identity and increasing Android version code before Play.
 
 Local resource regression: `node tests/node/android-release.test.cjs`.
