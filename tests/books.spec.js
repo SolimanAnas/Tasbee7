@@ -5,6 +5,25 @@ const fs = require('fs');
 const path = require('path');
 
 const BASE_URL = 'http://localhost:8080';
+// A real, tiny two-page vector PDF; offsets are computed so PDF.js can parse it.
+// No production book assets or network downloads are required in CI.
+function fixturePdf() {
+  const stream = '0 0 0 rg 20 20 180 180 re f';
+  const objects = [
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R 4 0 R] /Count 2 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 220 220] /Resources << >> /Contents 5 0 R >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 220 220] /Resources << >> /Contents 5 0 R >>',
+    '<< /Length ' + Buffer.byteLength(stream) + ' >>\nstream\n' + stream + '\nendstream',
+  ];
+  let pdf = '%PDF-1.4\n', offsets = [0];
+  objects.forEach((obj,i) => { offsets.push(Buffer.byteLength(pdf)); pdf += (i+1) + ' 0 obj\n' + obj + '\nendobj\n'; });
+  const xref = Buffer.byteLength(pdf);
+  pdf += 'xref\n0 ' + offsets.length + '\n0000000000 65535 f \n' + offsets.slice(1).map(n=>String(n).padStart(10,'0') + ' 00000 n \n').join('');
+  return Buffer.from(pdf + 'trailer\n<< /Size ' + offsets.length + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF\n');
+}
+const FIXTURE_PDF = fixturePdf();
+
 const LIB = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'books', 'risala.json'), 'utf8'));
 test.use({ serviceWorkers: 'block', acceptDownloads: true });
 
@@ -13,7 +32,7 @@ test.beforeEach(async ({ page, context }) => {
   await page.route(url => !url.href.startsWith(BASE_URL), route => route.abort());
   // the publisher's PDFs: a small stand-in with CORS, as risala.prh.gov.sa sends it
   await page.route(/risala\.prh\.gov\.sa\/storage\/contents\/.+\.pdf$/, route => route.fulfill({
-    status: 200, headers: { 'Content-Type': 'application/pdf', 'Access-Control-Allow-Origin': '*' }, body: '%PDF-1.4\n% test\n%%EOF\n',
+    status: 200, headers: { 'Content-Type': 'application/pdf', 'Access-Control-Allow-Origin': '*' }, body: FIXTURE_PDF,
   }));
 });
 
@@ -63,12 +82,18 @@ test('download: kept on the device, handed to the downloads, listed, deleted', a
   await expect(page.locator('#bkChips [data-cat="saved"] .n')).toHaveText('1');
   const keys = await page.evaluate(async () => (await (await caches.open('quran-offline-books-v1')).keys()).map(r => r.url));
   expect(keys).toEqual([LIB.books.find(b => b.id === 'risala-106').pdf]);
-  // offline, the saved book still opens (from the device)
-  await page.context().setOffline(true);
-  await page.evaluate(() => { window.__opened = []; window.open = u => { window.__opened.push(String(u)); return {}; }; });
+  // Cached bytes must render inside the page even when pop-ups are impossible.
+  // All external requests are already blocked by the beforeEach routing.
+  await page.evaluate(() => { window.open = () => { throw new Error('unexpected PDF popup'); }; });
   await card.locator('[data-act="read"]').first().click();
-  await expect.poll(() => page.evaluate(() => window.__opened)).toEqual([expect.stringMatching(/^blob:/)]);
-  await page.context().setOffline(false);
+  await expect(page.locator('#bkReader')).toBeVisible();
+  await expect(page.locator('#bkReaderCanvas')).toBeVisible();
+  await expect(page.locator('#bkReaderTotal')).toHaveText('/ 2');
+  await page.locator('#bkReaderNext').click();
+  await expect(page.locator('#bkReaderPage')).toHaveValue('2');
+  await expect(page.locator('#bkReaderCanvas')).toBeVisible();
+  await page.goBack();
+  await expect(page.locator('#bkReader')).toBeHidden();
   await page.click('#bkChips [data-cat="saved"]');
   await expect(page.locator('.bk-list > .tile')).toHaveCount(1);
   // the download center counts it
@@ -163,4 +188,35 @@ test('a book saved before the mirror is still saved, with nothing downloaded aga
   await page.reload({ waitUntil: 'load' });
   await expect(page.locator('#bkChips [data-cat="saved"] .n')).toHaveText('1');
   await expect(page.locator('#risala-106 [data-act="save"]')).toHaveCount(0);
+});
+
+test.describe('offline PDF rendering with the actual service worker', () => {
+  test.use({ serviceWorkers: 'allow' });
+  test('a previously saved book renders offline without opening a new window', async ({ page, context }) => {
+    test.setTimeout(120000);
+    await page.goto(`${BASE_URL}/pages/books.html`, { waitUntil: 'load' });
+    await expect(page.locator('#risala-106')).toBeVisible();
+    await page.evaluate(async ([url, bytes]) => {
+      await (await caches.open('quran-offline-books-v1')).put(url, new Response(Uint8Array.from(bytes), { headers: { 'Content-Type': 'application/pdf' } }));
+    }, [book106.pdf, Array.from(FIXTURE_PDF)]);
+    await page.waitForFunction(() => navigator.serviceWorker.controller?.state === 'activated', null, { timeout: 90000 });
+    // The newly bundled reader must be precached before we go offline.
+    const cached = await page.evaluate(async () => {
+      const cache = await caches.open('zad-muslim-v289');
+      return Promise.all(['pdf.min.mjs','pdf.worker.min.mjs'].map(async name => !!await cache.match(new URL('../js/vendor/pdfjs/' + name, location.href))));
+    });
+    expect(cached).toEqual([true,true]);
+    await page.reload({ waitUntil: 'load' });
+    await expect(page.locator('#risala-106 [data-act="file"]')).toBeVisible();
+    await context.setOffline(true);
+    await page.evaluate(() => { window.open = () => { throw new Error('unexpected PDF popup'); }; });
+    await page.locator('#risala-106 [data-act="read"]').first().click();
+    await expect(page.locator('#bkReaderCanvas')).toBeVisible();
+    await expect(page.locator('#bkReaderTotal')).toHaveText('/ 2');
+    await page.locator('#bkReaderNext').click();
+    await expect(page.locator('#bkReaderPage')).toHaveValue('2');
+    await expect(page.locator('#bkReaderCanvas')).toBeVisible();
+    await page.locator('#bkReaderClose').click();
+    await expect(page.locator('#bkReader')).toBeHidden();
+  });
 });

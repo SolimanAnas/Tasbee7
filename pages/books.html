@@ -124,6 +124,23 @@
 <style>
 :root { --zad-status-color: var(--bg, #04100c); }
 </style>
+<style>
+#bkReader { box-sizing:border-box; position:fixed; inset:0; margin:0; width:100%; max-width:none; height:100%; max-height:none; padding:var(--zad-status-top,0px) var(--zad-safe-right,0px) var(--zad-safe-bottom,0px) var(--zad-safe-left,0px); border:0; border-radius:0; background:var(--bg); color:var(--text); overflow:hidden; }
+#bkReader[open] { display:flex; flex-direction:column; }
+#bkReader .reader-head { display:flex; align-items:center; gap:8px; padding:8px 12px; background:var(--solid); border-bottom:1px solid var(--border); }
+#bkReaderTitle { flex:1; min-width:0; font-size:1rem; line-height:1.4; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#bkReader button { min-width:44px; min-height:44px; padding:6px 10px; background:var(--card-bg); border:1px solid var(--border); color:var(--text); border-radius:10px; display:inline-flex; align-items:center; justify-content:center; font:inherit; cursor:pointer; }
+#bkReader button:disabled { opacity:.4; cursor:default; }
+#bkReader .reader-controls { display:flex; align-items:center; justify-content:center; gap:6px; padding:6px 8px; background:var(--solid); border-top:1px solid var(--border); flex-wrap:wrap; }
+#bkReaderPage { width:55px; min-height:44px; border:1px solid var(--border); border-radius:10px; color:var(--text); background:var(--bg); text-align:center; font:inherit; direction:ltr; }
+#bkReaderTotal { direction:ltr; font-variant-numeric:tabular-nums; }
+#bkReaderScroll { flex:1; min-height:0; overflow:auto; overscroll-behavior:contain; padding:8px; direction:ltr; }
+#bkReaderCanvas { display:block; margin:0 auto; background:white; box-shadow:0 2px 12px #0003; }
+#bkReaderCanvas[hidden] { display:none; }
+#bkReaderStatus { text-align:center; padding:12px; color:var(--text-muted); }
+#bkReaderStatus:empty { display:none; }
+#bkReaderClose { font-size:1.5rem!important; }
+</style>
 </head>
 <body data-theme="dark">
 
@@ -162,11 +179,32 @@
   <section class="bk-src" id="bkSrc"></section>
 </main>
 
+<dialog id="bkReader" aria-labelledby="bkReaderTitle">
+  <div class="reader-head">
+    <button type="button" id="bkReaderClose" aria-label="إغلاق" data-i18n-aria="qt_close">×</button>
+    <h2 id="bkReaderTitle" dir="rtl"></h2>
+    <button type="button" id="bkReaderFile" data-i18n-aria="bk_to_device" aria-label="حفظ الملف في تنزيلات الجهاز">⇩</button>
+  </div>
+  <div id="bkReaderScroll">
+    <p id="bkReaderStatus" role="status" aria-live="polite"></p>
+    <canvas id="bkReaderCanvas" hidden></canvas>
+  </div>
+  <div class="reader-controls">
+    <button type="button" id="bkReaderPrev" data-i18n-aria="hb_prev" aria-label="السابق">‹</button>
+    <input type="number" id="bkReaderPage" min="1" value="1" inputmode="numeric" aria-label="رقم الصفحة">
+    <span id="bkReaderTotal" aria-live="polite">/ 0</span>
+    <button type="button" id="bkReaderNext" data-i18n-aria="hb_next" aria-label="التالي">›</button>
+    <button type="button" id="bkReaderZoomOut" aria-label="تصغير">−</button>
+    <button type="button" id="bkReaderZoomIn" aria-label="تكبير">+</button>
+  </div>
+</dialog>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="../js/theme-manager.js"></script>
 <script src="../js/i18n.js"></script>
 <script src="../js/app-dialog.js"></script>
+<script src="../js/back-close.js"></script>
 <script src="../js/books.js"></script>
 <script src="../js/net-status.js"></script>
 </body>
