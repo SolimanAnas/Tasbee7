@@ -1,5 +1,9 @@
 # Changelog
 
+## Audio sepia, 23 December 2026
+
+- Soften the background and restore ivory glass surfaces, muted bronze controls and stronger text contrast in both audio layouts. Leave light and dark modes unchanged.
+
 ## Compact book headers, 23 December 2026
 
 - Use the same shorter full-width artwork with a transparent lower fade on Hisn al-Muslim, Dua, Nawawi, Qudsi, Arabic grammar and Tajweed. Preserve authors, reading controls, notes and audio.
