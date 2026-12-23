@@ -1,5 +1,10 @@
 # Changelog
 
+## Android pre-wrap readiness, 24 December 2026
+
+- Respect all four safe-area edges, including physical left/right notch clearance and navigation-bar clearance. Carry these measurements into continuous audio frames.
+- Verify native camera permission, optional hardware features and browser-to-app transfer integration in the existing wrapper before rebuilding.
+
 ## Global status-bar safety, 24 December 2026
 
 - Use the same live safe-area measurement on every app route, including the Quran readers and continuous audio frames. Refresh native insets on page entry/resume; normal browser tabs retain their original spacing.

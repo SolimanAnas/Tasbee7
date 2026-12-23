@@ -5,6 +5,8 @@
   'use strict';
   const root = document.documentElement;
   const eventName = 'zad-safe-area-change';
+  const edges = ['top', 'bottom', 'left', 'right'];
+  const property = edge => edge === 'top' ? '--zad-status-top' : '--zad-safe-' + edge;
   const inFrame = window !== window.top;
   if (inFrame) {
     // Continuous-player uses a full-window same-origin iframe. Native CSS
@@ -14,9 +16,12 @@
       if (window.frameElement?.id !== 'zadFrame') return;
       const host = window.parent;
       const sync = () => {
-        const top = parseFloat(host.getComputedStyle(host.document.documentElement, '::after').height);
-        if (Number.isFinite(top) && top >= 0) {
-          root.style.setProperty('--zad-frame-top', top + 'px');
+        for (const edge of edges) {
+          const probe = host.document.querySelector('[data-zad-inset=' + edge + ']');
+          const vertical = edge === 'top' || edge === 'bottom';
+          const value = probe ? probe.getBoundingClientRect()[vertical ? 'height' : 'width'] :
+            edge === 'top' ? parseFloat(host.getComputedStyle(host.document.documentElement, '::after').height) : 0;
+          if (Number.isFinite(value) && value >= 0) root.style.setProperty('--zad-frame-' + edge, value + 'px');
         }
       };
       const start = () => { sync(); host.addEventListener(eventName, sync); };
@@ -48,14 +53,17 @@
     refresh();
     // Observe the resolved inset itself, including env() changes that do not
     // mutate the root style. The probe is never painted or hit-testable.
-    const probe = document.createElement('div');
-    probe.setAttribute('aria-hidden', 'true');
-    probe.style.cssText = 'position:fixed;top:0;left:0;width:0;height:var(--zad-status-top);visibility:hidden;pointer-events:none';
-    document.body.appendChild(probe);
-    if (typeof ResizeObserver !== 'undefined') {
-      const observer = new ResizeObserver(() => window.dispatchEvent(new Event(eventName)));
-      observer.observe(probe);
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => window.dispatchEvent(new Event(eventName))) : null;
+    for (const edge of edges) {
+      const vertical = edge === 'top' || edge === 'bottom';
+      const probe = document.createElement('div');
+      probe.dataset.zadInset = edge;
+      probe.setAttribute('aria-hidden', 'true');
+      probe.style.cssText = 'position:fixed;top:0;left:0;width:' + (vertical ? '0' : 'var(' + property(edge) + ')') + ';height:' + (vertical ? 'var(' + property(edge) + ')' : '0') + ';visibility:hidden;pointer-events:none';
+      document.body.appendChild(probe);
+      observer?.observe(probe);
     }
+    window.dispatchEvent(new Event(eventName));
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready, { once: true });
   else ready();

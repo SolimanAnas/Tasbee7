@@ -313,6 +313,7 @@ export default {
   // Qibla
   'qibla_back': 'Back to Home',
   'qibla_camera': 'Camera',
+  'qibla_camera_unavailable': 'The camera is unavailable. Check camera permission in device settings, or use the compass without the camera.',
   'qibla_heading': 'Your Heading',
   'qibla_angle': 'Qibla Angle',
   'qibla_distance': 'Distance to Kaaba',

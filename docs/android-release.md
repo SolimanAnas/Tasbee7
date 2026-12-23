@@ -10,15 +10,15 @@ After setting up or updating your existing Capacitor Android project with
 run from the Tasbee7 checkout:
 
 ```sh
-node scripts/sync-android-release.cjs /path/to/existing-wrapper
-node scripts/sync-android-release.cjs /path/to/existing-wrapper --check
+node scripts/sync-prewrap.cjs /path/to/existing-wrapper
+node scripts/sync-prewrap.cjs /path/to/existing-wrapper --check
 ```
 
 Use `.` as the wrapper path if Android is already in this checkout. The first
-command copies the 15 approved launcher PNGs, adaptive icon definitions, native
-background color, and the exact full recording `assets/azan.mp3` into
-Android's `res/raw/azan.mp3`. It adds only missing notification, exact-alarm and
-microphone permissions to the existing manifest. It does not create an app,
+command validates and applies the release assets, notification/exact-alarm,
+microphone and optional-camera permissions, updated dhikr and player widgets,
+and browser-to-app data-transfer bridge. It copies the approved launcher PNGs
+and the full `assets/azan.mp3` into Android's `res/raw/azan.mp3`. It does not create an app,
 install plugins, alter the package ID/signing/version, or replace the web root.
 The second command checks the files without modifying them. For an unexpected
 manifest or missing plugin, fix that wrapper setup first.
@@ -41,20 +41,27 @@ Before release, check on a physical Android device:
   prayer and check that the full adhan begins with the app closed. Android may
   preserve old channel settings; check the current adhan channel's sound.
 - System Back from multiple routes and launcher widget deep links.
-- Tasmee microphone allow/deny and user-initiated recordings.
+- Tasmee microphone allow/deny, Qibla camera allow/deny, and recordings.
+- In-place upgrade from the existing Play package, with browser data transfer if needed.
 - All six widgets and the new launcher icon under different launcher masks.
 - Package ID, signing identity and increasing Android version code before Play.
 
-Local resource regression: `node tests/node/android-release.test.cjs`.
+Local resource regressions: `node tests/node/android-release.test.cjs` and
+`node tests/node/native-transfer-sync.test.cjs`. The public reference wrapper
+uses a development application ID; the production update must keep
+`io.github.solimananas.twa` and the existing signing identity. Never substitute
+the reference development ID or recreate the existing app.
 
-### Status-bar safe area
+### All four safe-area edges
 
-All app pages opt into the same viewport behavior and use `--zad-status-top`.
+All app pages opt into the same viewport behavior and use `--zad-status-top`,
+`--zad-safe-bottom`, `--zad-safe-left` and `--zad-safe-right`. Hardware
+left/right are physical edges even in RTL.
 It resolves the larger of the WebView's reported inset and the native CSS
 inset, not their sum; zero remains valid when the WebView has native padding.
 `js/safe-area.js` requests a fresh measurement from Capacitor Android's
 SystemBars interface after document entry/resume and shares the resolved
-inset with the full-screen continuous-player iframe.
+insets with the full-screen continuous-player iframe.
 
 Verify on a physical device by navigating Home → Quran → Audio → Radio,
 with and without continuous playback, returning with Back, folding/rotating,

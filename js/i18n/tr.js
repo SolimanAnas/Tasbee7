@@ -297,6 +297,7 @@ export default {
 
   'qibla_back': 'Ana Sayfaya Dön',
   'qibla_camera': 'Kamera',
+  'qibla_camera_unavailable': 'Kamera kullanılamıyor. Cihaz ayarlarında kamera iznini kontrol edin veya pusulayı kamerasız kullanın.',
   'qibla_heading': 'Mevcut Yönünüz',
   'qibla_angle': 'Kıble Açısı',
   'qibla_distance': 'Kâbe\'ye Mesafe',

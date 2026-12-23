@@ -72,7 +72,7 @@
   position:fixed;inset:0;z-index:99999;
   pointer-events:none;
   display:flex;align-items:flex-end;justify-content:center;
-  padding:0 14px max(20px,env(safe-area-inset-bottom));
+  padding:0 14px max(20px,var(--zad-safe-bottom, env(safe-area-inset-bottom)));
 }
 .ip-scrim{
   position:absolute;inset:0;

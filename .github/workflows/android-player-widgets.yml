@@ -1,10 +1,12 @@
-name: Android player widgets
+name: Android pre-wrap compile
 on:
   pull_request:
     branches: [main]
     paths:
-      - 'native/player/**'
-      - 'scripts/sync-player-widgets.cjs'
+      - 'native/**'
+      - 'scripts/sync-*.cjs'
+      - 'tests/node/android-release.test.cjs'
+      - 'tests/node/native-transfer-sync.test.cjs'
       - 'tests/node/native-player-widget.test.cjs'
       - '.github/workflows/android-player-widgets.yml'
   workflow_dispatch:
@@ -20,7 +22,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           sparse-checkout: |
-            native/player
+            native
+            assets/azan.mp3
             scripts
             tests/node
             js/native-player-widget.js
@@ -49,8 +52,10 @@ jobs:
       - name: Verify bridge and existing-wrapper sync
         run: |
           node tests/node/native-player-widget.test.cjs
-          node scripts/sync-player-widgets.cjs wrapper
-          node scripts/sync-player-widgets.cjs wrapper --check
+          node tests/node/android-release.test.cjs
+          node tests/node/native-transfer-sync.test.cjs
+          node scripts/sync-prewrap.cjs wrapper
+          node scripts/sync-prewrap.cjs wrapper --check
       - name: Install Android SDK 36
         uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
         with:

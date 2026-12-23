@@ -24,7 +24,7 @@
     const style = document.createElement('style');
     style.textContent =
       '#sw-update-banner{position:fixed;left:12px;right:12px;' +
-      'bottom:calc(12px + env(safe-area-inset-bottom));z-index:100000;' +
+      'bottom:calc(12px + var(--zad-safe-bottom, env(safe-area-inset-bottom)));z-index:100000;' +
       "display:flex;align-items:center;gap:12px;justify-content:space-between;" +
       "font-family:'Tajawal',sans-serif;font-size:14px;color:#f8fafc;" +
       'background:rgba(15,23,42,.97);border:1px solid rgba(255,255,255,.12);' +

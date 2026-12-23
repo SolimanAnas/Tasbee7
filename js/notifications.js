@@ -1079,7 +1079,7 @@ const NotificationSystem = {
       st.id = 'adhanBarStyle';
       st.textContent =
         '#adhanBar{position:fixed;left:50%;transform:translateX(-50%);' +
-        'bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:100000;' +
+        'bottom:calc(84px + var(--zad-safe-bottom, env(safe-area-inset-bottom,0px)));z-index:100000;' +
         'display:flex;align-items:center;gap:clamp(6px,2vw,12px);' +
         'box-sizing:border-box;width:min(calc(100vw - 24px),400px);' +
         'padding:10px 10px 10px 16px;border-radius:18px;font-family:inherit;' +

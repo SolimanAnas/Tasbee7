@@ -3,7 +3,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const source = path.resolve(__dirname, '../native/player');
-const packagePath = 'java/com/solimananas/zad/MainActivity.java';
+const wrapperJava = require('./android-wrapper.cjs');
 const plugin = 'ZadPlayerWidgetPlugin';
 const registrations = [
   ['receiver','ZadPlayerWidget$Audio','@string/zad_audio_widget_name','zad_audio_player_widget'],
@@ -22,16 +22,14 @@ function addOnce(input, marker, anchor, addition) {
 function sync(wrapper, check=false) {
   const root=path.resolve(wrapper,'android/app/src/main');
   const manifestFile=path.join(root,'AndroidManifest.xml');
-  const activityFile=path.join(root,packagePath);
+  const {activityFile,activity,pkg}=wrapperJava.locate(root);
   const original=fs.readFileSync(manifestFile,'utf8');
-  const activity=fs.readFileSync(activityFile,'utf8');
-  if(!/package\s+com\.solimananas\.zad\s*;/.test(activity) ||
-    !/<\/application>/.test(original) || !/extends\s+BridgeActivity/.test(activity))
+  if(!/<\/application>/.test(original))
     throw new Error('Expected existing Zad Android wrapper; no files changed');
   let manifest=original;
   for(const [tag,name,label,resource] of registrations){
     if(manifest.includes(name))continue;
-    const full='com.solimananas.zad.'+name;
+    const full=pkg+'.'+name;
     const entry=tag==='receiver'
       ? `    <receiver android:name="${full}" android:exported="false" android:label="${label}">
       <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
@@ -49,7 +47,7 @@ function sync(wrapper, check=false) {
   updated=addOnce(updated,'ZadPlayerWidgetPlugin.openFromIntent(this, bridge, intent)','setIntent(intent);','\n        if (ZadPlayerWidgetPlugin.openFromIntent(this, bridge, intent)) return;');
   const changes=[];
   for(const file of files(source)){
-    const target=path.join(root,file), bytes=fs.readFileSync(path.join(source,file));
+    const target=wrapperJava.target(root,file,pkg), bytes=wrapperJava.adapt(fs.readFileSync(path.join(source,file)),file,pkg);
     if(fs.existsSync(target)){
       if(fs.readFileSync(target).equals(bytes))continue;
       // Refuse to replace an unexpected native file. Future releases can

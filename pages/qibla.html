@@ -260,7 +260,7 @@
 
         /* AR Bottom UI (Mini Compass - 2/3 Visible) */
         .bottom-ui-ar {
-            position: absolute; bottom: env(safe-area-inset-bottom, 20px); left: 0; right: 0;
+            position: absolute; bottom: var(--zad-safe-bottom); left: 0; right: 0;
             display: flex; justify-content: center; align-items: flex-end; z-index: 20;
             pointer-events: none; transition: opacity 0.4s;
         }
@@ -291,7 +291,7 @@
 
         /* ================= MANUAL MODE SLIDER ================= */
         #manual-slider-container {
-            position: absolute; bottom: calc(env(safe-area-inset-bottom, 0px) + 175px); left: 20px; right: 20px; padding: 15px;
+            position: absolute; bottom: calc(var(--zad-safe-bottom) + 175px); left: 20px; right: 20px; padding: 15px;
             z-index: 100; text-align: center; display: none; opacity: 0; transition: opacity 0.3s;
         }
         input[type=range] { width: 100%; direction: ltr; margin-top: 10px; accent-color: var(--primary-glow); }
@@ -352,7 +352,7 @@
             border-top: 1px solid var(--glass-border); border-radius: 30px 30px 0 0;
             transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);
             z-index: 10000; display: flex; flex-direction: column;
-            padding-bottom: env(safe-area-inset-bottom, 20px);
+            padding-bottom: var(--zad-safe-bottom);
             box-shadow: 0 -10px 40px rgba(0,0,0,0.5);
         }
         .bottom-sheet.active { transform: translateY(0); }
@@ -473,7 +473,7 @@
 
         /* Guidance pill: tells the user which way to turn / that they're aligned */
         .qibla-status {
-            position: absolute; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 118px);
+            position: absolute; left: 50%; bottom: calc(var(--zad-safe-bottom) + 118px);
             transform: translateX(-50%); z-index: 30; max-width: calc(100% - 40px);
             display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px;
             border-radius: 999px; border: 1px solid var(--glass-border);
@@ -971,18 +971,21 @@
         camToggleBtn.addEventListener('click', () => {
             isCameraEnabled = !isCameraEnabled;
             localStorage.setItem('qibla_cam', isCameraEnabled);
-            if (isCameraEnabled) startCamera(); else stopCamera();
+            if (isCameraEnabled) startCamera(true); else stopCamera();
             updateCameraIcon();
         });
 
-        async function startCamera() {
+        async function startCamera(showError = false) {
             try {
-                cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+                const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+                if (!isCameraEnabled) { stream.getTracks().forEach(t => t.stop()); return; }
+                cameraStream = stream;
                 video.srcObject = cameraStream;
                 video.style.display = 'block';
                 setTimeout(() => video.style.opacity = '1', 50);
             } catch (e) {
                 isCameraEnabled = false; localStorage.setItem('qibla_cam', false); updateCameraIcon();
+                if (showError) AppDialog.alert(t('qibla_camera_unavailable'), { icon: 'warn' });
             }
         }
 

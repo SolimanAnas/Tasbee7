@@ -313,6 +313,7 @@ export default {
   // Qibla
   'qibla_back': 'العودة للرئيسية',
   'qibla_camera': 'الكاميرا',
+  'qibla_camera_unavailable': 'تعذّر تشغيل الكاميرا. تحقق من إذن الكاميرا في إعدادات الجهاز، أو استخدم البوصلة دون كاميرا.',
   'qibla_heading': 'اتجاهك الحالي',
   'qibla_angle': 'زاوية القبلة',
   'qibla_distance': 'المسافة للكعبة',

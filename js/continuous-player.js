@@ -376,12 +376,13 @@
     if (!island) return;
     const h = window.innerHeight;
     const y = pos && typeof pos.y === 'number' ? pos.y : h - 150;
-    const topInset = parseFloat(getComputedStyle(document.documentElement, '::after').height) || 0;
-    island.style.top = Math.max(8 + topInset, Math.min(h - 72, y)) + 'px';
+    const inset = edge => document.querySelector('[data-zad-inset=' + edge + ']')?.getBoundingClientRect()[edge === 'top' || edge === 'bottom' ? 'height' : 'width'] || 0;
+    const topInset = inset('top'), bottomInset = inset('bottom');
+    island.style.top = Math.max(8 + topInset, Math.min(h - bottomInset - 72, y)) + 'px';
     if (collapsed) {
       const side = pos && pos.side === 'left' ? 'left' : 'right';
-      island.style.left = side === 'left' ? '10px' : 'auto';
-      island.style.right = side === 'right' ? '10px' : 'auto';
+      island.style.left = side === 'left' ? 'calc(10px + var(--zad-safe-left, 0px))' : 'auto';
+      island.style.right = side === 'right' ? 'calc(10px + var(--zad-safe-right, 0px))' : 'auto';
     } else { island.style.left = ''; island.style.right = ''; }
   }
   function enableDrag(el) {
@@ -460,7 +461,7 @@ html.zad-frame-covers body > :not(#zadFrame):not(#zadIsland):not(#zadDismiss) *,
 html.zad-frame-covers body > :not(#zadFrame):not(#zadIsland):not(#zadDismiss) *::before,
 html.zad-frame-covers body > :not(#zadFrame):not(#zadIsland):not(#zadDismiss) *::after { animation-play-state: paused !important; transition: none !important; }
 #zadFrame { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; z-index: 2147482000; background: var(--bg-surface, #fff); }
-#zadIsland { position: fixed; z-index: 2147482002; left: 50%; transform: translateX(-50%); touch-action: none; user-select: none; -webkit-user-select: none;
+#zadIsland { position: fixed; z-index: 2147482002; left: calc(50% + (var(--zad-safe-left, 0px) - var(--zad-safe-right, 0px))/2); transform: translateX(-50%); touch-action: none; user-select: none; -webkit-user-select: none;
   font-family: inherit; direction: rtl; transition: transform .25s, opacity .25s; }
 #zadIsland[hidden] { display: none; }
 #zadIsland img { -webkit-user-drag: none; user-drag: none; pointer-events: none; }
@@ -496,7 +497,7 @@ html.zad-frame-covers body > :not(#zadFrame):not(#zadIsland):not(#zadDismiss) *:
 #zadIsland.zi-dismissing .zi-pill, #zadIsland.zi-dismissing .zi-bubble { transform: scale(.4); }
 #zadDismiss { position: fixed; left: 0; right: 0; bottom: 0; z-index: 2147482001; height: 200px; pointer-events: none;
   display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 8px;
-  padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 26px); font-family: inherit;
+  padding-bottom: calc(var(--zad-safe-bottom, env(safe-area-inset-bottom, 0px)) + 26px); font-family: inherit;
   background: linear-gradient(to bottom, transparent, rgba(0,0,0,.35) 45%, rgba(0,0,0,.7));
   opacity: 0; transform: translateY(100%); transition: transform .25s cubic-bezier(.22,1,.36,1), opacity .2s; }
 #zadDismiss.show { opacity: 1; transform: none; }
