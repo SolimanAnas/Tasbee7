@@ -1,5 +1,9 @@
 # Changelog
 
+## Compact book headers, 23 December 2026
+
+- Use the same shorter full-width artwork with a transparent lower fade on Hisn al-Muslim, Dua, Nawawi, Qudsi, Arabic grammar and Tajweed. Preserve authors, reading controls, notes and audio.
+
 ## Hadith library, 23 December 2026
 
 - Halve the library hero with a natural crop above the mosque skyline, a bold title, and no redundant branding. Keep book browsing and search unchanged.
