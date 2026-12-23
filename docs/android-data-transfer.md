@@ -19,13 +19,12 @@ after compression; beyond that the largest items are left out and the reader is 
 
 ## Wrapper setup
 
-Copy the plugin into the app's package (change its `package` line), then:
-
-- in `MainActivity.onCreate`, before `super.onCreate`: `registerPlugin(ZadTransferPlugin.class)`,
-  `ZadTransferPlugin.noteFirstStart(this)` and `ZadTransferPlugin.receive(this, getIntent())`;
-- in `onNewIntent`: when `ZadTransferPlugin.receive(this, intent)` is true, load the home page;
-- on `MainActivity` in the manifest: a `VIEW` intent filter with the `DEFAULT` and
-  `BROWSABLE` categories and `<data android:scheme="zadtransfer" />`.
+Use the guarded pre-wrap command in [Android release](android-release.md), or
+run `node scripts/sync-data-transfer.cjs /path/to/existing-wrapper` and
+`node scripts/sync-data-transfer.cjs /path/to/existing-wrapper --check`.
+The installer uses the namespace of the existing MainActivity, registers the
+plugin and startup/intent hooks, and adds the `zadtransfer` intent filter.
+It refuses unexpected native edits and never changes the package ID or signing.
 
 The transfer always opens the original HTTPS Tasbee7 origin, even with bundled web files.
 The site must be deployed before the app is released: the browser loads the page from it.

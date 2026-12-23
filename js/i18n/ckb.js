@@ -313,6 +313,7 @@ export default {
   // Qibla
   'qibla_back': 'گەڕانەوە بۆ سەرەتا',
   'qibla_camera': 'کامێرا',
+  'qibla_camera_unavailable': 'کامێرا بەردەست نییە. مۆڵەتی کامێرا لە ڕێکخستنەکانی ئامێر بپشکنە، یان قیبلە‌نما بەبێ کامێرا بەکاربهێنە.',
   'qibla_heading': 'ئاراستەی ئێستا',
   'qibla_angle': 'گۆیی قبلە',
   'qibla_distance': 'دووری بۆ کەعبە',

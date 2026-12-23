@@ -37,6 +37,7 @@ try {
   fs.cpSync(root, target, { recursive: true });
   fs.writeFileSync(path.join(target, 'AndroidManifest.xml'),
     '<application><receiver android:name=".ZadAdhkarWidget"/><receiver android:name=".ZadTasbihWidget"/></application>');
+  fs.writeFileSync(path.join(target, 'java/com/solimananas/zad/MainActivity.java'), 'package com.solimananas.zad; class MainActivity extends BridgeActivity {}');
   assert.equal(sync(temp, true), 0);
   // A wrapper that already shipped the initial v278 helper can update safely.
   const helper = path.join(target, textHelper);

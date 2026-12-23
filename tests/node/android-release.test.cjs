@@ -31,8 +31,11 @@ try {
   assert.equal(sync(root),0);
   assert.equal(fs.readFileSync(gradle,'utf8'),'applicationId "existing.release.id"\nversionCode 42');
   const xml = fs.readFileSync(manifest,'utf8');
-  for (const permission of ['POST_NOTIFICATIONS','SCHEDULE_EXACT_ALARM','RECORD_AUDIO']) {
+  for (const permission of ['POST_NOTIFICATIONS','SCHEDULE_EXACT_ALARM','RECORD_AUDIO','CAMERA']) {
     assert.equal(xml.split('android.permission.'+permission).length,2);
+  }
+  for (const feature of ['android.hardware.camera', 'android.hardware.camera.autofocus']) {
+    assert.ok(xml.includes('android:name="' + feature + '" android:required="false"'));
   }
   assert.deepEqual(fs.readFileSync(path.join(native,'res/raw/azan.mp3')),fs.readFileSync(path.join(__dirname,'../../assets/azan.mp3')));
   fs.writeFileSync(manifest,original.replace('@mipmap/ic_launcher','@mipmap/custom_icon'));

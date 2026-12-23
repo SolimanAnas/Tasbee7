@@ -167,7 +167,7 @@ const I18n = (() => {
   max-height:calc(100vh - var(--zad-status-top, 0px));max-height:calc(100dvh - var(--zad-status-top, 0px));overflow-y:auto;overscroll-behavior:contain;
   background:linear-gradient(180deg, rgba(255,252,245,.985), rgba(247,241,229,.985));
   border:1px solid rgba(175,140,85,.30);border-bottom:none;border-radius:30px 30px 0 0;
-  box-shadow:0 -20px 60px rgba(60,40,10,.30);padding:10px 18px calc(22px + env(safe-area-inset-bottom));
+  box-shadow:0 -20px 60px rgba(60,40,10,.30);padding:10px 18px calc(22px + var(--zad-safe-bottom, env(safe-area-inset-bottom)));
   transform:translateY(101%);transition:transform .42s cubic-bezier(.22,1,.36,1);}
 .i18n-ls-backdrop.open .i18n-ls-sheet{transform:translateY(0);}
 .i18n-ls-handle{width:42px;height:5px;border-radius:99px;background:rgba(120,90,40,.25);margin:6px auto 16px;}

@@ -3,6 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const source = path.resolve(__dirname, '../native/dhikr');
+const wrapperJava = require('./android-wrapper.cjs');
 const hash = data => crypto.createHash('sha256').update(data).digest('hex');
 // Line endings are normalized in text only: doing it to a font or image corrupts it.
 const isText = file => /\.(java|xml)$/.test(file);
@@ -41,16 +42,19 @@ const retired = {
 function sync(wrapper, check = false) {
   const root = path.resolve(wrapper, 'android/app/src/main');
   const manifest = normalized(path.join(root, 'AndroidManifest.xml'));
+  const {pkg} = wrapperJava.locate(root);
   for (const provider of ['ZadAdhkarWidget', 'ZadTasbihWidget']) {
     if (!manifest.includes(provider + '"')) throw new Error('Missing widget registration: ' + provider);
   }
   const changes = [];
   for (const [file, baselines] of Object.entries(accepted)) {
-    const target = path.join(root, file);
-    const content = normalized(path.join(source, file));
+    const target = wrapperJava.target(root, file, pkg);
+    const original = normalized(path.join(source, file));
+    const content = file.endsWith('.java') ? original.replace('package '+wrapperJava.reference+';', 'package '+pkg+';') : original;
     const current = fs.existsSync(target) ? normalized(target) : null;
     if (current !== null && hash(current) === hash(content)) continue;
-    if (!baselines.includes(current === null ? null : hash(current))) {
+    const canonical = current !== null && file.endsWith('.java') ? current.replace('package '+pkg+';', 'package '+wrapperJava.reference+';') : current;
+    if (!baselines.includes(canonical === null ? null : hash(canonical))) {
       throw new Error('Unexpected wrapper revision, no changes made: ' + file);
     }
     changes.push({ target, content });

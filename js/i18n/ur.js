@@ -297,6 +297,7 @@ export default {
 
   'qibla_back': 'ہوم پر واپس',
   'qibla_camera': 'کیمرا',
+  'qibla_camera_unavailable': 'کیمرہ دستیاب نہیں ہے۔ آلے کی ترتیبات میں کیمرے کی اجازت چیک کریں یا کیمرے کے بغیر قبلہ نما استعمال کریں۔',
   'qibla_heading': 'آپ کی موجودہ سمت',
   'qibla_angle': 'قبلہ کا زاویہ',
   'qibla_distance': 'کعبہ سے فاصلہ',

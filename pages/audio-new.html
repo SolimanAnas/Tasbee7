@@ -55,7 +55,7 @@ a{text-decoration:none}
 /* ---- app shell: pinned to the visible screen. No vh / dvh: inside the Play Store app they can be
    taller than what is visible, which pushed the mini player off the bottom. Only the list scrolls. ---- */
 .wrap{position:fixed;inset:0;max-width:560px;margin:0 auto;display:flex;flex-direction:column;overflow:hidden;
- padding:max(10px,var(--zad-status-top)) max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+ padding:max(10px,var(--zad-status-top)) max(16px,var(--zad-safe-right)) max(12px,var(--zad-safe-bottom)) max(16px,var(--zad-safe-left))}
 main{flex:1;min-height:0;display:flex;flex-direction:column}
 .top,.hero,.search,.tabs,.mini,.col-a{flex:none}
 .col-b{flex:1;min-height:0;display:flex;flex-direction:column}
@@ -148,7 +148,7 @@ dialog[open]{display:flex;flex-direction:column}
 dialog::backdrop{background:rgba(2,6,23,.45);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 .dlg-h{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 16px 6px}
 .dlg-h h2{font-size:18px}
-.dlg-b{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 16px max(22px,env(safe-area-inset-bottom))}
+.dlg-b{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 16px max(22px,var(--zad-safe-bottom))}
 .pl{text-align:center;padding-inline:20px}
 .ttl{display:flex;align-items:center;justify-content:center;gap:12px}
 .medal{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:50%;background:var(--accent-muted);color:var(--accent-text);font-weight:700;font-variant-numeric:tabular-nums}
@@ -186,7 +186,7 @@ dialog::backdrop{background:rgba(2,6,23,.45);-webkit-backdrop-filter:blur(4px);b
 .rsearch{flex:none;padding:4px 16px 10px}
 .rsearch input{width:100%;height:48px;border-radius:14px;padding:0 14px;font-size:15.5px;background:var(--glass-2);border:1px solid var(--glass-border)}
 .rsearch input::placeholder{color:var(--text-secondary);opacity:1}
-.rl{position:relative;list-style:none;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 10px max(20px,env(safe-area-inset-bottom))}
+.rl{position:relative;list-style:none;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 10px max(20px,var(--zad-safe-bottom))}
 .rl li{display:flex;align-items:center;gap:4px;border-radius:16px}
 .rl li+li{margin-top:2px}
 .pick{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:60px;padding:6px 8px;border-radius:14px;text-align:start}
@@ -262,12 +262,12 @@ dialog::backdrop{background:rgba(2,6,23,.45);-webkit-backdrop-filter:blur(4px);b
  main,.col-b{display:block}
  .listbox{display:block}
  .scroller{overflow:visible;-webkit-mask-image:none;mask-image:none}
- .mini{position:sticky;bottom:max(8px,env(safe-area-inset-bottom))}
+ .mini{position:sticky;bottom:max(8px,var(--zad-safe-bottom))}
 }
 /* ---- wide screens: tablets, car screens, desktop. Two columns: the reciter and what is playing on
    one side, the surah list on the other, which still scrolls on its own; nothing moves the page. ---- */
 @media (min-width:760px){
- .wrap{max-width:1180px;padding-inline:max(20px,env(safe-area-inset-left)) max(20px,env(safe-area-inset-right))}
+ .wrap{max-width:1180px;padding-left:max(20px,var(--zad-safe-left));padding-right:max(20px,var(--zad-safe-right))}
  main{display:grid;grid-template-columns:minmax(280px,min(400px,40%)) minmax(0,1fr);column-gap:18px;margin-top:4px}
  .col-a{display:flex;flex-direction:column;gap:12px;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:2px}
  .hero{margin-top:0}
@@ -283,7 +283,7 @@ dialog::backdrop{background:rgba(2,6,23,.45);-webkit-backdrop-filter:blur(4px);b
  dialog{margin:auto;border-radius:28px;max-height:calc(100% - 32px)}
  /* the full player in two columns: the surah and the reciter beside the controls */
  #player{max-width:900px}
- #player .pl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:32px;align-items:center;padding-bottom:max(18px,env(safe-area-inset-bottom))}
+ #player .pl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:32px;align-items:center;padding-bottom:max(18px,var(--zad-safe-bottom))}
  #player .ttl{grid-column:1;grid-row:1}
  #player .chips{grid-column:1;grid-row:2;align-self:start}
  #player .rc{grid-column:1;grid-row:3;margin:10px 0 0;align-self:start}

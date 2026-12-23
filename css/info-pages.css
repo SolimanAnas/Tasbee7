@@ -22,16 +22,16 @@ body.info-page {
   background: var(--info-bg, #111827); background-image: var(--info-image,none);
   background-size: cover; background-position: center; background-attachment: fixed;
   color: var(--info-text);
-  padding-bottom: max(12px,env(safe-area-inset-bottom));
+  padding-bottom: max(12px,var(--zad-safe-bottom));
 }
 .info-page .top-bar {
-  top:var(--zad-status-top); max-width:100%; width:100%; min-height:62px; padding-inline:max(20px,calc((100% - 900px)/2));
+  top:var(--zad-status-top); max-width:100%; width:100%; min-height:62px; padding-left:max(20px,calc((100% - 900px)/2),var(--zad-safe-left)); padding-right:max(20px,calc((100% - 900px)/2),var(--zad-safe-right));
   background:var(--info-card); border-bottom:1px solid var(--info-border); color:var(--info-text);
   backdrop-filter:blur(22px); -webkit-backdrop-filter:blur(22px);
 }
 .info-page .back-btn { width:44px;height:44px;background:var(--info-chip);border-color:var(--info-border);color:var(--info-text); }
 .info-page .spacer {width:44px}
-.info-page .content {max-width:900px; padding:16px 16px 28px; gap:14px;}
+.info-page .content {max-width:900px; padding:16px max(16px,var(--zad-safe-right)) 28px max(16px,var(--zad-safe-left)); gap:14px;}
 .info-page .info-card,.info-page details {
   background:var(--info-card);border:1px solid var(--info-border);border-radius:20px;box-shadow:0 5px 18px #07112614;
   backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
@@ -69,7 +69,7 @@ body.info-page {
 .info-page .details-content li {margin-bottom:6px}
 .info-page .details-content strong {color:var(--info-text)}
 .info-page :focus-visible {outline:2px solid var(--info-accent);outline-offset:2px}
-@media(min-width:720px){.info-page .about-features{grid-template-columns:repeat(2,minmax(0,1fr))}.info-page .content{padding-inline:22px;}}
+@media(min-width:720px){.info-page .about-features{grid-template-columns:repeat(2,minmax(0,1fr))}.info-page .content{padding-left:max(22px,var(--zad-safe-left));padding-right:max(22px,var(--zad-safe-right));}}
 @media(prefers-reduced-motion:reduce){.info-page .heart-icon,.info-page .details-content{animation:none}}
 .info-page .app-header {padding-block:16px;}
 .info-page details[open] summary .arrow {color:var(--info-accent)}

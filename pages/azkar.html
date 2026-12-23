@@ -158,7 +158,7 @@ body::before {
   /* four buttons + the counter must fit narrow phones (five overflowed below ~400px) */
   gap: clamp(5px, 2vw, 10px);
   /* below the status bar / notch / Dynamic Island (viewport-fit=cover draws under them) */
-  padding: max(16px, calc(var(--zad-status-top) + 8px)) max(clamp(10px, 4vw, 16px), env(safe-area-inset-right)) 10px max(clamp(10px, 4vw, 16px), env(safe-area-inset-left));
+  padding: max(16px, calc(var(--zad-status-top) + 8px)) max(clamp(10px, 4vw, 16px), var(--zad-safe-right)) 10px max(clamp(10px, 4vw, 16px), var(--zad-safe-left));
   flex-shrink: 0;
   position: relative;
   z-index: 20;
@@ -276,7 +276,7 @@ body::before {
   justify-content:flex-start;
   gap:14px;
   /* --stack-h: the fixed controls + player + bottom inset, measured in script */
-  padding: 4px 16px calc(var(--stack-h, calc(70px + env(safe-area-inset-bottom))) + 12px);
+  padding: 4px 16px calc(var(--stack-h, calc(70px + var(--zad-safe-bottom))) + 12px);
   overflow-y:auto;
   position: relative;
   z-index: 1;
@@ -487,7 +487,7 @@ body::before {
   flex-direction: column;
   align-items: center;
   gap: 10px;
-  padding: 0 16px env(safe-area-inset-bottom);
+  padding: 0 16px var(--zad-safe-bottom);
   pointer-events: none; /* let taps pass to background unless on a child */
 }
 

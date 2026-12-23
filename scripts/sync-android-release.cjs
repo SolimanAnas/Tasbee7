@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const source = path.resolve(__dirname, '..');
 const densities = { mdpi: 48, hdpi: 72, xhdpi: 96, xxhdpi: 144, xxxhdpi: 192 };
-const permissions = ['POST_NOTIFICATIONS', 'SCHEDULE_EXACT_ALARM', 'RECORD_AUDIO'];
+const permissions = ['POST_NOTIFICATIONS', 'SCHEDULE_EXACT_ALARM', 'RECORD_AUDIO', 'CAMERA'];
 const iconNames = ['ic_launcher', 'ic_launcher_round', 'ic_launcher_foreground'];
 
 function sync(wrapper, check = false) {
@@ -28,6 +28,18 @@ function sync(wrapper, check = false) {
     if (!new RegExp(String.raw`<uses-permission\b[^>]*android:name\s*=\s*["']android\.permission\.${permission}["']`).test(updated)) {
       const newline = updated.includes('\r\n') ? '\r\n' : '\n';
       updated = updated.replace(/<\/manifest\s*>/, '    <uses-permission android:name="android.permission.' + permission + '" />' + newline + '$&');
+    }
+  }
+  // The Qibla compass works without a camera. Declaring CAMERA must not
+  // accidentally exclude devices without a rear camera or autofocus from Play.
+  for (const feature of ['android.hardware.camera', 'android.hardware.camera.autofocus']) {
+    const tag = (updated.match(/<uses-feature\b[^>]*>/g) || []).find(x => new RegExp('android:name\\s*=\\s*["\']' + feature.replace(/\./g, '\\.') + '["\']').test(x));
+    if (tag && !/android:required\s*=\s*["']false["']/.test(tag)) {
+      throw new Error('Camera hardware must be optional in the existing manifest: ' + feature);
+    }
+    if (!tag) {
+      const newline = updated.includes('\r\n') ? '\r\n' : '\n';
+      updated = updated.replace(/<\/manifest\s*>/, '    <uses-feature android:name="' + feature + '" android:required="false" />' + newline + '$&');
     }
   }
   const assets = ['mipmap-anydpi-v26/ic_launcher.xml', 'mipmap-anydpi-v26/ic_launcher_round.xml', 'values/ic_launcher_background.xml'];

@@ -89,7 +89,7 @@ body {
   background-color: var(--bg-surface); background-image: var(--bg-image);
   background-size: cover; background-position: center; background-attachment: fixed;
   color: var(--text-primary); display: flex; justify-content: center;
-  padding: calc(max(12px, var(--zad-status-top)) + 18px) 16px calc(var(--dock-h, 90px) + 24px);
+  padding: calc(max(12px, var(--zad-status-top)) + 18px) max(16px,var(--zad-safe-right)) calc(var(--dock-h, 90px) + 24px) max(16px,var(--zad-safe-left));
   min-height: 100dvh; transition: color 0.4s, background-image 0.4s;
 }
 body::before { content:''; position:fixed; inset:0; background:var(--overlay); z-index:-1; }
@@ -215,11 +215,12 @@ label { font-size:14px; color:var(--accent-main); font-weight:bold; }
 /* ===== Player dock (fixed bottom, like the audio page's mini player) ===== */
 .dock {
   position:fixed; bottom:0; left:50%; transform:translateX(-50%); z-index:50;
-  width:100%; max-width:480px;
+  width:calc(100% - var(--zad-safe-left) - var(--zad-safe-right)); max-width:480px;
+  left:calc(50% + (var(--zad-safe-left) - var(--zad-safe-right))/2);
   background:var(--dock-bg); backdrop-filter:blur(28px); -webkit-backdrop-filter:blur(28px);
   border:1px solid var(--glass-border); border-bottom:none; border-radius:24px 24px 0 0;
   box-shadow:0 -6px 28px rgba(0,0,0,.14);
-  padding:10px 14px max(10px, env(safe-area-inset-bottom));
+  padding:10px 14px max(10px, var(--zad-safe-bottom));
   display:flex; flex-direction:column; gap:6px;
 }
 .dock-row { display:flex; align-items:center; gap:12px; }
@@ -300,13 +301,13 @@ label { font-size:14px; color:var(--accent-main); font-weight:bold; }
 }
 .sheet-overlay.active { opacity:1; pointer-events:all; }
 .bottom-sheet {
-  position:fixed; bottom:var(--kb, 0px); left:50%; right:auto; width:100%; max-width:480px;
-  max-height:min(85vh, calc(var(--vvh, 100dvh) - 24px));
+  position:fixed; bottom:var(--kb, 0px); left:calc(50% + (var(--zad-safe-left) - var(--zad-safe-right))/2); right:auto; width:calc(100% - var(--zad-safe-left) - var(--zad-safe-right)); max-width:480px;
+  max-height:min(85vh, calc(var(--vvh, 100dvh) - max(24px,var(--zad-status-top))));
   background:var(--glass); backdrop-filter:blur(35px); -webkit-backdrop-filter:blur(35px);
   border-top:1px solid var(--glass-border); border-radius:30px 30px 0 0;
   transform:translate(-50%,100%); transition:transform .4s cubic-bezier(.2,.9,.4,1.1);
   z-index:10000; display:flex; flex-direction:column;
-  padding-bottom:env(safe-area-inset-bottom,20px); box-shadow:0 -10px 40px rgba(0,0,0,.2);
+  padding-bottom:var(--zad-safe-bottom); box-shadow:0 -10px 40px rgba(0,0,0,.2);
 }
 .bottom-sheet.active { transform:translate(-50%,0); }
 .drag-handle { width:40px; height:5px; background:rgba(150,150,150,.4); border-radius:10px; margin:12px auto; flex-shrink:0; }

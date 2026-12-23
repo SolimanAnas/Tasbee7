@@ -37,7 +37,7 @@
     const style = document.createElement('style');
     style.textContent = `
 #zadTransferDialog{width:min(460px,100%);max-width:100%;margin:auto auto 0;box-sizing:border-box;border:1px solid rgba(175,140,85,.3);
-  border-bottom:0;border-radius:28px 28px 0 0;padding:26px 22px calc(22px + env(safe-area-inset-bottom));
+  border-bottom:0;border-radius:28px 28px 0 0;padding:26px 22px calc(22px + var(--zad-safe-bottom, env(safe-area-inset-bottom)));
   background:#fbf6ea;color:#1a1208;font-family:'Tajawal',sans-serif;text-align:start}
 #zadTransferDialog:focus{outline:0}
 #zadTransferDialog::backdrop{background:rgba(20,12,4,.5)}
