@@ -55,6 +55,8 @@ export default {
   'card_hadith': 'موسوعة الحديث',
   'card_nawawi': "الأربعون النووية",
   'card_qudsi': "الأربعون القدسية",
+  'card_haramain_knowledge': 'ما لا يسع المسلم جهله',
+  'card_haramain_desc': 'تفقّه في دينك · من مكتبة الحرمين',
   'card_prayer_times': 'مواعيد الصلاة',
 
   // Prayer Widget

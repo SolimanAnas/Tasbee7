@@ -1,5 +1,9 @@
 # Changelog
 
+## Haramain library shortcut, 24 December 2026
+
+- Open the Haramain library directly from the home page using a compact theme-aware banner under Hadith & Its Sciences.
+
 ## Android pre-wrap readiness, 24 December 2026
 
 - Respect all four safe-area edges, including physical left/right notch clearance and navigation-bar clearance. Carry these measurements into continuous audio frames.
