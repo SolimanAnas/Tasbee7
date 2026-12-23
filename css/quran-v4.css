@@ -128,8 +128,8 @@
   /* ========== HEADER ========== */
   header#appHeader {
     position: fixed; top: 0; left: 0; right: 0;
-    height: calc(var(--header-h) + env(safe-area-inset-top));
-    padding: calc(env(safe-area-inset-top) + 2px) 8px 2px;
+    height: calc(var(--header-h) + var(--zad-status-top));
+    padding: calc(var(--zad-status-top) + 2px) 8px 2px;
     display: flex; align-items: center; justify-content: space-between; gap: 4px;
     background: var(--glass-bg);
     backdrop-filter: blur(28px); -webkit-backdrop-filter: blur(28px);
@@ -544,7 +544,7 @@
 
   .search-overlay {
     position: fixed;
-    top: calc(var(--header-h) + env(safe-area-inset-top) + 8px);
+    top: calc(var(--header-h) + var(--zad-status-top) + 8px);
     left: 12px; right: 12px;
     max-width: 520px; margin: 0 auto;
     background: var(--glass-bg);
@@ -742,7 +742,7 @@
   /* ========== MUSHAF FRAME ========== */
   main#swipeArea {
     position: fixed;
-    inset: calc(var(--header-h) + env(safe-area-inset-top, 0px)) 0 0;
+    inset: calc(var(--header-h) + var(--zad-status-top)) 0 0;
     display: flex;
     flex-direction: column;
     padding: 0 0 env(safe-area-inset-bottom, 0px);
@@ -750,14 +750,14 @@
   }
   @media (width < 700px) {
     body:has(#appHeader.hidden-ui) main#swipeArea {
-      top: env(safe-area-inset-top, 0px);
+      top: var(--zad-status-top);
     }
     /* Keep the surah and juz ornaments above the first line in reading mode. */
     body:is([data-variant="mushaf-colored"], [data-variant="mushaf-tajweed"], [data-variant="mushaf-madina1441"]):has(#appHeader.hidden-ui) main#swipeArea {
       padding-top: 34px;
     }
     body:has(#appHeader.hidden-ui) :is(.label-top-left, .label-top-right) {
-      top: calc(env(safe-area-inset-top, 0px) + 8px);
+      top: calc(var(--zad-status-top) + 8px);
     }
   }
   body:has(.audio-mini-player.visible:not(.hidden-ui)) main#swipeArea {
@@ -846,19 +846,19 @@
     color: inherit;
     max-width: 80px;
   }
-  .label-top-left  { top: 30px; left: 20px; }
-  .label-top-right { top: 30px; right: 20px; }
+  .label-top-left  { top: calc(30px + var(--zad-status-top)); left: 20px; }
+  .label-top-right { top: calc(30px + var(--zad-status-top)); right: 20px; }
   /* per-variant fine-tuning for top labels */
   body[data-variant="mushaf-colored"] .label-top-left,
-  body[data-variant="mushaf-colored"] .label-top-right { top: 20px; }
+  body[data-variant="mushaf-colored"] .label-top-right { top: calc(20px + var(--zad-status-top)); }
   body[data-variant="mushaf-tajweed"] .label-top-left,
-  body[data-variant="mushaf-tajweed"] .label-top-right { top: 30px; }
-  body[data-variant="mushaf-borderd"] .label-top-left  { top: 40px; left: 70px; }
-  body[data-variant="mushaf-borderd"] .label-top-right { top: 40px; right: 70px; }
-  body[data-variant="mushaf-green"] .label-top-left   { top: 40px; left: 70px; }
-  body[data-variant="mushaf-green"] .label-top-right  { top: 40px; right: 70px; }
+  body[data-variant="mushaf-tajweed"] .label-top-right { top: calc(30px + var(--zad-status-top)); }
+  body[data-variant="mushaf-borderd"] .label-top-left  { top: calc(40px + var(--zad-status-top)); left: 70px; }
+  body[data-variant="mushaf-borderd"] .label-top-right { top: calc(40px + var(--zad-status-top)); right: 70px; }
+  body[data-variant="mushaf-green"] .label-top-left   { top: calc(40px + var(--zad-status-top)); left: 70px; }
+  body[data-variant="mushaf-green"] .label-top-right  { top: calc(40px + var(--zad-status-top)); right: 70px; }
   body[data-variant="mushaf-madina1441"] .label-top-left,
-  body[data-variant="mushaf-madina1441"] .label-top-right { top: 20px; }
+  body[data-variant="mushaf-madina1441"] .label-top-right { top: calc(20px + var(--zad-status-top)); }
 
   /* per-variant background themes */
   body[data-variant="mushaf-tajweed"] {
@@ -1697,7 +1697,7 @@
   }
   .tasmee-text-panel-header {
     display:flex; align-items:center; justify-content:space-between; gap:12px;
-    padding:calc(env(safe-area-inset-top) + 14px) 18px 12px;
+    padding:calc(var(--zad-status-top) + 14px) 18px 12px;
     border-bottom:1px solid var(--glass-border);
     flex-shrink:0;
   }
@@ -1818,7 +1818,7 @@
 
   .htu-header {
     display: flex; align-items: center; justify-content: space-between;
-    padding: calc(env(safe-area-inset-top) + 14px) 20px 14px;
+    padding: calc(var(--zad-status-top) + 14px) 20px 14px;
     border-bottom: 1px solid var(--glass-border);
     flex-shrink: 0;
   }
@@ -2053,7 +2053,7 @@
   }
   .tp-header {
     display: flex; align-items: center; justify-content: space-between;
-    padding: calc(env(safe-area-inset-top) + 10px) 16px 10px;
+    padding: calc(var(--zad-status-top) + 10px) 16px 10px;
     background: var(--glass-bg);
     backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
     border-bottom: 1px solid var(--glass-border);
@@ -2189,7 +2189,7 @@
 
   /* recording indicator pill (dot + timer) — auto-shows only while recording */
   .tp-rec-pill {
-    position: fixed; top: calc(env(safe-area-inset-top) + 60px);
+    position: fixed; top: calc(var(--zad-status-top) + 60px);
     left: 50%; transform: translateX(-50%); z-index: 1302;
     display: none; align-items: center; gap: 8px;
     padding: 6px 14px; border-radius: 30px;
@@ -2233,9 +2233,9 @@
   /* ── Audio expanded sheet — large screen ── */
   @media (min-width: 700px) {
     .audio-expanded-sheet {
-      top: calc(var(--header-h) + env(safe-area-inset-top));
-      max-height: calc(100vh - var(--header-h) - env(safe-area-inset-top));
-      height:     calc(100vh - var(--header-h) - env(safe-area-inset-top));
+      top: calc(var(--header-h) + var(--zad-status-top));
+      max-height: calc(100vh - var(--header-h) - var(--zad-status-top));
+      height:     calc(100vh - var(--header-h) - var(--zad-status-top));
       border-radius: 0; overflow-y: auto;
       display: flex; flex-direction: column;
     }
@@ -2591,7 +2591,7 @@
   /* ===== DOWNLOAD COMPLETION TOAST ===== */
   #dlCompleteToast {
     position: fixed;
-    top: calc(env(safe-area-inset-top, 0px) + 2px);
+    top: calc(var(--zad-status-top) + 2px);
     left: var(--dl-toast-center, 50%);
     width: var(--dl-toast-width, 188px);
     min-height: 38px;
@@ -2613,7 +2613,7 @@
   }
   #dlCompleteToast.show { opacity: 1; }
   #dlCompleteToast.below-toolbar {
-    top: calc(env(safe-area-inset-top, 0px) + var(--header-h) + 2px);
+    top: calc(var(--zad-status-top) + var(--header-h) + 2px);
   }
   body:has(#dlCompleteToast.show.below-toolbar) main#swipeArea,
   body:has(#dlCompleteToast.show.above-ornaments) main#swipeArea {

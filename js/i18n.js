@@ -164,6 +164,7 @@ const I18n = (() => {
   transition:background .35s ease, backdrop-filter .35s ease;}
 .i18n-ls-backdrop.open{background:rgba(20,12,4,.46);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);}
 .i18n-ls-sheet{width:100%;max-width:460px;box-sizing:border-box;
+  max-height:calc(100vh - var(--zad-status-top, 0px));max-height:calc(100dvh - var(--zad-status-top, 0px));overflow-y:auto;overscroll-behavior:contain;
   background:linear-gradient(180deg, rgba(255,252,245,.985), rgba(247,241,229,.985));
   border:1px solid rgba(175,140,85,.30);border-bottom:none;border-radius:30px 30px 0 0;
   box-shadow:0 -20px 60px rgba(60,40,10,.30);padding:10px 18px calc(22px + env(safe-area-inset-bottom));

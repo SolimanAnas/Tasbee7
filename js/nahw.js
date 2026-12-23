@@ -45,7 +45,13 @@
     const mark = () => {
       let on = 0; heads.forEach((h, i) => { if (h.getBoundingClientRect().top < 190) on = i; });
       document.querySelectorAll('.nh-chap').forEach((b, i) => b.classList.toggle('on', i === on));
-      const cur = document.querySelector('.nh-chap.on'); if (cur) cur.scrollIntoView({ block: 'nearest', inline: 'center' });
+      const cur = document.querySelector('.nh-chap.on');
+      // Center only within the horizontal chapter rail. scrollIntoView also
+      // scrolls the page on short landscape screens, hiding the hero.
+      if (cur) {
+        const rail = $('nhChaps'), b = cur.getBoundingClientRect(), r = rail.getBoundingClientRect();
+        if (b.left < r.left || b.right > r.right) rail.scrollBy({ left: (b.left + b.right - r.left - r.right) / 2 });
+      }
     };
     let t = 0; window.addEventListener('scroll', () => { cancelAnimationFrame(t); t = requestAnimationFrame(mark); }, { passive: true });
     mark();

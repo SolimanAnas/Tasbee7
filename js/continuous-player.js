@@ -376,7 +376,8 @@
     if (!island) return;
     const h = window.innerHeight;
     const y = pos && typeof pos.y === 'number' ? pos.y : h - 150;
-    island.style.top = Math.max(8, Math.min(h - 72, y)) + 'px';
+    const topInset = parseFloat(getComputedStyle(document.documentElement, '::after').height) || 0;
+    island.style.top = Math.max(8 + topInset, Math.min(h - 72, y)) + 'px';
     if (collapsed) {
       const side = pos && pos.side === 'left' ? 'left' : 'right';
       island.style.left = side === 'left' ? '10px' : 'auto';
@@ -441,6 +442,7 @@
     el.addEventListener('pointercancel', end);
   }
   window.addEventListener('resize', applyPos);
+  window.addEventListener('zad-safe-area-change', applyPos);
 
   const css = `
 html.zad-frame-open, html.zad-frame-open body { overflow: hidden !important; }

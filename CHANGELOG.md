@@ -1,5 +1,9 @@
 # Changelog
 
+## Global status-bar safety, 24 December 2026
+
+- Use the same live safe-area measurement on every app route, including the Quran readers and continuous audio frames. Refresh native insets on page entry/resume; normal browser tabs retain their original spacing.
+
 ## Android player widgets, 23 December 2026
 
 - Add compact resizable 4×1 Quran Audio and Radio launcher widgets, individual light/dark and transparency settings, and real player transport controls through the existing Android WebView. The browser remains unchanged.

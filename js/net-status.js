@@ -78,7 +78,7 @@
     if (el && el.isConnected) return el;
     var style = document.createElement('style');
     style.textContent =
-      '#net-status{position:fixed;top:calc(10px + env(safe-area-inset-top));left:0;right:0;' +
+      '#net-status{position:fixed;top:calc(10px + var(--zad-status-top, env(safe-area-inset-top, 0px)));left:0;right:0;' +
       'margin:0 auto;width:fit-content;box-sizing:border-box;text-align:center;' +
       'z-index:100001;display:flex;align-items:center;gap:8px;max-width:min(92vw,440px);' +
       "font-family:'Tajawal',sans-serif;font-size:13.5px;font-weight:700;line-height:1.5;" +
