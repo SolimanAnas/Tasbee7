@@ -59,7 +59,10 @@ public class ZadPlayerWidgetPlugin extends Plugin {
         String kind=intent.getStringExtra(ZadPlayerWidget.KIND), action=intent.getStringExtra(ZadPlayerWidget.ACTION);
         if(!ZadPlayerWidget.valid(kind)||!("open".equals(action)||command(action))||!ZadPlayerWidget.authorized(activity,intent))return false;
         intent.removeExtra(ZadPlayerWidget.KIND);intent.removeExtra(ZadPlayerWidget.ACTION);
-        String url=bridge.getLocalUrl().replaceAll("/+$","")+"/pages/"+kind+".html";
+        // A wrapper that loads the live site has its pages under server.url
+        // (…/Tasbee7/); getLocalUrl() keeps only the host.
+        String base=bridge.getServerUrl()!=null?bridge.getServerUrl():bridge.getLocalUrl();
+        String url=base.replaceAll("/+$","")+"/pages/"+kind+".html";
         // Warm activity clicks (including the title) should not destroy a
         // running WebView; the existing continuous player can navigate.
         WebView view=bridge.getWebView();

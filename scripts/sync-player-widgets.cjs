@@ -4,6 +4,11 @@ const fs = require('node:fs');
 const path = require('node:path');
 const source = path.resolve(__dirname, '../native/player');
 const wrapperJava = require('./android-wrapper.cjs');
+const crypto = require('node:crypto');
+// Earlier released sources that may be replaced (LF, reference package).
+const previous = {
+  'java/com/solimananas/zad/ZadPlayerWidgetPlugin.java': ['ebe6d49d65e0a74fbc38657851d29e5468d1ae6c66fca0969762d556816fb48b'],
+};
 const plugin = 'ZadPlayerWidgetPlugin';
 const registrations = [
   ['receiver','ZadPlayerWidget$Audio','@string/zad_audio_widget_name','zad_audio_player_widget'],
@@ -49,10 +54,16 @@ function sync(wrapper, check=false) {
   for(const file of files(source)){
     const target=wrapperJava.target(root,file,pkg), bytes=wrapperJava.adapt(fs.readFileSync(path.join(source,file)),file,pkg);
     if(fs.existsSync(target)){
-      if(fs.readFileSync(target).equals(bytes))continue;
-      // Refuse to replace an unexpected native file. Future releases can
-      // explicitly accept prior hashes instead of overwriting user edits.
-      throw new Error('Unexpected native file revision; no files changed: '+file);
+      const current=fs.readFileSync(target);
+      if(current.equals(bytes))continue;
+      const text=/\.(java|xml)$/.test(file);
+      const lf=data=>data.toString('utf8').replace(/\r\n/g,'\n');
+      if(text && lf(current)===lf(bytes))continue;
+      // Refuse to replace an unexpected native file; only known earlier
+      // releases are updated, never user edits.
+      const canonical=text&&lf(current).replace('package '+pkg+';','package '+wrapperJava.reference+';');
+      if(!text||!(previous[file]||[]).includes(crypto.createHash('sha256').update(canonical).digest('hex')))
+        throw new Error('Unexpected native file revision; no files changed: '+file);
     }
     changes.push({target,bytes});
   }

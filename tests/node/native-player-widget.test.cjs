@@ -45,6 +45,12 @@ function windowMock(android, search='') {
     assert.ok(modified.includes('registerPlugin(ZadPrayerWidgetPlugin.class)'));
     assert.ok(modified.includes('registerPlugin(ZadPlayerWidgetPlugin.class);'));
     assert.equal(modified.match(/openFromIntent/g).length,2);
+    // The plugin builds page addresses from server.url, and an installed
+    // earlier revision is updated.
+    const pluginFile=path.join(java,'ZadPlayerWidgetPlugin.java'), fixed=fs.readFileSync(pluginFile,'utf8');
+    assert.ok(fixed.includes('bridge.getServerUrl()'));
+    fs.writeFileSync(pluginFile,fixed.replace(/        \/\/ A wrapper that loads[\s\S]*?String url=base/,'        String url=bridge.getLocalUrl()'));
+    assert.equal(sync(root),1);assert.equal(fs.readFileSync(pluginFile,'utf8'),fixed);
     fs.appendFileSync(path.join(java,'ZadPlayerWidget.java'),'// local change');
     assert.throws(()=>sync(root),/Unexpected native file revision/);
   }finally{fs.rmSync(root,{recursive:true,force:true});}
