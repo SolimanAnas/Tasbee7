@@ -1,4 +1,11 @@
 /* The lake and sky follow the app theme. Leave the horizon clear of text. */
+@font-face {
+  font-family: 'HadithTitleBold';
+  src: url('../fonts/Amiri-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
 body {
   --scene:url('../images/masbaha-scene-light.webp');
   --sky-ink:#102e53;
@@ -37,8 +44,14 @@ body[data-theme=dark]{
   --muted:var(--sub);
 }
 body::before{display:none}
-.hadith-library,.app-container{
+.app-container{
   background:linear-gradient(transparent 195px,var(--paper) 296px),var(--scene) center top / 100% 462px no-repeat,var(--paper);
+}
+.hadith-library{
+  /* Keep the source aspect ratio. Crop the excess sky immediately above the
+     tallest minaret rather than compressing the whole picture vertically. */
+  background:linear-gradient(transparent 138px,var(--paper) 180px),
+    var(--scene) center calc(20px - 49vw) / 100% auto no-repeat,var(--paper);
 }
 .hadith-library header,.app-container .top-bar{
   background:none;
@@ -73,19 +86,19 @@ body::before{display:none}
   margin:0;
 }
 .hadith-library #main-title{
-  order:-1;
-  color:inherit;
-  display:flex;
-  align-items:center;
-  gap:9px;
-  font:700 15px/1.6 Tajawal,sans-serif;
+  display:none;
 }
-.hadith-library #main-title::before,.hadith-library #main-title::after{
-  content:"";width:30px;height:1px;background:currentColor;opacity:.65;
-}
-.hadith-library #book-title,.search-hero .hero-title{
+.search-hero .hero-title{
   color:inherit;
   font:700 clamp(34px,10vw,46px)/1.5 Amiri,serif;
+  margin:0;
+  letter-spacing:0;
+  text-shadow:0 2px 14px #ffffff66;
+}
+/* Compact library title; the search screen and individual books are unchanged. */
+.hadith-library #book-title{
+  color:inherit;
+  font:700 clamp(30px,8vw,38px)/1.12 HadithTitleBold,Amiri,serif;
   margin:0;
   letter-spacing:0;
   text-shadow:0 2px 14px #ffffff66;
@@ -95,7 +108,7 @@ body::before{display:none}
 }
 .hadith-hero .ornament{display:none}
 .hadith-library .advanced-search-btn{
-  margin:clamp(48px, calc(120px - 15vw),72px) 0 0;
+  margin:7px 0 0;
   padding:14px 18px;
   background:var(--glass);
   color:var(--ink);
@@ -167,7 +180,7 @@ body::before{display:none}
 .primary-books .book-card-thumb--round{width:80%;transform:translateX(-1%);filter:drop-shadow(0 4px 4px #0006)}
 .hadith-library .book-card:focus-visible{outline:3px solid var(--metal);outline-offset:4px}
 @media(min-width:620px){
-  .hadith-library{background-size:100% 300px,100% 485px;background-repeat:no-repeat}
+  .hadith-library{background-position:center top,center calc(142px - 79vw);background-repeat:no-repeat}
   .hadith-library .book-grid{padding-inline:32px}
 }
 

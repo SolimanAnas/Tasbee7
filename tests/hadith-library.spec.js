@@ -27,3 +27,25 @@ test('Hadith search hides the daily card until the query is cleared', async ({ p
   await page.locator('#clearInputBtn').click();
   await expect(page.locator('#dailyCard')).toBeVisible();
 });
+
+test('Hadith library keeps the compact skyline proportional in every theme', async ({ page }) => {
+  await page.goto('/pages/hadith-viewer.html');
+  await expect(page.locator('.primary-books a')).toHaveCount(6);
+  for (const theme of ['light', 'sepia', 'dark']) {
+    await page.locator(`.theme-dock [data-set="${theme}"]`).click();
+    await expect(page.locator('body')).toHaveAttribute('data-theme', theme);
+    await expect(page.locator('#book-title')).toHaveText('المكتبة الحديثية');
+    await expect(page.locator('#main-title')).toBeHidden();
+    await expect(page.locator('.advanced-search-btn')).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    const dimensions = await page.evaluate(() => ({
+      height: document.querySelector('.hadith-hero').getBoundingClientRect().height,
+      backgroundSize: getComputedStyle(document.body).backgroundSize,
+      titleFont: getComputedStyle(document.querySelector('#book-title')).fontFamily,
+    }));
+    expect(dimensions.height).toBeLessThan(125);
+    // Chromium may serialize the implicit auto height as just '100%'.
+    expect(dimensions.backgroundSize.split(',')[1].trim()).toMatch(/^100%(?: auto)?$/);
+    expect(dimensions.titleFont).toContain('HadithTitleBold');
+  }
+});
