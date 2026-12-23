@@ -2145,7 +2145,7 @@ export default {
   "bk_delete_confirm": "«{t}» cihazdan silinsin mi?",
   "bk_load_error": "Kitap listesi yüklenemedi. Bağlantını kontrol edip tekrar dene.",
   "bk_intro": "Risaletü'l-Haremeyn yayınlarından seçme kitaplar; her biri yazarı ve özetiyle. Oku ya da indirip çevrimdışı okumak için cihazında sakla.",
-  "bk_source": "Kaynak: Risaletü'l-Haremeyn — Mescid-i Haram ve Mescid-i Nebevî Diyanet İşleri Başkanlığı. Başlıklar, yazarlar ve özetler orada yayımlandığı gibidir; kitaplar sitesinden indirilir:",
+  "bk_source": "Kaynak: Risaletü'l-Haremeyn — Mescid-i Haram ve Mescid-i Nebevî Diyanet İşleri Başkanlığı. Başlıklar, yazarlar ve özetler orada yayımlandığı gibidir; kitaplar dosyalarının birebir kopyasından veya sitesinden indirilir:",
   "kh_title": "Hatim",
   "kh_sub": "Günlük Kur'an virdin ve hatme ilerleyişin",
   "kh_win_ok": "Elhamdülillah",

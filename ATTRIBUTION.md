@@ -130,6 +130,13 @@ fine-tuned from NVIDIA FastConformer Arabic. Used under NPL-1.1 (no-profit use).
   was downloaded and checked: a valid PDF whose cover shows that title and author; pages and
   size measured. The PDFs are downloaded from the publisher's site; `images/books/*.webp` are
   small copies of the publisher's covers, shown with the source credited on the page.
+- Mirror: unmodified copies of the 19 PDFs are served from the Cloudflare R2 bucket
+  `zad-haramain-books`; the publisher's URL remains the fallback and the recorded source.
+  **Redistribution permission has not been verified.** No licence or permission statement was
+  found (the publisher's terms page did not load, 2026-12-24). Most books print the copyright of
+  «جمعية خدمة المحتوى الإسلامي باللغات», and «حصن المسلم» of its author. The app is free and
+  has no ads. If a rights holder objects, delete the bucket's files and remove the `mirror`
+  fields from `risala.json`.
 
 ## Tajweed mutun (pages/tajweed.html)
 
