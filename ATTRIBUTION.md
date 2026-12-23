@@ -176,3 +176,7 @@ fine-tuned from NVIDIA FastConformer Arabic. Used under NPL-1.1 (no-profit use).
 
 - `res/font/zad_dseg7.ttf` — DSEG7 Classic Bold by keshikan (https://www.keshikan.net), SIL Open Font License 1.1
   (`native/dhikr/OFL-dseg.txt`). `zad_amiri_bold.ttf` and `zad_tajawal_bold.ttf` are copies of the app's own fonts.
+
+## In-app PDF reader (Haramain books)
+
+PDF.js 6.5.438, Mozilla and contributors, Apache License 2.0. The unmodified legacy browser builds are vendored from the npm pdfjs-dist release in `js/vendor/pdfjs/`; licence included there.
