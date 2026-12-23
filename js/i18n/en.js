@@ -55,6 +55,8 @@ export default {
   'card_hadith': 'Hadith Encyclopedia',
   'card_nawawi': "An-Nawawi's Forty Hadith",
   'card_qudsi': "Forty Hadith Qudsi",
+  'card_haramain_knowledge': 'Essential Islamic knowledge',
+  'card_haramain_desc': 'Learn your faith · Haramain Library',
   'card_prayer_times': 'Prayer Times',
 
   // Prayer Widget

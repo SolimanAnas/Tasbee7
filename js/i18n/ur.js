@@ -51,6 +51,8 @@ export default {
   'card_hadith': 'حدیث موسوعہ',
   'card_nawawi': "اربعین نووی",
   'card_qudsi': "اربعین قدسیہ",
+  'card_haramain_knowledge': 'ہر مسلمان کے لیے ضروری دینی علم',
+  'card_haramain_desc': 'اپنا دین سیکھیں · مکتبہ حرمین',
   'card_prayer_times': 'نماز کے اوقات',
 
   'prayer_locating': 'پتہ لگایا جا رہا ہے...',

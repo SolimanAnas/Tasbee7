@@ -55,6 +55,8 @@ export default {
   'card_hadith': 'دەستکاری حەدیس',
   'card_nawawi': "چل فەرموودەی نەوەوی",
   'card_qudsi': "چل فەرموودەی قودسی",
+  'card_haramain_knowledge': 'ئەوەی هەر موسڵمانێک دەبێت بیزانێت',
+  'card_haramain_desc': 'دینەکەت فێربە · کتێبخانەی حەرەمەین',
   'card_prayer_times': 'کاتەکانی نوێژ',
 
   // Prayer Widget

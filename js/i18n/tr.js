@@ -51,6 +51,8 @@ export default {
   'card_hadith': 'Hadis Ansiklopedisi',
   'card_nawawi': "Nevevî'nin Kırk Hadisi",
   'card_qudsi': "Kırk Kudsî Hadis",
+  'card_haramain_knowledge': 'Her Müslümanın bilmesi gerekenler',
+  'card_haramain_desc': 'Dinini öğren · Haremeyn Kütüphanesi',
   'card_prayer_times': 'Namaz Vakitleri',
 
   'prayer_locating': 'Konum bulunuyor...',

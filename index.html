@@ -1379,6 +1379,15 @@ body.home-compact .grid > .feature-card.feature-wide {
   [data-theme="plain-dark"] .feature-wide { --fw-mid: #12201b; --fw-to: #161616; }
 }
 
+/* Stacked existing Haramain book covers inside the shared banner icon. */
+.haramain-wide .haramain-icon { position: relative; overflow: hidden; }
+.haramain-wide .haramain-icon img {
+  position: absolute; width: 44%; height: 68%; top: 15%; object-fit: cover;
+  border: 1px solid #d0a760; border-radius: 2px; box-shadow: 0 1px 3px #0007;
+}
+.haramain-wide .haramain-icon .hr-back { left: 17%; transform: rotate(-14deg); }
+.haramain-wide .haramain-icon .hr-front { right: 16%; transform: rotate(9deg); }
+
 /* the الأذكار tab opens a small sheet of the azkar */
 #azkarSheet .azk-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding-bottom: calc(16px + var(--zad-safe-bottom)); }
 .azk-tile {
@@ -1791,6 +1800,15 @@ try { if (localStorage.getItem('homeGridView') !== 'list') document.body.classLi
       <div class="fc-icon-wrap"><img class="home-ic" src="icons/home/qudsi.webp" alt="" width="192" height="192" decoding="async"></div>
       <div class="fc-text" data-i18n="card_qudsi">الأربعون القدسية</div>
     </div>
+    <!-- Direct access to the Haramain library, using the same themed bar as Tasmee. -->
+    <a class="feature-card glass-panel feature-wide haramain-wide" href="pages/books.html" aria-labelledby="homeHaramainTitle" aria-describedby="homeHaramainDescription">
+      <div class="fc-icon-wrap haramain-icon" aria-hidden="true"><img src="images/books/risala-106.webp" alt="" class="hr-back"><img src="images/books/risala-1.webp" alt="" class="hr-front"></div>
+      <div class="fw-text">
+        <div class="fc-text" id="homeHaramainTitle" data-i18n="card_haramain_knowledge">ما لا يسع المسلم جهله</div>
+        <div class="fw-sub" id="homeHaramainDescription" data-i18n="card_haramain_desc">تفقّه في دينك · من مكتبة الحرمين</div>
+      </div>
+      <svg class="fw-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"/></svg>
+    </a>
   </div>
 
   <!-- ===== Section 4: Tools & Services ===== -->
