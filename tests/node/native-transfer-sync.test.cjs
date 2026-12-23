@@ -23,6 +23,16 @@ try {
   assert.ok(m.includes('android.intent.category.BROWSABLE'));
   assert.ok(fs.readFileSync(path.join(java,'ZadTransferPlugin.java'),'utf8').startsWith('package io.github.solimananas.twa;'));
   assert.equal(fs.readFileSync(gradle,'utf8'),'applicationId "io.github.solimananas.twa"\nversionCode 99');
+  // A live-site app: the hook opens server.url, never only the host.
+  assert.ok(a.includes('loadUrl(bridge.getServerUrl() != null'));
+  fs.writeFileSync(activity, a.replace(/loadUrl\(bridge\.getServerUrl\(\) != null[^;]*;/, 'loadUrl(bridge.getLocalUrl());'));
+  assert.equal(sync(tmp),1); assert.equal(fs.readFileSync(activity,'utf8'),a);
+  // A wrapper's own helper for the same address is accepted unchanged.
+  const own = a.replace(/loadUrl\(bridge\.getServerUrl\(\) != null[^;]*;/, 'loadUrl(siteRoot() + "/");');
+  fs.writeFileSync(activity, own); assert.equal(sync(tmp,true),0);
+  fs.writeFileSync(activity, a.replace(/if \(bridge != null\) bridge\.getWebView\(\)\.loadUrl[^\n]*\n/, ''));
+  assert.throws(()=>sync(tmp),/opens the home page/);
+  fs.writeFileSync(activity, a);
   fs.appendFileSync(path.join(java,'ZadTransferPlugin.java'),'// conflicting local code');
   assert.throws(()=>sync(tmp),/Unexpected transfer plugin revision/);
   assert.equal(fs.readFileSync(activity,'utf8'),a);

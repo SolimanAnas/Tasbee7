@@ -39,6 +39,21 @@ try {
     '<application><receiver android:name=".ZadAdhkarWidget"/><receiver android:name=".ZadTasbihWidget"/></application>');
   fs.writeFileSync(path.join(target, 'java/com/solimananas/zad/MainActivity.java'), 'package com.solimananas.zad; class MainActivity extends BridgeActivity {}');
   assert.equal(sync(temp, true), 0);
+  // A wrapper under its own namespace, action names renamed too, is up to date.
+  {
+    const own = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'dhikr-own-'));
+    const main = path.join(own, 'android/app/src/main'), pkg = 'io.github.solimananas.twa';
+    const java = path.join(main, 'java/io/github/solimananas/twa');
+    fs.cpSync(path.join(root, 'res'), path.join(main, 'res'), { recursive: true });
+    fs.mkdirSync(java, { recursive: true });
+    for (const file of fs.readdirSync(path.join(root, 'java/com/solimananas/zad'))) {
+      fs.writeFileSync(path.join(java, file), read('java/com/solimananas/zad/' + file).replaceAll('com.solimananas.zad', pkg));
+    }
+    fs.writeFileSync(path.join(java, 'MainActivity.java'), 'package ' + pkg + '; class MainActivity extends BridgeActivity {}');
+    fs.copyFileSync(path.join(target, 'AndroidManifest.xml'), path.join(main, 'AndroidManifest.xml'));
+    assert.equal(sync(own, true), 0);
+    fs.rmSync(own, { recursive: true, force: true });
+  }
   // A wrapper that already shipped the initial v278 helper can update safely.
   const helper = path.join(target, textHelper);
   const initialHelper = read(textHelper)

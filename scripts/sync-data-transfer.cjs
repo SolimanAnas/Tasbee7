@@ -3,6 +3,8 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const source = path.resolve(__dirname, '../native/transfer/java/com/solimananas/zad/ZadTransferPlugin.java');
+const OLD_HOME = 'if (bridge != null) bridge.getWebView().loadUrl(bridge.getLocalUrl());';
+const HOME = 'if (bridge != null) bridge.getWebView().loadUrl(bridge.getServerUrl() != null ? bridge.getServerUrl() : bridge.getLocalUrl());';
 const clean = s => s.replace(/\r\n/g, '\n');
 
 function files(dir) {
@@ -73,10 +75,14 @@ function sync(wrapper, check = false) {
     if (updated.split(anchor).length !== 2 || !/onNewIntent\s*\(/.test(updated))
       throw new Error('Unexpected onNewIntent, no transfer changes made');
     updated = updated.replace(anchor, anchor + '\n        if (ZadTransferPlugin.receive(this, intent)) {\n' +
-      '            if (bridge != null) bridge.getWebView().loadUrl(bridge.getLocalUrl());\n' +
+      '            ' + HOME + '\n' +
       '            return;\n        }');
-  } else if (!/loadUrl\s*\(\s*bridge\.getLocalUrl\s*\(/.test(updated)) {
-    throw new Error('Verify the existing transfer receive hook opens the home page');
+  } else {
+    // Earlier versions of this script opened getLocalUrl(), which drops the
+    // path of a live-site app (server.url).
+    updated = updated.replace(OLD_HOME, HOME);
+    if (!/ZadTransferPlugin\.receive\s*\(\s*this\s*,\s*intent\s*\)\s*\)\s*\{[^}]*?loadUrl\s*\(\s*(?:siteRoot|bridge\.get(?:Server|Local)Url)\s*\(/.test(updated))
+      throw new Error('Verify the existing transfer receive hook opens the home page');
   }
 
   const changes = [];

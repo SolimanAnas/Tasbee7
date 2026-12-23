@@ -1,5 +1,10 @@
 # Changelog
 
+## Android pre-wrap fixes, 24 December 2026
+
+- Audio and Radio widgets open their page under the live site's address, not the host root.
+- `sync-prewrap` accepts an existing wrapper under its own Java namespace and its live-site data-transfer hook.
+
 ## Haramain library shortcut, 24 December 2026
 
 - Open the Haramain library directly from the home page using a compact theme-aware banner under Hadith & Its Sciences.

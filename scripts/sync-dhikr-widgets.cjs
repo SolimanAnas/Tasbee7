@@ -50,10 +50,14 @@ function sync(wrapper, check = false) {
   for (const [file, baselines] of Object.entries(accepted)) {
     const target = wrapperJava.target(root, file, pkg);
     const original = normalized(path.join(source, file));
-    const content = file.endsWith('.java') ? original.replace('package '+wrapperJava.reference+';', 'package '+pkg+';') : original;
+    const java = file.endsWith('.java');
+    // A wrapper under its own namespace may also have renamed the widgets'
+    // action names, not only the package line: both are the same source.
+    const canon = text => java && text !== null ? text.replaceAll(pkg, wrapperJava.reference) : text;
+    const content = java ? original.replaceAll(wrapperJava.reference, pkg) : original;
     const current = fs.existsSync(target) ? normalized(target) : null;
-    if (current !== null && hash(current) === hash(content)) continue;
-    const canonical = current !== null && file.endsWith('.java') ? current.replace('package '+pkg+';', 'package '+wrapperJava.reference+';') : current;
+    if (current !== null && hash(canon(current)) === hash(canon(content))) continue;
+    const canonical = canon(current);
     if (!baselines.includes(canonical === null ? null : hash(canonical))) {
       throw new Error('Unexpected wrapper revision, no changes made: ' + file);
     }
