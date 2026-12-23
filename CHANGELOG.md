@@ -1,5 +1,9 @@
 # Changelog
 
+## Hadith library, 23 December 2026
+
+- Halve the library hero with a natural crop above the mosque skyline, a bold title, and no redundant branding. Keep book browsing and search unchanged.
+
 ## Quran Radio, 23 December 2026
 
 - Keep the radio header and station picker clear of the Android status bar, matching the audio player. The normal browser retains its original spacing.
