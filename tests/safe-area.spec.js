@@ -37,7 +37,7 @@ for (const name of PAGES) {
 const STATUS_BAR_PAGES = [
   'index.html',
   ...[
-    'about', 'audio', 'books', 'howto', 'privacy', 'salah', 'sleeping',
+    'about', 'audio', 'radio', 'books', 'howto', 'privacy', 'salah', 'sleeping',
     'audio-download', 'audio2', 'audio3', 'audio2 - Copy', 'quran-v2',
     'video-maker', 'video', 'thabat', 'hadith', 'hadith-viewer', 'nawawi', 'qudsi',
   ].map(name => `pages/${name}.html`),
@@ -86,6 +86,46 @@ test.describe('status-bar scrim', () => {
           await expect.poll(() => toast.evaluate(el => el.getBoundingClientRect().top)).toBeGreaterThanOrEqual(inset);
         }
       }
+    });
+  }
+});
+
+
+// Radio has both a tall and a compact/wide layout. Match the audio player's
+// status strip, including a native wrapper that reports the inset via CSS.
+test.describe('radio header and station sheet stay below the status bar', () => {
+  test.use({ serviceWorkers: 'block', hasTouch: true });
+  for (const [width, height] of [[412, 860], [320, 568], [844, 390]]) {
+    test(`radio ${width}×${height}: browser and native insets`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await page.route(url => url.origin !== 'http://localhost:8080', route => route.abort());
+      const cdp = await page.context().newCDPSession(page);
+      const setInset = top => cdp.send('Emulation.setSafeAreaInsetsOverride', {
+        insets: { top, left: 0, bottom: 0, right: 0 },
+      });
+      await setInset(0);
+      await page.goto('/pages/radio.html', { waitUntil: 'domcontentloaded' });
+      const header = page.locator('.header');
+      const bounds = () => header.evaluate(el => el.getBoundingClientRect().top);
+      const stripHeight = () => page.evaluate(() => getComputedStyle(document.documentElement, '::after').height);
+      await expect.poll(bounds).toBeLessThan(32);
+      await expect.poll(stripHeight).toBe('0px');
+      for (const inset of [32, 48]) {
+        await setInset(inset);
+        await expect.poll(bounds).toBeGreaterThanOrEqual(inset);
+        await expect.poll(stripHeight).toBe(`${inset}px`);
+      }
+      // Emulate an Android WebView exposing the top inset as a custom property.
+      await setInset(0);
+      await page.evaluate(() => document.documentElement.style.setProperty('--safe-area-inset-top', '48px'));
+      await expect.poll(bounds).toBeGreaterThanOrEqual(48);
+      await expect.poll(stripHeight).toBe('48px');
+
+      await page.evaluate(() => openStationSheet());
+      const sheet = page.locator('#stationSheet');
+      await expect(sheet).toHaveClass(/active/);
+      await expect.poll(() => sheet.evaluate(el => Math.abs(el.getBoundingClientRect().bottom - innerHeight))).toBeLessThan(1);
+      await expect.poll(() => sheet.evaluate(el => el.getBoundingClientRect().top)).toBeGreaterThanOrEqual(47.9);
     });
   }
 });
