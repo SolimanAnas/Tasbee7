@@ -133,7 +133,7 @@ body{
   background-attachment:fixed;background-repeat:no-repeat;
   color:var(--text-primary);display:flex;justify-content:center;
   /* no bottom bar on this page: the old 90px bottom reserve only caused scrolling */
-  padding:calc(max(10px,env(safe-area-inset-top)) + 14px) 16px calc(16px + env(safe-area-inset-bottom));
+  padding:calc(max(10px,var(--zad-status-top)) + 14px) 16px calc(16px + env(safe-area-inset-bottom));
   min-height:100dvh;
   transition:color .4s,background-image .4s;
 }
@@ -317,6 +317,7 @@ body.is-playing .play-ring{opacity:1;animation:spinRing 6s linear infinite}
 .sheet-overlay.active{opacity:1;pointer-events:all}
 .bottom-sheet{
   position:fixed;bottom:0;left:0;right:0;height:90vh;
+  max-height:calc(100dvh - var(--zad-status-top));
   background:var(--glass);backdrop-filter:blur(35px);-webkit-backdrop-filter:blur(35px);
   border-top:1px solid var(--glass-border);border-radius:28px 28px 0 0;
   transform:translateY(100%);transition:transform .4s cubic-bezier(.2,.9,.4,1.1),background .3s;
@@ -430,7 +431,7 @@ body.is-playing .selection-item.active .sel-eq{display:flex}
 .list-empty{text-align:center;padding:30px 10px;color:var(--text-secondary);font-weight:600}
 .selection-item:focus-visible,.cat-chip:focus-visible,.sel-card:focus-visible{outline:2px solid var(--accent-main);outline-offset:2px}
 /* sleep sheet */
-.bottom-sheet.sheet-compact{height:auto;max-height:75vh}
+.bottom-sheet.sheet-compact{height:auto;max-height:min(75vh,calc(100dvh - var(--zad-status-top)))}
 .sleep-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .sleep-opt{padding:16px 8px;border-radius:16px;border:1px solid var(--glass-border);background:var(--list-hover);color:var(--text-primary);
   font:inherit;font-weight:800;font-size:1rem;cursor:pointer;transition:.2s}
@@ -440,7 +441,7 @@ body.is-playing .selection-item.active .sel-eq{display:flex}
 .sleep-remaining{text-align:center;font-size:2rem;font-weight:800;color:var(--accent-main);font-variant-numeric:tabular-nums;direction:ltr}
 .sleep-remaining[hidden],.sleep-cancel[hidden]{display:none}
 .sleep-cancel{margin-top:6px;padding:13px;border-radius:14px;border:1px solid rgba(239,68,68,.3);background:rgba(239,68,68,.1);color:var(--live-color);font:inherit;font-weight:800;cursor:pointer}
-.toast{max-width:90vw;text-align:center;top:calc(env(safe-area-inset-top,0px) + 84px);opacity:0;pointer-events:none;transition:transform .4s,opacity .3s}
+.toast{max-width:90vw;text-align:center;top:calc(var(--zad-status-top) + 84px);opacity:0;pointer-events:none;transition:transform .4s,opacity .3s}
 .toast.show{opacity:1}
 .toast.error{background:var(--live-color)}
 @media (prefers-reduced-motion: reduce){.sel-eq i,body.is-connecting .live-dot{animation:none}}
@@ -497,7 +498,7 @@ html:not(.player-wide) .skip-btn{width:clamp(46px,13vw,58px);aspect-ratio:1;heig
 .sel-chevron{transform:rotate(90deg)}
 [dir=ltr] .sel-chevron{transform:rotate(-90deg)}
 @media(max-height:700px){
-  html:not(.player-wide) body{padding-block:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-bottom))}
+  html:not(.player-wide) body{padding-block:max(8px,var(--zad-status-top)) max(8px,env(safe-area-inset-bottom))}
   html:not(.player-wide) .hero-card{gap:9px;padding-block:12px}
   html:not(.player-wide) .mandala-wrap{--art:min(43vw,21dvh)}
   html:not(.player-wide) .app{gap:8px}
@@ -525,10 +526,10 @@ html:not(.big-screen) .layout-btn{display:none}   /* regular phones: no layout b
 /* the wide layout: html.player-wide (set before the first paint: by the screen
    shape, or by the header button — see the script in <head>) */
   html.player-wide body{
-    padding:max(10px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+    padding:max(10px,var(--zad-status-top)) max(16px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
   }
   html.player-wide .app{
-    max-width:1400px;min-height:calc(100dvh - max(10px,env(safe-area-inset-top)) - max(10px,env(safe-area-inset-bottom)));
+    max-width:1400px;min-height:calc(100dvh - max(10px,var(--zad-status-top)) - max(10px,env(safe-area-inset-bottom)));
     display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:clamp(8px,1.8vh,16px);
   }
   html.player-wide .header{padding:clamp(4px,1.1vh,10px) clamp(12px,2vw,24px)}
@@ -596,8 +597,8 @@ html:not(.big-screen) .layout-btn{display:none}   /* regular phones: no layout b
 
 /* phones held sideways (≈360–440 px tall): the same layout, tighter */
 @media (max-height:440px){
-  html.player-wide body{padding-top:max(6px,env(safe-area-inset-top));padding-bottom:max(6px,env(safe-area-inset-bottom))}
-  html.player-wide .app{gap:6px;min-height:calc(100dvh - max(6px,env(safe-area-inset-top)) - max(6px,env(safe-area-inset-bottom)))}
+  html.player-wide body{padding-top:max(6px,var(--zad-status-top));padding-bottom:max(6px,env(safe-area-inset-bottom))}
+  html.player-wide .app{gap:6px;min-height:calc(100dvh - max(6px,var(--zad-status-top)) - max(6px,env(safe-area-inset-bottom)))}
   html.player-wide .header{padding:2px 10px}
   html.player-wide .header .icon-btn{min-width:42px;min-height:42px}
   html.player-wide .hero-card{padding:6px 16px}
@@ -636,6 +637,7 @@ body.is-playing .live-badge,html.player-wide body.is-playing .live-badge{
 }
 html.player-wide body.is-playing .live-dot{background:currentColor}
 </style>
+<link rel="stylesheet" href="../css/status-bar.css">
 </head>
 <body>
 
