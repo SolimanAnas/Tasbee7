@@ -7,7 +7,9 @@ const wrapperJava = require('./android-wrapper.cjs');
 const crypto = require('node:crypto');
 // Earlier released sources that may be replaced (LF, reference package).
 const previous = {
-  'java/com/solimananas/zad/ZadPlayerWidgetPlugin.java': ['ebe6d49d65e0a74fbc38657851d29e5468d1ae6c66fca0969762d556816fb48b'],
+  'java/com/solimananas/zad/ZadPlayerWidgetPlugin.java': ['ebe6d49d65e0a74fbc38657851d29e5468d1ae6c66fca0969762d556816fb48b','7fe46468927327eb24de636a16180f450c8889db84c494f2dab47227944dc370'],
+  'java/com/solimananas/zad/ZadPlayerWidget.java': ['899ca906e34da3c07e41d41034be6b524ccd6958dc48c3a45518fb019017a43f'],
+  'res/layout/zad_player_widget.xml': ['9f60baaab13cdbb3d8555b59918666d38446dfe93ec21df3014a7447bc57029e'],
 };
 const plugin = 'ZadPlayerWidgetPlugin';
 const registrations = [
