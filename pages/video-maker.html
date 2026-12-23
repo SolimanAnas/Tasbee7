@@ -26,7 +26,7 @@
 /* Section tabs: one part of the settings at a time, chosen in any order. A glass bar like
    the rest of the page; it sticks to the top so the other parts stay one tap away. */
 .sec-tabs {
-  position:sticky; top:calc(env(safe-area-inset-top, 0px) + 6px); z-index:20;
+  position:sticky; top:calc(var(--zad-status-top) + 6px); z-index:20;
   display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:4px; padding:5px;
   border-radius:18px; background:var(--bar-bg); border:1px solid var(--glass-border);
   box-shadow:var(--glass-shadow); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
@@ -290,7 +290,7 @@ body {
   background-color: var(--bg-surface); background-image: var(--bg-image);
   background-size: cover; background-position: center; background-attachment: fixed;
   color: var(--text-primary); display: flex; justify-content: center;
-  padding: calc(max(12px, env(safe-area-inset-top)) + 14px) 16px calc(env(safe-area-inset-bottom) + 104px);
+  padding: calc(max(12px, var(--zad-status-top)) + 14px) 16px calc(env(safe-area-inset-bottom) + 104px);
   min-height: 100dvh;
 }
 body::before { content:''; position:fixed; inset:0; background:var(--overlay); z-index:-1; }
@@ -548,7 +548,7 @@ select:focus, input[type="number"]:focus { border-color:var(--accent-ink, var(--
 .stage:-webkit-full-screen { height:100vh; border-radius:0; background:#000; }
 .stage.pseudo-fs {
   position:fixed; inset:0; z-index:10001; height:100dvh; border-radius:0; background:#000;
-  padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  padding:var(--zad-status-top) 0 env(safe-area-inset-bottom);
 }
 .stage.is-fs canvas { border-radius:0; box-shadow:none; }
 /* A backdrop-filter or sticky ancestor would trap the fixed stage inside the card
@@ -987,6 +987,7 @@ body.vm-pseudo-fs .mini-prev { display:none; }
 <link rel="stylesheet" href="../css/surah-picker.css">
 <script src="../js/surah-picker.js"></script>
 <link rel="stylesheet" href="../css/status-bar.css">
+<script defer src="../js/safe-area.js"></script>
 </head>
 <body>
 <div class="app">

@@ -46,3 +46,20 @@ Before release, check on a physical Android device:
 - Package ID, signing identity and increasing Android version code before Play.
 
 Local resource regression: `node tests/node/android-release.test.cjs`.
+
+### Status-bar safe area
+
+All app pages opt into the same viewport behavior and use `--zad-status-top`.
+It resolves the larger of the WebView's reported inset and the native CSS
+inset, not their sum; zero remains valid when the WebView has native padding.
+`js/safe-area.js` requests a fresh measurement from Capacitor Android's
+SystemBars interface after document entry/resume and shares the resolved
+inset with the full-screen continuous-player iframe.
+
+Verify on a physical device by navigating Home → Quran → Audio → Radio,
+with and without continuous playback, returning with Back, folding/rotating,
+and resuming from the launcher. Check both gesture and three-button navigation
+on Android versions with and without edge-to-edge WebView support. No fixed
+status-bar height should be needed. Browser tabs with zero inset must retain
+their original spacing. The simulated regression suite is
+`tests/safe-area-global.spec.js`; it cannot replace a real Android test.

@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <!-- No browser zoom on this page: a pinch resizes the Quran text (font size)
        instead of magnifying the whole page; scrolling still works. -->
   <style>html{touch-action:pan-x pan-y}</style>
@@ -197,7 +197,7 @@
     /* ========== HEADER COMPACT & BALANCED LAYOUT ========== */
     header#appHeader {
       position: fixed; top: 0; left: 0; right: 0; 
-      padding: calc(4px + env(safe-area-inset-top)) 4px 4px;
+      padding: calc(4px + var(--zad-status-top)) 4px 4px;
       display: flex; justify-content: space-between; align-items: center;
       background: var(--glass-bg, rgba(248, 243, 232, 0.85)); 
       backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
@@ -230,7 +230,7 @@
     .offline-btn:active { transform: scale(0.96); opacity: 0.9; }
 
     /* ========== FLOATING EXACT SEARCH OVERLAY ========== */
-    .search-overlay { position: fixed; top: calc(70px + env(safe-area-inset-top)); left: 10px; right: 10px; margin: 0 auto; max-width: 500px; width: auto; background: var(--glass-bg); backdrop-filter: blur(30px); border: 1px solid var(--glass-border); border-radius: 20px; padding: 15px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; transform: translateY(-20px) scale(0.95); opacity: 0; pointer-events: none; transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1); z-index: 100; box-shadow: 0 10px 30px rgba(0,0,0,0.2); max-height: 65vh; }
+    .search-overlay { position: fixed; top: calc(70px + var(--zad-status-top)); left: 10px; right: 10px; margin: 0 auto; max-width: 500px; width: auto; background: var(--glass-bg); backdrop-filter: blur(30px); border: 1px solid var(--glass-border); border-radius: 20px; padding: 15px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; transform: translateY(-20px) scale(0.95); opacity: 0; pointer-events: none; transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1); z-index: 100; box-shadow: 0 10px 30px rgba(0,0,0,0.2); max-height: 65vh; }
     .search-overlay.active { transform: translateY(0) scale(1); opacity: 1; pointer-events: all; }
     .search-bar-row { display: flex; gap: 8px; align-items: center; width: 100%; box-sizing: border-box; }
     .search-bar-row input { flex: 1 1 auto; min-width: 0; height: 45px; padding: 0 15px; border-radius: 25px; border: 1px solid var(--glass-border); background: rgba(128, 128, 128, 0.1); color: inherit; font-family: inherit; font-size: 1rem; outline: none; }
@@ -371,7 +371,7 @@
     .error-log { text-align:left; direction:ltr; background:#ffebee; color:#c62828; padding:20px; border-radius:10px; font-family:monospace; font-size:12px; word-break:break-all; white-space:pre-wrap; margin:20px; }
 
     main#swipeArea {
-      padding-top: 12px;
+      padding-top: calc(12px + var(--zad-status-top));
       box-sizing: border-box;
     }
 
@@ -540,6 +540,8 @@
 <link rel="stylesheet" href="../css/surah-picker.css">
 <link rel="stylesheet" href="../css/reader-settings.css">
 <script src="../js/surah-picker.js"></script>
+<link rel="stylesheet" href="../css/status-bar.css">
+<script defer src="../js/safe-area.js"></script>
 </head>
 <body data-theme="light">
 
@@ -739,7 +741,7 @@
   <div id="tasmeeSetupOverlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:999;" onclick="closeTasmeeSetup()"></div>
   <div class="ayah-bottom-sheet" id="tasmeeSetupSheet" style="z-index:1001;max-height:100dvh;height:100dvh;border-radius:0;border-top:none;display:flex;flex-direction:column;">
     <!-- Header -->
-    <div class="sheet-header" style="padding-top:calc(env(safe-area-inset-top) + 10px);flex-shrink:0;border-bottom:1px solid var(--glass-border);">
+    <div class="sheet-header" style="padding-top:calc(var(--zad-status-top) + 10px);flex-shrink:0;border-bottom:1px solid var(--glass-border);">
       <span style="font-size:1.1rem;font-weight:700;font-family:'Tajawal',sans-serif;" data-i18n="qt_tasmee_mode">وضع التسميع</span>
       <button class="icon-btn" onclick="closeTasmeeSetup()" style="width:34px;height:34px;font-size:1.1rem;"><img src="../img/SVG/close.svg" class="close-icon" style="width:1em;height:1em;vertical-align:-0.125em;"></button>
     </div>
