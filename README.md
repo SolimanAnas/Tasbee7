@@ -109,7 +109,7 @@ Quran, recitation, adhkar, hadith, prayer times, learning and an ayah video make
 | 🎼 | **تعلم التجويد** | **Tuhfat al-Atfal** (61 abyat) and **al-Muqaddima al-Jazariyya** (109 abyat) with a simple sharh for every bayt; the Tuhfa recited bayt by bayt by 15 reciters, with repeat ×3 / ×5 / always for memorising; the Jazariyya by 9 reciters; font and size settings |
 | ✍️ | **تعلم النحو** | **al-Ajurrumiyya**, fully vowelled, with a simple sharh for each of its 95 passages |
 | 🧒 | **تعلم النحو خطوة خطوة** | Grammar for children and beginners — 9 levels, 51 lessons, colour-labelled examples, a guide for parents, a quiz for each lesson and a test for each level; stars and progress stay on the device |
-| 📕 | **كتب رسالة الحرمين** | 19 PDF books from risala.prh.gov.sa in 7 categories — download with progress, read offline, search that ignores vowel marks, or save the whole library (~30 MB) |
+| 📕 | **كتب رسالة الحرمين** | 19 PDF books from risala.prh.gov.sa in 7 categories (from a mirror, with the publisher as fallback) — download with progress, read offline, search that ignores vowel marks, or save the whole library (~30 MB) |
 
 ### 🛠️ Tools & Times
 

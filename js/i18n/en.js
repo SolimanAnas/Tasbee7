@@ -2173,7 +2173,7 @@ export default {
   "bk_delete_confirm": "Delete «{t}» from the device?",
   "bk_load_error": "Couldn't load the book list. Check your connection and try again.",
   "bk_intro": "Selected books published by Risalat al-Haramain, each with its author and a summary. Read one, or download it to keep on your device and read offline.",
-  "bk_source": "Source: Risalat al-Haramain — the Presidency of Religious Affairs at the Two Holy Mosques. Titles, authors and summaries as published there; the books are downloaded from its site:",
+  "bk_source": "Source: Risalat al-Haramain — the Presidency of Religious Affairs at the Two Holy Mosques. Titles, authors and summaries as published there; the books are downloaded from an identical copy of its files, or from its site:",
   "kh_title": "Khatma",
   "kh_sub": "Your daily Qur'an wird and progress to completion",
   "kh_win_ok": "Alhamdulillah",

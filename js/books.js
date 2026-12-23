@@ -3,11 +3,13 @@
    authors and descriptions as published there; each PDF checked: a valid PDF whose
    cover shows that title and author; pages and size measured).
 
-   «تحميل» downloads the PDF (CORS; the site allows it) with progress, keeps it in
-   Cache Storage "quran-offline-books-v1" (kept across app updates, listed in the
-   download center) and hands the file to the device's downloads. A saved book
-   opens from the device, with or without a connection; one not saved opens from
-   the publisher. */
+   «تحميل» downloads the PDF (CORS) with progress, keeps it in Cache Storage
+   "quran-offline-books-v1" (kept across app updates, listed in the download
+   center) and hands the file to the device's downloads. A saved book opens from
+   the device, with or without a connection.
+   Sources: the copy on Cloudflare R2 (`mirror`) first, the publisher's own URL
+   (`pdf`) when that fails. A saved book is always keyed by `pdf`, so books saved
+   before the mirror stay saved. To stop using the mirror, remove `mirror`. */
 (function () {
   'use strict';
   const $ = id => document.getElementById(id);
@@ -35,6 +37,8 @@
   let cat = 'all', query = '';
   const saved = new Set();      // PDF URLs kept on the device
   const saving = {};            // url → { pct, ctrl }
+  let mirrorUp = false;         // the mirror answered: unsaved books open from it
+  const STALL_MS = 15000;       // a silent mirror is given up for the publisher
   let allRunning = false;
 
   async function loadSaved() {
@@ -53,21 +57,26 @@
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 60000);
   }
-  async function save(b, { file = true, quiet = false } = {}) {
-    if (saving[b.pdf] || !hasCaches) return false;
-    if (saved.has(b.pdf)) { if (file) { const bl = await savedBlob(b.pdf); if (bl) giveFile(bl, b); } return true; }
+  // One source, with progress. The mirror's copy must be exactly the checked file
+  // (size and SHA-256); the publisher may revise its own, so there only the PDF
+  // signature is required.
+  async function fetchPdf(b, url, signal, exact) {
     const ctrl = new AbortController();
-    saving[b.pdf] = { pct: 0, ctrl };
-    paintBook(b);
+    const stop = () => ctrl.abort();
+    signal.addEventListener('abort', stop);
+    if (signal.aborted) stop();
+    let timer;
+    const alive = () => { if (exact) { clearTimeout(timer); timer = setTimeout(stop, STALL_MS); } };
     try {
-      if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
-      const res = await fetch(b.pdf, { mode: 'cors', signal: ctrl.signal });
+      alive();
+      const res = await fetch(url, { mode: 'cors', signal: ctrl.signal });
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const total = Number(res.headers.get('content-length')) || b.size;
       const chunks = []; let got = 0;
       if (res.body && res.body.getReader) {
         const rd = res.body.getReader();
         for (;;) {
+          alive();
           const { done, value } = await rd.read();
           if (done) break;
           chunks.push(value); got += value.length;
@@ -77,6 +86,40 @@
       const blob = new Blob(chunks, { type: 'application/pdf' });
       const head = new Uint8Array(await blob.slice(0, 5).arrayBuffer());
       if (String.fromCharCode(...head) !== '%PDF-') throw new Error('not a PDF');
+      if (exact && blob.size !== b.size) throw new Error('unexpected size');
+      if (exact && b.sha256 && window.crypto && crypto.subtle) {
+        const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', await blob.arrayBuffer()));
+        if (Array.from(hash, x => x.toString(16).padStart(2, '0')).join('') !== b.sha256) throw new Error('unexpected content');
+      }
+      return blob;
+    } finally {
+      clearTimeout(timer);
+      signal.removeEventListener('abort', stop);
+    }
+  }
+  // A tap must open its window at once, so the mirror is tried ahead of time.
+  async function probeMirror() {
+    const b = L.books.find(x => x.mirror);
+    if (!b) return;
+    try { mirrorUp = (await fetch(b.mirror, { method: 'HEAD', mode: 'cors', cache: 'no-store' })).ok; } catch { mirrorUp = false; }
+  }
+  async function save(b, { file = true, quiet = false } = {}) {
+    if (saving[b.pdf] || !hasCaches) return false;
+    if (saved.has(b.pdf)) { if (file) { const bl = await savedBlob(b.pdf); if (bl) giveFile(bl, b); } return true; }
+    const ctrl = new AbortController();
+    saving[b.pdf] = { pct: 0, ctrl };
+    paintBook(b);
+    try {
+      if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+      let blob = null;
+      if (b.mirror) {
+        try { blob = await fetchPdf(b, b.mirror, ctrl.signal, true); }
+        catch (e) {
+          if (ctrl.signal.aborted) throw e;      // the reader stopped it: no fallback
+          saving[b.pdf].pct = 0; paintBook(b);
+        }
+      }
+      if (!blob) blob = await fetchPdf(b, b.pdf, ctrl.signal, false);
       await (await caches.open(CACHE)).put(b.pdf, new Response(blob, { headers: { 'Content-Type': 'application/pdf', 'Content-Length': String(blob.size) } }));
       saved.add(b.pdf);
       delete saving[b.pdf];
@@ -109,7 +152,7 @@
       saved.delete(b.pdf);
     }
     if (navigator.onLine === false) { toast(T('bk_need_save', 'هذا الكتاب غير محفوظ على الجهاز؛ حمّله عند الاتصال لتقرأه دون اتصال.')); return; }
-    window.open(b.pdf, '_blank', 'noopener');
+    window.open(mirrorUp && b.mirror ? b.mirror : b.pdf, '_blank', 'noopener');
   }
 
   // ---------- render ----------
@@ -265,9 +308,10 @@
       return;
     }
     $('tagline').textContent = L.books.length.toLocaleString('ar-EG') + ' كتيّبًا للقراءة والحفظ دون اتصال';
-    $('bkSrc').innerHTML = `${esc(T('bk_source', 'المصدر: «رسالة الحرمين» — رئاسة الشؤون الدينية بالمسجد الحرام والمسجد النبوي. العناوين والمؤلفون والنبذ كما نُشرت هناك، والكتب تُحمَّل من موقعها:'))}
+    $('bkSrc').innerHTML = `${esc(T('bk_source', 'المصدر: «رسالة الحرمين» — رئاسة الشؤون الدينية بالمسجد الحرام والمسجد النبوي. العناوين والمؤلفون والنبذ كما نُشرت هناك، والكتب تُحمَّل من نسخة مطابقة لملفاتها، أو من موقعها:'))}
       <a href="${esc(L.source)}" target="_blank" rel="noopener">${esc(L.source)}</a>`;
     paintStats(); render();
+    probeMirror();
   }
   const go = () => start();
   if (window.I18n) I18n.init().then(go, go); else go();
