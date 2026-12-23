@@ -1,0 +1,61 @@
+name: Android player widgets
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'native/player/**'
+      - 'scripts/sync-player-widgets.cjs'
+      - 'tests/node/native-player-widget.test.cjs'
+      - '.github/workflows/android-player-widgets.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            native/player
+            scripts
+            tests/node
+            js/native-player-widget.js
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v4
+        with:
+          repository: SolimanAnas/Zad-Al-Muslim
+          ref: 2e3c60f505a2b4751e1279b74094fbcce5fe8c87
+          path: wrapper
+          sparse-checkout: |
+            android
+            package.json
+            package-lock.json
+            capacitor.config.json
+            www/index.html
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Verify bridge and existing-wrapper sync
+        run: |
+          node tests/node/native-player-widget.test.cjs
+          node scripts/sync-player-widgets.cjs wrapper
+          node scripts/sync-player-widgets.cjs wrapper --check
+      - name: Install Android SDK 36
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+      - name: Synchronize existing Capacitor project
+        working-directory: wrapper
+        run: |
+          npm ci
+          npx cap sync android
+      - name: Compile Java and Android resources
+        working-directory: wrapper/android
+        run: bash gradlew :app:compileDebugJavaWithJavac --no-daemon
