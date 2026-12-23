@@ -199,13 +199,15 @@
   $('list').addEventListener('click', e => { const c = e.target.closest('.h-card'); if (c) openReader(+c.dataset.i); });
 
   function renderStats() {
-    $('stRead').textContent = ar(S.read.length);
-    $('stMem').textContent = ar(S.mem.length);
-    $('stFav').textContent = ar(S.fav.length);
+    // Keep the dashboard counter's zero distinguishable from a decorative dot.
+    const heroNum = n => Number(n).toLocaleString('en-US');
+    $('stRead').textContent = heroNum(S.read.length);
+    $('stMem').textContent = heroNum(S.mem.length);
+    $('stFav').textContent = heroNum(S.fav.length);
     const total = H.length || 42;
     const pct = Math.round(S.mem.length / total * 100);
     $('memBar').style.width = pct + '%';
-    $('memLabel').textContent = T('hb_mem_progress', 'تقدّم الحفظ: {a} من {b} ({p}٪)', { a: ar(S.mem.length), b: ar(total), p: ar(pct) });
+    $('memLabel').textContent = T('hb_mem_progress', 'تقدّم الحفظ: {a} من {b} ({p}٪)', { a: heroNum(S.mem.length), b: heroNum(total), p: heroNum(pct) });
     $('continueLabel').textContent = S.last ? T('hb_continue', 'تابع من {u} {n}', { u: L.unit, n: ar(S.last) }) : T('hb_start', 'ابدأ القراءة');
   }
 

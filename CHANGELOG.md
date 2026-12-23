@@ -4,6 +4,18 @@
 
 - Add compact resizable 4×1 Quran Audio and Radio launcher widgets, individual light/dark and transparency settings, and real player transport controls through the existing Android WebView. The browser remains unchanged.
 
+## Audio sepia, 23 December 2026
+
+- Soften the background and restore ivory glass surfaces, muted bronze controls and stronger text contrast in both audio layouts. Leave light and dark modes unchanged.
+
+## Compact book headers, 23 December 2026
+
+- Use the same shorter full-width artwork with a transparent lower fade on Hisn al-Muslim, Dua, Nawawi, Qudsi, Arabic grammar and Tajweed. Preserve authors, reading controls, notes and audio.
+
+## Hadith library, 23 December 2026
+
+- Halve the library hero with a natural crop above the mosque skyline, a bold title, and no redundant branding. Keep book browsing and search unchanged.
+
 ## Quran Radio, 23 December 2026
 
 - Keep the radio header and station picker clear of the Android status bar, matching the audio player. The normal browser retains its original spacing.
