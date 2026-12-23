@@ -44,7 +44,8 @@ test('Hadith library keeps the compact skyline proportional in every theme', asy
       titleFont: getComputedStyle(document.querySelector('#book-title')).fontFamily,
     }));
     expect(dimensions.height).toBeLessThan(125);
-    expect(dimensions.backgroundSize).toContain('100% auto');
+    // Chromium may serialize the implicit auto height as just '100%'.
+    expect(dimensions.backgroundSize.split(',')[1].trim()).toMatch(/^100%(?: auto)?$/);
     expect(dimensions.titleFont).toContain('HadithTitleBold');
   }
 });
