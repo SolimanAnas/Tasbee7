@@ -41,6 +41,19 @@ test('audio widget selects next track and uses real play/pause handlers',async({
   expect(await page.evaluate(()=>window.ZadNativePlayerDispatch('audio','toggle'))).toBe(true);
   await expect.poll(()=>page.evaluate(()=>window.widgetUpdates.at(-1)?.playing)).toBe(false);
 });
+test('saved new audio layout also receives widget commands',async({page})=>{
+  await native(page);
+  await page.addInitScript(()=>localStorage.setItem('audioUI','new'));
+  await page.goto('http://localhost:8080/pages/audio.html');
+  await expect(page).toHaveURL(/audio-new\.html/);
+  await expect.poll(()=>page.evaluate(()=>window.widgetUpdates.some(s=>s.kind==='audio'&&s.title))).toBeTruthy();
+  const title=await page.evaluate(()=>window.widgetUpdates.at(-1)?.title);
+  expect(await page.evaluate(()=>window.ZadNativePlayerDispatch('audio','next'))).toBe(true);
+  await expect.poll(()=>page.evaluate(()=>window.widgetUpdates.at(-1)?.title)).not.toBe(title);
+  await expect.poll(()=>page.evaluate(()=>window.widgetUpdates.at(-1)?.playing)).toBe(true);
+  expect(await page.evaluate(()=>window.ZadNativePlayerDispatch('audio','toggle'))).toBe(true);
+  await expect.poll(()=>page.evaluate(()=>window.widgetUpdates.at(-1)?.playing)).toBe(false);
+});
 test('ordinary radio web page does not install a native bridge',async({page})=>{
   await page.goto('http://localhost:8080/pages/radio.html');
   expect(await page.evaluate(()=>typeof window.ZadNativePlayerDispatch)).toBe('undefined');
