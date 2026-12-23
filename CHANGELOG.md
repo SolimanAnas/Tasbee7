@@ -1,5 +1,9 @@
 # Changelog
 
+## Android player widgets, 23 December 2026
+
+- Add compact resizable 4×1 Quran Audio and Radio launcher widgets, individual light/dark and transparency settings, and real player transport controls through the existing Android WebView. The browser remains unchanged.
+
 ## Quran Radio, 23 December 2026
 
 - Keep the radio header and station picker clear of the Android status bar, matching the audio player. The normal browser retains its original spacing.
