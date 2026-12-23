@@ -67,7 +67,7 @@ public class ZadPlayerWidgetPlugin extends Plugin {
             dispatch(kind,action,handled->{if(!handled)view.loadUrl(url+"?widgetAction="+action);});
         } else {
             view.evaluateJavascript("(function(){var p='/pages/"+kind+".html';"
-                +"if(location.pathname.endsWith(p)){if(window.ZadShell && ZadShell.isOpen())ZadShell.closeFrame();return true;}"
+                +"if(location.pathname.endsWith(p)||(p==='/pages/audio.html'&&location.pathname.endsWith('/pages/audio-new.html'))){if(window.ZadShell && ZadShell.isOpen())ZadShell.closeFrame();return true;}"
                 +"if(window.ZadShell && ZadShell.shouldFrame()){ZadShell.navigate("+JSONObject.quote(url)+");return true;}return false;})()",
                 value->{if(!"true".equals(value))view.loadUrl(url);});
         }
