@@ -153,18 +153,8 @@ function getVariantHighlightCal(pageNumber = currentPage) {
       document.querySelectorAll('.ayah-highlight').forEach(el => el.classList.remove('active', 'playing-highlight'));
       const targetHighlights = document.querySelectorAll(`.ayah-highlight[data-surah="${surah}"][data-ayah="${ayah}"]`);
       if (targetHighlights.length > 0) targetHighlights.forEach(el => el.classList.add('active'));
-      // If a fixed-size page extends below the visible player lane, keep the
-      // selected/recited line accessible without rescaling the page.
-      const area = document.getElementById('swipeArea');
-      if (targetHighlights.length && area.scrollHeight > area.clientHeight &&
-          document.body.matches(':is([data-variant="mushaf-colored"],[data-variant="mushaf-madina1441"],[data-variant="mushaf-tajweed"]):not(.fit-width,.dual-page):has(.audio-mini-player.visible:not(.hidden-ui))')) {
-        const viewport = area.getBoundingClientRect();
-        const rects = Array.from(targetHighlights, el => el.getBoundingClientRect());
-        const top = Math.min(...rects.map(r => r.top));
-        const bottom = Math.max(...rects.map(r => r.bottom));
-        if (top < viewport.top) area.scrollTop += top - viewport.top;
-        else if (bottom > viewport.bottom) area.scrollTop += bottom - viewport.bottom + 2;
-      }
+      // Highlighting a selected or recited ayah must not scroll a locked
+      // scan. Readers can scroll manually above the floating player instead.
       windowCurrentAyahGlobal = { surah: parseInt(surah), ayah: parseInt(ayah) };
     }
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## Fixed Quran image position, 24 December 2026
+
+- Keep the enlarged colored, Madina 1441 and Tajweed scans at the same vertical anchor when their mini-player or header appears. Playback highlights no longer force the scan upward. The player floats, with manual scroll space to reach the last lines and page number. Brown and green zoom remains unchanged.
+
 ## Android media session, 24 December 2026
 
 - Restore notification, lock-screen and headset transport controls through one native session for the existing Quran, Audio, Radio and book players. Preserve the PWA and existing playback engine. Requires a native sync and rebuild; verify actual Android controls before release.
