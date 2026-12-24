@@ -118,7 +118,8 @@ test('web upgrade copies existing Hadith books before removing only old Zad shel
   const old=open('zad-muslim-v297'); await old.put(books[0],new Response('older saved hadith'));
   const previous=open('zad-muslim-v299'); await previous.put(books[0],new Response('older version'));
   const prior=open('zad-muslim-v300'); await prior.put(books[0],new Response('previous version'));
-  const latest=open('zad-muslim-v301'); await latest.put(books[0],new Response('saved hadith'));
+  const recent=open('zad-muslim-v301'); await recent.put(books[0],new Response('middle version'));
+  const latest=open('zad-muslim-v302'); await latest.put(books[0],new Response('saved hadith'));
   await old.put(books[2],new Response('only saved in earlier version'));
   await old.put('index.html',new Response('old page'));
   await open('diwan-library-fixture').put(books[1],new Response('other app'));
@@ -140,6 +141,7 @@ test('web upgrade copies existing Hadith books before removing only old Zad shel
   expect(stores.has('zad-muslim-v299')).toBe(false);
   expect(stores.has('zad-muslim-v300')).toBe(false);
   expect(stores.has('zad-muslim-v301')).toBe(false);
+  expect(stores.has('zad-muslim-v302')).toBe(false);
   expect(stores.has('diwan-library-fixture')).toBe(true);
   expect(await (await next.match(books[0])).text()).toBe('saved hadith');
 });
