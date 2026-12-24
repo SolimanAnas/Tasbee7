@@ -47,6 +47,7 @@
   let M = null;                 // the matn on screen
   let matnId = null;
   const audio = new Audio();
+  window.ZadNativeMedia?.attach(audio);
   audio.preload = 'metadata';
   let reciterIdx = 0;
   let cur = -1;                 // bayt index playing (timed recordings)
@@ -335,7 +336,7 @@
     $('tpTime').textContent = fmt(t) + ' / ' + fmt(d);
   }
   function stop() {
-    audio.pause(); cancelAnimationFrame(raf);
+    audio.pause(); window.ZadNativeMedia?.clear(); cancelAnimationFrame(raf);
     cur = -1; plays = 0; pendingSeek = null; setIcon(false); setLoading(false); mark(-1);
     if (M) { info(); $('tpTime').textContent = fmt(0) + ' / ' + fmt(rec().duration); }
     $('tpSeek').value = '0'; $('tpSeek').style.setProperty('--v', '0%');

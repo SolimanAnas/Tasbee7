@@ -439,6 +439,7 @@ dialog::backdrop{background:rgba(2,6,23,.45);-webkit-backdrop-filter:blur(4px);b
 <script src="../js/back-close.js"></script>
 <script src="../js/reciter-prefs.js"></script>
 <script src="../js/continuous-player.js"></script>
+<script src="../js/native-media-session.js"></script>
 <script src="../js/native-player-widget.js"></script>
 <script src="../js/audio-offline.js"></script>
 <script>
@@ -454,6 +455,7 @@ const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},se
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function haptic(){try{if(navigator.vibrate)navigator.vibrate(30)}catch(e){}}
 const audio=$('audio');
+window.ZadNativeMedia?.attach(audio);
 
 // ---------------------------------------------------------------- language
 const i18nReady=window.I18n?Promise.resolve(I18n.init()).catch(()=>{}):Promise.resolve();

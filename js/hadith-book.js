@@ -393,6 +393,7 @@
 
   // ---- audio: one recitation track per hadith ----
   const audio = $('audio');
+  window.ZadNativeMedia?.attach(audio);
   const REPS = [0, 3, 5, 10, Infinity];          // plays per hadith (0 = no repeat)
   const SPEEDS = [0.75, 1, 1.25, 1.5];
   const ICON_PLAY = '<svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg>';
@@ -445,7 +446,7 @@
     audio.playbackRate = S.speed; syncPlayer();
   };
   window.stopAudio = function () {
-    audio.pause(); audio.removeAttribute('src'); audio.load();
+    audio.pause(); window.ZadNativeMedia?.clear(); audio.removeAttribute('src'); audio.load();
     audioIdx = -1; $('mini').hidden = true; syncPlayer();
   };
   window.listenAll = function () {

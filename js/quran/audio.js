@@ -4,6 +4,7 @@
     const AUDIO_FETCH_TIMEOUT = 10000;
 
     let audioPlayer = new Audio();
+    window.ZadNativeMedia?.attach(audioPlayer);
     const preloaderAudio = new Audio();
 
     audioPlayer.onerror = () => {
@@ -318,7 +319,7 @@
     }
 
     function stopAudio() {
-      audioPlayer.pause(); audioPlayer.currentTime = 0; isPlaying = false; updatePlayButtons(false);
+      audioPlayer.pause(); window.ZadNativeMedia?.clear(); audioPlayer.currentTime = 0; isPlaying = false; updatePlayButtons(false);
       document.querySelectorAll('.ayah-highlight').forEach(el => el.classList.remove('active', 'playing-highlight'));
     }
 

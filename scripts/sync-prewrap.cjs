@@ -4,6 +4,7 @@ const steps = [
   ['release resources & permissions', require('./sync-android-release.cjs').sync],
   ['existing dhikr widgets', require('./sync-dhikr-widgets.cjs').sync],
   ['audio & radio widgets', require('./sync-player-widgets.cjs').sync],
+  ['native media session', require('./sync-media-session.cjs').sync],
   ['one-time data transfer', require('./sync-data-transfer.cjs').sync],
 ];
 const fs = require('node:fs'), path = require('node:path');

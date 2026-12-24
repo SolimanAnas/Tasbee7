@@ -8,6 +8,8 @@ on:
       - 'tests/node/android-release.test.cjs'
       - 'tests/node/native-transfer-sync.test.cjs'
       - 'tests/node/native-player-widget.test.cjs'
+      - 'tests/node/native-media-session.test.cjs'
+      - 'js/native-media-session.js'
       - '.github/workflows/android-player-widgets.yml'
   workflow_dispatch:
 
@@ -27,6 +29,7 @@ jobs:
             scripts
             tests/node
             js/native-player-widget.js
+            js/native-media-session.js
           sparse-checkout-cone-mode: false
           persist-credentials: false
       - uses: actions/checkout@v4
@@ -52,6 +55,7 @@ jobs:
       - name: Verify bridge and existing-wrapper sync
         run: |
           node tests/node/native-player-widget.test.cjs
+          node tests/node/native-media-session.test.cjs
           node tests/node/android-release.test.cjs
           node tests/node/native-transfer-sync.test.cjs
           node scripts/sync-prewrap.cjs wrapper
