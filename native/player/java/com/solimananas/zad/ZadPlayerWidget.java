@@ -269,6 +269,7 @@ public abstract class ZadPlayerWidget extends AppWidgetProvider {
         // Three shapes: one row, one tall row, and two rows with the controls
         // under the artwork and title.
         boolean expanded=height>=140, compact=!expanded&&height>=88, row=!expanded&&!compact;
+        boolean shortRow=row&&height<52;
         int layout=expanded?R.layout.zad_player_widget_expanded:compact?R.layout.zad_player_widget_compact:R.layout.zad_player_widget;
         RemoteViews v=new RemoteViews(c.getPackageName(),layout);
         v.setImageViewBitmap(R.id.zad_player_background,background(width,height,dark?0xff122633:0xfff6eede,transparency));
@@ -276,14 +277,20 @@ public abstract class ZadPlayerWidget extends AppWidgetProvider {
         if(art!=null)v.setImageViewBitmap(R.id.zad_player_art,art);
         else v.setImageViewResource(R.id.zad_player_art,R.mipmap.ic_launcher);
         if(Build.VERSION.SDK_INT>=31){
-            int side=expanded?Math.max(48,Math.min(104,height-112)):compact?Math.max(56,Math.min(96,height-16)):Math.max(40,height-10);
+            int side=expanded?Math.max(48,Math.min(104,height-112)):compact?Math.max(56,Math.min(96,height-16)):Math.max(28,Math.min(70,height-4));
             v.setViewLayoutWidth(R.id.zad_player_art,side,TypedValue.COMPLEX_UNIT_DIP);
             v.setViewLayoutHeight(R.id.zad_player_art,side,TypedValue.COMPLEX_UNIT_DIP);
+            if(row)v.setViewLayoutHeight(R.id.zad_player_row_controls,Math.max(28,Math.min(48,height-4)),TypedValue.COMPLEX_UNIT_DIP);
         }
         // A narrow single row keeps play and next, and gives the title the space.
         if(row)v.setViewVisibility(R.id.zad_player_previous,width<280?View.GONE:View.VISIBLE);
-        // Android 12 reopens appearance by long press, so one row needs no gear there.
-        if(row)v.setViewVisibility(R.id.zad_player_settings,Build.VERSION.SDK_INT>=31?View.GONE:View.VISIBLE);
+        // Preserve the gear on wider rows; supported Android 12 hosts can
+        // reopen appearance by long press when the narrow layout hides it.
+        if(row)v.setViewVisibility(R.id.zad_player_settings,Build.VERSION.SDK_INT>=31&&width<320?View.GONE:View.VISIBLE);
+        if(row){
+            v.setTextViewTextSize(R.id.zad_player_title,TypedValue.COMPLEX_UNIT_SP,shortRow?12:14);
+            v.setTextViewTextSize(R.id.zad_player_subtitle,TypedValue.COMPLEX_UNIT_SP,shortRow?10:11);
+        }
         String title=state.optString("title","");if(title.trim().isEmpty())title=c.getString(label(kind));
         if(!radio)title=title.replaceFirst("^\\s*[0-9٠-٩]+\\s*[-–—.]\\s*","");
         String sub=state.optString("subtitle","");boolean arabic=title.matches(".*[\u0600-\u06ff].*");
@@ -291,7 +298,7 @@ public abstract class ZadPlayerWidget extends AppWidgetProvider {
         else if(sub.trim().isEmpty())sub=c.getString(R.string.zad_player_stopped);
         v.setTextViewText(R.id.zad_player_title,title);v.setTextViewText(R.id.zad_player_subtitle,sub);
         v.setTextColor(R.id.zad_player_title,text);v.setTextColor(R.id.zad_player_subtitle,radio&&playing?accent:muted);
-        int small=expanded?42:compact?28:28,big=expanded?52:compact?34:40;
+        int small=expanded?42:compact?28:shortRow?24:28,big=expanded?52:compact?34:shortRow?30:40;
         v.setImageViewBitmap(R.id.zad_player_previous,icon(c,"previous",text,button,small));
         v.setImageViewBitmap(R.id.zad_player_toggle,icon(c,playing||busy?"pause":"play",dark?0xff122630:Color.WHITE,accent,big));
         v.setImageViewBitmap(R.id.zad_player_next,icon(c,"next",text,button,small));
@@ -309,7 +316,7 @@ public abstract class ZadPlayerWidget extends AppWidgetProvider {
             }
         }
         if(row){
-            boolean timed=!radio&&state.optInt("duration")>0;
+            boolean timed=!shortRow&&!radio&&state.optInt("duration")>0;
             v.setViewVisibility(R.id.zad_player_progress,timed?View.VISIBLE:View.GONE);
             if(timed)v.setImageViewBitmap(R.id.zad_player_progress,track(accent,rail,state.optInt("progress")));
         }
@@ -344,7 +351,7 @@ public abstract class ZadPlayerWidget extends AppWidgetProvider {
             TextView title=new TextView(this);title.setText(label(kind));title.setTextSize(24);screen.addView(title);
             Bundle options=AppWidgetManager.getInstance(this).getAppWidgetOptions(id);
             int[] shown=size(this,options);int width=shown[0],height=shown[1];
-            FrameLayout preview=new FrameLayout(this);screen.addView(preview,new LinearLayout.LayoutParams(-1,dp(this,Math.max(56,height))));
+            FrameLayout preview=new FrameLayout(this);screen.addView(preview,new LinearLayout.LayoutParams(-1,dp(this,Math.max(36,height))));
             RadioGroup choice=new RadioGroup(this);
             RadioButton light=new RadioButton(this);light.setId(View.generateViewId());light.setText(R.string.zad_player_light);
             RadioButton dark=new RadioButton(this);dark.setId(View.generateViewId());dark.setText(R.string.zad_player_dark);

@@ -1,5 +1,9 @@
 # Changelog
 
+## Player widgets, one-row sizing, 24 December 2026
+
+- Lower the native minimum height and fit the short layout on dense launcher grids. Keep both resizable, the wide layout intact, and preserve existing widget appearance and data across upgrades.
+
 ## Quran Radio, 24 December 2026
 
 - Put Makkah first and restore Cairo using the official live broadcast, with a same-station relay fallback. Preserve saved selections, favorites and recents.

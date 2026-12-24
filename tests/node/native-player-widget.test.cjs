@@ -73,6 +73,39 @@ function windowMock(android, search='') {
     if(fs.existsSync(albumSource))assert.deepEqual(radioAlbum,fs.readFileSync(albumSource));
     else assert.equal(require('node:crypto').createHash('sha1').update('blob '+radioAlbum.length+'\0').update(radioAlbum).digest('hex'),'70e6032df996dd1f7ca72305bd54e314c452d846');
     assert.ok(fs.existsSync(path.join(native,'res/drawable-nodpi/zad_player_audio_art.webp')));
+    // Both providers must allow one dense launcher row, including host padding.
+    for(const kind of ['audio','radio']){
+      const meta=fs.readFileSync(path.join(native,'res/xml/zad_'+kind+'_player_widget.xml'),'utf8');
+      assert.ok(meta.includes('android:targetCellWidth="4"') && meta.includes('android:targetCellHeight="1"'));
+      assert.ok(meta.includes('android:minHeight="40dp"') && meta.includes('android:minResizeHeight="36dp"'));
+      assert.ok(meta.includes('android:resizeMode="horizontal|vertical"'));
+      assert.ok(meta.includes('android:maxResizeWidth="640dp"') && meta.includes('android:maxResizeHeight="300dp"'));
+    }
+    const row=fs.readFileSync(path.join(resources,'zad_player_widget.xml'),'utf8');
+    assert.ok(row.includes('android:paddingTop="2dp" android:paddingBottom="2dp"'));
+    assert.ok(row.includes('android:layout_width="32dp" android:layout_height="32dp"'));
+    assert.ok(row.includes('android:id="@+id/zad_player_row_controls" android:layout_width="wrap_content" android:layout_height="32dp"'));
+    const provider=fs.readFileSync(path.join(java,'ZadPlayerWidget.java'),'utf8');
+    assert.ok(provider.includes('Math.max(28,Math.min(70,height-4))'));
+    assert.ok(provider.includes('Math.max(28,Math.min(48,height-4))'));
+    assert.ok(provider.includes('boolean timed=!shortRow'));
+    const currentPrior=['java/com/solimananas/zad/ZadPlayerWidget.java','res/layout/zad_player_widget.xml','res/xml/zad_audio_player_widget.xml','res/xml/zad_radio_player_widget.xml'];
+    for(const pkg of ['com.solimananas.zad','io.github.solimananas.twa']){
+      const own=fs.mkdtempSync(path.join(os.tmpdir(),'zad-player-294-upgrade-'));
+      try{
+        const main=path.join(own,'android/app/src/main'), pkgDir=path.join(main,'java',pkg.replace(/\./g,'/'));
+        fs.mkdirSync(pkgDir,{recursive:true});
+        fs.writeFileSync(path.join(main,'AndroidManifest.xml'),original);
+        fs.writeFileSync(path.join(pkgDir,'MainActivity.java'),code.replace('package com.solimananas.zad;','package '+pkg+';'));
+        const adapt=require('../../scripts/android-wrapper.cjs');
+        sync(own);
+        for(const file of currentPrior)fs.writeFileSync(adapt.target(main,file,pkg),adapt.adapt(fs.readFileSync(path.join(__dirname,'fixtures/player-widget-v294',file)),file,pkg));
+        assert.equal(sync(own,true),currentPrior.length);
+        assert.equal(sync(own),currentPrior.length);
+        assert.equal(sync(own,true),0);
+        for(const file of currentPrior)assert.deepEqual(fs.readFileSync(adapt.target(main,file,pkg)),adapt.adapt(fs.readFileSync(path.join(__dirname,'../../native/player',file)),file,pkg));
+      }finally{fs.rmSync(own,{recursive:true,force:true});}
+    }
     // Verify the complete released v290 upgrade, not just the provider XML.
     // The fixture consists of untouched #237 sources for each changed native file.
     const priorRoot=path.join(__dirname,'fixtures/player-widget-v290');
