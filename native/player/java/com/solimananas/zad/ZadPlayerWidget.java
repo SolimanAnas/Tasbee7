@@ -210,13 +210,13 @@ public abstract class ZadPlayerWidget extends AppWidgetProvider {
         return b;
     }
     private static Bitmap artwork(Context c,String kind,String path) {
-        Bitmap b=null;boolean dedicated=true;
+        Bitmap b=null;boolean dedicated=!"radio".equals(kind);
         if("audio".equals(kind)&&portrait(path)){
             try(InputStream in=c.getAssets().open("public/"+path)){b=BitmapFactory.decodeStream(in);}catch(Exception ignored){}
             if(b==null)b=BitmapFactory.decodeFile(portraitFile(c,path).getPath());
             dedicated=b==null;
         }
-        if(b==null)b=BitmapFactory.decodeResource(c.getResources(),"radio".equals(kind)?R.drawable.zad_player_radio_art:R.drawable.zad_player_audio_art);
+        if(b==null)b=BitmapFactory.decodeResource(c.getResources(),"radio".equals(kind)?R.drawable.zad_player_radio_album:R.drawable.zad_player_audio_art);
         if(b==null)return null;
         int n=320;
         Bitmap rounded=Bitmap.createBitmap(n,n,Bitmap.Config.ARGB_8888);

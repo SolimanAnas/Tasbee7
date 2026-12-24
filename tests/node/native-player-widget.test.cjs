@@ -66,7 +66,7 @@ function windowMock(android, search='') {
       assert.ok(!content.includes('android:layout_height="0dp"'),'do not stretch playback row');
       assert.ok(content.includes('android:scaleType="fitCenter"'),'portrait fills fixed square');
     }
-    assert.ok(fs.existsSync(path.join(native,'res/drawable-nodpi/zad_player_radio_art.webp')));
+    assert.deepEqual(fs.readFileSync(path.join(native,'res/drawable-nodpi/zad_player_radio_album.png')),fs.readFileSync(path.join(__dirname,'../../images/album.png')),'radio widget uses the exact radio page album artwork');
     assert.ok(fs.existsSync(path.join(native,'res/drawable-nodpi/zad_player_audio_art.webp')));
     fs.appendFileSync(path.join(java,'ZadPlayerWidget.java'),'// local change');
     assert.throws(()=>sync(root),/Unexpected native file revision/);
