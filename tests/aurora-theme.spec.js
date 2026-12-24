@@ -32,8 +32,8 @@ test('Ornamental midnight on phone and tablet retains glass, artwork, and all fo
     expect(state.bg).not.toContain('Background-dark.webp');
     await expect.poll(()=>page.evaluate(async()=>{const url=getComputedStyle(document.body).backgroundImage.match(/url\("?([^)"]+)"?\)/)?.[1];const img=new Image();img.src=url;try{await img.decode();return img.naturalWidth>0;}catch{return false;}})).toBe(true);
     expect(state.card).toContain('linear-gradient');
-    expect(state.glass).toContain('blur');
-    expect(state.nav).toContain('blur');
+    expect(state.glass).toBe('blur(12px) saturate(1.05)');
+    expect(state.nav).toBe('blur(20px) saturate(1.05)');
     expect(state.hero).toContain('quran-hero-dark.webp');
     expect(state.width).toBe(state.viewport);
   }
