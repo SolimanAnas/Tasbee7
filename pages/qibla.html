@@ -499,6 +499,16 @@
             .top-nav, .stats-bar, #view-2d, .large-compass-wrapper,
             body.qibla-aligned .qibla-icon-container::after, body.qibla-aligned .center-ring { animation: none !important; }
         }
+
+        /* No position: what to do, and the city list (compact, and scrolls on a small screen) */
+        #setup-modal { overflow-y: auto; justify-content: safe center; }
+        #setup-modal.no-place .logo-box, #setup-modal.no-place #setup-desc { display: none; }
+        #loc-help { width: 100%; }
+        #loc-help { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--glass-border); }
+        #loc-help-text { color: #fcd34d; font-size: .95rem; line-height: 1.7; margin: 0 0 14px; }
+        #loc-city-form label { display: block; color: #fff; font-weight: 700; margin-bottom: 8px; text-align: start; }
+        #loc-city { width: 100%; box-sizing: border-box; min-height: 48px; padding: 10px 14px; margin-bottom: 12px; border-radius: 14px;
+            border: 1px solid rgba(255,255,255,.28); background: rgba(255,255,255,.08); color: #fff; font: inherit; font-size: 16px; }
     </style>
 <link rel="stylesheet" href="../css/status-bar.css">
 <script defer src="../js/safe-area.js"></script>
@@ -610,8 +620,17 @@
         <div class="modal-box glass-panel" style="background: rgba(15,23,42,0.8); border:none;">
             <div class="logo-box"><img src="../icons/qibla.svg" alt="Kaaba"></div>
             <h1 style="color:white;" data-i18n="qibla_title">اتجاه القبلة</h1>
-            <p style="color:var(--text-muted);" data-i18n="qibla_desc">حدد القبلة بدقة. قم بتبديل العرض بين البوصلة والواقع المعزز (AR) بمجرد إمالة الهاتف.</p>
+            <p id="setup-desc" style="color:var(--text-muted);" data-i18n="qibla_desc">حدد القبلة بدقة. قم بتبديل العرض بين البوصلة والواقع المعزز (AR) بمجرد إمالة الهاتف.</p>
             <button class="btn-primary" id="start-btn" data-i18n="qibla_start_btn">ابدأ التحديد</button>
+            <div id="loc-help" hidden>
+                <p id="loc-help-text" role="status"></p>
+                <form id="loc-city-form">
+                    <label for="loc-city" data-i18n="qibla_city_label">اختر مدينتك</label>
+                    <input id="loc-city" list="loc-cities" autocomplete="off" enterkeyhint="go">
+                    <datalist id="loc-cities"></datalist>
+                    <button type="submit" class="btn-primary" data-i18n="qibla_city_go">استخدام هذه المدينة</button>
+                </form>
+            </div>
         </div>
     </div>
 
@@ -907,24 +926,90 @@
                 }
             }
 
-            // The Qibla needs the city, not the street: a network fix (or one from the last
-            // 10 minutes) comes in time indoors, where waiting for GPS used to time out after 5 s
-            // and fall back to an old place — after travelling, another city's direction.
-            const onFail = () => {
-                if (hasPlace()) {
-                    AppDialog.alert(t('qibla_offline_location'), { icon: 'warn' });
-                    launchApp();
-                } else {
-                    AppDialog.alert(t('qibla_enable_gps'), { icon: 'warn' });
-                    startBtn.innerText = t('qibla_start_btn');
-                }
+            if (!navigator.geolocation) { placeMissing(false); return; }
+            requestPlace();
+            // With Location switched off in the phone's settings no answer comes at all until the
+            // request times out, so say so early. Time spent on the permission question (the page
+            // has no focus then) does not count.
+            clearInterval(waitTimer);
+            let waited = 0;
+            waitTimer = setInterval(() => {
+                if (document.hidden || !document.hasFocus()) return;
+                waited += 500;
+                if (waited >= 5000) placeMissing(false);
+            }, 500);
+        });
+
+        let launched = false, gotLive = false, waitTimer = 0, retryTimer = 0;
+
+        // The Qibla needs the city, not the street: a network fix (or one from the last 10
+        // minutes) comes in time indoors, where GPS alone can be slow. Some phones have no network
+        // location at all, so GPS is asked too, and the first answer is used.
+        function requestPlace() {
+            if (launched) return;
+            clearTimeout(retryTimer);
+            let open = 2;
+            const found = (pos) => { if (!launched) { gotLive = true; setPlace(pos.coords); launchApp(); } };
+            const failed = (err) => {
+                if (launched || open <= 0) return;
+                const denied = err.code === 1;
+                open = denied ? 0 : open - 1;
+                if (open > 0) return;
+                placeMissing(denied);
+                // Not a refusal: keep trying, so switching Location on is enough.
+                if (!denied && !launched) { clearTimeout(retryTimer); retryTimer = setTimeout(requestPlace, 1500); }
             };
-            if (!navigator.geolocation) { onFail(); return; }
-            navigator.geolocation.getCurrentPosition(
-                (pos) => { setPlace(pos.coords); launchApp(); },
-                onFail,
-                { enableHighAccuracy: false, maximumAge: 10 * 60 * 1000, timeout: 15000 }
-            );
+            for (const enableHighAccuracy of [false, true]) {
+                navigator.geolocation.getCurrentPosition(found, failed, { enableHighAccuracy, maximumAge: 10 * 60 * 1000, timeout: 15000 });
+            }
+        }
+
+        // No live position: open with the saved place (watchPlace corrects it once a position
+        // arrives), or explain what to do and offer the city list.
+        function placeMissing(denied) {
+            clearInterval(waitTimer);
+            if (launched) return;
+            if (hasPlace()) {
+                AppDialog.alert(t('qibla_offline_location'), { icon: 'warn' });
+                launchApp();
+                return;
+            }
+            startBtn.innerText = t('qibla_start_btn');
+            document.getElementById('loc-help-text').textContent = t(denied ? 'qibla_loc_denied' : 'qibla_loc_off');
+            document.getElementById('loc-help').hidden = false;
+            setupModal.classList.add('no-place');
+            loadCities();
+        }
+
+        function loadCities() {
+            if (document.getElementById('cities-js')) return;
+            const s = document.createElement('script');
+            s.id = 'cities-js';
+            s.src = '../data/cities.js';
+            s.onload = () => {
+                document.getElementById('loc-cities').replaceChildren(...Object.keys(cityCoordinatesMap).map(name => {
+                    const o = document.createElement('option'); o.value = name; return o;
+                }));
+            };
+            s.onerror = () => s.remove();
+            document.head.appendChild(s);
+        }
+
+        document.getElementById('loc-city-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const typed = document.getElementById('loc-city').value.trim().toLowerCase();
+            const name = typeof cityCoordinatesMap !== 'undefined' && Object.keys(cityCoordinatesMap).find(c => c.toLowerCase() === typed);
+            if (!name) { AppDialog.alert(t('qibla_city_unknown'), { icon: 'warn' }); return; }
+            const c = cityCoordinatesMap[name];
+            setPlace({ latitude: c.lat, longitude: c.lng });
+            launchApp();
+        });
+
+        // Back from the phone's settings: ask again right away.
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) return;
+            if (launched) { stopWatch(); watchPlace(); }
+            else if (!document.getElementById('loc-help').hidden) requestPlace();
         });
 
         function setPlace(coords) {
@@ -943,13 +1028,20 @@
                 const moved = !hasPlace() || QiblaCore.distanceKm(userLat, userLng, c.latitude, c.longitude) > 1;
                 setPlace(c);
                 if (moved) { calculateQibla(); calculateDistance(); }
-            }, () => {}, { enableHighAccuracy: false, maximumAge: 60 * 1000, timeout: 30000 });
-            window.addEventListener('pagehide', () => {
-                if (geoWatch != null) { navigator.geolocation.clearWatch(geoWatch); geoWatch = null; }
-            }, { once: true });
+                // the first live position is in: GPS is no longer needed
+                if (!gotLive) { gotLive = true; stopWatch(); watchPlace(); }
+            }, () => {}, { enableHighAccuracy: !gotLive, maximumAge: 60 * 1000, timeout: 30000 });
         }
+        function stopWatch() {
+            if (geoWatch != null) { navigator.geolocation.clearWatch(geoWatch); geoWatch = null; }
+        }
+        window.addEventListener('pagehide', stopWatch);
 
         function launchApp() {
+            if (launched) return;
+            launched = true;
+            clearInterval(waitTimer);
+            clearTimeout(retryTimer);
             calculateQibla();
             calculateDistance();
             watchPlace();

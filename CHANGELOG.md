@@ -1,5 +1,9 @@
 # Changelog
 
+## Qibla with Location switched off, 25 December 2026
+
+- When the phone's Location is off, the Qibla page now says so after a few seconds instead of staying on "Locating", continues by itself once Location is on, and lets you choose a city. Web-only update.
+
 ## Player widget previews, 25 December 2026
 
 - Show the audio and radio player widgets in the Android widget picker, where their previews were blank. A new audio widget shows the default reciter's photo instead of headphones. For the next Android release.
