@@ -14,6 +14,7 @@
 # زاد المسلم — Zad Al-Muslim
 
 [![Google Play](https://img.shields.io/badge/Google%20Play-00C853?style=for-the-badge&logo=googleplay&logoColor=white)](https://play.google.com/store/apps/details?id=io.github.solimananas.twa)
+[![Direct APK](https://img.shields.io/badge/Android-APK-0B766A?style=for-the-badge&logo=android&logoColor=white)](https://github.com/SolimanAnas/Tasbee7/releases/latest)
 [![Live Demo](https://img.shields.io/badge/LIVE%20DEMO-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white)](https://solimananas.github.io/Tasbee7)
 [![GitHub stars](https://img.shields.io/github/stars/SolimanAnas/Tasbee7?style=for-the-badge&color=FFD700)](https://github.com/SolimanAnas/Tasbee7/stargazers)
 [![MIT License](https://img.shields.io/badge/License-MIT-1A7040?style=for-the-badge)](license)
@@ -27,9 +28,9 @@
 
 <br>
 
-A modern, lightweight, ad-free Progressive Web App — your all-in-one Islamic spiritual companion.
+An Arabic-first, ad-free Islamic companion for Android and the web. Read and listen to the Quran, keep up with prayer and adhkar, and learn at your own pace.
 
-**Free · No ads · No tracking · Works offline**
+**Free · No ads · Five languages · Offline downloads**
 
 Quran, recitation, adhkar, hadith, prayer times, learning and an ayah video maker — in **5 languages**: العربية, English, Türkçe, کوردی, اردو.
 
@@ -39,6 +40,17 @@ Quran, recitation, adhkar, hadith, prayer times, learning and an ayah video make
 
 ---
 
+## Get Zad Al-Muslim
+
+| Where | How to use it |
+| --- | --- |
+| Android | [Google Play](https://play.google.com/store/apps/details?id=io.github.solimananas.twa) |
+| Android direct download | [GitHub Releases (APK)](https://github.com/SolimanAnas/Tasbee7/releases/latest) |
+| Web / PWA | [Open Zad Al-Muslim](https://solimananas.github.io/Tasbee7/) — install from a supported browser or use it online |
+| iPhone / iPad | Open in Safari and choose **Add to Home Screen** |
+
+The GitHub APK and Google Play edition may use different signing identities. If you already use the Play version, update through Play rather than uninstalling it or switching installation sources. See the release notes for the APK compatibility information.
+
 ## Table of Contents
 
 - [Features](#features)
@@ -47,6 +59,7 @@ Quran, recitation, adhkar, hadith, prayer times, learning and an ayah video make
 - [Project Structure](#project-structure)
 - [Quick Start](#quick-start)
 - [Progressive Web App](#progressive-web-app)
+- [Android and Capacitor](#android-and-capacitor)
 - [Push Notification System](#push-notification-system)
 - [Internationalization](#internationalization)
 - [Performance](#performance)
@@ -66,9 +79,9 @@ Quran, recitation, adhkar, hadith, prayer times, learning and an ayah video make
 
 | | Feature | Description |
 |:---:|:---|:---|
-| 🕋 | **المصحف الشريف** | Page-image mushaf in **5 editions** — Madinah (colour, default), Madinah 1441, Madinah 1421, Madinah Green and colour-coded Tajweed — with ayah highlighting, surah / page / juz navigation, bookmarks, search, ayah audio and **4 tafsir books kept on the device** (Ibn Kathir, al-Qurtubi, al-Baghawi, al-Sa'di) |
+| 🕋 | **المصحف الشريف** | Page-image mushaf in **5 editions** — Madinah (colour, default), Madinah 1441, Madinah 1421, Madinah Green and colour-coded Tajweed — with ayah highlighting, surah / page / juz navigation, bookmarks, search, ayah audio, a gentle exit confirmation and **4 tafsir books kept on the device** (Ibn Kathir, al-Qurtubi, al-Baghawi, al-Sa'di) |
 | 📜 | **المصحف النصي** | Text mushaf in the King Fahd Complex Hafs script, checked letter for letter against the app's verified Quran text. The text, search (diacritics and hamza forms ignored) and translations work offline; translations in all five app languages, with a "translation under each ayah" mode; tafsir (al-Muyassar, al-Jalalayn, al-Qurtubi); recitation by 9 reciters with ayah / page repeat and 0.75–2× speed; a hide-the-text memorisation test; Tasmee; share an ayah as an image or turn it into a video; 4 fonts and pinch to resize |
-| 🎧 | **الاستماع للقرآن** | **260+ recitations** from mp3quran.net and way2quran.com, starred favourite reciters, background playback with lock-screen controls, sleep timer, shuffle, repeat, speed, favourite surahs, and single-surah or **full-mushaf downloads** for offline listening. A new layout — the reciter's card on top, a surah list with Meccan / Medinan and ayah counts, search, a saved tab, mini and full players — can be switched on in the page settings |
+| 🎧 | **الاستماع للقرآن** | **260 selectable recitations** from mp3quran.net and way2quran.com, starred favourite reciters, background playback with lock-screen controls, sleep timer, shuffle, repeat, speed, favourite surahs, and single-surah or **full-mushaf downloads** for offline listening. A new layout — the reciter's card on top, a surah list with Meccan / Medinan and ayah counts, search, a saved tab, mini and full players — can be switched on in the page settings |
 | 📻 | **إذاعة القرآن** | **170+ live Quran radio stations** from around the world (HLS and Icecast streams) |
 | 🎬 | **تلاوات مرئية** | Rare video recitations — Sheikh al-Minshawi's new mushaf and recordings of Abdul Basit, al-Husary, al-Sudais, Maher al-Muaiqly and Mishary al-Afasy |
 | 🔁 | **التكرار (Takrar)** | Repetition for memorisation — **46 per-ayah reciters** (murattal, mujawwad, muallim, Warsh); a surah, juz, hizb, quarter or page; a repeat count for each ayah and for the whole range (or non-stop); recitation speed; the ayah shown in the mushaf's own font; the screen kept awake |
@@ -109,7 +122,7 @@ Quran, recitation, adhkar, hadith, prayer times, learning and an ayah video make
 | 🎼 | **تعلم التجويد** | **Tuhfat al-Atfal** (61 abyat) and **al-Muqaddima al-Jazariyya** (109 abyat) with a simple sharh for every bayt; the Tuhfa recited bayt by bayt by 15 reciters, with repeat ×3 / ×5 / always for memorising; the Jazariyya by 9 reciters; font and size settings |
 | ✍️ | **تعلم النحو** | **al-Ajurrumiyya**, fully vowelled, with a simple sharh for each of its 95 passages |
 | 🧒 | **تعلم النحو خطوة خطوة** | Grammar for children and beginners — 9 levels, 51 lessons, colour-labelled examples, a guide for parents, a quiz for each lesson and a test for each level; stars and progress stay on the device |
-| 📕 | **كتب رسالة الحرمين** | 19 PDF books from risala.prh.gov.sa in 7 categories (from a mirror, with the publisher as fallback) — download with progress, read offline, search that ignores vowel marks, or save the whole library (~30 MB) |
+| 📕 | **مكتبة الحرمين** | 19 PDF books from risala.prh.gov.sa in 7 categories (from a mirror, with the publisher as fallback) — direct home shortcut «ما لا يسع المسلم جهله», download with progress, read inside the app (including offline), search that ignores vowel marks, saved reading position, or save the whole library (~30 MB) |
 
 ### 🛠️ Tools & Times
 
@@ -119,19 +132,20 @@ Quran, recitation, adhkar, hadith, prayer times, learning and an ayah video make
 | 🌱 | **ثبات** | Private journeys of repentance and steadfastness — leave a habit, keep one, or keep a daily Quran wird — with milestones, a growing plant, verses, hadith and duas for each stage, a 4-digit PIN lock and export / import. Nothing leaves the device |
 | 🧭 | **اتجاه القبلة** | Compass with an AR camera view, calibration, magnetic declination correction (WMM2025), the distance to the Kaaba in km or miles, adjustable sensitivity and a vibration when aligned |
 | 🕐 | **مواقيت الصلاة** | 5 calculation methods (UAE, MWL, Umm al-Qura, Egyptian, Karachi), Asr by the majority or the Hanafi school (automatic by country), the Hijri date, a day reel and date picker, GPS or city search, and a countdown on the home card |
-| 🔔 | **الإشعارات الذكية** | The adhan, a reminder before each prayer, morning and evening adhkar, Surah al-Kahf on Friday, streak reminders and quiet hours — sent by Web Push even when the app is closed |
+| 🔔 | **الإشعارات الذكية** | The adhan, reminders before prayers, morning and evening adhkar, Surah al-Kahf on Friday, streak reminders and quiet hours — supported web push or native Android notifications, subject to device permissions |
 | 🏆 | **إنجازاتي** | Today's counters, charts of tasbeeh, adhkar and Quran pages over 7 days, 30 days or all time, totals, streaks, completed khatmas, and a weekly card to share |
-| ⬇️ | **مركز التحميل** | One place for offline use: the app and text mushaf, a full recitation, the translation for your language and the PDF library, with the storage used |
+| ⬇️ | **مركز التحميل** | One place for offline use: the app, text mushaf, optional full hadith collections, recitations, translations and the PDF library, with storage and progress indicators |
 
 ### 🎨 Experience
 
 | | Feature | Description |
 |:---:|:---|:---|
-| 🎨 | **Themes** | **Light**, **Dark**, **Sepia** and **OLED Black**, each with its own glass cards, accents, 3D icons and backgrounds; the home page and the main pages open in the saved theme with no flash |
+| 🎨 | **Themes** | **Light**, **Dark**, **Sepia** and **OLED Black**, with ornamental midnight aurora, warm sepia, light and OLED surfaces, translucent cards and original 3D icons; the home and main pages honor the saved theme |
 | 🌐 | **5 Languages** | Full i18n — العربية, English, Türkçe, کوردی (Sorani), اردو — with 2,100+ keys each at full parity, right to left and left to right |
-| 📱 | **Installable** | A Progressive Web App with shortcuts to Quran, Audio, Radio and Adhkar — and on Google Play |
-| 📦 | **Offline-first** | Every page and asset is precached; recitations, translations and books you download are kept across app updates |
-| 🚗 | **Big screens** | A landscape layout for the audio and radio players on car screens, tablets and foldables |
+| 📱 | **Installable** | Install as an app on supported browsers or get the Capacitor Android edition from Google Play and GitHub Releases |
+| 🧩 | **Android widgets** | Six native home-screen widgets: prayer times, Quran continue-reading, daily adhkar, masbaha, audio player and radio player; available layouts depend on the Android launcher and installed version |
+| 📦 | **Offline-first** | The core app shell is precached; optional recitations, translations and books are downloaded when requested and kept across compatible app updates |
+| 🚗 | **Big screens** | Responsive phone, tablet and landscape layouts including the audio and radio players |
 | 🎵 | **Continuous playback** | The recitation keeps playing in a floating player while you browse the rest of the app |
 | ♿ | **Accessibility** | Keyboard and screen-reader support for tappable controls, large touch targets, reduced motion, safe-area insets, and the app's own confirmation dialogs (focus kept inside, closed with Esc or the back button) |
 
@@ -141,120 +155,161 @@ Quran, recitation, adhkar, hadith, prayer times, learning and an ayah video make
 
 ## Screenshots
 
+Captured from the running **v305** app on 25 December 2026. These are browser-rendered screenshots of the real UI, not mockups or native launcher screenshots; the gallery uses sample reading and achievement data. Phone and tablet layouts are shown in the selected theme, while reading pages retain their own accessible paper colors.
+
 <div align="center">
+
+### Four themes
 
 <table>
 <tr>
-<td align="center"><img src="screenshots/home.png" width="180" alt="Home"><br><sub>الرئيسية</sub></td>
-<td align="center"><img src="screenshots/quran.png" width="180" alt="Mushaf"><br><sub>المصحف الشريف</sub></td>
-<td align="center"><img src="screenshots/quran-text.png" width="180" alt="Text mushaf"><br><sub>المصحف النصي</sub></td>
-<td align="center"><img src="screenshots/audio.png" width="180" alt="Quran audio"><br><sub>الاستماع للقرآن</sub></td>
-</tr>
-<tr>
-<td align="center"><img src="screenshots/audio-new.png" width="180" alt="New audio layout"><br><sub>الاستماع · الشكل الجديد</sub></td>
-<td align="center"><img src="screenshots/radio.png" width="180" alt="Quran radio"><br><sub>إذاعة القرآن</sub></td>
-<td align="center"><img src="screenshots/takrar.png" width="180" alt="Takrar"><br><sub>التكرار</sub></td>
-<td align="center"><img src="screenshots/khatma.png" width="180" alt="Khatma"><br><sub>الختمة</sub></td>
-</tr>
-<tr>
-<td align="center"><img src="screenshots/video-maker.png" width="180" alt="Ayah video maker"><br><sub>صانع فيديو الآيات</sub></td>
-<td align="center"><img src="screenshots/azkar.png" width="180" alt="Morning adhkar"><br><sub>أذكار الصباح</sub></td>
-<td align="center"><img src="screenshots/hisn.png" width="180" alt="Hisn al-Muslim"><br><sub>حصن المسلم</sub></td>
-<td align="center"><img src="screenshots/duaa.png" width="180" alt="Duas"><br><sub>بستان الدعاء</sub></td>
-</tr>
-<tr>
-<td align="center"><img src="screenshots/sleeping.png" width="180" alt="Bedtime adhkar"><br><sub>أذكار النوم</sub></td>
-<td align="center"><img src="screenshots/salah.png" width="180" alt="Adhkar after prayer"><br><sub>أذكار بعد الصلاة</sub></td>
-<td align="center"><img src="screenshots/hadith-viewer.png" width="180" alt="Hadith encyclopedia"><br><sub>موسوعة الحديث</sub></td>
-<td align="center"><img src="screenshots/hadith.png" width="180" alt="Hadith search"><br><sub>باحث الأحاديث</sub></td>
-</tr>
-<tr>
-<td align="center"><img src="screenshots/nawawi.png" width="180" alt="Forty Nawawi"><br><sub>الأربعون النووية</sub></td>
-<td align="center"><img src="screenshots/qudsi.png" width="180" alt="Forty Qudsi"><br><sub>الأربعون القدسية</sub></td>
-<td align="center"><img src="screenshots/tajweed.png" width="180" alt="Learn tajweed"><br><sub>تعلم التجويد</sub></td>
-<td align="center"><img src="screenshots/nahw.png" width="180" alt="Learn nahw"><br><sub>تعلم النحو</sub></td>
-</tr>
-<tr>
-<td align="center"><img src="screenshots/nahw-kids.png" width="180" alt="Nahw step by step"><br><sub>النحو خطوة خطوة</sub></td>
-<td align="center"><img src="screenshots/books.png" width="180" alt="PDF library"><br><sub>كتب رسالة الحرمين</sub></td>
-<td align="center"><img src="screenshots/masbaha.png" width="180" alt="Tasbih"><br><sub>المسبحة</sub></td>
-<td align="center"><img src="screenshots/thabat.png" width="180" alt="Thabat"><br><sub>ثبات</sub></td>
-</tr>
-<tr>
-<td align="center"><img src="screenshots/qibla.png" width="180" alt="Qibla"><br><sub>اتجاه القبلة</sub></td>
-<td align="center"><img src="screenshots/notifications.png" width="180" alt="Notifications"><br><sub>الإشعارات الذكية</sub></td>
-<td align="center"><img src="screenshots/achievements.png" width="180" alt="Achievements"><br><sub>إنجازاتي</sub></td>
-<td align="center"><img src="screenshots/downloads.png" width="180" alt="Download center"><br><sub>مركز التحميل</sub></td>
-</tr>
-<tr>
-<td align="center"><img src="screenshots/tasmee-dashboard.png" width="180" alt="Tasmee dashboard"><br><sub>لوحة التسميع</sub></td>
-<td align="center"><img src="screenshots/tasmee-review.png" width="180" alt="Tasmee review"><br><sub>مراجعة التسميع</sub></td>
-<td align="center"><img src="screenshots/howto.png" width="180" alt="How to use"><br><sub>طريقة الاستخدام</sub></td>
-<td align="center"><img src="screenshots/about.png" width="180" alt="About"><br><sub>عن التطبيق</sub></td>
+<td align="center"><img src="screenshots/readme-v305/home.webp" width="180" alt="Ornamental midnight dark theme"><br><sub>Dark</sub></td>
+<td align="center"><img src="screenshots/readme-v305/home-light.webp" width="180" alt="Light theme home"><br><sub>Light</sub></td>
+<td align="center"><img src="screenshots/readme-v305/home-sepia.webp" width="180" alt="Antique gold sepia theme"><br><sub>Sepia</sub></td>
+<td align="center"><img src="screenshots/readme-v305/home-plain-dark.webp" width="180" alt="OLED Black home"><br><sub>OLED</sub></td>
 </tr>
 </table>
 
-<img src="screenshots/thabat-new-journey.jpg" alt="Thabat’s new journey form with Quran reading and habit options" width="240"><br>
-<sub>ثبات · رحلة جديدة</sub>
+### The reading experience
+
+<table>
+<tr>
+<td align="center"><img src="screenshots/readme-v305/quran.webp" width="180" alt="Page-image Mushaf"><br><sub>المصحف</sub></td>
+<td align="center"><img src="screenshots/readme-v305/quran-exit.webp" width="180" alt="Quran exit confirmation: Have you finished reading?"><br><sub>هل أنهيت قراءتك؟</sub></td>
+<td align="center"><img src="screenshots/readme-v305/audio-new.webp" width="180" alt="Quran audio new layout"><br><sub>الاستماع</sub></td>
+<td align="center"><img src="screenshots/readme-v305/radio.webp" width="180" alt="Quran radio player"><br><sub>إذاعة القرآن</sub></td>
+</tr>
+</table>
 
 <details>
-<summary><b>Tablet screenshots</b></summary>
+<summary><b>Explore all mobile screens (34)</b></summary>
 <br>
 
 <table>
 <tr>
-<td align="center"><img src="screenshots/home-tablet.png" width="180" alt="Home"><br><sub>الرئيسية</sub></td>
-<td align="center"><img src="screenshots/quran-tablet.png" width="180" alt="Mushaf"><br><sub>المصحف الشريف</sub></td>
-<td align="center"><img src="screenshots/quran-text-tablet.png" width="180" alt="Text mushaf"><br><sub>المصحف النصي</sub></td>
-<td align="center"><img src="screenshots/audio-tablet.png" width="180" alt="Quran audio"><br><sub>الاستماع للقرآن</sub></td>
+<td align="center"><img src="screenshots/readme-v305/home.webp" width="180" alt="Home"><br><sub>الرئيسية</sub></td>
+<td align="center"><img src="screenshots/readme-v305/quran.webp" width="180" alt="Mushaf"><br><sub>المصحف الشريف</sub></td>
+<td align="center"><img src="screenshots/readme-v305/quran-text.webp" width="180" alt="Text mushaf"><br><sub>المصحف النصي</sub></td>
+<td align="center"><img src="screenshots/readme-v305/audio.webp" width="180" alt="Quran audio reciter selection"><br><sub>اختيار القارئ</sub></td>
 </tr>
 <tr>
-<td align="center"><img src="screenshots/audio-new-tablet.png" width="180" alt="New audio layout"><br><sub>الاستماع · الشكل الجديد</sub></td>
-<td align="center"><img src="screenshots/radio-tablet.png" width="180" alt="Quran radio"><br><sub>إذاعة القرآن</sub></td>
-<td align="center"><img src="screenshots/takrar-tablet.png" width="180" alt="Takrar"><br><sub>التكرار</sub></td>
-<td align="center"><img src="screenshots/khatma-tablet.png" width="180" alt="Khatma"><br><sub>الختمة</sub></td>
+<td align="center"><img src="screenshots/readme-v305/audio-new.webp" width="180" alt="New audio layout"><br><sub>الاستماع · الشكل الجديد</sub></td>
+<td align="center"><img src="screenshots/readme-v305/radio.webp" width="180" alt="Quran radio"><br><sub>إذاعة القرآن</sub></td>
+<td align="center"><img src="screenshots/readme-v305/takrar.webp" width="180" alt="Takrar"><br><sub>التكرار</sub></td>
+<td align="center"><img src="screenshots/readme-v305/khatma.webp" width="180" alt="Khatma"><br><sub>الختمة</sub></td>
 </tr>
 <tr>
-<td align="center"><img src="screenshots/video-maker-tablet.png" width="180" alt="Ayah video maker"><br><sub>صانع فيديو الآيات</sub></td>
-<td align="center"><img src="screenshots/azkar-tablet.png" width="180" alt="Morning adhkar"><br><sub>أذكار الصباح</sub></td>
-<td align="center"><img src="screenshots/hisn-tablet.png" width="180" alt="Hisn al-Muslim"><br><sub>حصن المسلم</sub></td>
-<td align="center"><img src="screenshots/duaa-tablet.png" width="180" alt="Duas"><br><sub>بستان الدعاء</sub></td>
+<td align="center"><img src="screenshots/readme-v305/video-maker.webp" width="180" alt="Ayah video maker"><br><sub>صانع فيديو الآيات</sub></td>
+<td align="center"><img src="screenshots/readme-v305/azkar.webp" width="180" alt="Morning adhkar"><br><sub>أذكار الصباح</sub></td>
+<td align="center"><img src="screenshots/readme-v305/hisn.webp" width="180" alt="Hisn al-Muslim"><br><sub>حصن المسلم</sub></td>
+<td align="center"><img src="screenshots/readme-v305/duaa.webp" width="180" alt="Duas"><br><sub>بستان الدعاء</sub></td>
 </tr>
 <tr>
-<td align="center"><img src="screenshots/sleeping-tablet.png" width="180" alt="Bedtime adhkar"><br><sub>أذكار النوم</sub></td>
-<td align="center"><img src="screenshots/salah-tablet.png" width="180" alt="Adhkar after prayer"><br><sub>أذكار بعد الصلاة</sub></td>
-<td align="center"><img src="screenshots/hadith-viewer-tablet.png" width="180" alt="Hadith encyclopedia"><br><sub>موسوعة الحديث</sub></td>
-<td align="center"><img src="screenshots/hadith-tablet.png" width="180" alt="Hadith search"><br><sub>باحث الأحاديث</sub></td>
+<td align="center"><img src="screenshots/readme-v305/sleeping.webp" width="180" alt="Bedtime adhkar"><br><sub>أذكار النوم</sub></td>
+<td align="center"><img src="screenshots/readme-v305/salah.webp" width="180" alt="Adhkar after prayer"><br><sub>أذكار بعد الصلاة</sub></td>
+<td align="center"><img src="screenshots/readme-v305/hadith-viewer.webp" width="180" alt="Hadith encyclopedia"><br><sub>موسوعة الحديث</sub></td>
+<td align="center"><img src="screenshots/readme-v305/hadith.webp" width="180" alt="Hadith search"><br><sub>باحث الأحاديث</sub></td>
 </tr>
 <tr>
-<td align="center"><img src="screenshots/nawawi-tablet.png" width="180" alt="Forty Nawawi"><br><sub>الأربعون النووية</sub></td>
-<td align="center"><img src="screenshots/qudsi-tablet.png" width="180" alt="Forty Qudsi"><br><sub>الأربعون القدسية</sub></td>
-<td align="center"><img src="screenshots/tajweed-tablet.png" width="180" alt="Learn tajweed"><br><sub>تعلم التجويد</sub></td>
-<td align="center"><img src="screenshots/nahw-tablet.png" width="180" alt="Learn nahw"><br><sub>تعلم النحو</sub></td>
+<td align="center"><img src="screenshots/readme-v305/nawawi.webp" width="180" alt="Forty Nawawi"><br><sub>الأربعون النووية</sub></td>
+<td align="center"><img src="screenshots/readme-v305/qudsi.webp" width="180" alt="Forty Qudsi"><br><sub>الأربعون القدسية</sub></td>
+<td align="center"><img src="screenshots/readme-v305/tajweed.webp" width="180" alt="Learn tajweed"><br><sub>تعلم التجويد</sub></td>
+<td align="center"><img src="screenshots/readme-v305/nahw.webp" width="180" alt="Learn nahw"><br><sub>تعلم النحو</sub></td>
 </tr>
 <tr>
-<td align="center"><img src="screenshots/nahw-kids-tablet.png" width="180" alt="Nahw step by step"><br><sub>النحو خطوة خطوة</sub></td>
-<td align="center"><img src="screenshots/books-tablet.png" width="180" alt="PDF library"><br><sub>كتب رسالة الحرمين</sub></td>
-<td align="center"><img src="screenshots/masbaha-tablet.png" width="180" alt="Tasbih"><br><sub>المسبحة</sub></td>
-<td align="center"><img src="screenshots/thabat-tablet.png" width="180" alt="Thabat"><br><sub>ثبات</sub></td>
+<td align="center"><img src="screenshots/readme-v305/nahw-kids.webp" width="180" alt="Nahw step by step"><br><sub>النحو خطوة خطوة</sub></td>
+<td align="center"><img src="screenshots/readme-v305/books.webp" width="180" alt="PDF library"><br><sub>مكتبة الحرمين</sub></td>
+<td align="center"><img src="screenshots/readme-v305/masbaha.webp" width="180" alt="Tasbih"><br><sub>المسبحة</sub></td>
+<td align="center"><img src="screenshots/readme-v305/thabat.webp" width="180" alt="Thabat"><br><sub>ثبات</sub></td>
 </tr>
 <tr>
-<td align="center"><img src="screenshots/qibla-tablet.png" width="180" alt="Qibla"><br><sub>اتجاه القبلة</sub></td>
-<td align="center"><img src="screenshots/notifications-tablet.png" width="180" alt="Notifications"><br><sub>الإشعارات الذكية</sub></td>
-<td align="center"><img src="screenshots/achievements-tablet.png" width="180" alt="Achievements"><br><sub>إنجازاتي</sub></td>
-<td align="center"><img src="screenshots/downloads-tablet.png" width="180" alt="Download center"><br><sub>مركز التحميل</sub></td>
+<td align="center"><img src="screenshots/readme-v305/qibla.webp" width="180" alt="Qibla"><br><sub>اتجاه القبلة</sub></td>
+<td align="center"><img src="screenshots/readme-v305/notifications.webp" width="180" alt="Notifications"><br><sub>الإشعارات الذكية</sub></td>
+<td align="center"><img src="screenshots/readme-v305/achievements.webp" width="180" alt="Achievements"><br><sub>إنجازاتي</sub></td>
+<td align="center"><img src="screenshots/readme-v305/downloads.webp" width="180" alt="Download center"><br><sub>مركز التحميل</sub></td>
 </tr>
 <tr>
-<td align="center"><img src="screenshots/tasmee-dashboard-tablet.png" width="180" alt="Tasmee dashboard"><br><sub>لوحة التسميع</sub></td>
-<td align="center"><img src="screenshots/tasmee-review-tablet.png" width="180" alt="Tasmee review"><br><sub>مراجعة التسميع</sub></td>
-<td align="center"><img src="screenshots/howto-tablet.png" width="180" alt="How to use"><br><sub>طريقة الاستخدام</sub></td>
-<td align="center"><img src="screenshots/about-tablet.png" width="180" alt="About"><br><sub>عن التطبيق</sub></td>
+<td align="center"><img src="screenshots/readme-v305/tasmee-dashboard.webp" width="180" alt="Tasmee dashboard"><br><sub>لوحة التسميع</sub></td>
+<td align="center"><img src="screenshots/readme-v305/tasmee-review.webp" width="180" alt="Tasmee review"><br><sub>مراجعة التسميع</sub></td>
+<td align="center"><img src="screenshots/readme-v305/howto.webp" width="180" alt="How to use"><br><sub>طريقة الاستخدام</sub></td>
+<td align="center"><img src="screenshots/readme-v305/about.webp" width="180" alt="About"><br><sub>عن التطبيق</sub></td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td align="center"><img src="screenshots/readme-v305/settings.webp" width="180" alt="Settings and language preferences"><br><sub>الإعدادات</sub></td>
+<td align="center"><img src="screenshots/readme-v305/quran-exit.webp" width="180" alt="Mushaf exit confirmation"><br><sub>تأكيد الخروج من المصحف</sub></td>
 </tr>
 </table>
 
 </details>
 
-<sub>Arabic, dark theme · phone 1442×2730, tablet 1640×2360 · made with <code>npm run screenshots</code></sub>
+<details>
+<summary><b>Explore tablet screenshots (34)</b></summary>
+<br>
+
+<table>
+<tr>
+<td align="center"><img src="screenshots/readme-v305/home-tablet.webp" width="180" alt="Home"><br><sub>الرئيسية</sub></td>
+<td align="center"><img src="screenshots/readme-v305/quran-tablet.webp" width="180" alt="Mushaf"><br><sub>المصحف الشريف</sub></td>
+<td align="center"><img src="screenshots/readme-v305/quran-text-tablet.webp" width="180" alt="Text mushaf"><br><sub>المصحف النصي</sub></td>
+<td align="center"><img src="screenshots/readme-v305/audio-tablet.webp" width="180" alt="Quran audio reciter selection"><br><sub>اختيار القارئ</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="screenshots/readme-v305/audio-new-tablet.webp" width="180" alt="New audio layout"><br><sub>الاستماع · الشكل الجديد</sub></td>
+<td align="center"><img src="screenshots/readme-v305/radio-tablet.webp" width="180" alt="Quran radio"><br><sub>إذاعة القرآن</sub></td>
+<td align="center"><img src="screenshots/readme-v305/takrar-tablet.webp" width="180" alt="Takrar"><br><sub>التكرار</sub></td>
+<td align="center"><img src="screenshots/readme-v305/khatma-tablet.webp" width="180" alt="Khatma"><br><sub>الختمة</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="screenshots/readme-v305/video-maker-tablet.webp" width="180" alt="Ayah video maker"><br><sub>صانع فيديو الآيات</sub></td>
+<td align="center"><img src="screenshots/readme-v305/azkar-tablet.webp" width="180" alt="Morning adhkar"><br><sub>أذكار الصباح</sub></td>
+<td align="center"><img src="screenshots/readme-v305/hisn-tablet.webp" width="180" alt="Hisn al-Muslim"><br><sub>حصن المسلم</sub></td>
+<td align="center"><img src="screenshots/readme-v305/duaa-tablet.webp" width="180" alt="Duas"><br><sub>بستان الدعاء</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="screenshots/readme-v305/sleeping-tablet.webp" width="180" alt="Bedtime adhkar"><br><sub>أذكار النوم</sub></td>
+<td align="center"><img src="screenshots/readme-v305/salah-tablet.webp" width="180" alt="Adhkar after prayer"><br><sub>أذكار بعد الصلاة</sub></td>
+<td align="center"><img src="screenshots/readme-v305/hadith-viewer-tablet.webp" width="180" alt="Hadith encyclopedia"><br><sub>موسوعة الحديث</sub></td>
+<td align="center"><img src="screenshots/readme-v305/hadith-tablet.webp" width="180" alt="Hadith search"><br><sub>باحث الأحاديث</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="screenshots/readme-v305/nawawi-tablet.webp" width="180" alt="Forty Nawawi"><br><sub>الأربعون النووية</sub></td>
+<td align="center"><img src="screenshots/readme-v305/qudsi-tablet.webp" width="180" alt="Forty Qudsi"><br><sub>الأربعون القدسية</sub></td>
+<td align="center"><img src="screenshots/readme-v305/tajweed-tablet.webp" width="180" alt="Learn tajweed"><br><sub>تعلم التجويد</sub></td>
+<td align="center"><img src="screenshots/readme-v305/nahw-tablet.webp" width="180" alt="Learn nahw"><br><sub>تعلم النحو</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="screenshots/readme-v305/nahw-kids-tablet.webp" width="180" alt="Nahw step by step"><br><sub>النحو خطوة خطوة</sub></td>
+<td align="center"><img src="screenshots/readme-v305/books-tablet.webp" width="180" alt="PDF library"><br><sub>مكتبة الحرمين</sub></td>
+<td align="center"><img src="screenshots/readme-v305/masbaha-tablet.webp" width="180" alt="Tasbih"><br><sub>المسبحة</sub></td>
+<td align="center"><img src="screenshots/readme-v305/thabat-tablet.webp" width="180" alt="Thabat"><br><sub>ثبات</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="screenshots/readme-v305/qibla-tablet.webp" width="180" alt="Qibla"><br><sub>اتجاه القبلة</sub></td>
+<td align="center"><img src="screenshots/readme-v305/notifications-tablet.webp" width="180" alt="Notifications"><br><sub>الإشعارات الذكية</sub></td>
+<td align="center"><img src="screenshots/readme-v305/achievements-tablet.webp" width="180" alt="Achievements"><br><sub>إنجازاتي</sub></td>
+<td align="center"><img src="screenshots/readme-v305/downloads-tablet.webp" width="180" alt="Download center"><br><sub>مركز التحميل</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="screenshots/readme-v305/tasmee-dashboard-tablet.webp" width="180" alt="Tasmee dashboard"><br><sub>لوحة التسميع</sub></td>
+<td align="center"><img src="screenshots/readme-v305/tasmee-review-tablet.webp" width="180" alt="Tasmee review"><br><sub>مراجعة التسميع</sub></td>
+<td align="center"><img src="screenshots/readme-v305/howto-tablet.webp" width="180" alt="How to use"><br><sub>طريقة الاستخدام</sub></td>
+<td align="center"><img src="screenshots/readme-v305/about-tablet.webp" width="180" alt="About"><br><sub>عن التطبيق</sub></td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td align="center"><img src="screenshots/readme-v305/settings-tablet.webp" width="250" alt="Settings on a tablet"><br><sub>الإعدادات</sub></td>
+<td align="center"><img src="screenshots/readme-v305/quran-exit-tablet.webp" width="250" alt="Mushaf exit confirmation on a tablet"><br><sub>تأكيد الخروج من المصحف</sub></td>
+</tr>
+</table>
+
+</details>
+
+<sub>71 current screenshots · phone viewport 412×923 · tablet viewport 820×1180 · optimized WebP images</sub>
 
 </div>
 
@@ -280,7 +335,7 @@ Quran, recitation, adhkar, hadith, prayer times, learning and an ayah video make
 | **Push Notifications** | Web Push API (RFC 8291 / 8188), VAPID, Cloudflare Workers + KV + Cron Triggers |
 | **CI/CD** | GitHub Actions — type check, lint, build, data and reference checks, unit tests, Playwright (sharded × 2) |
 | **Hosting** | GitHub Pages (the app), Cloudflare Workers (push server, radio stream proxy) |
-| **Native** | Trusted Web Activity on Google Play; Capacitor stubs |
+| **Native** | Capacitor Android wrapper, native widget providers, Android media-session bridge, local notifications and data-transfer bridge |
 | **Testing** | [Playwright](https://playwright.dev/) — 700+ tests in 55 spec files, plus Node unit tests |
 
 ---
@@ -343,6 +398,7 @@ Tasbee7/
 ├── fonts/                      # Bundled Arabic fonts (OFL licences in fonts/extra)
 ├── images/, icons/, img/       # Backgrounds, stickers, templates, reciter photos, 3D and SVG icons
 ├── screenshots/                # Mobile and tablet screenshots, Google Play set
+├── native/                     # Native Android resource and bridge templates
 ├── scripts/                    # Data builders and CI checks
 ├── tests/                      # Playwright specs + tests/node unit tests
 ├── server/                     # Push notification server (Cloudflare Worker) + DEPLOY.md
@@ -402,15 +458,35 @@ Zad Al-Muslim is a fully featured PWA that works reliably even without an intern
 | **Updates** | `CACHE_NAME` in `sw.js` changes with every change to cached files, and the page says when a new version is ready |
 | **Background Sync** | `periodicsync` rebuilds and re-uploads the 30-day notification schedule about once a day, so notifications keep coming even if the app isn't opened |
 | **Offline Fallback** | The styled `404.html` is shown when a page isn't cached |
-| **Back Button** | The Android back button closes the open sheet or dialog instead of leaving the page |
-| **Cross-Platform** | Android (install from Chrome), iOS (Safari "Add to Home Screen"), desktop (Chrome / Edge / Firefox) |
-| **Google Play** | Available as a Trusted Web Activity (TWA) on [Google Play](https://play.google.com/store/apps/details?id=io.github.solimananas.twa) |
+| **Back Button** | Back dismisses sheets and dialogs; in the page-image Mushaf, the exit prompt takes you back to Zad home only when confirmed |
+| **Cross-Platform** | Android and desktop browsers with supported PWA installation; iOS Safari “Add to Home Screen”; web access otherwise |
+| **Google Play** | Capacitor Android edition on [Google Play](https://play.google.com/store/apps/details?id=io.github.solimananas.twa); [direct APK releases](https://github.com/SolimanAnas/Tasbee7/releases) also available |
+
+---
+
+## Android and Capacitor
+
+Zad runs as a native Capacitor Android app alongside the installable web app. The repository contains the web assets, Android bridge templates and guarded synchronization scripts, not the owner's production signing credentials.
+
+- Six native widgets: prayer times, continue reading, daily adhkar, masbaha, Quran audio and radio. The player widgets use compact and expanded layouts, with availability depending on the launcher.
+- Android Media Session bridge for lock-screen, notification and Bluetooth controls, with behavior dependent on the installed Android build and device.
+- Native permission handling for notifications, exact alarms, microphone and optional Qibla camera; safe-area and hardware Back handling.
+- A browser-to-app data transfer path for supported saved settings and progress.
+
+For existing wrappers, keep the same application ID and signing identity:
+
+```bash
+node scripts/sync-prewrap.cjs /path/to/existing-wrapper
+node scripts/sync-prewrap.cjs /path/to/existing-wrapper --check
+```
+
+Copy/build the current web assets into the configured web directory, then run `npx cap sync android` in the existing wrapper. Increment the Android version code for a Play release. Run the physical-device checks in [Android release guidance](docs/android-release.md), and use [Capacitor Wrap Guard](https://github.com/SolimanAnas/capacitor-wrap-guard) for the release checklist before signing. The web build number (such as v305) is separate from the Android app version; native features vary by installed APK.
 
 ---
 
 ## Push Notification System
 
-The app has a production-grade push notification system built on the **Web Push API (RFC 8291 / 8188)** with end-to-end encryption.
+On the web, the notification system uses the **Web Push API (RFC 8291 / 8188)** with end-to-end encryption. The Capacitor Android edition also has a native notification path; device permissions, exact alarms and Android channel settings affect delivery.
 
 ### Architecture
 
@@ -435,7 +511,7 @@ Cloudflare KV ◄── Cloudflare Worker (cron * * * * *)
 
 | Type | Timing | Description |
 |---|---|---|
-| Adhan | At each prayer time | Not silenced by quiet hours, so Fajr is never missed |
+| Adhan | At each prayer time | Not silenced by the app’s quiet hours; device permissions and scheduling still apply |
 | Before the prayer | 10 min before (default) | Prepare for the next prayer |
 | Morning Adhkar | 6:00 AM | Opens the morning adhkar |
 | Evening Adhkar | 4:00 PM | Opens the evening adhkar |
@@ -492,7 +568,7 @@ How the browser suite is set up (`playwright.config.js`):
 - **Retries.** A failed test is retried once. One that only passes on the retry is reported as *flaky*, so it is visible and not hidden. Treat a test that is flaky in several runs as a bug to fix.
 - **Warm-up.** `tests/global-setup.js` loads the six heaviest pages once before the workers start, so the first tests of a run do not stall on a cold start (about a second).
 - **A full run** is about 780 tests and takes about 5 minutes. Do not switch git branches while it runs: the tests read the files you check out.
-- **Screenshots for this README:** `npm run screenshots -- --only=home,quran` regenerates just those pages (dark theme; phone 1442×2730, tablet 1640×2360). Regenerate only the pages whose look changed.
+- **Screenshots for this README:** `npm run screenshots -- --only=home,quran` regenerates the selected phone and tablet PNGs. Keep the optimized WebP gallery in `screenshots/readme-v305/` aligned with the current UI; regenerate only pages or themes that changed.
 
 ### CI Pipeline (GitHub Actions)
 
@@ -557,7 +633,7 @@ Based on the current codebase state and known gaps:
 | 🎯 | **Content Security Policy** — tighten CSP as inline code is extracted | Planned |
 | 📈 | **App-wide backup and restore** of the data kept on the device («ثبات» already exports its own) | Open |
 | 📈 | **Enhanced accessibility** — axe-core sweep, ARIA labels, keyboard navigation everywhere | In progress |
-| 📈 | **Fresh screenshots** — README, Google Play and manifest, after the redesign | Open |
+| 📈 | **Fresh screenshots** — README gallery refreshed for v305; store and manifest assets tracked separately | README done |
 | 📈 | **«الأكثر استماعاً»** — most-listened stats on the audio page; needs a small backend (see [docs/to-do/most-listened-stats.md](docs/to-do/most-listened-stats.md)) | Idea |
 | 🔧 | **Font subsetting** — trim the bundled Arabic fonts | Deferred |
 | 🔧 | **Repo size** — ~2.2 GB on GitHub, mostly mushaf page scans; consider Git LFS or external hosting | Open |
