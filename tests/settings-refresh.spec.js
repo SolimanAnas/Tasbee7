@@ -131,6 +131,9 @@ test('web upgrade copies existing Hadith books before removing only old Zad shel
   let pending;
   actions.install({waitUntil:p=>{pending=p;}});await pending;
   const currentName=source.match(/const CACHE_NAME\s*=\s*"([^"]+)"/)[1];
+  // Every bump must carry saved books over from the version it replaces.
+  const build=Number(currentName.match(/v(\d+)$/)[1]);
+  expect(source).toContain(`"zad-muslim-v${build-1}"`);
   const next=open(currentName);
   expect(await (await next.match(books[0])).text()).toBe('saved hadith');
   expect(await next.match(books[1])).toBeUndefined();
