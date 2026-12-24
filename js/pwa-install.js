@@ -283,7 +283,7 @@
   const ICO_WIFI_OFF = `<svg viewBox="0 0 24 24"><line x1="1" y1="1" x2="23" y2="23"/><path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"/><path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"/><path d="M10.71 5.05A16 16 0 0 1 22.56 9"/><path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>`;
   const ICO_BELL = `<svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>`;
   const ICO_ZAP  = `<svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`;
-  const ICO_HOME = `<svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>`;
+  const ICO_MIC  = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4M8 22h8"/></svg>`;
 
   const SVG_GPLAY = `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 512 512" aria-hidden="true">
     <linearGradient id="gp1" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#00c3ff"/><stop offset="100%" stop-color="#1a9aff"/></linearGradient>
@@ -312,7 +312,7 @@
         </div>
         <div class="ip-meta">
           <div class="ip-name">زاد المسلم</div>
-          <div class="ip-sub">القرآن الكريم · الأذكار · المسبحة</div>
+          <div class="ip-sub">${type === 'pwa' ? 'مجاني بلا إعلانات' : 'القرآن الكريم · الأذكار · المسبحة'}</div>
           ${type === 'playstore' ? `<div class="ip-stars">
             <span class="ip-star-fill">★★★★★</span>
             <span class="ip-star-txt">4.8 · مجاناً</span>
@@ -334,9 +334,9 @@
             [ICO_ZAP,      'أسرع وأخف بكثير من المتصفح'],
           ]
         : [
-            [ICO_HOME,     'على شاشتك الرئيسية — بلا متصفح'],
-            [ICO_WIFI_OFF, 'يعمل بدون اتصال بالإنترنت'],
-            [ICO_ZAP,      'أسرع وأخف بكثير من المتصفح'],
+            [ICO_MIC,      'راجِع حفظك بالتسميع الذكي'],
+            [ICO_WIFI_OFF, 'اقرأ المصحف النصي دون إنترنت'],
+            [ICO_BELL,     'فعّل تنبيهات الصلاة والأذكار'],
           ];
 
       const featRows = feats.map(([ico, txt]) => `
@@ -356,7 +356,7 @@
            </a>`
         : `<button id="ip-cta" class="ip-cta ip-cta-green">
              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-             أضف إلى الشاشة الرئيسية
+             ثبّت زاد المسلم
            </button>`;
 
       body = `
