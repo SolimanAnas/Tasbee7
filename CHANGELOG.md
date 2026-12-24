@@ -1,5 +1,10 @@
 # Changelog
 
+## Floating player on Back, 24 December 2026
+
+- In the Android app, Back on the audio and radio pages always keeps the sound and shows the floating player, also while it is still connecting.
+- Back at home over a playing recitation asks before exiting.
+
 ## Player widgets, two rows, 24 December 2026
 
 - One row, one tall row and two row layouts no longer clip; artwork and titles read from the right.

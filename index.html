@@ -3206,7 +3206,7 @@ function confirmExit() {
   exitPending = false;
   document.getElementById('exitOverlay').classList.remove('active');
   // Native wrappers can really exit, but only from this explicit confirmation.
-  if (window.ZadNativeBack?.exit()) return;
+  if ((isFramed ? window.top : window).ZadNativeBack?.exit()) return;
   try {
     const app = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
     if (app && typeof app.exitApp === 'function') { app.exitApp(); return; }
