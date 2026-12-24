@@ -894,14 +894,14 @@ export default {
 
   // Offline download
   'setting_offline': `التحميل للعمل بدون إنترنت`,
-  'setting_offline_desc': `حفظ كل الصفحات والملفات للاستخدام دون اتصال`,
+  'setting_offline_desc': `حفظ الصفحات والملفات المحددة للاستخدام دون اتصال`,
   'offline_title': `التحميل للعمل بدون إنترنت`,
-  'offline_subtitle': `حمّل كل الصفحات والملفات لاستخدام التطبيق كاملاً بدون اتصال`,
+  'offline_subtitle': `احفظ التطبيق للعمل بدون إنترنت، واختر ما إذا كنت تريد تحميل كتب الحديث كاملة.`,
   'offline_status_label': `حالة التحميل`,
-  'offline_status_complete': `محمّل بالكامل ✓`,
+  'offline_status_complete': `تم تحميل الملفات المحددة ✓`,
   'offline_status_none': `لم يتم التحميل بعد`,
   'offline_status_unavailable': `غير متاح على هذا المتصفح`,
-  'offline_download_all': `تحميل كل شيء للعمل بدون إنترنت`,
+  'offline_download_all': `تحميل الملفات المحددة`,
   'offline_redownload': `إعادة التحميل والتحديث`,
   'offline_done': `تم التحميل بنجاح`,
   'offline_downloading': `جاري التحميل…`,
@@ -1011,6 +1011,7 @@ export default {
   'offline_item_quran': `المصحف النصي والتفسير`,
   'offline_item_azkar': `الأذكار والأدعية`,
   'offline_item_hadith': `كتب الحديث كاملة`,
+  'offline_hadith_optional': `اختياري`,
 
   // Duaa / Hisn / Hadith runtime strings
   'duaa_default_ref': `من الكتاب والسنة`,

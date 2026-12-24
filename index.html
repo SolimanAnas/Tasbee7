@@ -1619,6 +1619,7 @@ html:is([data-theme="dark"], [data-theme="sepia"]) body {
 #settingsSheet .settings-update-status:empty { display:none; }
 
 </style>
+<link rel="stylesheet" href="css/settings-menu.css">
 <link rel="stylesheet" href="css/status-bar.css">
 <script defer src="js/safe-area.js"></script>
 </head>
@@ -1873,16 +1874,22 @@ try { if (localStorage.getItem('homeGridView') !== 'list') document.body.classLi
 
 <div id="settingsSheet" class="bottom-sheet glass-panel">
   <div class="drag-handle-wrap"><div class="drag-handle"></div></div>
-  <div class="sheet-header"><div class="sheet-title" data-i18n="settings_title">الإعدادات</div></div>
+  <div class="sheet-header"><div class="sheet-title" data-i18n="settings_title">الإعدادات</div>
+    <button type="button" class="settings-close" onclick="closeAllSheets()" data-i18n-aria="modal_close" aria-label="إغلاق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+  </div>
   <div class="sheet-content">
-    <div class="theme-selector">
+    <section class="menu-section"><h2 class="menu-heading" data-i18n="howto_themes_title">المظهر واللغة</h2>
+      <div class="theme-selector">
       <button class="theme-btn" id="t-light" onclick="setTheme('light')" data-i18n="theme_light">فاتح</button>
       <button class="theme-btn active" id="t-dark" onclick="setTheme('dark')" data-i18n="theme_dark">داكن</button>
       <button class="theme-btn" id="t-sepia" onclick="setTheme('sepia')" data-i18n="theme_sepia">عسلي</button>
       <button class="theme-btn" id="t-plain" onclick="setTheme('plain-dark')" data-i18n="theme_oled">أسود OLED</button>
     </div>
-
-    <div class="setting-item" onclick="openQuranChoiceFromSettings()">
+      <div id="langSwitcher"></div>
+    </section>
+    <section class="menu-section"><h2 class="menu-heading" data-i18n="section_quran">القرآن والتلاوة</h2>
+      <div class="menu-group">
+        <div class="setting-item" onclick="openQuranChoiceFromSettings()">
       <div class="setting-info">
         <div class="s-icon">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10.3 5.2 7.9 4.5 5 4.5H3v14h2c2.9 0 5.3.7 7 2 1.7-1.3 4.1-2 7-2h2v-14h-2c-2.9 0-5.3.7-7 2z"/><line x1="12" y1="6.5" x2="12" y2="20.5"/></svg>
@@ -1892,65 +1899,9 @@ try { if (localStorage.getItem('homeGridView') !== 'list') document.body.classLi
           <div class="s-desc" id="quranPrefDesc">يسألك عند كل فتح</div>
         </div>
       </div>
-      <div class="setting-control"><span style="font-size:1.5rem; color:var(--on-surface-variant);">›</span></div>
+      <div class="setting-control"><svg class="menu-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></div>
     </div>
-    <div class="setting-item" onclick="go('pages/notifications.html'); closeAllSheets();">
-      <div class="setting-info">
-        <div class="s-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
-        </div>
-        <div class="s-text">
-          <div class="s-title" data-i18n="setting_notifications">الإشعارات الذكية</div>
-          <div class="s-desc" data-i18n="setting_notifications_desc">إدارة تنبيهات الأذان والأذكار</div>
-        </div>
-      </div>
-      <div class="setting-control"><span style="font-size:1.5rem; color:var(--on-surface-variant);">›</span></div>
-    </div>
-
-    <div class="setting-item">
-      <div class="setting-info">
-        <div class="s-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="10" r="3"/><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/></svg></div>
-        <div class="s-text" style="flex:1;"><div class="s-title" data-i18n="setting_calc_method">طريقة الحساب</div>
-          <select id="calcMethod" onchange="setCalcMethod(this.value)" class="input-styled" style="padding:8px; margin-top:6px;">
-            <option value="UAE" data-i18n="calc_method_uae">الإمارات - الهيئة العامة للشئون الإسلامية والأوقاف</option>
-            <option value="MWL" data-i18n="calc_method_mwl">رابطة العالم الإسلامي</option>
-            <option value="UmmAlQura" data-i18n="calc_method_ummalqura">أم القرى</option>
-            <option value="Egypt" data-i18n="calc_method_egypt">الهيئة المصرية</option>
-            <option value="Karachi" data-i18n="calc_method_karachi">كراتشي</option>
-          </select>
-          <div class="s-title" style="margin-top:12px;" data-i18n="setting_asr_madhab">وقت العصر</div>
-          <select id="asrMadhab" onchange="setAsrMadhab(this.value)" class="input-styled" style="padding:8px; margin-top:6px;">
-            <option value="auto" data-i18n="asr_auto">تلقائي حسب البلد</option>
-            <option value="shafi" data-i18n="asr_shafi">الجمهور (الشافعي والمالكي والحنبلي)</option>
-            <option value="hanafi" data-i18n="asr_hanafi">الحنفي</option>
-          </select>
-        </div>
-      </div>
-    </div>
-    
-    <div class="setting-item" onclick="go('pages/howto.html'); closeAllSheets();">
-      <div class="setting-info">
-        <div class="s-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
-        </div>
-        <div class="s-text"><div class="s-title" data-i18n="setting_howto">طريقة الاستخدام</div></div>
-      </div>
-    </div>
-
-    <div class="setting-item" onclick="openOfflineModal()">
-      <div class="setting-info">
-        <div class="s-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-        </div>
-        <div class="s-text">
-          <div class="s-title" data-i18n="setting_offline">التحميل للعمل بدون إنترنت</div>
-          <div class="s-desc" data-i18n="setting_offline_desc">حفظ كل الصفحات والملفات للاستخدام دون اتصال</div>
-        </div>
-      </div>
-      <div class="setting-control"><span style="font-size:1.5rem; color:var(--on-surface-variant);">›</span></div>
-    </div>
-
-    <div class="setting-item" id="continuousAudioRow" onclick="toggleContinuousAudio()">
+        <div class="setting-item" id="continuousAudioRow" onclick="toggleContinuousAudio()">
       <div class="setting-info">
         <div class="s-icon">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="14" rx="2"></rect><rect x="12" y="11" width="8" height="5" rx="1"></rect></svg>
@@ -1962,8 +1913,68 @@ try { if (localStorage.getItem('homeGridView') !== 'list') document.body.classLi
       </div>
       <div class="setting-control"><div class="switch active" id="continuousAudioSwitch" role="switch" aria-checked="true"></div></div>
     </div>
-
-    <div class="setting-item" onclick="shareApp()">
+      </div>
+    </section>
+    <section class="menu-section"><h2 class="menu-heading" data-i18n="notif_prayer_title">أوقات الصلاة</h2>
+      <div class="menu-group">
+        <div class="setting-item" onclick="go('pages/notifications.html'); closeAllSheets();">
+      <div class="setting-info">
+        <div class="s-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+        </div>
+        <div class="s-text">
+          <div class="s-title" data-i18n="setting_notifications">الإشعارات الذكية</div>
+          <div class="s-desc" data-i18n="setting_notifications_desc">إدارة تنبيهات الأذان والأذكار</div>
+        </div>
+      </div>
+      <div class="setting-control"><svg class="menu-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></div>
+    </div>
+        <div class="setting-item">
+      <div class="setting-info">
+        <div class="s-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="10" r="3"/><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/></svg></div>
+        <div class="s-text" style="flex:1;"><div class="s-title" id="settingsCalcLabel" data-i18n="setting_calc_method">طريقة الحساب</div>
+          <select id="calcMethod" aria-labelledby="settingsCalcLabel" onchange="setCalcMethod(this.value)" class="input-styled" style="padding:8px; margin-top:6px;">
+            <option value="UAE" data-i18n="calc_method_uae">الإمارات - الهيئة العامة للشئون الإسلامية والأوقاف</option>
+            <option value="MWL" data-i18n="calc_method_mwl">رابطة العالم الإسلامي</option>
+            <option value="UmmAlQura" data-i18n="calc_method_ummalqura">أم القرى</option>
+            <option value="Egypt" data-i18n="calc_method_egypt">الهيئة المصرية</option>
+            <option value="Karachi" data-i18n="calc_method_karachi">كراتشي</option>
+          </select>
+          <div class="s-title" style="margin-top:12px;" id="settingsAsrLabel" data-i18n="setting_asr_madhab">وقت العصر</div>
+          <select id="asrMadhab" aria-labelledby="settingsAsrLabel" onchange="setAsrMadhab(this.value)" class="input-styled" style="padding:8px; margin-top:6px;">
+            <option value="auto" data-i18n="asr_auto">تلقائي حسب البلد</option>
+            <option value="shafi" data-i18n="asr_shafi">الجمهور (الشافعي والمالكي والحنبلي)</option>
+            <option value="hanafi" data-i18n="asr_hanafi">الحنفي</option>
+          </select>
+        </div>
+      </div>
+    </div>
+      </div>
+    </section>
+    <section class="menu-section"><h2 class="menu-heading" data-i18n="section_tools">أدوات وخدمات</h2>
+      <div class="menu-group">
+        <div class="setting-item" onclick="openOfflineModal()">
+      <div class="setting-info">
+        <div class="s-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+        </div>
+        <div class="s-text">
+          <div class="s-title" data-i18n="setting_offline">التحميل للعمل بدون إنترنت</div>
+          <div class="s-desc" data-i18n="setting_offline_desc">حفظ الصفحات والملفات المحددة للاستخدام دون اتصال</div>
+        </div>
+      </div>
+      <div class="setting-control"><svg class="menu-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></div>
+    </div>
+        <div class="setting-item" onclick="go('pages/howto.html'); closeAllSheets();">
+      <div class="setting-info">
+        <div class="s-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+        </div>
+        <div class="s-text"><div class="s-title" data-i18n="setting_howto">طريقة الاستخدام</div></div>
+      </div>
+    <div class="setting-control"><svg class="menu-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></div>
+    </div>
+        <div class="setting-item" onclick="shareApp()">
       <div class="setting-info">
         <div class="s-icon">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
@@ -1973,28 +1984,28 @@ try { if (localStorage.getItem('homeGridView') !== 'list') document.body.classLi
           <div class="s-desc" data-i18n="setting_share_desc">الدال على الخير كفاعله</div>
         </div>
       </div>
+    <div class="setting-control"><svg class="menu-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></div>
     </div>
-
-    <div class="setting-item" onclick="go('pages/about.html'); closeAllSheets();">
+        <div class="setting-item" onclick="go('pages/about.html'); closeAllSheets();">
       <div class="setting-info">
         <div class="s-icon">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
         </div>
         <div class="s-text"><div class="s-title" data-i18n="setting_about">عن التطبيق</div></div>
       </div>
+    <div class="setting-control"><svg class="menu-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></div>
     </div>
-
-    <div class="setting-item" onclick="go('pages/privacy.html'); closeAllSheets();">
+        <div class="setting-item" onclick="go('pages/privacy.html'); closeAllSheets();">
       <div class="setting-info">
         <div class="s-icon">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
         </div>
         <div class="s-text"><div class="s-title" data-i18n="setting_privacy">سياسة الخصوصية</div></div>
       </div>
+    <div class="setting-control"><svg class="menu-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></div>
     </div>
-
-    <!-- Android app: shown by js/native-transfer.js to readers of the first version -->
-    <div class="setting-item" id="transferDataRow" hidden>
+        <!-- Android app: shown by js/native-transfer.js to readers of the first version -->
+        <div class="setting-item" id="transferDataRow" hidden>
       <div class="setting-info">
         <div class="s-icon">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
@@ -2002,15 +2013,14 @@ try { if (localStorage.getItem('homeGridView') !== 'list') document.body.classLi
         <div class="s-text"><div class="s-title"></div><div class="s-desc"></div></div>
       </div>
     </div>
-
-    <div class="setting-item danger" onclick="resetData()">
+        <div class="setting-item danger" onclick="resetData()">
       <div class="setting-info">
         <div class="s-icon"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></div>
         <div class="s-text"><div class="s-title" data-i18n="setting_reset">إعادة ضبط المصنع</div></div>
       </div>
     </div>
-
-    <div id="langSwitcher"></div>
+      </div>
+    </section>
     <small class="settings-build-version"><bdi dir="ltr" data-app-build></bdi></small>
     <div class="settings-update">
       <button id="settingsCheckUpdate" class="settings-update-btn" type="button" aria-describedby="settingsUpdateStatus">
@@ -2205,44 +2215,20 @@ try { if (localStorage.getItem('homeGridView') !== 'list') document.body.classLi
 </div>
 
 <!-- ======================== OFFLINE DOWNLOAD MODAL ======================== -->
-<style>
-  #offlineModal .modal-content { max-width: 400px; }
-  .ofl-hero { margin:0 auto 12px; width:56px; height:56px; border-radius:18px; display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg, color-mix(in srgb, var(--primary,#10b981) 20%, transparent), color-mix(in srgb, var(--primary,#10b981) 5%, transparent)); color:var(--primary,#10b981); }
-  .ofl-hero svg { width:28px; height:28px; }
-  .ofl-pill { display:flex; align-items:center; justify-content:space-between; gap:10px; background:var(--surface-variant, rgba(255,255,255,0.05)); border:1px solid rgba(255,255,255,.06); border-radius:14px; padding:11px 14px; margin-bottom:14px; font-size:.85rem; }
-  .ofl-pill-lbl { color:var(--on-surface-variant); }
-  .ofl-pill-val { display:flex; align-items:center; gap:7px; font-weight:700; color:var(--on-surface); }
-  .ofl-dot { width:9px; height:9px; border-radius:50%; background:var(--on-surface-variant); flex:0 0 auto; transition:background .3s; }
-  .ofl-dot.ok { background:var(--primary,#10b981); box-shadow:0 0 0 3px color-mix(in srgb, var(--primary,#10b981) 18%, transparent); }
-  .ofl-dot.partial { background:#f59e0b; box-shadow:0 0 0 3px rgba(245,158,11,.15); }
-  .ofl-list { display:flex; flex-direction:column; margin-bottom:16px; border-radius:14px; overflow:hidden; background:var(--surface-variant, rgba(255,255,255,.03)); }
-  .ofl-item { display:flex; align-items:center; gap:11px; padding:10px 12px; font-size:.85rem; color:var(--on-surface); border-bottom:1px solid rgba(255,255,255,.05); }
-  .ofl-item:last-child { border-bottom:none; }
-  .ofl-item .ofl-ic { width:32px; height:32px; border-radius:9px; display:flex; align-items:center; justify-content:center; background:color-mix(in srgb, var(--primary,#10b981) 12%, transparent); color:var(--primary,#10b981); flex:0 0 auto; }
-  .ofl-item .ofl-ic svg { width:17px; height:17px; }
-  .ofl-item .ofl-txt { flex:1; }
-  .ofl-item .ofl-sz { font-size:.72rem; color:var(--on-surface-variant); font-weight:600; }
-  .ofl-progress { margin-bottom:14px; }
-  .ofl-track { height:12px; border-radius:999px; background:var(--surface-variant, rgba(255,255,255,.08)); overflow:hidden; }
-  .ofl-fill { height:100%; width:0%; background:linear-gradient(90deg,var(--primary-grad-end,#059669),var(--primary,#10b981)); border-radius:999px; transition:width .25s ease; }
-  .ofl-pmeta { display:flex; justify-content:space-between; margin-top:8px; font-size:.75rem; color:var(--on-surface-variant); }
-  .ofl-pmeta b { color:var(--on-surface); font-weight:700; }
-  .ofl-storage { text-align:center; font-size:.72rem; color:var(--on-surface-variant); margin-top:10px; min-height:1em; }
-  #offlineDownloadBtn.is-done { background:color-mix(in srgb, var(--primary,#10b981) 15%, transparent); color:var(--primary,#10b981); box-shadow:none; }
-</style>
-<div class="modal-overlay" id="offlineModal" onclick="if(event.target===this) closeOfflineModal()">
+
+<div class="modal-overlay" id="offlineModal" role="dialog" aria-modal="true" aria-labelledby="offlineModalTitle" onclick="if(event.target===this) closeOfflineModal()">
   <div class="modal-content glass-panel">
     <div class="modal-head">
       <div class="ofl-hero">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
       </div>
-      <div class="modal-title" data-i18n="offline_title">التحميل للعمل بدون إنترنت</div>
-      <div class="modal-sub" data-i18n="offline_subtitle">حمّل كل الصفحات والملفات لاستخدام التطبيق كاملاً بدون اتصال</div>
+      <div class="modal-title" id="offlineModalTitle" data-i18n="offline_title">التحميل للعمل بدون إنترنت</div>
+      <div class="modal-sub" data-i18n="offline_subtitle">احفظ التطبيق للعمل بدون إنترنت، واختر ما إذا كنت تريد تحميل كتب الحديث كاملة.</div>
     </div>
 
     <div class="ofl-pill">
       <span class="ofl-pill-lbl" data-i18n="offline_status_label">حالة التحميل</span>
-      <span class="ofl-pill-val"><span class="ofl-dot" id="offlineDot"></span><span id="offlineStatusText">…</span></span>
+      <span class="ofl-pill-val"><span class="ofl-dot" id="offlineDot"></span><span id="offlineStatusText" role="status" dir="auto">…</span></span>
     </div>
 
     <div class="ofl-list">
@@ -2258,19 +2244,20 @@ try { if (localStorage.getItem('homeGridView') !== 'list') document.body.classLi
         <span class="ofl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg></span>
         <span class="ofl-txt" data-i18n="offline_item_azkar">الأذكار والأدعية</span>
       </div>
-      <div class="ofl-item">
+      <label class="ofl-item ofl-optional">
         <span class="ofl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
-        <span class="ofl-txt" data-i18n="offline_item_hadith">كتب الحديث كاملة</span>
-        <span class="ofl-sz">~58 MB</span>
-      </div>
+        <span class="ofl-txt"><span data-i18n="offline_item_hadith">كتب الحديث كاملة</span><small data-i18n="offline_hadith_optional">اختياري</small></span>
+        <bdi class="ofl-sz" dir="ltr">~58 MB</bdi>
+        <input type="checkbox" id="offlineIncludeHadith" aria-label="كتب الحديث كاملة" data-i18n-aria="offline_item_hadith">
+      </label>
     </div>
 
     <div class="ofl-progress" id="offlineProgressWrap" style="display:none;">
       <div class="ofl-track"><div class="ofl-fill" id="offlineProgressFill"></div></div>
-      <div class="ofl-pmeta"><b id="offlineProgressPct">0%</b><span id="offlineProgressText"></span></div>
+      <div class="ofl-pmeta"><b id="offlineProgressPct" dir="ltr">0%</b><span id="offlineProgressText" dir="auto"></span></div>
     </div>
 
-    <button class="btn-primary" id="offlineDownloadBtn" onclick="startOfflineDownload()" data-i18n="offline_download_all">تحميل كل شيء للعمل بدون إنترنت</button>
+    <button class="btn-primary" id="offlineDownloadBtn" onclick="startOfflineDownload()" data-i18n="offline_download_all">تحميل الملفات المحددة</button>
     <div class="ofl-storage" id="offlineStorage"></div>
     <button class="btn-primary btn-secondary" onclick="closeOfflineModal()" data-i18n="close" style="margin-top:12px;">إغلاق</button>
   </div>
