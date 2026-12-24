@@ -145,11 +145,12 @@ test.describe('phone reading mode', () => {
     const reading = await frame.boundingBox();
     const surah = await page.locator('#surahLabel').boundingBox();
     expect(surah.y + surah.height + 4).toBeLessThanOrEqual(reading.y);
-    expect(reading.y).toBeLessThan(withToolbar.y);
+    expect(reading.y).toBeCloseTo(withToolbar.y, 1);
     expect(reading.height).toBeCloseTo(withToolbar.height, 1);
     const imageReading = await page.locator('#pageImg').boundingBox();
     expect(imageReading.width).toBeCloseTo(imageWithToolbar.width, 1);
     expect(imageReading.height).toBeCloseTo(imageWithToolbar.height, 1);
+    expect(imageReading.y).toBeCloseTo(imageWithToolbar.y, 1);
     expect((await page.locator('#swipeArea').boundingBox()).height).toBeGreaterThan(viewportWithToolbar.height);
     await expect(page.locator('#pageLabel')).toHaveText('462');
     await expectSeparate(page);

@@ -752,9 +752,10 @@
     body:has(#appHeader.hidden-ui) main#swipeArea {
       top: var(--zad-status-top);
     }
-    /* Keep the surah and juz ornaments above the first line in reading mode. */
+    /* Give unframed scans the same top anchor with either header state.
+       The surah and juz ornaments occupy the former toolbar lane. */
     body:is([data-variant="mushaf-colored"], [data-variant="mushaf-tajweed"], [data-variant="mushaf-madina1441"]):has(#appHeader.hidden-ui) main#swipeArea {
-      padding-top: 34px;
+      padding-top: var(--header-h);
     }
     body:has(#appHeader.hidden-ui) :is(.label-top-left, .label-top-right) {
       top: calc(var(--zad-status-top) + 8px);
@@ -778,12 +779,26 @@
   }
   /* The unframed editions keep the full reading fit even when the audio
      controls, header or download notice changes the visible reading area.
-     Scroll the short remainder above the fixed player instead of shrinking
-     the page. The bordered editions retain their existing bounded zoom. */
+     Anchor the scrollable stack at the top, not at the flex midpoint.
+     The bordered editions retain their existing bounded zoom. */
   body:is([data-variant="mushaf-colored"], [data-variant="mushaf-madina1441"], [data-variant="mushaf-tajweed"]):not(.fit-width,.dual-page) main#swipeArea {
+    justify-content: flex-start;
     overflow-y: auto;
     scrollbar-width: none;
     overscroll-behavior-y: contain;
+    overflow-anchor: none;
+  }
+  /* On locked scans the mini-player truly floats over the page. Only add
+     scrollable space after the page number so a reader can reveal it by hand;
+     never resize the reading area or move the image to make room. */
+  body:is([data-variant="mushaf-colored"], [data-variant="mushaf-madina1441"], [data-variant="mushaf-tajweed"]):not(.fit-width,.dual-page):has(.audio-mini-player.visible:not(.hidden-ui)) main#swipeArea {
+    bottom: 0;
+    padding-bottom: var(--zad-safe-bottom);
+  }
+  body:is([data-variant="mushaf-colored"], [data-variant="mushaf-madina1441"], [data-variant="mushaf-tajweed"]):not(.fit-width,.dual-page):has(.audio-mini-player.visible:not(.hidden-ui)) main#swipeArea::after {
+    content: "";
+    flex: 0 0 72px;
+    pointer-events: none;
   }
   body:is([data-variant="mushaf-colored"], [data-variant="mushaf-madina1441"], [data-variant="mushaf-tajweed"]):not(.fit-width,.dual-page) .page-frame {
     flex: 0 0 max(1px, calc(100vh - var(--header-h) - var(--zad-status-top) - var(--zad-safe-bottom) - 44px));
