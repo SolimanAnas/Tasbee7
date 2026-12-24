@@ -23,8 +23,23 @@
   let navigating = false;
   let timer = 0;
 
-  function homePage() {
-    return location.pathname === root || location.pathname === home.pathname;
+  function homePage(path = location.pathname) {
+    return path === root || path === home.pathname;
+  }
+
+  function framedHome() {
+    const page = window.ZadShell?.current?.();
+    return !!page && homePage(new URL(page.url).pathname);
+  }
+
+  // Back on the home page, alone or over a playing recitation.
+  function backAtHome(target) {
+    const doc = target.document;
+    if (doc.getElementById('exitOverlay')?.classList.contains('active')) {
+      target.closeExitModal?.(); // Back cancels; only the explicit exit button exits.
+    } else if (doc.querySelector('.modal-overlay.active, .bottom-sheet.active')) {
+      target.closeAllSheets?.();
+    } else target.openExitModal?.();
   }
 
   function internalReferrer() {
@@ -112,7 +127,10 @@
           return;
         }
         if (closeUntrackedOverlay(framed)) return;
+        if (framedHome()) { backAtHome(framed); return; }
       } catch { /* host history still owns the frame */ }
+      // Back already left the player for this page: go on to home, not round to the player.
+      if (window.ZadShell.current?.()?.left) { window.ZadShell.replacePage(home.href); return; }
       if (event.canGoBack || Number(history.state?.zad) > 0) historyBack();
       else window.ZadShell.closeFrame();
       return;
@@ -121,18 +139,7 @@
     if (closeLanguage(window)) return;
     const transfer = document.getElementById('zadTransferDialog'); // js/native-transfer.js, above everything
     if (transfer?.open) { transfer.close(); return; }
-    if (homePage()) {
-      if (document.getElementById('exitOverlay')?.classList.contains('active')) {
-        window.closeExitModal?.(); // Back cancels; only the explicit exit button exits.
-        return;
-      }
-      if (document.querySelector('.modal-overlay.active, .bottom-sheet.active')) {
-        window.closeAllSheets?.();
-        return;
-      }
-      window.openExitModal?.();
-      return;
-    }
+    if (homePage()) { backAtHome(window); return; }
 
     // The existing modal history callbacks must still run; never skip them
     // by directly leaving the document or calling the native exit method.
@@ -142,6 +149,7 @@
     }
     if (closeUntrackedOverlay(window)) return;
     if (Number(history.state?.zad) > 0) { historyBack(); return; }
+    if (window.ZadShell?.leave?.()) return; // keep the audio, with the floating player
     if (event.canGoBack && internalReferrer()) { historyBack(); return; }
 
     // A launcher widget or deep link can open a reader with no prior in-app
@@ -157,7 +165,7 @@
       return true;
     },
     exit() {
-      if (!homePage() || typeof app.exitApp !== 'function') return false;
+      if (!(homePage() || framedHome()) || typeof app.exitApp !== 'function') return false;
       try {
         Promise.resolve(app.exitApp()).catch(() => {});
         return true;

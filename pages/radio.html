@@ -1445,10 +1445,14 @@ function syncIsland(){
 }
 function armLeaveSoon(){
   if(!window.ZadShell||!ZadShell.shouldFrame())return;
-  setTimeout(()=>{if(!document.getElementById('sheetOverlay').classList.contains('active')&&!ZadShell.isOpen())ZadShell.armLeave(homeUrl())},800);
+  setTimeout(function arm(){
+    if(document.getElementById('sheetOverlay').classList.contains('active')){setTimeout(arm,500);return}
+    if(!ZadShell.isOpen())ZadShell.armLeave(homeUrl());
+  },800);
 }
 if(window.ZadShell){
   ZadShell.init({
+    leaveUrl:homeUrl,
     isActive:()=>hasStartedPlayback&&!!current,
     isPlaying:()=>userWantsPlay,
     pause:()=>stopPlayback(),

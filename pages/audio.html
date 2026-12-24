@@ -2461,8 +2461,8 @@ audio.addEventListener('timeupdate',()=>{const n=Date.now();if(n-lastIslandSync>
 // (normally home) in the frame instead of leaving and cutting the audio.
 audio.addEventListener('playing',()=>{
   if(!window.ZadShell||!ZadShell.shouldFrame())return;
-  setTimeout(()=>{
-    if(document.getElementById('sheetOverlay').classList.contains('active'))return;
+  setTimeout(function arm(){
+    if(document.getElementById('sheetOverlay').classList.contains('active')){setTimeout(arm,500);return}
     if(!ZadShell.isOpen())ZadShell.armLeave(homeUrl());
   },800);
 });
@@ -2471,6 +2471,7 @@ window.addEventListener('storage',e=>{if(e.key==='themeMode'&&e.newValue)setThem
 
 if(window.ZadShell){
   ZadShell.init({
+    leaveUrl:homeUrl,
     isActive:()=>hasStartedPlayback&&!!currentTrackUrl,
     isPlaying:()=>!audio.paused,
     pause:()=>audio.pause(),

@@ -88,9 +88,9 @@
   }
 
   // ---------------------------------------------------------------- history
-  function push(kind, url) {
+  function push(kind, url, left) {
     depth++;
-    meta[depth] = { kind, url };
+    meta[depth] = left ? { kind, url, left } : { kind, url };
     history.pushState({ zad: depth, zs: sid }, '');
     save();
   }
@@ -124,14 +124,14 @@
     const top = meta[depth];
     if (closing) {
       if (top && top.kind === 'page') { history.go(-pageEntries()); return; }
-      closing = false; removeFrame(); return;
+      closing = false; removeFrame(); rearm(); return;
     }
     if (top && top.kind === 'page') { showInFrame(top.url); return; }
     if (frame) { removeFrame(); return; }
     // Back pressed on the host itself while playing: show the page the user
     // came from (normally home) instead of leaving and stopping the audio.
     if (popped && popped.kind === 'leave') {
-      if (enabled() && opts && opts.isActive()) openFrame(popped.url);
+      if (enabled() && active()) openFrame(popped.url, true);
       else history.back();
     }
   });
@@ -231,14 +231,17 @@
 
   // ------------------------------------------------------------- public API
   function shouldFrame() {
-    return supported && enabled() && !!opts && opts.isActive();
+    return supported && enabled() && active();
   }
-  function openFrame(url) {
+  // Started, or still connecting: leaving a page that is loading its audio must not cut it.
+  function active() { return !!opts && (opts.isActive() || opts.isPlaying()); }
+  // left: the user pressed Back on the player, so this page is where they went back to.
+  function openFrame(url, left) {
     // beforeOpen may close host sheets (an async history.back()); pushing our
     // entry in the same tick would race it, so wait the delay it returns.
     const wait = (opts && opts.beforeOpen && opts.beforeOpen()) || 0;
     const abs = new URL(url, location.href).href;
-    const go = () => { push('page', abs); showInFrame(abs); };
+    const go = () => { push('page', abs, left); showInFrame(abs); };
     if (wait) setTimeout(go, wait); else go();
   }
   function closeFrame() {
@@ -248,12 +251,34 @@
     cover(false);
     if (n > 0) { closing = true; history.go(-n); } else removeFrame();
   }
+  // Android Back on the player (js/native-back.js): show the previous page over it.
+  function leave() {
+    if (frame || !shouldFrame()) return false;
+    openFrame((opts.leaveUrl && opts.leaveUrl()) || '../index.html', true);
+    return true;
+  }
+  // The page in the frame, and the same frame entry moved to another page.
+  function current() {
+    const top = meta[depth];
+    return frame && top && top.kind === 'page' ? { url: top.url, left: !!top.left } : null;
+  }
+  function replacePage(url) {
+    if (!current()) return;
+    meta[depth].url = new URL(url, location.href).href;
+    save(); showInFrame(meta[depth].url);
+  }
   function navigate(url) {
     if (shouldFrame()) openFrame(url); else location.href = url;
   }
   // One extra back press is answered by showing the previous page in the
   // frame instead of leaving (armed once per page load, after playback starts).
+  let leaveUrl = '';
+  function rearm() {                  // back on the player from the island: protect the next Back too
+    if (!leaveUrl || !shouldFrame() || Object.values(meta).some(m => m && m.kind === 'leave')) return;
+    leaveArmed = false; armLeave(leaveUrl);
+  }
   function armLeave(url) {
+    leaveUrl = url;
     if (leaveArmed || !supported || frame) return;
     // Not while the host has a sheet or dialog open, or the history.back() of one that just
     // closed is still on its way: "leave" would go above that entry, the back would land on
@@ -315,7 +340,7 @@
     renderIsland();
   }
   function renderIsland() {
-    const show = !!frame && !!opts && opts.isActive() && !dismissed;
+    const show = !!frame && active() && !dismissed;
     if (!show) { if (island) island.hidden = true; return; }
     if (!island) buildIsland();
     island.hidden = false;
@@ -522,6 +547,7 @@ html.zad-frame-covers body > :not(#zadFrame):not(#zadIsland):not(#zadDismiss) *:
    * opts: { isActive():bool  — a track has been started on this page
    *         isPlaying():bool, pause(), toggle(), next(),
    *         beforeOpen()     — close host sheets etc. before showing a page,
+   *         leaveUrl()       — the page Back should show over the player,
    *         title            — host document title to restore }
    */
   function init(o) {
@@ -536,7 +562,7 @@ html.zad-frame-covers body > :not(#zadFrame):not(#zadIsland):not(#zadDismiss) *:
     if (reopen) showInFrame(reopen);
   }
 
-  window.ZadShell = { init, navigate, openFrame, closeFrame, shouldFrame, armLeave, update, pauseFrameMedia,
+  window.ZadShell = { init, navigate, openFrame, closeFrame, shouldFrame, armLeave, leave, current, replacePage, update, pauseFrameMedia,
     isOpen: () => !!frame, supported, enabled, KEY,
     available: typeof window.navigation !== 'undefined' };   // for showing the setting
 })();

@@ -952,10 +952,12 @@ audio.addEventListener('timeupdate',()=>{const n=Date.now();if(n-lastIsland>1000
 // instead of leaving and cutting the audio.
 audio.addEventListener('playing',()=>{
   if(!window.ZadShell||!ZadShell.shouldFrame())return;
-  setTimeout(()=>{if(dialogs.some(d=>d.open))return;if(!ZadShell.isOpen())ZadShell.armLeave(homeUrl())},800);
+  // armLeave waits by itself while a dialog is open
+  setTimeout(()=>{if(!ZadShell.isOpen())ZadShell.armLeave(homeUrl())},800);
 });
 if(window.ZadShell){
   ZadShell.init({
+    leaveUrl:homeUrl,
     isActive:()=>hasStartedPlayback&&!!curTrack(),
     isPlaying:()=>!audio.paused,
     pause:()=>audio.pause(),
