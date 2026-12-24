@@ -37,11 +37,11 @@
 
   // Arabic fallbacks — used when i18n is absent or a key is missing.
   var FALLBACK = {
-    offline_status_complete: 'محمّل بالكامل ✓',
+    offline_status_complete: 'تم تحميل الملفات المحددة ✓',
     offline_status_none: 'لم يتم التحميل بعد',
     offline_status_unavailable: 'غير متاح على هذا المتصفح',
     offline_redownload: 'إعادة التحميل والتحديث',
-    offline_download_all: 'تحميل كل شيء للعمل بدون إنترنت',
+    offline_download_all: 'تحميل الملفات المحددة',
     offline_done: 'تم التحميل بنجاح',
     offline_downloading: 'جاري التحميل…',
     offline_storage_used: 'المساحة المستخدمة: {used}',
@@ -72,7 +72,29 @@
   function $(id) { return document.getElementById(id); }
 
   var downloading = false;
-  var manifestCache = null; // { cacheName, urls } — parsed once from sw.js
+  var manifestCache = null; // { cacheName, urls, hadithUrls } — parsed once from sw.js
+  var refreshGeneration = 0;
+  var selectionKey = 'zad_offline_include_hadith';
+
+  function selectedUrls(mf) {
+    var checkbox = $('offlineIncludeHadith');
+    // Legacy callers without a checkbox retain their existing full-download behavior.
+    return !checkbox || checkbox.checked ? mf.urls : mf.urls.filter(function (url) {
+      return !mf.hadithUrls.has(url);
+    });
+  }
+
+  function setBusy(busy) {
+    var btn = $('offlineDownloadBtn'), checkbox = $('offlineIncludeHadith');
+    if (btn) btn.disabled = busy;
+    if (checkbox) checkbox.disabled = busy;
+  }
+
+  function putCount(el, count, total, suffix) {
+    if (!el) return;
+    el.dir = 'ltr';
+    el.textContent = count + ' / ' + total + (suffix || '');
+  }
 
   function fmtBytes(n) {
     if (!n || n < 0) return '0 MB';
@@ -93,7 +115,7 @@
     if (!el || !navigator.storage || !navigator.storage.estimate) return;
     try {
       var est = await navigator.storage.estimate();
-      var used = fmtBytes(est.usage) + (est.quota ? ' / ' + fmtBytes(est.quota) : '');
+      var used = '\u2066' + fmtBytes(est.usage) + (est.quota ? ' / ' + fmtBytes(est.quota) : '') + '\u2069';
       el.textContent = T('offline_storage_used', { used: used });
     } catch (_) {}
   }
@@ -133,6 +155,7 @@
     var base = new URL(swUrl, location.href);
     var seen = {};
     var urls = [];
+    var hadithUrls = new Set();
     ['STATIC_ASSETS', 'OPTIONAL_ASSETS'].forEach(function (name) {
       var block = txt.match(new RegExp('(?:const|let|var)\\s+' + name + '\\s*=\\s*\\[([\\s\\S]*?)\\];'));
       if (!block) return;
@@ -142,47 +165,56 @@
       strs.forEach(function (s) {
         var rel = s.slice(1, -1);
         var abs = new URL(rel, base).href;
-        if (!seen[abs]) { seen[abs] = 1; urls.push(abs); }
+        if (!seen[abs]) {
+          seen[abs] = 1; urls.push(abs);
+          if (name === 'OPTIONAL_ASSETS' && rel.startsWith('./assets/hadith/')) hadithUrls.add(abs);
+        }
       });
     });
     if (!urls.length) return null;
-    manifestCache = { cacheName: cacheName, urls: urls };
+    manifestCache = { cacheName: cacheName, urls: urls, hadithUrls: hadithUrls };
     return manifestCache;
   }
 
   async function refresh() {
     var statusEl = $('offlineStatusText');
-    if (!statusEl) return;
+    if (!statusEl || downloading) return;
+    var generation = ++refreshGeneration;
+    statusEl.dir = 'auto';
     showStorage();
     var btn = $('offlineDownloadBtn');
     if (!('caches' in window)) { statusEl.textContent = T('offline_status_unavailable'); setDot('none'); return; }
     statusEl.textContent = '…';
 
     var mf = await loadManifest();
+    if (generation !== refreshGeneration || downloading) return;
     if (!mf) { statusEl.textContent = T('offline_status_unavailable'); setDot('none'); return; }
 
     try {
       var cache = await caches.open(mf.cacheName);
-      var matches = await Promise.all(mf.urls.map(function (u) {
+      var urls = selectedUrls(mf);
+      var matches = await Promise.all(urls.map(function (u) {
         return cache.match(u).then(function (m) { return m || cache.match(u, { ignoreSearch: true }); });
       }));
+      if (generation !== refreshGeneration || downloading) return;
       var cached = matches.filter(Boolean).length;
-      var total = mf.urls.length;
+      var total = urls.length;
 
       if (cached >= total) {
         statusEl.textContent = T('offline_status_complete');
         setDot('ok');
         if (btn && !downloading) { btn.textContent = T('offline_redownload'); btn.classList.add('is-done'); }
       } else if (cached > 0) {
-        statusEl.textContent = cached + ' / ' + total;
+        putCount(statusEl, cached, total);
         setDot('partial');
-        if (btn) btn.classList.remove('is-done');
+        if (btn) { btn.textContent = T('offline_download_all'); btn.classList.remove('is-done'); }
       } else {
         statusEl.textContent = T('offline_status_none');
         setDot('none');
-        if (btn) btn.classList.remove('is-done');
+        if (btn) { btn.textContent = T('offline_download_all'); btn.classList.remove('is-done'); }
       }
     } catch (_) {
+      if (generation !== refreshGeneration || downloading) return;
       statusEl.textContent = T('offline_status_unavailable');
       setDot('none');
     }
@@ -199,14 +231,21 @@
 
     if (!('caches' in window)) { if (statusEl) statusEl.textContent = T('offline_status_unavailable'); return; }
 
-    var mf = await loadManifest();
-    if (!mf) { if (statusEl) statusEl.textContent = T('offline_error'); return; }
-
     downloading = true;
+    ++refreshGeneration;
+    setBusy(true);
+    if (statusEl) statusEl.dir = 'auto';
+    var mf = await loadManifest();
+    if (!mf) {
+      downloading = false; setBusy(false);
+      if (statusEl) statusEl.textContent = T('offline_error');
+      return;
+    }
+    var urls = selectedUrls(mf);
     // Keep this cache from being evicted under storage pressure (Window context).
     try { if (navigator.storage && navigator.storage.persist) await navigator.storage.persist(); } catch (_) {}
 
-    if (btn) { btn.disabled = true; btn.classList.remove('is-done'); }
+    if (btn) { btn.textContent = T('offline_download_all'); btn.classList.remove('is-done'); }
     if (wrap) wrap.style.display = 'block';
     if (fill) fill.style.width = '0%';
     if (pctEl) pctEl.textContent = '0%';
@@ -214,14 +253,15 @@
     if (statusEl) statusEl.textContent = T('offline_downloading');
     setDot('partial');
 
-    var total = mf.urls.length;
+    var total = urls.length;
     var done = 0, failed = 0, bytes = 0;
 
     function render() {
-      var p = total ? Math.round(done / total * 100) : 0;
+      var complete = done - failed;
+      var p = total ? Math.round(complete / total * 100) : 0;
       if (fill) fill.style.width = p + '%';
       if (pctEl) pctEl.textContent = p + '%';
-      if (ptext) ptext.textContent = done + ' / ' + total + (bytes ? ' · ' + fmtBytes(bytes) : '');
+      putCount(ptext, complete, total, bytes ? ' · ' + fmtBytes(bytes) : '');
     }
     render();
 
@@ -255,8 +295,8 @@
       var cache = await caches.open(mf.cacheName);
       var next = 0;
       var worker = async function () {
-        while (next < mf.urls.length && !quotaHit) {
-          var url = mf.urls[next++];
+        while (next < urls.length && !quotaHit) {
+          var url = urls[next++];
           var res = null;
           try { res = await fetchInto(cache, url); } catch (_) { res = null; }
           if (res) {
@@ -272,10 +312,10 @@
       var workers = [];
       for (var w = 0; w < CONCURRENCY; w++) workers.push(worker());
       await Promise.all(workers);
-      failed += mf.urls.length - done; // files never reached after a full disk
+      failed += urls.length - done; // files never reached after a full disk
     } catch (e) {
       downloading = false;
-      if (btn) btn.disabled = false;
+      setBusy(false);
       if (wrap) wrap.style.display = 'none';
       if (statusEl) statusEl.textContent = T('offline_error');
       setDot('none');
@@ -283,30 +323,45 @@
     }
 
     downloading = false;
-    if (btn) btn.disabled = false;
+    setBusy(false);
     showStorage();
 
     if (failed) {
       // Don't claim "fully downloaded" when files are missing: show the real
       // count and leave the button ready to fetch only what's left.
-      if (ptext) ptext.textContent = T(quotaHit ? 'offline_no_space' : 'offline_incomplete', { n: failed });
-      if (btn) { btn.textContent = T('offline_retry_missing'); btn.classList.remove('is-done'); }
+      if (ptext) { ptext.dir = 'auto'; ptext.textContent = T(quotaHit ? 'offline_no_space' : 'offline_incomplete', { n: failed }); }
       await refresh();
+      if (btn && !downloading) { btn.textContent = T('offline_retry_missing'); btn.classList.remove('is-done'); }
       return;
     }
 
     if (fill) fill.style.width = '100%';
     if (pctEl) pctEl.textContent = '100%';
-    if (ptext) ptext.textContent = T('offline_done');
+    if (ptext) { ptext.dir = 'auto'; ptext.textContent = T('offline_done'); }
     if (btn) { btn.textContent = T('offline_redownload'); btn.classList.add('is-done'); }
     if (statusEl) statusEl.textContent = T('offline_status_complete');
     setDot('ok');
-    setTimeout(function () { if (wrap) wrap.style.display = 'none'; if (fill) fill.style.width = '0%'; }, 3500);
+    setTimeout(function () { if (downloading) return; if (wrap) wrap.style.display = 'none'; if (fill) fill.style.width = '0%'; }, 3500);
+  }
+
+  function bindSelection() {
+    var checkbox = $('offlineIncludeHadith');
+    if (!checkbox || checkbox.dataset.bound) return;
+    checkbox.dataset.bound = '1';
+    try { checkbox.checked = localStorage.getItem(selectionKey) === '1'; } catch (_) {}
+    checkbox.addEventListener('change', function () {
+      if (downloading) return;
+      try { localStorage.setItem(selectionKey, checkbox.checked ? '1' : '0'); } catch (_) {}
+      var wrap = $('offlineProgressWrap');
+      if (wrap) wrap.style.display = 'none';
+      refresh();
+    });
   }
 
   function open() {
     var m = $('offlineModal');
     if (!m) return;
+    bindSelection();
     m.classList.add('active');
     refresh();
   }
@@ -314,6 +369,9 @@
     var m = $('offlineModal');
     if (m) m.classList.remove('active');
   }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bindSelection);
+  else bindSelection();
 
   window.OfflineDownload = { open: open, close: close, start: start, refresh: refresh };
 })();

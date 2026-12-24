@@ -541,6 +541,7 @@
 <link rel="stylesheet" href="../css/surah-picker.css">
 <link rel="stylesheet" href="../css/reader-settings.css">
 <script src="../js/surah-picker.js"></script>
+<link rel="stylesheet" href="../css/settings-menu.css">
 <link rel="stylesheet" href="../css/status-bar.css">
 <script defer src="../js/safe-area.js"></script>
 </head>
@@ -949,62 +950,35 @@
   </div>
 
   <!-- ===================== OFFLINE DOWNLOAD MODAL ===================== -->
-  <style>
-    #offlineModal .modal-content { width: min(400px, 94vw); }
-    #offlineModal .ofl-hero { margin:0 auto 12px; width:56px; height:56px; border-radius:18px; display:flex; align-items:center; justify-content:center; background:rgba(16,185,129,.14); color:var(--accent,#10b981); }
-    #offlineModal .ofl-hero img { width:28px; height:28px; }
-    #offlineModal .modal-head { text-align:center; margin-bottom:16px; }
-    #offlineModal .ofl-title { font-size:1.2rem; font-weight:700; }
-    #offlineModal .ofl-sub { font-size:.85rem; color:var(--text-muted); margin-top:4px; }
-    #offlineModal .ofl-pill { display:flex; align-items:center; justify-content:space-between; gap:10px; background:rgba(128,128,128,.08); border:1px solid var(--glass-border); border-radius:14px; padding:11px 14px; margin-bottom:14px; font-size:.85rem; }
-    #offlineModal .ofl-pill-lbl { color:var(--text-muted); }
-    #offlineModal .ofl-pill-val { display:flex; align-items:center; gap:7px; font-weight:700; }
-    #offlineModal .ofl-dot { width:9px; height:9px; border-radius:50%; background:var(--text-muted); flex:0 0 auto; transition:background .3s; }
-    #offlineModal .ofl-dot.ok { background:#10b981; box-shadow:0 0 0 3px rgba(16,185,129,.18); }
-    #offlineModal .ofl-dot.partial { background:#f59e0b; box-shadow:0 0 0 3px rgba(245,158,11,.15); }
-    #offlineModal .ofl-list { display:flex; flex-direction:column; margin-bottom:16px; border-radius:14px; overflow:hidden; border:1px solid var(--glass-border); }
-    #offlineModal .ofl-item { display:flex; align-items:center; gap:11px; padding:10px 12px; font-size:.85rem; border-bottom:1px solid var(--glass-border); }
-    #offlineModal .ofl-item:last-child { border-bottom:none; }
-    #offlineModal .ofl-item .ofl-ic { width:32px; height:32px; border-radius:9px; display:flex; align-items:center; justify-content:center; background:rgba(16,185,129,.12); flex:0 0 auto; }
-    #offlineModal .ofl-item .ofl-ic img { width:17px; height:17px; }
-    #offlineModal .ofl-item .ofl-txt { flex:1; }
-    #offlineModal .ofl-item .ofl-sz { font-size:.72rem; color:var(--text-muted); font-weight:600; }
-    #offlineModal .ofl-progress { margin-bottom:14px; }
-    #offlineModal .ofl-track { height:12px; border-radius:999px; background:rgba(128,128,128,.15); overflow:hidden; }
-    #offlineModal .ofl-fill { height:100%; width:0%; background:linear-gradient(90deg,#10b981,#34d399); border-radius:999px; transition:width .25s ease; }
-    #offlineModal .ofl-pmeta { display:flex; justify-content:space-between; margin-top:8px; font-size:.75rem; color:var(--text-muted); }
-    #offlineModal .ofl-pmeta b { color:inherit; font-weight:700; }
-    #offlineModal .ofl-storage { text-align:center; font-size:.72rem; color:var(--text-muted); margin-top:10px; min-height:1em; }
-    #offlineModal .offline-btn.is-done { background:rgba(16,185,129,.15); color:var(--accent,#10b981); }
-  </style>
-  <div class="modal-overlay" id="offlineModal" onclick="handleOverlayClick(event,'offlineModal')">
+  
+  <div class="modal-overlay" id="offlineModal" role="dialog" aria-modal="true" aria-labelledby="offlineModalTitle" onclick="handleOverlayClick(event,'offlineModal')">
     <div class="modal-content">
       <div class="modal-head">
         <div class="ofl-hero"><img src="../img/SVG/download.svg" alt=""></div>
-        <div class="ofl-title" data-i18n="offline_title">التحميل للعمل بدون إنترنت</div>
-        <div class="ofl-sub" data-i18n="offline_subtitle">حمّل كل الصفحات والملفات لاستخدام التطبيق كاملاً بدون اتصال</div>
+        <div class="ofl-title" id="offlineModalTitle" data-i18n="offline_title">التحميل للعمل بدون إنترنت</div>
+        <div class="ofl-sub" data-i18n="offline_subtitle">احفظ التطبيق للعمل بدون إنترنت، واختر ما إذا كنت تريد تحميل كتب الحديث كاملة.</div>
       </div>
 
       <div class="ofl-pill">
         <span class="ofl-pill-lbl" data-i18n="offline_status_label">حالة التحميل</span>
-        <span class="ofl-pill-val"><span class="ofl-dot" id="offlineDot"></span><span id="offlineStatusText">…</span></span>
+        <span class="ofl-pill-val"><span class="ofl-dot" id="offlineDot"></span><span id="offlineStatusText" role="status" dir="auto">…</span></span>
       </div>
 
       <div class="ofl-list">
         <div class="ofl-item"><span class="ofl-ic"><img src="../img/SVG/grid.svg" alt=""></span><span class="ofl-txt" data-i18n="offline_item_app">الواجهة وجميع الصفحات</span></div>
         <div class="ofl-item"><span class="ofl-ic"><img src="../img/SVG/book-open.svg" alt=""></span><span class="ofl-txt" data-i18n="offline_item_quran">المصحف النصي والتفسير</span></div>
         <div class="ofl-item"><span class="ofl-ic"><img src="../img/SVG/azkar.svg" alt=""></span><span class="ofl-txt" data-i18n="offline_item_azkar">الأذكار والأدعية</span></div>
-        <div class="ofl-item"><span class="ofl-ic"><img src="../img/SVG/hadith.svg" alt=""></span><span class="ofl-txt" data-i18n="offline_item_hadith">كتب الحديث كاملة</span><span class="ofl-sz">~58 MB</span></div>
+        <label class="ofl-item ofl-optional"><span class="ofl-ic"><img src="../img/SVG/hadith.svg" alt=""></span><span class="ofl-txt"><span data-i18n="offline_item_hadith">كتب الحديث كاملة</span><small data-i18n="offline_hadith_optional">اختياري</small></span><bdi class="ofl-sz" dir="ltr">~58 MB</bdi><input type="checkbox" id="offlineIncludeHadith" aria-label="كتب الحديث كاملة" data-i18n-aria="offline_item_hadith"></label>
       </div>
 
       <div class="ofl-progress" id="offlineProgressWrap" style="display:none;">
         <div class="ofl-track"><div class="ofl-fill" id="offlineProgressFill"></div></div>
-        <div class="ofl-pmeta"><b id="offlineProgressPct">0%</b><span id="offlineProgressText"></span></div>
+        <div class="ofl-pmeta"><b id="offlineProgressPct" dir="ltr">0%</b><span id="offlineProgressText" dir="auto"></span></div>
       </div>
 
       <button class="offline-btn" id="offlineDownloadBtn" onclick="OfflineDownload.start()">
         <img src="../img/SVG/download.svg" class="action-icon" style="width:1em;height:1em;vertical-align:-0.125em;">
-        <span data-i18n="offline_download_all">تحميل كل شيء للعمل بدون إنترنت</span>
+        <span data-i18n="offline_download_all">تحميل الملفات المحددة</span>
       </button>
       <div class="ofl-storage" id="offlineStorage"></div>
       <button class="offline-btn offline-btn-secondary" onclick="closeModal('offlineModal')" style="margin-top:10px; background:transparent; color:var(--text-muted); border:1px solid var(--glass-border);" data-i18n="qt_close">إغلاق</button>

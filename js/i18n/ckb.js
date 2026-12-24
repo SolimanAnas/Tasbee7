@@ -894,14 +894,14 @@ export default {
 
   // Offline download
   'setting_offline': `داگرتن بۆ بێ ئینتەرنێت`,
-  'setting_offline_desc': `پاشەکەوتکردنی هەموو پەڕە و فایلەکان بۆ بەکارهێنان بێ پەیوەندی`,
+  'setting_offline_desc': `پەڕەکان و فایلە هەڵبژێردراوەکان بۆ بەکارهێنانی بێ ئینتەرنێت پاشەکەوت بکە`,
   'offline_title': `داگرتن بۆ بەکارهێنان بێ ئینتەرنێت`,
-  'offline_subtitle': `هەموو پەڕە و فایلەکان دابگرە بۆ بەکارهێنانی تەواوی ئەپەکە بێ پەیوەندی`,
+  'offline_subtitle': `ئەپەکە بۆ بەکارهێنانی بێ ئینتەرنێت پاشەکەوت بکە. دابەزاندنی تەواوی کتێبەکانی حەدیس ئارەزوومەندانەیە.`,
   'offline_status_label': `دۆخی داگرتن`,
-  'offline_status_complete': `بە تەواوی داگیرا ✓`,
+  'offline_status_complete': `فایلە هەڵبژێردراوەکان دابەزێنران ✓`,
   'offline_status_none': `هێشتا دانەگیراوە`,
   'offline_status_unavailable': `لەم وێبگەڕەدا بەردەست نییە`,
-  'offline_download_all': `داگرتنی هەموو شتێک بۆ بێ ئینتەرنێت`,
+  'offline_download_all': `فایلە هەڵبژێردراوەکان دابەزێنە`,
   'offline_redownload': `دووبارە داگرتن و نوێکردنەوە`,
   'offline_done': `بە سەرکەوتوویی داگیرا`,
   'offline_downloading': `داگرتن…`,
@@ -1011,6 +1011,7 @@ export default {
   'offline_item_quran': `قورئانی دەقی و تەفسیر`,
   'offline_item_azkar': `زیکر و دوعاکان`,
   'offline_item_hadith': `هەموو کتێبەکانی فەرموودە`,
+  'offline_hadith_optional': `ئارەزوومەندانە`,
 
   // Duaa / Hisn / Hadith runtime strings
   'duaa_default_ref': `لە قورئان و سوننەتەوە`,
