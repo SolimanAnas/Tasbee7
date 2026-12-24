@@ -66,7 +66,12 @@ function windowMock(android, search='') {
       assert.ok(!content.includes('android:layout_height="0dp"'),'do not stretch playback row');
       assert.ok(content.includes('android:scaleType="fitCenter"'),'portrait fills fixed square');
     }
-    assert.deepEqual(fs.readFileSync(path.join(native,'res/drawable-nodpi/zad_player_radio_album.png')),fs.readFileSync(path.join(__dirname,'../../images/album.png')),'radio widget uses the exact radio page album artwork');
+    const radioAlbum=fs.readFileSync(path.join(native,'res/drawable-nodpi/zad_player_radio_album.png'));
+    // The native CI sparse checkout omits the web image directory. Verify
+    // the exact source blob even there; compare directly in a full checkout.
+    const albumSource=path.join(__dirname,'../../images/album.png');
+    if(fs.existsSync(albumSource))assert.deepEqual(radioAlbum,fs.readFileSync(albumSource));
+    else assert.equal(require('node:crypto').createHash('sha1').update('blob '+radioAlbum.length+'\0').update(radioAlbum).digest('hex'),'70e6032df996dd1f7ca72305bd54e314c452d846');
     assert.ok(fs.existsSync(path.join(native,'res/drawable-nodpi/zad_player_audio_art.webp')));
     fs.appendFileSync(path.join(java,'ZadPlayerWidget.java'),'// local change');
     assert.throws(()=>sync(root),/Unexpected native file revision/);

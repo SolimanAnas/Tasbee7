@@ -201,10 +201,12 @@ test.describe('offline PDF rendering with the actual service worker', () => {
     }, [book106.pdf, Array.from(FIXTURE_PDF)]);
     await page.waitForFunction(() => navigator.serviceWorker.controller?.state === 'activated', null, { timeout: 90000 });
     // The newly bundled reader must be precached before we go offline.
-    const cached = await page.evaluate(async () => {
-      const cache = await caches.open('zad-muslim-v289');
+    const cacheName = fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8').match(/const CACHE_NAME = "(zad-muslim-v\d+)";/)[1];
+    const cached = await page.evaluate(async name => {
+      if (!await caches.has(name)) return [false,false];
+      const cache = await caches.open(name);
       return Promise.all(['pdf.min.mjs','pdf.worker.min.mjs'].map(async name => !!await cache.match(new URL('../js/vendor/pdfjs/' + name, location.href))));
-    });
+    }, cacheName);
     expect(cached).toEqual([true,true]);
     await page.reload({ waitUntil: 'load' });
     await expect(page.locator('#risala-106 [data-act="file"]')).toBeVisible();
