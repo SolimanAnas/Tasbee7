@@ -5,6 +5,10 @@ const {sync}=require('../../scripts/sync-player-widgets.cjs');
 const audio=normalize('audio',{title:'الفاتحة',art:'https://localhost/images/reciters/minshawi.webp',playing:true,progress:112});
 assert.equal(audio.progress,100);
 assert.equal(audio.art,'images/reciters/minshawi.webp');
+// Every photo shipped with the site must reach the widget.
+const photoDir=path.join(__dirname,'../../images/reciters');
+if(fs.existsSync(photoDir))for(const file of fs.readdirSync(photoDir))
+  assert.equal(normalize('audio',{art:'https://localhost/images/reciters/'+file}).art,'images/reciters/'+file);
 assert.equal(normalize('audio',{elapsed:32.9,duration:43.4}).elapsed,32);
 assert.equal(normalize('audio',{elapsed:32.9,duration:43.4}).duration,43);
 assert.equal(normalize('radio',{elapsed:99,duration:100}).elapsed,0);
@@ -73,6 +77,7 @@ function windowMock(android, search='') {
     if(fs.existsSync(albumSource))assert.deepEqual(radioAlbum,fs.readFileSync(albumSource));
     else assert.equal(require('node:crypto').createHash('sha1').update('blob '+radioAlbum.length+'\0').update(radioAlbum).digest('hex'),'70e6032df996dd1f7ca72305bd54e314c452d846');
     assert.ok(fs.existsSync(path.join(native,'res/drawable-nodpi/zad_player_audio_art.webp')));
+    assert.ok(fs.existsSync(path.join(native,'res/drawable-nodpi/zad_player_default_reciter.webp')),'photo before the first use');
     // Both providers must allow one dense launcher row, including host padding.
     for(const kind of ['audio','radio']){
       const meta=fs.readFileSync(path.join(native,'res/xml/zad_'+kind+'_player_widget.xml'),'utf8');
@@ -109,6 +114,25 @@ function windowMock(android, search='') {
         assert.equal(sync(own,true),currentPrior.length);
         assert.equal(sync(own),currentPrior.length);
         assert.equal(sync(own,true),0);
+        // #260 already shipped a binary picker preview; #261 must upgrade it
+        // along with the new default reciter photo, while rejecting custom art.
+        const preview=path.join(main,'res/drawable-nodpi/zad_player_audio_preview.webp');
+        const defaultPhoto=path.join(main,'res/drawable-nodpi/zad_player_default_reciter.webp');
+        const updatedPreview=fs.readFileSync(preview), updatedPhoto=fs.readFileSync(defaultPhoto);
+        const oldPreview=fs.readFileSync(path.join(__dirname,'fixtures/player-widget-v306/zad_player_audio_preview.webp'));
+        fs.writeFileSync(preview,oldPreview);fs.unlinkSync(defaultPhoto);
+        assert.equal(sync(own,true),2);
+        assert.deepEqual(fs.readFileSync(preview),oldPreview);
+        assert.ok(!fs.existsSync(defaultPhoto));
+        assert.equal(sync(own),2);
+        assert.deepEqual(fs.readFileSync(preview),updatedPreview);
+        assert.deepEqual(fs.readFileSync(defaultPhoto),updatedPhoto);
+        assert.equal(sync(own,true),0);
+        fs.writeFileSync(preview,Buffer.from('custom artwork'));fs.unlinkSync(defaultPhoto);
+        assert.throws(()=>sync(own),/Unexpected native file revision/);
+        assert.equal(fs.readFileSync(preview,'utf8'),'custom artwork');
+        assert.ok(!fs.existsSync(defaultPhoto),'refusal leaves other files untouched');
+        fs.writeFileSync(preview,updatedPreview);fs.writeFileSync(defaultPhoto,updatedPhoto);
         for(const file of currentPrior)assert.deepEqual(fs.readFileSync(adapt.target(main,file,pkg)),adapt.adapt(fs.readFileSync(path.join(__dirname,'../../native/player',file)),file,pkg));
       }finally{fs.rmSync(own,{recursive:true,force:true});}
     }
