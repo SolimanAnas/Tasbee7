@@ -24,6 +24,19 @@ for (const name of ['Tasbih', 'Adhkar']) {
     assert.ok(layout.includes('@+id/' + id + '"'), id);
   }
 }
+// Tap zones remain interactive but cannot paint a clipped borderless ripple.
+const tasbihLayout = read('res/layout/zad_tasbih_widget.xml');
+assert.doesNotMatch(tasbihLayout, /selectableItemBackground|android:foreground/);
+for (const id of ['zad_tasbih_increment', 'zad_tasbih_reset']) {
+  const tag = tasbihLayout.match(new RegExp('<FrameLayout\\s+android:id="@\\+id/' + id + '"[^>]*>'));
+  assert.ok(tag, id + ' tap target must remain');
+  assert.match(tag[0], /android:background="@android:color\/transparent"/);
+  assert.ok(provider('Tasbih').includes('setOnClickPendingIntent(R.id.' + id + ','));
+}
+assert.match(tasbihLayout, /android:background="@drawable\/zad_tasbih_panel"/);
+const previousTasbihLayout = tasbihLayout.replaceAll(
+  'android:background="@android:color/transparent"',
+  'android:background="?android:attr/selectableItemBackgroundBorderless"');
 // The wrapper targets Android API 24+, while Resources.getFont requires API 26.
 const textHelper = 'java/com/solimananas/zad/ZadWidgetText.java';
 assert.doesNotMatch(read(textHelper), /getResources\(\)\.getFont\(/);
@@ -39,6 +52,13 @@ try {
     '<application><receiver android:name=".ZadAdhkarWidget"/><receiver android:name=".ZadTasbihWidget"/></application>');
   fs.writeFileSync(path.join(target, 'java/com/solimananas/zad/MainActivity.java'), 'package com.solimananas.zad; class MainActivity extends BridgeActivity {}');
   assert.equal(sync(temp, true), 0);
+  // Exact previously released layout must upgrade, and stay idempotent.
+  const layoutPath = 'res/layout/zad_tasbih_widget.xml';
+  fs.writeFileSync(path.join(target, layoutPath), previousTasbihLayout);
+  assert.equal(sync(temp, true), 1);
+  assert.equal(sync(temp), 1);
+  assert.equal(fs.readFileSync(path.join(target, layoutPath), 'utf8'), tasbihLayout);
+  assert.equal(sync(temp, true), 0);
   // A wrapper under its own namespace, action names renamed too, is up to date.
   {
     const own = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'dhikr-own-'));
@@ -51,6 +71,11 @@ try {
     }
     fs.writeFileSync(path.join(java, 'MainActivity.java'), 'package ' + pkg + '; class MainActivity extends BridgeActivity {}');
     fs.copyFileSync(path.join(target, 'AndroidManifest.xml'), path.join(main, 'AndroidManifest.xml'));
+    assert.equal(sync(own, true), 0);
+    fs.writeFileSync(path.join(main, layoutPath), previousTasbihLayout);
+    assert.equal(sync(own, true), 1);
+    assert.equal(sync(own), 1);
+    assert.equal(fs.readFileSync(path.join(main, layoutPath), 'utf8'), tasbihLayout);
     assert.equal(sync(own, true), 0);
     fs.rmSync(own, { recursive: true, force: true });
   }
