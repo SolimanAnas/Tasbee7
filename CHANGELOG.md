@@ -4,6 +4,10 @@
 
 - Put Makkah first and restore Cairo using the official live broadcast, with a same-station relay fallback. Preserve saved selections, favorites and recents.
 
+## Stable scanned Mushaf fit, 24 December 2026
+
+- Keep the colored, Madina 1441 and Tajweed scans at their enlarged fit when the audio player or header changes visibility. Scroll the remaining lines and page number above the player instead of shrinking the image. Brown and green border zoom remains unchanged.
+
 ## Floating player on Back, 24 December 2026
 
 - In the Android app, Back on the audio and radio pages always keeps the sound and shows the floating player, also while it is still connecting.

@@ -776,6 +776,19 @@
     overflow: hidden;
     container-type: size;
   }
+  /* The unframed editions keep the full reading fit even when the audio
+     controls, header or download notice changes the visible reading area.
+     Scroll the short remainder above the fixed player instead of shrinking
+     the page. The bordered editions retain their existing bounded zoom. */
+  body:is([data-variant="mushaf-colored"], [data-variant="mushaf-madina1441"], [data-variant="mushaf-tajweed"]):not(.fit-width,.dual-page) main#swipeArea {
+    overflow-y: auto;
+    scrollbar-width: none;
+    overscroll-behavior-y: contain;
+  }
+  body:is([data-variant="mushaf-colored"], [data-variant="mushaf-madina1441"], [data-variant="mushaf-tajweed"]):not(.fit-width,.dual-page) .page-frame {
+    flex: 0 0 max(1px, calc(100vh - var(--header-h) - var(--zad-status-top) - var(--zad-safe-bottom) - 44px));
+    flex-basis: max(1px, calc(100dvh - var(--header-h) - var(--zad-status-top) - var(--zad-safe-bottom) - 44px));
+  }
   /* The horizontal gesture belongs to the image surface only. Native browser
      zoom is locked; the scrolling reader still retains vertical pan. */
   .page-frame { touch-action: pan-y; }
