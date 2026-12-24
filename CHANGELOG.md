@@ -4,6 +4,10 @@
 
 - Show the audio and radio player widgets in the Android widget picker, where their previews were blank. For the next Android release; no web change.
 
+## Android Back after page load, 25 December 2026
+
+- Android Back no longer stops working on some page loads in the app, where it could also leave a playing player and cut the sound. Web-only update.
+
 ## Unified settings and offline options, 24 December 2026
 
 - Match home settings, smart notifications and offline download dialogs across all four themes. Group settings, simplify navigation and use the approved gold-edged language artwork and native labels rather than national flags. Full Hadith books are opt-in; progress counts the selected files and existing saved books are preserved across the compatible release upgrade. Web-only update.

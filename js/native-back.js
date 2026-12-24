@@ -177,6 +177,26 @@
     }
   };
 
-  try { Promise.resolve(app.addListener('backButton', handleBack)).catch(() => { delete window.ZadNativeBack; }); }
-  catch { delete window.ZadNativeBack; }
+  // Capacitor drops every plugin listener when the WebView reports "page started",
+  // and that report can arrive after this script has already subscribed. Subscribe
+  // again once the page has settled; only the newest subscription may act.
+  let generation = 0;
+  let subscription = null;
+  function listen() {
+    const mine = ++generation;
+    const previous = subscription;
+    try {
+      subscription = Promise.resolve(app.addListener('backButton', event => {
+        if (mine === generation) handleBack(event);
+      }));
+    } catch { delete window.ZadNativeBack; return; }
+    subscription.catch(() => { delete window.ZadNativeBack; });
+    previous?.then(handle => handle?.remove?.()).catch(() => {});
+  }
+  listen();
+  const settle = () => [300, 1500].forEach(delay => setTimeout(listen, delay));
+  if (document.readyState === 'complete') settle();
+  else window.addEventListener('load', settle, { once: true });
+  window.addEventListener('pageshow', event => { if (event.persisted) listen(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) listen(); });
 })();

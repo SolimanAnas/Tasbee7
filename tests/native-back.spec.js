@@ -38,7 +38,7 @@ test.describe('Capacitor hardware Back', () => {
     test(`direct ${file} has a Back listener and returns home without exiting`, async ({ page }) => {
       await fakeAndroid(page, file === 'about.html');
       await page.goto('/pages/' + file, { waitUntil: 'domcontentloaded' });
-      await expect.poll(() => page.evaluate(() => window.nativeBackRegistrations || 0)).toBe(1);
+      await expect.poll(() => page.evaluate(() => window.nativeBackRegistrations || 0)).toBeGreaterThan(0);
       await page.evaluate(() => window.fireNativeBack(false));
       await expect(page).toHaveURL(/\/index\.html$/);
       expect(await page.evaluate(() => window.nativeExitCalls || 0)).toBe(0);
@@ -49,17 +49,44 @@ test.describe('Capacitor hardware Back', () => {
     test(`in-app back arrow in direct ${file} returns home`, async ({ page }) => {
       await fakeAndroid(page);
       await page.goto('/pages/' + file, { waitUntil: 'domcontentloaded' });
-      await expect.poll(() => page.evaluate(() => window.nativeBackRegistrations || 0)).toBe(1);
+      await expect.poll(() => page.evaluate(() => window.nativeBackRegistrations || 0)).toBeGreaterThan(0);
       await page.locator('.back-btn').first().click();
       await expect(page).toHaveURL(/\/index\.html$/);
       expect(await page.evaluate(() => window.nativeExitCalls || 0)).toBe(0);
     });
   }
 
+  test('Back still works after Capacitor drops the listeners while the page loads', async ({ page }) => {
+    // Bridge.reset() runs on "page started", which can follow the page's own subscription.
+    await page.addInitScript(() => {
+      localStorage.setItem('zad_lang', 'ar');
+      const listeners = new Set();
+      const app = {
+        addListener: async (name, handler) => {
+          if (name !== 'backButton') return { remove: async () => {} };
+          listeners.add(handler);
+          window.nativeBackRegistrations = (window.nativeBackRegistrations || 0) + 1;
+          return { remove: async () => { listeners.delete(handler); } };
+        },
+        exitApp: async () => {},
+      };
+      window.dropNativeListeners = () => listeners.clear();
+      window.pressBack = () => { const live = [...listeners]; live.forEach(run => run({ canGoBack: false })); return live.length; };
+      window.Capacitor = { getPlatform: () => 'android', isNativePlatform: () => true, Plugins: { App: app }, registerPlugin: () => app };
+    });
+    await page.goto('/index.html', { waitUntil: 'domcontentloaded' });
+    await expect.poll(() => page.evaluate(() => window.nativeBackRegistrations || 0)).toBeGreaterThan(0);
+    await page.evaluate(() => window.dropNativeListeners());
+    await expect.poll(() => page.evaluate(() => window.nativeBackRegistrations), { timeout: 10000 }).toBe(3);
+    // one live subscription, so one press acts once: it opens the exit question and leaves it open
+    await expect.poll(() => page.evaluate(() => window.pressBack())).toBe(1);
+    await expect(page.locator('#exitOverlay')).toHaveClass(/active/);
+  });
+
   test('home closes sheets, Back cancels exit, explicit confirmation exits', async ({ page }) => {
     await fakeAndroid(page);
     await page.goto('/index.html', { waitUntil: 'domcontentloaded' });
-    await expect.poll(() => page.evaluate(() => window.nativeBackRegistrations || 0)).toBe(1);
+    await expect.poll(() => page.evaluate(() => window.nativeBackRegistrations || 0)).toBeGreaterThan(0);
     await page.evaluate(() => { window.closeAllSheets(); window.openSettingsSheet(); });
     await expect(page.locator('#settingsSheet')).toHaveClass(/active/);
     await page.evaluate(() => window.fireNativeBack(true));
@@ -78,10 +105,10 @@ test.describe('Capacitor hardware Back', () => {
   test('internal navigation returns to the previous page without leaving Zad', async ({ page }) => {
     await fakeAndroid(page);
     await page.goto('/index.html');
-    await expect.poll(() => page.evaluate(() => window.nativeBackRegistrations || 0)).toBe(1);
+    await expect.poll(() => page.evaluate(() => window.nativeBackRegistrations || 0)).toBeGreaterThan(0);
     await page.evaluate(() => { location.href = '/pages/about.html'; });
     await expect(page).toHaveURL(/\/about\.html$/);
-    await expect.poll(() => page.evaluate(() => window.nativeBackRegistrations || 0)).toBe(1);
+    await expect.poll(() => page.evaluate(() => window.nativeBackRegistrations || 0)).toBeGreaterThan(0);
     await page.evaluate(() => window.fireNativeBack(true));
     await expect(page).toHaveURL(/\/index\.html$/);
     expect(await page.evaluate(() => window.nativeExitCalls || 0)).toBe(0);
@@ -94,7 +121,7 @@ test.describe('Capacitor hardware Back', () => {
       body: '<html><body><script src="../js/back-close.js"></script><script src="../js/net-status.js"></script></body></html>',
     }));
     await page.goto('/pages/native-back-fixture.html');
-    await expect.poll(() => page.evaluate(() => window.nativeBackRegistrations || 0)).toBe(1);
+    await expect.poll(() => page.evaluate(() => window.nativeBackRegistrations || 0)).toBeGreaterThan(0);
     await page.evaluate(() => { window.modalClosed = 0; window.BackClose.opened(() => window.modalClosed++); });
     await page.evaluate(() => window.fireNativeBack(true));
     await expect.poll(() => page.evaluate(() => window.modalClosed)).toBe(1);
