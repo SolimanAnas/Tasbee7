@@ -114,6 +114,25 @@ function windowMock(android, search='') {
         assert.equal(sync(own,true),currentPrior.length);
         assert.equal(sync(own),currentPrior.length);
         assert.equal(sync(own,true),0);
+        // #260 already shipped a binary picker preview; #261 must upgrade it
+        // along with the new default reciter photo, while rejecting custom art.
+        const preview=path.join(main,'res/drawable-nodpi/zad_player_audio_preview.webp');
+        const defaultPhoto=path.join(main,'res/drawable-nodpi/zad_player_default_reciter.webp');
+        const updatedPreview=fs.readFileSync(preview), updatedPhoto=fs.readFileSync(defaultPhoto);
+        const oldPreview=fs.readFileSync(path.join(__dirname,'fixtures/player-widget-v306/zad_player_audio_preview.webp'));
+        fs.writeFileSync(preview,oldPreview);fs.unlinkSync(defaultPhoto);
+        assert.equal(sync(own,true),2);
+        assert.deepEqual(fs.readFileSync(preview),oldPreview);
+        assert.ok(!fs.existsSync(defaultPhoto));
+        assert.equal(sync(own),2);
+        assert.deepEqual(fs.readFileSync(preview),updatedPreview);
+        assert.deepEqual(fs.readFileSync(defaultPhoto),updatedPhoto);
+        assert.equal(sync(own,true),0);
+        fs.writeFileSync(preview,Buffer.from('custom artwork'));fs.unlinkSync(defaultPhoto);
+        assert.throws(()=>sync(own),/Unexpected native file revision/);
+        assert.equal(fs.readFileSync(preview,'utf8'),'custom artwork');
+        assert.ok(!fs.existsSync(defaultPhoto),'refusal leaves other files untouched');
+        fs.writeFileSync(preview,updatedPreview);fs.writeFileSync(defaultPhoto,updatedPhoto);
         for(const file of currentPrior)assert.deepEqual(fs.readFileSync(adapt.target(main,file,pkg)),adapt.adapt(fs.readFileSync(path.join(__dirname,'../../native/player',file)),file,pkg));
       }finally{fs.rmSync(own,{recursive:true,force:true});}
     }
