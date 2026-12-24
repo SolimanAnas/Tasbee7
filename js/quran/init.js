@@ -346,12 +346,12 @@
       if (!window.AppDialog) return;
       const language = window.I18n?.getLang?.() || localStorage.getItem('zad_lang') || 'ar';
       const copy = {
-        ar: ['تقبل الله منا ومنكم', 'هل تريد الخروج من المصحف؟', 'نعم', 'لا'],
-        en: ['May Allah accept from us and you', 'Would you like to leave the Mushaf?', 'Yes', 'No'],
-        tr: ['Allah bizden ve sizden kabul etsin', 'Mushaftan çıkmak istiyor musunuz?', 'Evet', 'Hayır'],
-        ur: ['اللہ ہم سے اور آپ سے قبول فرمائے', 'کیا آپ مصحف سے باہر جانا چاہتے ہیں؟', 'ہاں', 'نہیں'],
-        ckb: ['خوا لە ئێمە و ئێوە قبوڵ بکات', 'دەتەوێت لە موسحەفەکە بچیتە دەرەوە؟', 'بەڵێ', 'نەخێر'],
-      }[language] || ['تقبل الله منا ومنكم', 'هل تريد الخروج من المصحف؟', 'نعم', 'لا'];
+        ar: ['تقبل الله منا ومنكم', 'هل أنهيت قراءتك؟', 'نعم', 'لا'],
+        en: ['May Allah accept from us and you', 'Have you finished reading?', 'Yes', 'No'],
+        tr: ['Allah bizden ve sizden kabul etsin', 'Okumanızı bitirdiniz mi?', 'Evet', 'Hayır'],
+        ur: ['اللہ ہم سے اور آپ سے قبول فرمائے', 'کیا آپ نے تلاوت مکمل کر لی ہے؟', 'ہاں', 'نہیں'],
+        ckb: ['خوا لە ئێمە و ئێوە قبوڵ بکات', 'خوێندنەوەت تەواو کرد؟', 'بەڵێ', 'نەخێر'],
+      }[language] || ['تقبل الله منا ومنكم', 'هل أنهيت قراءتك؟', 'نعم', 'لا'];
       quranExitPending = true;
       window.AppDialog.confirm(copy[1], { title: copy[0], ok: copy[2], cancel: copy[3] }).then(confirmed => {
         quranExitPending = false;
