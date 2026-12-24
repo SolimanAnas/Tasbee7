@@ -1,5 +1,9 @@
 # Changelog
 
+## Player widget previews, 25 December 2026
+
+- Show the audio and radio player widgets in the Android widget picker, where their previews were blank. For the next Android release; no web change.
+
 ## Android Back after page load, 25 December 2026
 
 - Android Back no longer stops working on some page loads in the app, where it could also leave a playing player and cut the sound. Web-only update.
