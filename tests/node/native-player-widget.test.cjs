@@ -73,6 +73,39 @@ function windowMock(android, search='') {
     if(fs.existsSync(albumSource))assert.deepEqual(radioAlbum,fs.readFileSync(albumSource));
     else assert.equal(require('node:crypto').createHash('sha1').update('blob '+radioAlbum.length+'\0').update(radioAlbum).digest('hex'),'70e6032df996dd1f7ca72305bd54e314c452d846');
     assert.ok(fs.existsSync(path.join(native,'res/drawable-nodpi/zad_player_audio_art.webp')));
+    // Verify the complete released v290 upgrade, not just the provider XML.
+    // The fixture consists of untouched #237 sources for each changed native file.
+    const priorRoot=path.join(__dirname,'fixtures/player-widget-v290');
+    const wrapperJava=require('../../scripts/android-wrapper.cjs');
+    const priorFiles=[
+      'java/com/solimananas/zad/ZadPlayerWidget.java',
+      'res/layout/zad_player_widget.xml',
+      'res/layout/zad_player_widget_compact.xml',
+      'res/layout/zad_player_widget_expanded.xml',
+      'res/xml/zad_audio_player_widget.xml',
+      'res/xml/zad_radio_player_widget.xml',
+    ];
+    for(const pkg of ['com.solimananas.zad','io.github.solimananas.twa']){
+      const own=fs.mkdtempSync(path.join(os.tmpdir(),'zad-player-upgrade-'));
+      try{
+        const main=path.join(own,'android/app/src/main'), pkgDir=path.join(main,'java',pkg.replace(/\./g,'/'));
+        fs.mkdirSync(pkgDir,{recursive:true});
+        fs.writeFileSync(path.join(main,'AndroidManifest.xml'),original);
+        fs.writeFileSync(path.join(pkgDir,'MainActivity.java'),code.replace('package com.solimananas.zad;','package '+pkg+';'));
+        sync(own);
+        for(const file of priorFiles){
+          fs.writeFileSync(wrapperJava.target(main,file,pkg),wrapperJava.adapt(fs.readFileSync(path.join(priorRoot,file)),file,pkg));
+        }
+        assert.equal(sync(own,true),priorFiles.length);
+        assert.equal(sync(own),priorFiles.length);
+        assert.equal(sync(own,true),0);
+        for(const file of priorFiles){
+          const actual=fs.readFileSync(wrapperJava.target(main,file,pkg));
+          assert.deepEqual(actual,wrapperJava.adapt(fs.readFileSync(path.join(__dirname,'../../native/player',file)),file,pkg));
+        }
+        assert.ok(fs.readFileSync(path.join(main,'res/xml/zad_audio_player_widget.xml'),'utf8').includes(pkg+'.ZadPlayerWidget$Appearance'));
+      }finally{fs.rmSync(own,{recursive:true,force:true});}
+    }
     fs.appendFileSync(path.join(java,'ZadPlayerWidget.java'),'// local change');
     assert.throws(()=>sync(root),/Unexpected native file revision/);
   }finally{fs.rmSync(root,{recursive:true,force:true});}

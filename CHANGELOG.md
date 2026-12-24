@@ -1,5 +1,10 @@
 # Changelog
 
+## Player widgets, two rows, 24 December 2026
+
+- One row, one tall row and two row layouts no longer clip; artwork and titles read from the right.
+- The layout follows the portrait size, and both widgets resize further. The wrapper sync upgrades all known previous widget layouts without overwriting local edits.
+
 ## Scanned Mushaf zoom, 24 December 2026
 
 - Lock the reader viewport and keep the colored, Madina 1441, and Tajweed scans at their enlarged calibrated fit. The brown and green editions retain a single border-removal zoom level.
