@@ -151,3 +151,47 @@ test('text Mushaf offline modal has the same opt-in, safe sizing and close contr
   await modal.locator('.offline-btn-secondary').click();
   await expect(modal).not.toHaveClass(/active/);
 });
+
+test('gold first-run tick is decorative, does not intercept a tap, and tracks the chosen language',async({page})=>{
+  await page.setViewportSize({width:360,height:740});
+  await page.route('**/*',r=>{
+    const url=new URL(r.request().url());
+    return (url.hostname==='localhost'||url.hostname==='127.0.0.1')&&r.request().resourceType()!=='media'?r.continue():r.abort();
+  });
+  await page.addInitScript(()=>{
+    if(!sessionStorage.getItem('welcomeFixture')){
+      sessionStorage.setItem('welcomeFixture','1');
+      localStorage.setItem('themeMode','dark');
+      localStorage.setItem('locationAsked','1');
+      localStorage.setItem('prayer_lat','25.2');localStorage.setItem('prayer_lng','55.27');
+      localStorage.removeItem('zad_lang');
+    }
+  });
+  await page.goto('/index.html',{waitUntil:'load'});
+  const modal=page.locator('#i18nLangSheetWrap');
+  await expect(modal).toBeVisible();
+  await expect(modal.locator('[aria-pressed=true]')).toHaveCount(1);
+  await expect(modal.locator('[aria-pressed=true]')).toHaveAttribute('data-lang','ar');
+  const tick=modal.locator('.i18n-ls-row.active .i18n-ls-check');
+  await expect(tick).toHaveAttribute('aria-hidden','true');
+  await expect(tick).toHaveCSS('pointer-events','none');
+  await expect(tick).toHaveCSS('opacity','1');
+  // The gold mark overlaps the pill edge, but it must not block the actual button.
+  await modal.locator('[data-lang=ar]').click();
+  await expect(modal).toHaveCount(0);
+  expect(await page.evaluate(()=>localStorage.getItem('zad_lang'))).toBe('ar');
+  for(const lang of ['en','ckb','tr','ur','ar']){
+    await page.evaluate(()=>I18n.openLangSheet());
+    await expect(modal).toBeVisible();
+    await modal.locator(`[data-lang=${lang}]`).click();
+    await expect(modal).toHaveCount(0);
+    expect(await page.evaluate(()=>localStorage.getItem('zad_lang'))).toBe(lang);
+    await page.evaluate(()=>I18n.openLangSheet());
+    await expect(modal.locator('[aria-pressed=true]')).toHaveAttribute('data-lang',lang);
+    await expect(modal.locator('.i18n-ls-row.active .i18n-ls-check')).toHaveCSS('opacity','1');
+    await expect(modal.locator('.i18n-ls-row:not(.active) .i18n-ls-check').first()).toHaveCSS('opacity','0');
+    // Close using the selected option again; no duplicate selection nor stuck sheet.
+    await modal.locator(`[data-lang=${lang}]`).click();
+    await expect(modal).toHaveCount(0);
+  }
+});
