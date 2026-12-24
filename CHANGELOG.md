@@ -1,5 +1,9 @@
 # Changelog
 
+## Scanned Mushaf zoom, 24 December 2026
+
+- Lock the reader viewport and keep the colored, Madina 1441, and Tajweed scans at their enlarged calibrated fit. The brown and green editions retain a single border-removal zoom level.
+
 ## Haramain reader, 24 December 2026
 
 - Saved books now scroll continuously, zoom by pinch or double tap, hide the bars on a tap, and reopen where you stopped.
