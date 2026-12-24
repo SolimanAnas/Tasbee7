@@ -6,7 +6,7 @@ const { test, expect } = require('@playwright/test');
 
 const BASE_URL = 'http://localhost:8080';
 const BG = {   // --bg-base of each theme
-  light: 'rgb(248, 250, 252)', dark: 'rgb(15, 23, 42)', sepia: 'rgb(239, 227, 204)', 'plain-dark': 'rgb(0, 0, 0)',
+  light: 'rgb(248, 250, 252)', dark: 'rgb(24, 43, 64)', sepia: 'rgb(239, 227, 204)', 'plain-dark': 'rgb(0, 0, 0)',
 };
 
 // Open the home page and stop it mid-load: the first script after the page's
