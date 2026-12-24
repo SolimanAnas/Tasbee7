@@ -2,7 +2,12 @@
 
 ## Player widget previews, 25 December 2026
 
-- Show the audio and radio player widgets in the Android widget picker, where their previews were blank. For the next Android release; no web change.
+- Show the audio and radio player widgets in the Android widget picker, where their previews were blank. A new audio widget shows the default reciter's photo instead of headphones. For the next Android release.
+- Accept the two reciter photos with an apostrophe in their file name.
+
+## Android Back after page load, 25 December 2026
+
+- Android Back no longer stops working on some page loads in the app, where it could also leave a playing player and cut the sound. Web-only update.
 
 ## Unified settings and offline options, 24 December 2026
 

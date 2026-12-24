@@ -5,6 +5,10 @@ const {sync}=require('../../scripts/sync-player-widgets.cjs');
 const audio=normalize('audio',{title:'الفاتحة',art:'https://localhost/images/reciters/minshawi.webp',playing:true,progress:112});
 assert.equal(audio.progress,100);
 assert.equal(audio.art,'images/reciters/minshawi.webp');
+// Every photo shipped with the site must reach the widget.
+const photoDir=path.join(__dirname,'../../images/reciters');
+if(fs.existsSync(photoDir))for(const file of fs.readdirSync(photoDir))
+  assert.equal(normalize('audio',{art:'https://localhost/images/reciters/'+file}).art,'images/reciters/'+file);
 assert.equal(normalize('audio',{elapsed:32.9,duration:43.4}).elapsed,32);
 assert.equal(normalize('audio',{elapsed:32.9,duration:43.4}).duration,43);
 assert.equal(normalize('radio',{elapsed:99,duration:100}).elapsed,0);
@@ -73,6 +77,7 @@ function windowMock(android, search='') {
     if(fs.existsSync(albumSource))assert.deepEqual(radioAlbum,fs.readFileSync(albumSource));
     else assert.equal(require('node:crypto').createHash('sha1').update('blob '+radioAlbum.length+'\0').update(radioAlbum).digest('hex'),'70e6032df996dd1f7ca72305bd54e314c452d846');
     assert.ok(fs.existsSync(path.join(native,'res/drawable-nodpi/zad_player_audio_art.webp')));
+    assert.ok(fs.existsSync(path.join(native,'res/drawable-nodpi/zad_player_default_reciter.webp')),'photo before the first use');
     // Both providers must allow one dense launcher row, including host padding.
     for(const kind of ['audio','radio']){
       const meta=fs.readFileSync(path.join(native,'res/xml/zad_'+kind+'_player_widget.xml'),'utf8');

@@ -50,7 +50,7 @@ public abstract class ZadPlayerWidget extends AppWidgetProvider {
     private static final ExecutorService artWorker=Executors.newSingleThreadExecutor();
     private static final Set<String> fetching=new HashSet<>();
     private static final Map<String,Long> retryAfter=new HashMap<>();
-    private static boolean portrait(String path) {return path!=null&&path.matches("images/reciters/[a-zA-Z0-9_-]+\\.webp");}
+    private static boolean portrait(String path) {return path!=null&&path.matches("images/reciters/[a-zA-Z0-9_'-]+\\.webp");}
     private static File portraitFile(Context c,String path){return new File(c.getCacheDir(),"zad-player-"+path.substring(path.lastIndexOf('/')+1));}
     // Live-site wrappers have no bundled reciter images. Fetch only a known
     // relative portrait on the configured HTTPS origin, never a supplied URL.
@@ -222,6 +222,10 @@ public abstract class ZadPlayerWidget extends AppWidgetProvider {
         if("audio".equals(kind)&&portrait(path)){
             try(InputStream in=c.getAssets().open("public/"+path)){b=BitmapFactory.decodeStream(in);}catch(Exception ignored){}
             if(b==null)b=BitmapFactory.decodeFile(portraitFile(c,path).getPath());
+            dedicated=b==null;
+        }else if("audio".equals(kind)&&(path==null||path.isEmpty())){
+            // Nothing opened yet: play starts the default reciter, so show them.
+            b=BitmapFactory.decodeResource(c.getResources(),R.drawable.zad_player_default_reciter);
             dedicated=b==null;
         }
         if(b==null)b=BitmapFactory.decodeResource(c.getResources(),"radio".equals(kind)?R.drawable.zad_player_radio_album:R.drawable.zad_player_audio_art);

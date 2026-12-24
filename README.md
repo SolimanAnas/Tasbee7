@@ -85,7 +85,7 @@ The GitHub APK and Google Play edition may use different signing identities. If 
 | 📻 | **إذاعة القرآن** | **170+ live Quran radio stations** from around the world (HLS and Icecast streams) |
 | 🎬 | **تلاوات مرئية** | Rare video recitations — Sheikh al-Minshawi's new mushaf and recordings of Abdul Basit, al-Husary, al-Sudais, Maher al-Muaiqly and Mishary al-Afasy |
 | 🔁 | **التكرار (Takrar)** | Repetition for memorisation — **46 per-ayah reciters** (murattal, mujawwad, muallim, Warsh); a surah, juz, hizb, quarter or page; a repeat count for each ayah and for the whole range (or non-stop); recitation speed; the ayah shown in the mushaf's own font; the screen kept awake |
-| 🧠 | **التسميع (Tasmee)** | Recite from memory in the mushaf (microphone button): on-device speech recognition with **ONNX Runtime Web** and NVIDIA FastConformer (≈131 MB, downloaded once), word-by-word checking (missing / wrong / extra words), spaced-repetition review, weekly charts and a mastery map |
+| 🧠 | **التسميع (Tasmee)** | Recite from memory in the mushaf (microphone button): on-device speech recognition with **ONNX Runtime Web** and a Quran-tuned FastConformer model (≈126 MB, downloaded once; general Arabic model available as fallback), word-by-word checking (missing / wrong / extra words), spaced-repetition review, weekly charts and a mastery map |
 | 📅 | **الختمة** | Khatma planner — finish in a set number of days or read a set number of pages a day, from al-Fatiha or the current page; today's wird with record, undo and make-up days, pace against the goal, and the last 14 days and 12 weeks of history. Shared with «ثبات» and the text mushaf's wird bar |
 
 ### 🎬 Ayah Video Maker — صانع فيديو الآيات
@@ -327,7 +327,7 @@ Captured from the running **v305** app on 25 December 2026. These are browser-re
 | **Video** | Canvas rendering, MediaRecorder, [WebCodecs](https://developer.mozilla.org/docs/Web/API/WebCodecs_API) + [mp4-muxer](https://github.com/Vanilagy/mp4-muxer) for the fast long-video export, a fast-start MP4 rewriter |
 | **Quran Text** | Tanzil Uthmani text (`data/quran.json`, SHA-256 checked in CI), King Fahd Complex QPC Hafs text and font, Tanzil translations |
 | **Tafsir & Coordinates** | SQLite in the browser with [sql.js](https://sql.js.org/) — four tafsir books and the mushaf's ayah coordinates |
-| **Speech Recognition** | [ONNX Runtime Web](https://onnxruntime.ai/) + NVIDIA FastConformer Arabic CTC (quantized uint8, ~131 MB) in a Web Worker |
+| **Speech Recognition** | [ONNX Runtime Web](https://onnxruntime.ai/) + FastConformer Quran (INT8 ONNX, ≈126 MB), with NVIDIA FastConformer Arabic CTC (uint8, ≈131 MB) as fallback, in a Web Worker |
 | **Prayer Times & Qibla** | [Adhan.js](https://github.com/batoulapps/adhan-js) — 5 calculation methods; the WMM2025 magnetic model for true north |
 | **Storage** | `localStorage`, IndexedDB (Tasmee data, your recordings, backgrounds and fonts) and Cache Storage (offline downloads) |
 | **i18n** | Custom lightweight engine with dynamic locale imports — 5 locales at full key parity |
@@ -659,12 +659,16 @@ The full list of sources and licences is in [ATTRIBUTION.md](ATTRIBUTION.md).
 | [ESLint](https://eslint.org/) | JavaScript linting |
 | [TypeScript](https://www.typescriptlang.org/) | Type checking |
 
-### Quran Speech Recognition Model
+### Quran Speech Recognition Models
 
-- **Model**: NVIDIA FastConformer Arabic CTC (quantized ONNX, uint8)
-- **Base**: `nvidia/stt_ar_fastconformer_hybrid_large_pcd_v1.0`
-- **License**: CC-BY-4.0
-- **Source**: [yazinsai/offline-tarteel](https://github.com/yazinsai/offline-tarteel) — developed by [Yazin Insai](https://github.com/yazinsai)
+Tasmee and verse recognition prefer the Quran-tuned model, with the original general Arabic model retained as a fallback and for devices with an existing saved model. See [js/tasmee-models.js](js/tasmee-models.js) for the configured order, downloads and cache behavior.
+
+| Role | Model | Format / approximate download | License |
+| --- | --- | --- | --- |
+| Preferred | [FastConformer Quran — Muno459](https://huggingface.co/Muno459/fastconformer-quran) | INT8 ONNX · 126 MB | [NPL-1.1 (no-profit)](https://huggingface.co/Muno459/fastconformer-quran/blob/main/LICENSE) |
+| Fallback | [NVIDIA FastConformer Arabic CTC](https://huggingface.co/nvidia/stt_ar_fastconformer_hybrid_large_pcd_v1.0) | Quantized ONNX (uint8) · 131 MB | CC-BY-4.0 |
+
+Both use the NVIDIA Arabic FastConformer base. The fallback retains the original [offline-tarteel](https://github.com/yazinsai/offline-tarteel) credit to [Yazin Insai](https://github.com/yazinsai). The Quran-tuned weights are subject to their own no-profit license, not the upstream CC-BY-4.0 license. See [ATTRIBUTION.md](ATTRIBUTION.md) for detailed source credits and license restrictions.
 
 ### Quran Text & Translations
 
