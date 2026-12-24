@@ -6,6 +6,34 @@ const source = path.resolve(__dirname, '..');
 const densities = { mdpi: 48, hdpi: 72, xhdpi: 96, xxhdpi: 144, xxxhdpi: 192 };
 const permissions = ['POST_NOTIFICATIONS', 'SCHEDULE_EXACT_ALARM', 'RECORD_AUDIO', 'CAMERA'];
 const iconNames = ['ic_launcher', 'ic_launcher_round', 'ic_launcher_foreground'];
+const notificationIcon = 'zad_notification_small';
+
+function notificationConfig(project) {
+  // Capacitor reads its root config during sync. Do not create a competing
+  // config or evaluate executable config files.
+  const file = path.join(project, 'capacitor.config.json');
+  if (['ts', 'js'].some(ext => fs.existsSync(path.join(project, 'capacitor.config.' + ext)))) {
+    throw new Error('Use the existing JSON Capacitor config for guarded notification-icon sync; executable config found.');
+  }
+  const original = fs.readFileSync(file, 'utf8');
+  const config = JSON.parse(original);
+  const isObject = x => x !== null && typeof x === 'object' && !Array.isArray(x);
+  if (!isObject(config) || typeof config.appId !== 'string' || !config.appId ||
+      (config.plugins !== undefined && !isObject(config.plugins)) ||
+      (config.plugins?.LocalNotifications !== undefined && !isObject(config.plugins.LocalNotifications))) {
+    throw new Error('Unexpected Capacitor config; no changes made.');
+  }
+  const settings = config.plugins?.LocalNotifications;
+  if (settings?.smallIcon === notificationIcon) return {file, bytes: Buffer.from(original)};
+  // Only replace the approved icon setting. Preserve app identity, server URL,
+  // notification sounds/colors, and every other plugin setting.
+  config.plugins ??= {};
+  config.plugins.LocalNotifications ??= {};
+  config.plugins.LocalNotifications.smallIcon = notificationIcon;
+  const newline = original.includes('\r\n') ? '\r\n' : '\n';
+  const indent = original.match(/^([ \t]+)"/m)?.[1] || '  ';
+  return {file, bytes: Buffer.from((JSON.stringify(config, null, indent) + '\n').replace(/\n/g, newline))};
+}
 
 function sync(wrapper, check = false) {
   const project = path.resolve(wrapper);
@@ -22,6 +50,7 @@ function sync(wrapper, check = false) {
       !/android:icon\s*=\s*["']@mipmap\/ic_launcher["']/.test(manifest)) {
     throw new Error('Unexpected manifest or launcher reference; no changes made.');
   }
+  const configFile = notificationConfig(project);
   // Permission declarations are added only if absent; all other XML remains untouched.
   let updated = manifest;
   for (const permission of permissions) {
@@ -42,7 +71,7 @@ function sync(wrapper, check = false) {
       updated = updated.replace(/<\/manifest\s*>/, '    <uses-feature android:name="' + feature + '" android:required="false" />' + newline + '$&');
     }
   }
-  const assets = ['mipmap-anydpi-v26/ic_launcher.xml', 'mipmap-anydpi-v26/ic_launcher_round.xml', 'values/ic_launcher_background.xml'];
+  const assets = ['mipmap-anydpi-v26/ic_launcher.xml', 'mipmap-anydpi-v26/ic_launcher_round.xml', 'values/ic_launcher_background.xml', 'drawable/' + notificationIcon + '.xml'];
   for (const [density, size] of Object.entries(densities)) {
     for (const name of iconNames) {
       const file = 'mipmap-' + density + '/' + name + '.png';
@@ -62,7 +91,7 @@ function sync(wrapper, check = false) {
   const adhan = fs.readFileSync(path.join(source, 'assets/azan.mp3'));
   if (adhan.length < 4000000) throw new Error('Full adhan source missing or incomplete');
   files.push({file: path.join(target, 'res/raw/azan.mp3'), bytes: adhan});
-  files.push({file: manifestFile, bytes: Buffer.from(updated)});
+  files.push({file: manifestFile, bytes: Buffer.from(updated)}, configFile);
   const changes = files.filter(({file, bytes}) => !fs.existsSync(file) || !fs.readFileSync(file).equals(bytes));
   if (!check) for (const {file, bytes} of changes) {
     fs.mkdirSync(path.dirname(file), {recursive: true});
