@@ -928,7 +928,7 @@ const nativeAudio=window.ZadNativePlayer?.register('audio',{
     art:r?.photo?new URL('../'+r.photo,location.href).href:new URL('../images/album.png',location.href).href,
     playing:!audio.paused&&!audio.ended&&!audio.error&&audio.readyState>=3,
     busy:!audio.paused&&!audio.error&&audio.readyState<3,
-    progress:audio.duration?audio.currentTime/audio.duration*100:0}},
+    elapsed:audio.currentTime,duration:audio.duration,progress:audio.duration?audio.currentTime/audio.duration*100:0}},
   pause:()=>audio.pause(),
   command:action=>{
     if(pcur<0){const i=lastWidgetTrack(),offset=action==='next'?1:action==='previous'?-1:0;play((i+offset+tracks.length)%tracks.length);return}
