@@ -66,6 +66,7 @@ export default {
   'gps_not_supported': 'Tarayıcınız GPS desteklemiyor',
   'gps_success': 'Konum başarıyla tespit edildi!',
   'gps_permission_denied': 'Lütfen konum izni verin.',
+  'gps_location_off': 'Telefonunuzda Konum kapalı veya kullanılamıyor. Telefon ayarlarından Konum\u2019u açın, konumunuz kendiliğinden bulunur; ya da aşağıdan şehrinizi arayın.',
   'confirm_reset_data': 'Tüm verilerin silinmesini onaylıyor musunuz?',
   'share_app_text': 'Zad Al-Muslim\'i deneyin, günlük Kuran ve zikir rehberiniz:',
   'share_copied': 'Uygulama bağlantısı başarıyla kopyalandı!',

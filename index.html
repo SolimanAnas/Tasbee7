@@ -922,6 +922,7 @@ body.home-swap .feature-card { animation: cardSwap .34s var(--ease-smooth) backw
 
 /* ===== first-run location step ===== */
 .location-reason { margin: -4px 0 14px; font-size: 0.8rem; line-height: 1.6; text-align: center; color: var(--on-surface-variant); }
+.location-status { margin: 12px 0 0; font-size: 0.88rem; line-height: 1.7; font-weight: 600; text-align: center; color: var(--on-surface); }
 .location-later {
   display: block; margin: 10px auto 0; padding: 10px 18px; min-height: 44px;
   background: none; border: none; color: var(--on-surface-variant);
@@ -2209,6 +2210,7 @@ try { if (localStorage.getItem('homeGridView') !== 'list') document.body.classLi
     </div>
     <p class="location-reason" data-i18n="location_reason">تُحسب مواقيت الصلاة واتجاه القبلة على جهازك. يُحفظ موقع تقريبي على جهازك فقط.</p>
     <button class="btn-primary" onclick="startGPS()" id="gpsBtn" data-i18n="location_gps">استخدام موقعي الحالي (GPS)</button>
+    <p class="location-status" id="gpsStatus" role="status" hidden></p>
     <div style="text-align:center; margin:16px 0; font-size:0.8rem; color:var(--on-surface-variant);" data-i18n="location_or_search">أو البحث يدوياً</div>
     <input type="text" id="cityInput" class="input-styled" data-i18n-placeholder="location_placeholder" placeholder="اسم المدينة (مثال: Cairo)" list="citiesDataList" onkeypress="if(event.key==='Enter') saveCity()">
     <datalist id="citiesDataList" class="cities-datalist-opts"></datalist>
@@ -2844,32 +2846,81 @@ function maybeAskLocation() {
 }
 
 function openLocationModal() { document.getElementById('locationModal').classList.add('active'); }
-function closeLocationModal() { document.getElementById('locationModal').classList.remove('active'); }
+function closeLocationModal() { stopGPS(); gpsStatus(''); document.getElementById('locationModal').classList.remove('active'); }
+
+// The search in progress; closing the window or saving a city ends it, so a late answer
+// never replaces the user's own choice.
+let gpsSearch = null;
+function stopGPS() {
+  if (!gpsSearch) return;
+  clearInterval(gpsSearch.wait);
+  clearTimeout(gpsSearch.retry);
+  gpsSearch = null;
+  document.getElementById('gpsBtn').innerText = t('location_gps');
+}
+function gpsStatus(key) {
+  const el = document.getElementById('gpsStatus');
+  el.textContent = key ? t(key) : '';
+  el.hidden = !key;
+}
 
 function startGPS() {
   const btn = document.getElementById('gpsBtn');
-  const orig = btn.innerText;
+  stopGPS();
+  gpsStatus('');
+  if(!navigator.geolocation) { AppDialog.alert(t('gps_not_supported'), { icon: 'warn' }); return; }
   btn.innerText = t('prayer_locating');
-  if(!navigator.geolocation) { AppDialog.alert(t('gps_not_supported'), { icon: 'warn' }); btn.innerText=orig; return; }
-  navigator.geolocation.getCurrentPosition(
-    (pos) => {
-      // ~1 km precision is plenty for prayer times and much less of a fingerprint
-      localStorage.setItem('prayer_lat', pos.coords.latitude.toFixed(2));
-      localStorage.setItem('prayer_lng', pos.coords.longitude.toFixed(2));
-      localStorage.setItem('current_location_name', t('prayer_gps_location'));
-      refreshPrayerTimes();
-      btn.innerText = t('gps_success');
-      
-      if (typeof NotificationSystem !== 'undefined') {
-         NotificationSystem.refreshPrayerTimes();
-      }
+  const search = gpsSearch = { wait: 0, retry: 0, ask };
+  // With Location switched off in the phone's settings no answer comes until the request times
+  // out, so say so early. Time spent on the permission question (no focus then) does not count.
+  let waited = 0;
+  search.wait = setInterval(() => {
+    if (document.hidden || !document.hasFocus()) return;
+    waited += 500;
+    if (waited >= 5000) missing();
+  }, 500);
+  ask();
 
-      setTimeout(() => { btn.innerText = orig; closeLocationModal(); }, 1000);
-    },
-    () => { btn.innerText = orig; AppDialog.alert(t('gps_permission_denied'), { icon: 'warn' }); },
-    { enableHighAccuracy: true, timeout: 8000 }
-  );
+  function missing() {
+    clearInterval(search.wait);
+    btn.innerText = t('location_gps');
+    gpsStatus('gps_location_off');
+  }
+  // Network and GPS together, first answer wins: some phones have no network location.
+  function ask() {
+    clearTimeout(search.retry);
+    let open = 2;
+    const failed = (err) => {
+      if (gpsSearch !== search || open <= 0) return;
+      if (err.code === 1) { open = 0; stopGPS(); gpsStatus('gps_permission_denied'); return; }
+      if (--open > 0) return;
+      missing();
+      search.retry = setTimeout(ask, 1500);   // so switching Location on is enough
+    };
+    for (const enableHighAccuracy of [false, true]) {
+      navigator.geolocation.getCurrentPosition((pos) => { if (gpsSearch === search) found(pos); }, failed,
+        { enableHighAccuracy, maximumAge: 10 * 60 * 1000, timeout: 15000 });
+    }
+  }
+  function found(pos) {
+    stopGPS();
+    gpsStatus('');
+    // ~1 km precision is plenty for prayer times and much less of a fingerprint
+    localStorage.setItem('prayer_lat', pos.coords.latitude.toFixed(2));
+    localStorage.setItem('prayer_lng', pos.coords.longitude.toFixed(2));
+    localStorage.setItem('current_location_name', t('prayer_gps_location'));
+    refreshPrayerTimes();
+    btn.innerText = t('gps_success');
+
+    if (typeof NotificationSystem !== 'undefined') {
+       NotificationSystem.refreshPrayerTimes();
+    }
+
+    setTimeout(() => { btn.innerText = t('location_gps'); if (!gpsSearch) closeLocationModal(); }, 1000);
+  }
 }
+// Back from the phone's settings: ask again right away.
+document.addEventListener('visibilitychange', () => { if (!document.hidden && gpsSearch) gpsSearch.ask(); });
 
 // A saved city name shown in the app language: «Dubai» reads «دبي» in Arabic and
 // «دبي» reads «Dubai» in English or Turkish, matched by the same coordinates in

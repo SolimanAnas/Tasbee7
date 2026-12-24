@@ -2,7 +2,8 @@
 
 ## Qibla with Location switched off, 25 December 2026
 
-- When the phone's Location is off, the Qibla page now says so after a few seconds instead of staying on "Locating", continues by itself once Location is on, and lets you choose a city. Web-only update.
+- When the phone's Location is off, the Qibla page now says so after a few seconds instead of staying on "Locating", continues by itself once Location is on, and lets you choose a city.
+- The home page's location window does the same, instead of saying that permission was refused. Web-only update.
 
 ## Player widget previews, 25 December 2026
 

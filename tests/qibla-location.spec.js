@@ -20,6 +20,8 @@ async function open(page, answer, saved) {
     Document.prototype.hasFocus = () => true;
   }, { answer, saved });
   await page.goto('/pages/qibla.html');
+  // the texts load after the page does
+  await page.waitForFunction(() => typeof t === 'function' && t('qibla_start_btn') === 'Start Finding');
   await page.locator('#start-btn').click();
 }
 const setup = page => page.locator('#setup-modal');

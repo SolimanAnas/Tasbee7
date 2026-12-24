@@ -71,6 +71,7 @@ export default {
   'gps_not_supported': 'Browser does not support GPS',
   'gps_success': 'Location detected successfully!',
   'gps_permission_denied': 'Please grant location permission.',
+  'gps_location_off': 'Location is off on your phone, or unavailable. Turn on Location in your phone settings and it will be found by itself, or search for your city below.',
   'confirm_reset_data': 'Confirm clearing all data?',
   'share_app_text': 'Try Zad Al-Muslim, your daily Quran & Adhkar companion:',
   'share_copied': 'App link copied successfully!',
