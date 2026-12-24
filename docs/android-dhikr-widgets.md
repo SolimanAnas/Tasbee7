@@ -15,7 +15,7 @@ node scripts/sync-dhikr-widgets.cjs ../Zad-Al-Muslim --check
 ```
 
 The script checks all destinations against the original ffc4bec widget files,
-known v276/initial v278 files, or the exact updated sources before writing. It stops on a conflicting edit.
+known v276/initial v278 files, the previously released Masbaha layout, or the exact updated sources before writing. It stops on a conflicting edit.
 The second command is read-only and exits with 1 if changes are pending.
 A wrapper built before the v278 changes needs the updated files.
 
@@ -37,4 +37,4 @@ node tests/node/native-adhkar-widget.test.cjs
 ## Verification
 
 
-On a device, add Masbaha at 1×1 and Daily Athkar at 2×2, then resize both. Verify the bundled fonts also render on Android 7 (API 24–25). Verify the transparent corners, Arabic text, English labels, touch feedback and TalkBack. Tap rapidly, reset the session, and check the original total after sync. Navigate away and back to a partially counted entry. Check that the target caps the count and that switching periods or days never transfers a tap to another entry.
+On a device, add Masbaha at 1×1 and Daily Athkar at 2×2, then resize both. Verify the bundled fonts also render on Android 7 (API 24–25). Verify the transparent corners, Arabic text, English labels and TalkBack. Tap the Masbaha repeatedly: only its count changes; no ripple, dark shadow or vibration. The daily Athkar touch feedback is unchanged. Tap rapidly, reset the session, and check the original total after sync. Navigate away and back to a partially counted entry. Check that the target caps the count and that switching periods or days never transfers a tap to another entry.

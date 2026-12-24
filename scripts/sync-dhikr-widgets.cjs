@@ -27,7 +27,7 @@ const accepted = {
   'res/font/zad_dseg7.ttf': [null],
   'res/font/zad_tajawal_bold.ttf': [null],
   'res/layout/zad_adhkar_widget.xml': ['e12b2de14e62b84f9c31be308ed6cc89f0c6584c13217639c64348a52e3706a3', '384fd01c635c893513290eb7452feaf9ed86ce0ba4bc05647bb5f85a468c862f'],
-  'res/layout/zad_tasbih_widget.xml': ['c8c58e8c55004ff11b4646e42e0ed29aec8a0aced224de9312a553264f4d800c', 'f99064baad017fb54f1ddf82bf6eb840bcd2c45db200c4a7939a22fcb082a7fa'],
+  'res/layout/zad_tasbih_widget.xml': ['20a3e1af4fd1b8475148a581254ac072ca45722452cae4da2300285e3bde3df2', 'c8c58e8c55004ff11b4646e42e0ed29aec8a0aced224de9312a553264f4d800c', 'f99064baad017fb54f1ddf82bf6eb840bcd2c45db200c4a7939a22fcb082a7fa'],
   'res/values-ar/zad_dhikr_controls.xml': [null, 'ca1104fdfcdc3e3d4dccbe4543a243b725129d32dedad3f260b21acf04d9f7b5'],
   'res/values/zad_dhikr_controls.xml': [null, '9cedd562fabe44f661f89a735f9fece06502d1507238cd8e93f630cdd79875d8'],
   'res/xml/zad_adhkar_widget.xml': ['c631be5d586d36db1c1cc3137d49bbfc7637133761117f1dd157cdb6537421b2', 'f910ce7e4e97d354cda28addc4b3dea7fcb9926f9bdab06fe62f681ebdb34a1e'],
