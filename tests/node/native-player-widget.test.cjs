@@ -73,6 +73,22 @@ function windowMock(android, search='') {
     if(fs.existsSync(albumSource))assert.deepEqual(radioAlbum,fs.readFileSync(albumSource));
     else assert.equal(require('node:crypto').createHash('sha1').update('blob '+radioAlbum.length+'\0').update(radioAlbum).digest('hex'),'70e6032df996dd1f7ca72305bd54e314c452d846');
     assert.ok(fs.existsSync(path.join(native,'res/drawable-nodpi/zad_player_audio_art.webp')));
+    // A wrapper under its own namespace, holding the released provider files,
+    // is upgraded so the widgets can be resized to two rows.
+    const own=fs.mkdtempSync(path.join(os.tmpdir(),'zad-player-own-'));
+    try{
+      const main=path.join(own,'android/app/src/main'), pkgDir=path.join(main,'java/io/github/solimananas/twa');
+      fs.mkdirSync(pkgDir,{recursive:true});
+      fs.writeFileSync(path.join(main,'AndroidManifest.xml'),original);
+      fs.writeFileSync(path.join(pkgDir,'MainActivity.java'),code.replace('package com.solimananas.zad;','package io.github.solimananas.twa;'));
+      sync(own);
+      for(const kind of ['audio','radio']){
+        const file=path.join(main,'res/xml/zad_'+kind+'_player_widget.xml');
+        fs.writeFileSync(file,fs.readFileSync(file,'utf8').replace('maxResizeWidth="640dp"','maxResizeWidth="520dp"').replace('maxResizeHeight="300dp"','maxResizeHeight="200dp"'));
+      }
+      assert.equal(sync(own),2);assert.equal(sync(own,true),0);
+      assert.ok(fs.readFileSync(path.join(main,'res/xml/zad_audio_player_widget.xml'),'utf8').includes('io.github.solimananas.twa.ZadPlayerWidget$Appearance'));
+    }finally{fs.rmSync(own,{recursive:true,force:true});}
     fs.appendFileSync(path.join(java,'ZadPlayerWidget.java'),'// local change');
     assert.throws(()=>sync(root),/Unexpected native file revision/);
   }finally{fs.rmSync(root,{recursive:true,force:true});}

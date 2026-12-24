@@ -123,11 +123,18 @@ public abstract class ZadPlayerWidget extends AppWidgetProvider {
     }
     private static void render(Context c, AppWidgetManager manager, int id, String kind) {
         SharedPreferences p = prefs(c);
-        Bundle size = manager.getAppWidgetOptions(id);
+        int[] size = size(c, manager.getAppWidgetOptions(id));
         manager.updateAppWidget(id, views(c, id, kind, p.getBoolean(id+"_dark", true),
             p.getBoolean(id+"_system", true), p.getInt(id+"_transparency", 40),
-            size.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 300),
-            size.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 70), true));
+            size[0], size[1], true));
+    }
+    // Launchers report a range: portrait is the narrow, tall end; landscape the
+    // wide, short one. Reading the minimum height in portrait would hide two rows.
+    private static int[] size(Context c, Bundle o) {
+        boolean land = c.getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
+        int width = o.getInt(land ? AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH : AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH);
+        int height = o.getInt(land ? AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT : AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT);
+        return new int[]{width > 0 ? width : 300, height > 0 ? height : 70};
     }
     @Override public void onUpdate(Context c, AppWidgetManager manager, int[] ids) {
         for (int id : ids) render(c, manager, id, kind());
@@ -178,12 +185,13 @@ public abstract class ZadPlayerWidget extends AppWidgetProvider {
         });
     }
     private static Bitmap background(int width,int height,int color,int transparency) {
-        // The bitmap follows the host dimensions, so corners do not stretch.
-        int w=Math.max(220,Math.min(480,width*2)),h=Math.max(56,Math.min(300,height*2));
+        // The bitmap follows the host's proportions, so corners do not stretch.
+        float scale=Math.min(2f,720f/Math.max(1,Math.max(width,height)));
+        int w=Math.max(1,Math.round(width*scale)),h=Math.max(1,Math.round(height*scale));
         Bitmap b=Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888);
         Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
         p.setColor(color);p.setAlpha(255*(100-Math.max(0,Math.min(100,transparency)))/100);
-        float radius=Math.min(h/2f,42f);
+        float radius=Math.min(h/2f,22f*scale);
         new Canvas(b).drawRoundRect(new RectF(0,0,w,h),radius,radius,p);
         return b;
     }
@@ -258,20 +266,24 @@ public abstract class ZadPlayerWidget extends AppWidgetProvider {
             muted=dark?0xffbbccce:0xff52635c,button=dark?0xff263b48:0xffdfe7dd,rail=dark?0xff45555c:0xffd7caad;
         JSONObject state=snapshot(c,kind);
         boolean playing=state.optBoolean("playing"),busy=state.optBoolean("busy"),radio="radio".equals(kind);
-        // Never distribute controls across the launcher's whole height: a
-        // separate expanded layout groups all content around a larger image.
-        boolean expanded=height>=136, compact=!expanded&&height>=88;
+        // Three shapes: one row, one tall row, and two rows with the controls
+        // under the artwork and title.
+        boolean expanded=height>=140, compact=!expanded&&height>=88, row=!expanded&&!compact;
         int layout=expanded?R.layout.zad_player_widget_expanded:compact?R.layout.zad_player_widget_compact:R.layout.zad_player_widget;
         RemoteViews v=new RemoteViews(c.getPackageName(),layout);
         v.setImageViewBitmap(R.id.zad_player_background,background(width,height,dark?0xff122633:0xfff6eede,transparency));
         Bitmap art=artwork(c,kind,state.optString("art"));
         if(art!=null)v.setImageViewBitmap(R.id.zad_player_art,art);
         else v.setImageViewResource(R.id.zad_player_art,R.mipmap.ic_launcher);
-        if(expanded&&Build.VERSION.SDK_INT>=31){
-            int side=Math.max(96,Math.min(144,Math.min(height-24,width/3)));
+        if(Build.VERSION.SDK_INT>=31){
+            int side=expanded?Math.max(48,Math.min(104,height-112)):compact?Math.max(56,Math.min(96,height-16)):Math.max(40,height-10);
             v.setViewLayoutWidth(R.id.zad_player_art,side,TypedValue.COMPLEX_UNIT_DIP);
             v.setViewLayoutHeight(R.id.zad_player_art,side,TypedValue.COMPLEX_UNIT_DIP);
         }
+        // A narrow single row keeps play and next, and gives the title the space.
+        if(row)v.setViewVisibility(R.id.zad_player_previous,width<280?View.GONE:View.VISIBLE);
+        // Android 12 reopens appearance by long press, so one row needs no gear there.
+        if(row)v.setViewVisibility(R.id.zad_player_settings,Build.VERSION.SDK_INT>=31?View.GONE:View.VISIBLE);
         String title=state.optString("title","");if(title.trim().isEmpty())title=c.getString(label(kind));
         if(!radio)title=title.replaceFirst("^\\s*[0-9٠-٩]+\\s*[-–—.]\\s*","");
         String sub=state.optString("subtitle","");boolean arabic=title.matches(".*[\u0600-\u06ff].*");
@@ -279,22 +291,27 @@ public abstract class ZadPlayerWidget extends AppWidgetProvider {
         else if(sub.trim().isEmpty())sub=c.getString(R.string.zad_player_stopped);
         v.setTextViewText(R.id.zad_player_title,title);v.setTextViewText(R.id.zad_player_subtitle,sub);
         v.setTextColor(R.id.zad_player_title,text);v.setTextColor(R.id.zad_player_subtitle,radio&&playing?accent:muted);
-        int small=expanded?40:compact?34:24,big=expanded?46:compact?38:26;
+        int small=expanded?42:compact?28:28,big=expanded?52:compact?34:40;
         v.setImageViewBitmap(R.id.zad_player_previous,icon(c,"previous",text,button,small));
         v.setImageViewBitmap(R.id.zad_player_toggle,icon(c,playing||busy?"pause":"play",dark?0xff122630:Color.WHITE,accent,big));
         v.setImageViewBitmap(R.id.zad_player_next,icon(c,"next",text,button,small));
-        v.setImageViewBitmap(R.id.zad_player_settings,icon(c,"settings",muted,0,expanded?22:compact?20:18));
+        v.setImageViewBitmap(R.id.zad_player_settings,icon(c,"settings",muted,0,expanded?22:18));
         v.setContentDescription(R.id.zad_player_toggle,c.getString(playing||busy?R.string.zad_player_pause:R.string.zad_player_play));
         if(expanded){
             v.setViewVisibility(R.id.zad_player_timeline,radio?View.GONE:View.VISIBLE);
-            v.setViewVisibility(R.id.zad_player_radio_activity,radio&&playing?View.VISIBLE:View.GONE);
-            if(radio)v.setImageViewBitmap(R.id.zad_player_wave,wave(accent));
+            v.setViewVisibility(R.id.zad_player_radio_activity,radio?View.VISIBLE:View.GONE);
+            if(radio)v.setImageViewBitmap(R.id.zad_player_wave,wave(playing?accent:rail));
             else{
                 v.setImageViewBitmap(R.id.zad_player_progress,track(accent,rail,state.optInt("progress")));
                 v.setTextViewText(R.id.zad_player_elapsed,time(state.optInt("elapsed")));
                 v.setTextViewText(R.id.zad_player_duration,time(state.optInt("duration")));
                 v.setTextColor(R.id.zad_player_elapsed,muted);v.setTextColor(R.id.zad_player_duration,muted);
             }
+        }
+        if(row){
+            boolean timed=!radio&&state.optInt("duration")>0;
+            v.setViewVisibility(R.id.zad_player_progress,timed?View.VISIBLE:View.GONE);
+            if(timed)v.setImageViewBitmap(R.id.zad_player_progress,track(accent,rail,state.optInt("progress")));
         }
         if(clicks) {
             PendingIntent open=intent(c,id,kind,"open",true,MainActivity.class);
@@ -326,7 +343,7 @@ public abstract class ZadPlayerWidget extends AppWidgetProvider {
             LinearLayout screen=new LinearLayout(this);screen.setOrientation(LinearLayout.VERTICAL);screen.setPadding(dp(this,20),dp(this,20),dp(this,20),dp(this,20));
             TextView title=new TextView(this);title.setText(label(kind));title.setTextSize(24);screen.addView(title);
             Bundle options=AppWidgetManager.getInstance(this).getAppWidgetOptions(id);
-            int width=options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH,300),height=options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT,86);
+            int[] shown=size(this,options);int width=shown[0],height=shown[1];
             FrameLayout preview=new FrameLayout(this);screen.addView(preview,new LinearLayout.LayoutParams(-1,dp(this,Math.max(56,height))));
             RadioGroup choice=new RadioGroup(this);
             RadioButton light=new RadioButton(this);light.setId(View.generateViewId());light.setText(R.string.zad_player_light);

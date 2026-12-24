@@ -9,6 +9,8 @@ const crypto = require('node:crypto');
 const previous = {
   'java/com/solimananas/zad/ZadPlayerWidgetPlugin.java': ['ebe6d49d65e0a74fbc38657851d29e5468d1ae6c66fca0969762d556816fb48b','7fe46468927327eb24de636a16180f450c8889db84c494f2dab47227944dc370'],
   'java/com/solimananas/zad/ZadPlayerWidget.java': ['899ca906e34da3c07e41d41034be6b524ccd6958dc48c3a45518fb019017a43f'],
+  'res/xml/zad_audio_player_widget.xml': ['e5b0de8ccb0acf4e29f82b7dd56a37bf99f487f180abe980004c2a202836548f'],
+  'res/xml/zad_radio_player_widget.xml': ['e5b0de8ccb0acf4e29f82b7dd56a37bf99f487f180abe980004c2a202836548f'],
   'res/layout/zad_player_widget.xml': ['9f60baaab13cdbb3d8555b59918666d38446dfe93ec21df3014a7447bc57029e'],
 };
 const plugin = 'ZadPlayerWidgetPlugin';
@@ -63,7 +65,7 @@ function sync(wrapper, check=false) {
       if(text && lf(current)===lf(bytes))continue;
       // Refuse to replace an unexpected native file; only known earlier
       // releases are updated, never user edits.
-      const canonical=text&&lf(current).replace('package '+pkg+';','package '+wrapperJava.reference+';');
+      const canonical=text&&lf(current).replaceAll(pkg,wrapperJava.reference);
       if(!text||!(previous[file]||[]).includes(crypto.createHash('sha256').update(canonical).digest('hex')))
         throw new Error('Unexpected native file revision; no files changed: '+file);
     }

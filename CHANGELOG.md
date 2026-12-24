@@ -1,5 +1,10 @@
 # Changelog
 
+## Player widgets, two rows, 24 December 2026
+
+- One row, one tall row and two row layouts no longer clip; artwork and titles read from the right.
+- The layout follows the portrait size, and both widgets resize further.
+
 ## Compact player widgets, 24 December 2026
 
 - Use size-aware horizontal layouts with prominent reciter/radio artwork, compact controls, light/dark adjustable backgrounds and expanded audio progress. Existing widget instance preferences and actions remain intact.
