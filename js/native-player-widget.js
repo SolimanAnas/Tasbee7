@@ -9,7 +9,7 @@
     const seconds = value => Number.isFinite(Number(value)) ? Math.max(0, Math.min(86400, Math.floor(Number(value)))) : 0;
     return {kind, title: String(state.title || '').slice(0, 240),
       subtitle: String(state.subtitle || '').slice(0, 240),
-      art: String(state.art || '').match(/\/images\/(?:album\.png|reciters\/[a-z0-9_-]+\.webp)(?:$|\?)/i)?.[0].split('?')[0].slice(1) || 'images/album.png',
+      art: String(state.art || '').match(/\/images\/(?:album\.png|reciters\/[a-z0-9_'-]+\.webp)(?:$|\?)/i)?.[0].split('?')[0].slice(1) || 'images/album.png',
       playing: state.playing === true, busy: state.busy === true, attached: state.attached !== false,
       elapsed: kind === 'audio' ? seconds(state.elapsed) : 0, duration: kind === 'audio' ? seconds(state.duration) : 0,
       progress: kind === 'audio' && Number.isFinite(number) ? Math.max(0, Math.min(100, Math.round(number))) : 0};
