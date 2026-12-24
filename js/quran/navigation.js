@@ -1,6 +1,9 @@
     // ========== PAGE TRANSITION ==========
     window.goToPage = function (page) {
         page = Math.max(1, Math.min(604, page));
+        if (page !== currentPage && document.body.matches(':is([data-variant="mushaf-colored"],[data-variant="mushaf-madina1441"],[data-variant="mushaf-tajweed"]):not(.fit-width,.dual-page)')) {
+          document.getElementById('swipeArea').scrollTop = 0;
+        }
         currentPage = page;
         updateContent();
         updateDesktopNavButtons();

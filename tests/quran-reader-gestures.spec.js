@@ -118,3 +118,59 @@ for (const edition of ['mushaf-colored', 'mushaf-madina1441', 'mushaf-tajweed'])
     await expect(page.locator('meta[name="viewport"]')).toHaveAttribute('content', /maximum-scale=1(?:\.0)?/);
   });
 }
+
+// The compact audio player previously made the scanned page shrink by 62px.
+for (const edition of ['mushaf-colored','mushaf-madina1441','mushaf-tajweed']) {
+  for (const viewport of [{width:360,height:805},{width:412,height:891},{width:820,height:460}]) {
+    test(edition+' stable fit with player at '+viewport.width+'×'+viewport.height, async ({page})=>{
+      await page.setViewportSize(viewport);
+      await page.addInitScript(id=>{
+        localStorage.setItem('lastPage','3');
+        localStorage.setItem('quranV3Variant',id);
+        localStorage.setItem('quranV3DlDone','1');
+        localStorage.setItem('zoom_hint_dismissed','1');
+      },edition);
+      await page.route('**/*',r=>new URL(r.request().url()).hostname==='127.0.0.1'||new URL(r.request().url()).hostname==='localhost'?r.continue():r.abort());
+      await page.goto('/pages/quran.html');
+      const image=page.locator('#pageImg'), area=page.locator('#swipeArea'), footer=page.locator('#pageLabel');
+      await expect.poll(()=>image.evaluate(img=>img.complete&&img.naturalWidth>0)).toBe(true);
+      // Exercise the native wrapper's top and bottom safe-area insets.
+      await page.evaluate(()=>{document.body.style.setProperty('--zad-status-top','32px');document.body.style.setProperty('--zad-safe-bottom','16px')});
+      const before=await image.boundingBox();
+      await page.evaluate(()=>showMiniPlayerForAyah(2,14,false));
+      await expect(page.locator('#audioMiniPlayer')).toHaveClass(/visible/);
+      const after=await image.boundingBox();
+      expect(after.width).toBeCloseTo(before.width,1);
+      expect(after.height).toBeCloseTo(before.height,1);
+      const overlay=await page.locator('#highlightOverlay').boundingBox();
+      expect(overlay.width).toBeCloseTo(after.width,1);
+      expect(overlay.height).toBeCloseTo(after.height,1);
+      expect(overlay.y).toBeCloseTo(after.y,1);
+      await area.evaluate(el=>el.scrollTop=0);
+      await area.evaluate(el=>el.scrollTop=el.scrollHeight);
+      const geometry=await page.evaluate(()=>{
+        const a=document.getElementById('swipeArea'),f=document.getElementById('pageLabel').getBoundingClientRect(),b=a.getBoundingClientRect();
+        return {scrollTop:a.scrollTop,scrollHeight:a.scrollHeight,clientHeight:a.clientHeight,footerBottom:f.bottom,areaBottom:b.bottom};
+      });
+      expect(geometry.scrollTop).toBeGreaterThan(0);
+      expect(geometry.footerBottom).toBeLessThanOrEqual(geometry.areaBottom+1);
+      // The next page starts at the top after scrolling down to the footer.
+      await page.evaluate(()=>goToPage(4));
+      await expect(page.locator('#pageLabel')).toHaveText('4');
+      await expect.poll(()=>area.evaluate(el=>el.scrollTop)).toBe(0);
+      await page.evaluate(()=>goToPage(3));
+      await expect.poll(()=>image.evaluate(img=>img.complete&&img.naturalWidth>0)).toBe(true);
+      await page.evaluate(()=>document.getElementById('audioMiniPlayer').classList.remove('visible'));
+      await expect.poll(async()=> (await image.boundingBox()).width).toBeCloseTo(before.width,1);
+      expect((await image.boundingBox()).height).toBeCloseTo(before.height,1);
+      if(viewport.width<700){
+        // Header/reading mode must not change the scale either.
+        await page.evaluate(()=>document.getElementById('appHeader').classList.add('hidden-ui'));
+        expect((await image.boundingBox()).width).toBeCloseTo(before.width,1);
+        expect((await image.boundingBox()).height).toBeCloseTo(before.height,1);
+        await page.evaluate(()=>document.getElementById('appHeader').classList.remove('hidden-ui'));
+      }
+      expect(await page.evaluate(()=>visualViewport.scale)).toBe(1);
+    });
+  }
+}

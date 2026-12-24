@@ -127,7 +127,7 @@ test('legacy image reader shares the separated layout', async ({ page }) => {
 
 test.describe('phone reading mode', () => {
   test.use({ isMobile: true, hasTouch: true, serviceWorkers: 'block' });
-  test('hiding the phone toolbar reclaims its space without changing the decoration', async ({ page }) => {
+  test('hiding the phone toolbar keeps the enlarged reading scale and decoration', async ({ page }) => {
     await page.setViewportSize({ width: 412, height: 889 });
     await load(page);
     await page.evaluate(() => window.goToPage(462));
@@ -135,6 +135,8 @@ test.describe('phone reading mode', () => {
     await expect.poll(() => page.locator('#pageImg').evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
     const frame = page.locator('#pageFrame');
     const withToolbar = await frame.boundingBox();
+    const imageWithToolbar = await page.locator('#pageImg').boundingBox();
+    const viewportWithToolbar = await page.locator('#swipeArea').boundingBox();
     await expectSeparate(page);
     // The reader deliberately ignores taps during the first 1.5s.
     await page.waitForTimeout(1600);
@@ -144,7 +146,11 @@ test.describe('phone reading mode', () => {
     const surah = await page.locator('#surahLabel').boundingBox();
     expect(surah.y + surah.height + 4).toBeLessThanOrEqual(reading.y);
     expect(reading.y).toBeLessThan(withToolbar.y);
-    expect(reading.height).toBeGreaterThan(withToolbar.height);
+    expect(reading.height).toBeCloseTo(withToolbar.height, 1);
+    const imageReading = await page.locator('#pageImg').boundingBox();
+    expect(imageReading.width).toBeCloseTo(imageWithToolbar.width, 1);
+    expect(imageReading.height).toBeCloseTo(imageWithToolbar.height, 1);
+    expect((await page.locator('#swipeArea').boundingBox()).height).toBeGreaterThan(viewportWithToolbar.height);
     await expect(page.locator('#pageLabel')).toHaveText('462');
     await expectSeparate(page);
   });
