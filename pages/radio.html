@@ -1028,10 +1028,12 @@ function buildStations(){
   const seen=new Set();allStations=[];
   (typeof RADIO_STATIONS!=='undefined'?RADIO_STATIONS:[]).forEach(s=>{
     const k=s.name+'|'+s.url;if(seen.has(k))return;seen.add(k);
-    allStations.push({name:s.name,url:s.url,fallbacks:s.fallbacks,cat:categorize(s.name)});
+    allStations.push({name:s.name,url:s.url,fallbacks:s.fallbacks,legacyUrls:s.legacyUrls,cat:categorize(s.name)});
   });
 }
-function stationByUrl(url){return allStations.find(s=>s.url===url)}
+// Resolve retired station URLs without losing saved selections or bookmarks.
+function stationByUrl(url){return allStations.find(s=>s.url===url||s.legacyUrls?.includes(url))}
+function canonicalStationUrl(url){return stationByUrl(url)?.url||url}
 
 // ============================================================
 //  PLAYBACK — connection states + auto-reconnect
@@ -1257,8 +1259,9 @@ function updateMediaSession(){
 let ctxList=null;   // the list the station was picked from (prev/next walk it)
 function selectStation(st,opts={}){
   if(!st)return;
+  st=stationByUrl(st.url)||Object.assign({cat:categorize(st.name)},st);
   const changed=!current||current.url!==st.url;
-  current=stationByUrl(st.url)||Object.assign({cat:categorize(st.name)},st);
+  current=st;
   renderStationTitle();
   try{localStorage.setItem('lastStation',JSON.stringify({name:current.name,url:current.url}))}catch(e){}
   checkFavStatus();
@@ -1280,8 +1283,12 @@ function playAdjacent(dir){
 }
 
 // ── favorites & recents ──────────────────────────────────
-function favs(){const f=readJSON('favRadios',[]);return Array.isArray(f)?f:[]}
-function isFav(url){return favs().some(f=>f.url===url)}
+function favs(){
+  const f=readJSON('favRadios',[]),seen=new Set();
+  return Array.isArray(f)?f.filter(x=>x&&x.url).map(x=>({...x,url:canonicalStationUrl(x.url)}))
+    .filter(x=>!seen.has(x.url)&&(seen.add(x.url),true)):[];
+}
+function isFav(url){return favs().some(f=>f.url===canonicalStationUrl(url))}
 function setFav(st,on){
   let f=favs().filter(x=>x.url!==st.url);
   if(on)f.push({name:st.name,url:st.url});
@@ -1300,7 +1307,7 @@ function toggleFavorite(st){
   checkFavStatus();
   if(document.getElementById('stationSheet').classList.contains('active'))renderStationSheet();
 }
-function recents(){const r=readJSON('recentRadios',[]);return Array.isArray(r)?r:[]}
+function recents(){const r=readJSON('recentRadios',[]);return Array.isArray(r)?[...new Set(r.map(canonicalStationUrl))]:[]}
 function addRecent(st){
   if(!st)return;
   const r=recents().filter(u=>u!==st.url);r.unshift(st.url);
