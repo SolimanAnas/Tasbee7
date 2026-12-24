@@ -1,5 +1,9 @@
 # Changelog
 
+## Quran Radio, 24 December 2026
+
+- Put Makkah first and restore Cairo using the official live broadcast, with a same-station relay fallback. Preserve saved selections, favorites and recents.
+
 ## Floating player on Back, 24 December 2026
 
 - In the Android app, Back on the audio and radio pages always keeps the sound and shows the floating player, also while it is still connecting.
