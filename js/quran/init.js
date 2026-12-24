@@ -33,6 +33,19 @@
       } catch { /* A sound device is optional; the turn still works. */ }
     }
 
+    // Keep the calibrated scan at its reading fit even if a pinch begins
+    // over a label, toolbar or sheet. Safari may ignore viewport zoom limits.
+    // Do not stop propagation: the two framed editions still receive their
+    // dedicated border-removal gesture on the page itself.
+    const blockBrowserPinch = e => {
+      if (e.touches?.length > 1 && e.cancelable) e.preventDefault();
+    };
+    document.addEventListener('touchstart', blockBrowserPinch, {capture:true, passive:false});
+    document.addEventListener('touchmove', blockBrowserPinch, {capture:true, passive:false});
+    for (const type of ['gesturestart', 'gesturechange']) {
+      document.addEventListener(type, e => { if (e.cancelable) e.preventDefault(); }, {passive:false});
+    }
+
     function setupPageGestures(frame) {
       let swipe = null;
       let pinch = null;
@@ -136,6 +149,7 @@
         cancelAyahLongPress();
         settle(false);
         pinch = { distance: distance(e.touches), applied: false };
+        suppressClickUntil = performance.now() + 350;
         if (e.cancelable) e.preventDefault();
       }
 
@@ -154,7 +168,7 @@
           const diff = distance(e.touches) - pinch.distance;
           if (!pinch.applied && Math.abs(diff) > 22 && !(desktop() && (fitWidth || dualPage))) {
             pinch.applied = true;
-            setBorderZoom(diff > 0);
+            if (currentPage > 2 && (currentMushafVariant === 'mushaf-borderd' || currentMushafVariant === 'mushaf-green')) setBorderZoom(diff > 0);
             suppressClickUntil = performance.now() + 350;
           }
           if (e.cancelable) e.preventDefault();
@@ -182,7 +196,12 @@
       }, {passive:false});
 
       frame.addEventListener('touchend', e => {
-        if (pinch) { if (e.touches.length < 2) pinch = null; swipe = null; return; }
+        if (pinch) {
+          suppressClickUntil = performance.now() + 350;
+          if (e.touches.length === 0) pinch = null;
+          swipe = null;
+          return;
+        }
         if (!swipe || !dragged) { swipe = null; return; }
         suppressClickUntil = performance.now() + 350;
         const dx = e.changedTouches[0].clientX - swipe.x;

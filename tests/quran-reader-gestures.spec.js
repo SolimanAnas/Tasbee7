@@ -13,8 +13,8 @@ async function openReader(page, edition) {
   await expect.poll(() => page.locator('#pageImg').evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
 }
 
-async function pinch(client, outward) {
-  const points = d => [{ x: 206 - d, y: 230, id: 1 }, { x: 206 + d, y: 230, id: 2 }];
+async function pinch(client, outward, y = 230) {
+  const points = d => [{ x: 206 - d, y, id: 1 }, { x: 206 + d, y, id: 2 }];
   await client.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: points(outward ? 28 : 65) });
   await client.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: points(outward ? 65 : 28) });
   await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
@@ -84,6 +84,9 @@ for (const edition of ['mushaf-borderd', 'mushaf-green']) {
     await expect(page.locator('body')).toHaveClass(/mushaf-border-zoom/);
     const zoomed = await image.boundingBox();
     expect(zoomed.width).toBeGreaterThan(normal.width);
+    await pinch(client, true, 20);
+    expect(await page.evaluate(() => visualViewport.scale)).toBe(1);
+    await expect(page.locator('body')).toHaveClass(/mushaf-border-zoom/);
     await pinch(client, true);
     expect((await image.boundingBox()).width).toBeCloseTo(zoomed.width, 0);
     const overlay = await page.locator('#highlightOverlay').boundingBox();
@@ -92,5 +95,26 @@ for (const edition of ['mushaf-borderd', 'mushaf-green']) {
     await pinch(client, false);
     await expect(page.locator('body')).not.toHaveClass(/mushaf-border-zoom/);
     expect((await image.boundingBox()).width).toBeCloseTo(normal.width, 0);
+  });
+}
+
+
+for (const edition of ['mushaf-colored', 'mushaf-madina1441', 'mushaf-tajweed']) {
+  test(edition + ' locks the enlarged page and viewport for both pinch directions', async ({ page }) => {
+    await openReader(page, edition);
+    const client = await page.context().newCDPSession(page);
+    const image = page.locator('#pageImg');
+    const initial = await image.boundingBox();
+    for (const outward of [true, false]) {
+      await pinch(client, outward);
+      await pinch(client, outward, 20); // outside the page gesture handler
+      await expect(page.locator('body')).not.toHaveClass(/mushaf-border-zoom/);
+      expect(await page.evaluate(() => visualViewport.scale)).toBe(1);
+      expect((await image.boundingBox()).width).toBeCloseTo(initial.width, 0);
+      expect((await image.boundingBox()).height).toBeCloseTo(initial.height, 0);
+      await expect(page.locator('#pageLabel')).toHaveText('462');
+    }
+    // No browser-wide zoom can bypass the edition's calibrated fit.
+    await expect(page.locator('meta[name="viewport"]')).toHaveAttribute('content', /maximum-scale=1(?:\.0)?/);
   });
 }
