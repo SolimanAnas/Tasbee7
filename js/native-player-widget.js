@@ -6,10 +6,12 @@
   const commands = ['toggle', 'previous', 'next'];
   function normalize(kind, state) {
     const number = Number(state.progress);
+    const seconds = value => Number.isFinite(Number(value)) ? Math.max(0, Math.min(86400, Math.floor(Number(value)))) : 0;
     return {kind, title: String(state.title || '').slice(0, 240),
       subtitle: String(state.subtitle || '').slice(0, 240),
       art: String(state.art || '').match(/\/images\/(?:album\.png|reciters\/[a-z0-9_-]+\.webp)(?:$|\?)/i)?.[0].split('?')[0].slice(1) || 'images/album.png',
       playing: state.playing === true, busy: state.busy === true, attached: state.attached !== false,
+      elapsed: kind === 'audio' ? seconds(state.elapsed) : 0, duration: kind === 'audio' ? seconds(state.duration) : 0,
       progress: kind === 'audio' && Number.isFinite(number) ? Math.max(0, Math.min(100, Math.round(number))) : 0};
   }
 
@@ -49,7 +51,7 @@
         const state = normalize(kind, target.snapshot());
         const encoded = JSON.stringify(state);
         if (!force && (encoded === last || (state.playing && Date.now() - lastAt < 10000 &&
-          JSON.stringify({...state, progress: 0}) === JSON.stringify({...JSON.parse(last || '{}'), progress: 0})))) return;
+          JSON.stringify({...state, progress: 0, elapsed: 0}) === JSON.stringify({...JSON.parse(last || '{}'), progress: 0, elapsed: 0})))) return;
         last = encoded; lastAt = Date.now();
         pending = pending.catch(() => {}).then(() => plugin.update({state})).catch(() => {last = '';});
       }

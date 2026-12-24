@@ -5,6 +5,10 @@ const {sync}=require('../../scripts/sync-player-widgets.cjs');
 const audio=normalize('audio',{title:'الفاتحة',art:'https://localhost/images/reciters/minshawi.webp',playing:true,progress:112});
 assert.equal(audio.progress,100);
 assert.equal(audio.art,'images/reciters/minshawi.webp');
+assert.equal(normalize('audio',{elapsed:32.9,duration:43.4}).elapsed,32);
+assert.equal(normalize('audio',{elapsed:32.9,duration:43.4}).duration,43);
+assert.equal(normalize('radio',{elapsed:99,duration:100}).elapsed,0);
+assert.equal(normalize('audio',{duration:Infinity,elapsed:-5}).duration,0);
 assert.equal(normalize('radio',{art:'https://example.org/x.png',progress:35}).progress,0);
 assert.equal(normalize('audio',{art:'https://localhost/images/reciters/../evil.webp'}).art,'images/album.png');
 assert.equal(normalize('audio',{progress:NaN,playing:'true'}).playing,false);
@@ -49,8 +53,26 @@ function windowMock(android, search='') {
     // earlier revision is updated.
     const pluginFile=path.join(java,'ZadPlayerWidgetPlugin.java'), fixed=fs.readFileSync(pluginFile,'utf8');
     assert.ok(fixed.includes('bridge.getServerUrl()'));
-    fs.writeFileSync(pluginFile,fixed.replace(/        \/\/ A wrapper that loads[\s\S]*?String url=base/,'        String url=bridge.getLocalUrl()'));
+    const prior=fixed.replace('ZadPlayerWidget.prepareArtwork(getContext(),kind,state.optString("art"),getBridge().getServerUrl());','');
+    fs.writeFileSync(pluginFile,prior);
     assert.equal(sync(root),1);assert.equal(fs.readFileSync(pluginFile,'utf8'),fixed);
+    const earlier=prior.replace(/        \/\/ A wrapper that loads[\s\S]*?String url=base/,'        String url=bridge.getLocalUrl()');
+    fs.writeFileSync(pluginFile,earlier);
+    assert.equal(sync(root),1);assert.equal(fs.readFileSync(pluginFile,'utf8'),fixed);
+    const resources=path.join(native,'res','layout');
+    for(const layout of ['zad_player_widget','zad_player_widget_compact','zad_player_widget_expanded']){
+      const content=fs.readFileSync(path.join(resources,layout+'.xml'),'utf8');
+      assert.ok(content.includes('android:layout_height="wrap_content"'));
+      assert.ok(!content.includes('android:layout_height="0dp"'),'do not stretch playback row');
+      assert.ok(content.includes('android:scaleType="fitCenter"'),'portrait fills fixed square');
+    }
+    const radioAlbum=fs.readFileSync(path.join(native,'res/drawable-nodpi/zad_player_radio_album.png'));
+    // The native CI sparse checkout omits the web image directory. Verify
+    // the exact source blob even there; compare directly in a full checkout.
+    const albumSource=path.join(__dirname,'../../images/album.png');
+    if(fs.existsSync(albumSource))assert.deepEqual(radioAlbum,fs.readFileSync(albumSource));
+    else assert.equal(require('node:crypto').createHash('sha1').update('blob '+radioAlbum.length+'\0').update(radioAlbum).digest('hex'),'70e6032df996dd1f7ca72305bd54e314c452d846');
+    assert.ok(fs.existsSync(path.join(native,'res/drawable-nodpi/zad_player_audio_art.webp')));
     fs.appendFileSync(path.join(java,'ZadPlayerWidget.java'),'// local change');
     assert.throws(()=>sync(root),/Unexpected native file revision/);
   }finally{fs.rmSync(root,{recursive:true,force:true});}

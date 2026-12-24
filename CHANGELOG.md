@@ -5,6 +5,10 @@
 - Saved books now scroll continuously, zoom by pinch or double tap, hide the bars on a tap, and reopen where you stopped.
 - A page slider and night pages were added.
 
+## Compact player widgets, 24 December 2026
+
+- Use size-aware horizontal layouts with prominent reciter/radio artwork, compact controls, light/dark adjustable backgrounds and expanded audio progress. Existing widget instance preferences and actions remain intact.
+
 ## Android pre-wrap fixes, 24 December 2026
 
 - Audio and Radio widgets open their page under the live site's address, not the host root.

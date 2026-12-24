@@ -33,7 +33,7 @@ public class ZadPlayerWidgetPlugin extends Plugin {
         if (!ZadPlayerWidget.valid(kind)||state.toString().length()>4096) {
             call.reject("Invalid player widget state");return;
         }
-        main.post(()->{ZadPlayerWidget.save(getContext(),kind,state);call.resolve();});
+        main.post(()->{ZadPlayerWidget.save(getContext(),kind,state);ZadPlayerWidget.prepareArtwork(getContext(),kind,state.optString("art"),getBridge().getServerUrl());call.resolve();});
     }
     static boolean command(String action) { return "toggle".equals(action)||"previous".equals(action)||"next".equals(action); }
     static boolean connected() { return web.get()!=null; }
