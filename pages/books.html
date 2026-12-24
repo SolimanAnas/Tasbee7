@@ -126,20 +126,43 @@
 </style>
 <style>
 #bkReader { box-sizing:border-box; position:fixed; inset:0; margin:0; width:100%; max-width:none; height:100%; max-height:none; padding:var(--zad-status-top,0px) var(--zad-safe-right,0px) var(--zad-safe-bottom,0px) var(--zad-safe-left,0px); border:0; border-radius:0; background:var(--bg); color:var(--text); overflow:hidden; }
-#bkReader[open] { display:flex; flex-direction:column; }
-#bkReader .reader-head { display:flex; align-items:center; gap:8px; padding:8px 12px; background:var(--solid); border-bottom:1px solid var(--border); }
-#bkReaderTitle { flex:1; min-width:0; font-size:1rem; line-height:1.4; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-#bkReader button { min-width:44px; min-height:44px; padding:6px 10px; background:var(--card-bg); border:1px solid var(--border); color:var(--text); border-radius:10px; display:inline-flex; align-items:center; justify-content:center; font:inherit; cursor:pointer; }
-#bkReader button:disabled { opacity:.4; cursor:default; }
-#bkReader .reader-controls { display:flex; align-items:center; justify-content:center; gap:6px; padding:6px 8px; background:var(--solid); border-top:1px solid var(--border); flex-wrap:wrap; }
-#bkReaderPage { width:55px; min-height:44px; border:1px solid var(--border); border-radius:10px; color:var(--text); background:var(--bg); text-align:center; font:inherit; direction:ltr; }
-#bkReaderTotal { direction:ltr; font-variant-numeric:tabular-nums; }
-#bkReaderScroll { flex:1; min-height:0; overflow:auto; overscroll-behavior:contain; padding:8px; direction:ltr; }
-#bkReaderCanvas { display:block; margin:0 auto; background:white; box-shadow:0 2px 12px #0003; }
-#bkReaderCanvas[hidden] { display:none; }
-#bkReaderStatus { text-align:center; padding:12px; color:var(--text-muted); }
+#bkReader .rd-stage { position:relative; width:100%; height:100%; overflow:hidden; }
+#bkReader .reader-head, #bkReader .reader-controls { position:absolute; inset-inline:0; z-index:2; background:color-mix(in srgb, var(--solid) 92%, transparent); backdrop-filter:blur(14px); transition:transform .22s ease, visibility .22s; }
+#bkReader .reader-head { top:0; display:flex; align-items:center; gap:4px; padding:6px 8px; border-bottom:1px solid var(--border); }
+#bkReader .reader-controls { bottom:0; padding:8px 14px 8px; border-top:1px solid var(--border); border-radius:18px 18px 0 0; }
+#bkReader.immersive .reader-head { transform:translateY(-100%); visibility:hidden; }
+#bkReader.immersive .reader-controls { transform:translateY(100%); visibility:hidden; }
+#bkReaderTitle { flex:1; min-width:0; margin:0; font:700 1.05rem/1.6 Amiri, serif; text-align:center; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#bkReader button { flex:none; width:44px; height:44px; padding:0; margin:0; background:none; border:0; color:var(--text); border-radius:12px; display:inline-flex; align-items:center; justify-content:center; font:inherit; cursor:pointer; }
+#bkReader button:active { background:var(--accent-bg); }
+#bkReader button:focus-visible, #bkReader input:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
+#bkReader button:disabled { opacity:.35; cursor:default; }
+#bkReader button svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+#bkReader #bkReaderNight[aria-pressed="true"] { color:var(--accent); background:var(--accent-bg); }
+[dir="rtl"] #bkReaderPrev svg, [dir="rtl"] #bkReaderNext svg { transform:rotate(180deg); }
+#bkReader .rd-row { display:flex; align-items:center; justify-content:space-between; gap:6px; margin-top:2px; }
+#bkReader .rd-group { display:flex; align-items:center; gap:4px; }
+#bkReaderPage { width:56px; height:36px; border:1px solid var(--border); border-radius:10px; color:var(--text); background:var(--bg); text-align:center; font:700 .95rem system-ui; direction:ltr; appearance:textfield; -moz-appearance:textfield; }
+#bkReaderPage::-webkit-inner-spin-button { appearance:none; }
+#bkReaderTotal { direction:ltr; font-variant-numeric:tabular-nums; color:var(--text-muted); font-size:.9rem; }
+#bkReaderSlider { display:block; width:100%; height:28px; margin:0; appearance:none; background:transparent; --fill:to right; }
+#bkReaderSlider[dir="rtl"] { --fill:to left; }
+#bkReaderSlider::-webkit-slider-runnable-track { height:5px; border-radius:99px; background:linear-gradient(var(--fill), var(--accent) var(--at,0%), var(--border) var(--at,0%)); }
+#bkReaderSlider::-webkit-slider-thumb { appearance:none; width:22px; height:22px; margin-top:-8.5px; border-radius:50%; background:var(--accent); border:3px solid var(--solid); box-shadow:0 1px 6px #0006; }
+#bkReaderSlider::-moz-range-track { height:5px; border-radius:99px; background:var(--border); }
+#bkReaderSlider::-moz-range-progress { height:5px; border-radius:99px; background:var(--accent); }
+#bkReaderScroll { position:absolute; inset:0; overflow:auto; overscroll-behavior:contain; touch-action:pan-x pan-y; direction:ltr; -webkit-user-select:none; user-select:none; }
+#bkReaderPages { padding:66px 0 116px; min-width:100%; width:max-content; }
+#bkReader .rd-page { margin:0 auto 8px; background:#fff; box-shadow:0 2px 14px #0004; overflow:hidden; }
+#bkReader .rd-page canvas { display:block; width:100%; height:100%; }
+#bkReader.night .rd-page { filter:invert(.9) hue-rotate(180deg); box-shadow:none; }
+#bkReaderStatus { position:absolute; top:45%; inset-inline:24px; z-index:1; margin:0; text-align:center; color:var(--text-muted); }
 #bkReaderStatus:empty { display:none; }
-#bkReaderClose { font-size:1.5rem!important; }
+#bkReaderNote { position:absolute; z-index:2; bottom:124px; left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:6px; white-space:nowrap; padding:4px 6px 4px 14px; border-radius:99px; background:var(--solid); border:1px solid var(--border); box-shadow:0 6px 20px #0005; font-size:.85rem; }
+#bkReaderNote[hidden] { display:none; }
+#bkReader #bkReaderRestart { width:auto; height:34px; padding:0 10px; color:var(--accent); font-weight:800; }
+#bkReader.immersive #bkReaderNote { bottom:16px; }
+@media (prefers-reduced-motion:reduce) { #bkReader .reader-head, #bkReader .reader-controls { transition:none; } }
 </style>
 </head>
 <body data-theme="dark">
@@ -180,22 +203,31 @@
 </main>
 
 <dialog id="bkReader" aria-labelledby="bkReaderTitle">
-  <div class="reader-head">
-    <button type="button" id="bkReaderClose" aria-label="إغلاق" data-i18n-aria="qt_close">×</button>
-    <h2 id="bkReaderTitle" dir="rtl"></h2>
-    <button type="button" id="bkReaderFile" data-i18n-aria="bk_to_device" aria-label="حفظ الملف في تنزيلات الجهاز">⇩</button>
-  </div>
-  <div id="bkReaderScroll">
+  <div class="rd-stage">
+    <div id="bkReaderScroll"><div id="bkReaderPages"></div></div>
     <p id="bkReaderStatus" role="status" aria-live="polite"></p>
-    <canvas id="bkReaderCanvas" hidden></canvas>
-  </div>
-  <div class="reader-controls">
-    <button type="button" id="bkReaderPrev" data-i18n-aria="hb_prev" aria-label="السابق">‹</button>
-    <input type="number" id="bkReaderPage" min="1" value="1" inputmode="numeric" aria-label="رقم الصفحة">
-    <span id="bkReaderTotal" aria-live="polite">/ 0</span>
-    <button type="button" id="bkReaderNext" data-i18n-aria="hb_next" aria-label="التالي">›</button>
-    <button type="button" id="bkReaderZoomOut" aria-label="تصغير">−</button>
-    <button type="button" id="bkReaderZoomIn" aria-label="تكبير">+</button>
+    <div class="reader-head" id="bkReaderHead">
+      <button type="button" id="bkReaderClose" data-i18n-aria="qt_close" aria-label="إغلاق"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <h2 id="bkReaderTitle" dir="rtl"></h2>
+      <button type="button" id="bkReaderNight" aria-pressed="false" aria-label="صفحات ليلية"><svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button>
+      <button type="button" id="bkReaderFile" data-i18n-aria="bk_to_device" aria-label="حفظ الملف في تنزيلات الجهاز"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg></button>
+    </div>
+    <div id="bkReaderNote" role="status" hidden><span></span><button type="button" id="bkReaderRestart"></button></div>
+    <div class="reader-controls">
+      <input type="range" id="bkReaderSlider" min="1" max="1" value="1" aria-label="التنقل بين الصفحات">
+      <div class="rd-row">
+        <div class="rd-group">
+          <button type="button" id="bkReaderPrev" data-i18n-aria="hb_prev" aria-label="السابق"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+          <input type="number" id="bkReaderPage" min="1" value="1" inputmode="numeric" aria-label="رقم الصفحة">
+          <span id="bkReaderTotal">/ 0</span>
+          <button type="button" id="bkReaderNext" data-i18n-aria="hb_next" aria-label="التالي"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+        </div>
+        <div class="rd-group">
+          <button type="button" id="bkReaderZoomOut" aria-label="تصغير"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8M8 11h6"/></svg></button>
+          <button type="button" id="bkReaderZoomIn" aria-label="تكبير"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8M8 11h6M11 8v6"/></svg></button>
+        </div>
+      </div>
+    </div>
   </div>
 </dialog>
 
@@ -205,6 +237,7 @@
 <script src="../js/i18n.js"></script>
 <script src="../js/app-dialog.js"></script>
 <script src="../js/back-close.js"></script>
+<script src="../js/pdf-reader.js"></script>
 <script src="../js/books.js"></script>
 <script src="../js/net-status.js"></script>
 </body>

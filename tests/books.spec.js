@@ -87,11 +87,11 @@ test('download: kept on the device, handed to the downloads, listed, deleted', a
   await page.evaluate(() => { window.open = () => { throw new Error('unexpected PDF popup'); }; });
   await card.locator('[data-act="read"]').first().click();
   await expect(page.locator('#bkReader')).toBeVisible();
-  await expect(page.locator('#bkReaderCanvas')).toBeVisible();
+  await expect(page.locator('#bkReaderScroll .rd-page.current canvas')).toBeVisible();
   await expect(page.locator('#bkReaderTotal')).toHaveText('/ 2');
   await page.locator('#bkReaderNext').click();
   await expect(page.locator('#bkReaderPage')).toHaveValue('2');
-  await expect(page.locator('#bkReaderCanvas')).toBeVisible();
+  await expect(page.locator('#bkReaderScroll .rd-page.current canvas')).toBeVisible();
   await page.goBack();
   await expect(page.locator('#bkReader')).toBeHidden();
   await page.click('#bkChips [data-cat="saved"]');
@@ -190,6 +190,47 @@ test('a book saved before the mirror is still saved, with nothing downloaded aga
   await expect(page.locator('#risala-106 [data-act="save"]')).toHaveCount(0);
 });
 
+test('the reader: scrolls, remembers the page, zooms, night pages, tap hides the bars', async ({ page }) => {
+  await page.goto(`${BASE_URL}/pages/books.html`, { waitUntil: 'load' });
+  await page.locator('#risala-106 [data-act="save"]').first().click();
+  await expect(page.locator('#risala-106 [data-act="file"]')).toBeVisible();
+  const read = () => page.locator('#risala-106 [data-act="read"]').first().click();
+  const current = page.locator('#bkReaderScroll .rd-page.current');
+  await read();
+  await expect(page.locator('#bkReaderScroll .rd-page canvas')).toHaveCount(2);
+  await expect(page.locator('#bkReaderNote')).toBeHidden();
+
+  await page.locator('#bkReaderScroll').evaluate(el => { el.scrollTop = el.scrollHeight; });
+  await expect(page.locator('#bkReaderPage')).toHaveValue('2');
+  await page.locator('#bkReaderClose').click();
+  await read();
+  await expect(current).toHaveAttribute('data-page', '2');
+  await expect(page.locator('#bkReaderNote')).toBeVisible();
+  await page.locator('#bkReaderRestart').click();
+  await expect(current).toHaveAttribute('data-page', '1');
+  await page.locator('#bkReaderSlider').fill('2');
+  await expect(page.locator('#bkReaderPage')).toHaveValue('2');
+
+  const width = () => current.evaluate(el => el.offsetWidth);
+  const before = await width();
+  await page.locator('#bkReaderZoomIn').click();
+  expect(await width()).toBeGreaterThan(before * 1.4);
+  await expect.poll(() => current.locator('canvas').evaluate(c => c.width / c.parentElement.offsetWidth)).toBeGreaterThanOrEqual(0.99);
+  await page.locator('#bkReaderZoomOut').click();
+  expect(await width()).toBe(before);
+  await current.dblclick();
+  expect(await width()).toBeGreaterThan(before * 2);
+  await current.dblclick();
+  expect(await width()).toBe(before);
+
+  await page.locator('#bkReaderNight').click();
+  await expect(page.locator('#bkReader')).toHaveClass(/night/);
+  await current.click();
+  await expect(page.locator('#bkReader')).toHaveClass(/immersive/);
+  await current.click();
+  await expect(page.locator('#bkReader')).not.toHaveClass(/immersive/);
+});
+
 test.describe('offline PDF rendering with the actual service worker', () => {
   test.use({ serviceWorkers: 'allow' });
   test('a previously saved book renders offline without opening a new window', async ({ page, context }) => {
@@ -202,7 +243,7 @@ test.describe('offline PDF rendering with the actual service worker', () => {
     await page.waitForFunction(() => navigator.serviceWorker.controller?.state === 'activated', null, { timeout: 90000 });
     // The newly bundled reader must be precached before we go offline.
     const cached = await page.evaluate(async () => {
-      const cache = await caches.open('zad-muslim-v289');
+      const cache = await caches.open('zad-muslim-v290');
       return Promise.all(['pdf.min.mjs','pdf.worker.min.mjs'].map(async name => !!await cache.match(new URL('../js/vendor/pdfjs/' + name, location.href))));
     });
     expect(cached).toEqual([true,true]);
@@ -211,11 +252,11 @@ test.describe('offline PDF rendering with the actual service worker', () => {
     await context.setOffline(true);
     await page.evaluate(() => { window.open = () => { throw new Error('unexpected PDF popup'); }; });
     await page.locator('#risala-106 [data-act="read"]').first().click();
-    await expect(page.locator('#bkReaderCanvas')).toBeVisible();
+    await expect(page.locator('#bkReaderScroll .rd-page.current canvas')).toBeVisible();
     await expect(page.locator('#bkReaderTotal')).toHaveText('/ 2');
     await page.locator('#bkReaderNext').click();
     await expect(page.locator('#bkReaderPage')).toHaveValue('2');
-    await expect(page.locator('#bkReaderCanvas')).toBeVisible();
+    await expect(page.locator('#bkReaderScroll .rd-page.current canvas')).toBeVisible();
     await page.locator('#bkReaderClose').click();
     await expect(page.locator('#bkReader')).toBeHidden();
   });
