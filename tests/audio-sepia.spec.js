@@ -2,7 +2,7 @@ const { test, expect } = require('@playwright/test');
 
 test.use({ serviceWorkers: 'block', viewport: { width: 390, height: 844 } });
 for (const name of ['audio', 'audio-new']) {
-  test(`${name}: sepia uses ivory glass, light keeps its artwork, dark uses Aurora Silk`, async ({ page }) => {
+  test(`${name}: sepia uses ivory glass, light keeps its artwork, dark uses the ornamental wallpaper`, async ({ page }) => {
     await page.route(url => url.origin !== 'http://localhost:8080', route => route.abort());
     for (const theme of ['sepia', 'light', 'dark']) {
       await page.goto('/pages/about.html');
@@ -21,10 +21,9 @@ for (const name of ['audio', 'audio-new']) {
       if (theme === 'sepia') {
         expect(palette.image).toContain('background-sepia.webp');
         expect(palette.image).toContain('linear-gradient');
-        expect(palette.image).not.toContain('rgb(39, 82, 102)');
+        expect(palette.image).not.toContain('background-dark-ornate.jpg');
       } else if (theme === 'dark') {
-        expect(palette.image).toContain('radial-gradient');
-        expect(palette.image).toContain('rgb(39, 82, 102)');
+        expect(palette.image).toContain('background-dark-ornate.jpg');
         expect(palette.image).not.toContain('background-sepia.webp');
       } else {
         expect(palette.image).toContain('Background-light.webp');

@@ -10,7 +10,7 @@ test.beforeEach(async({page})=>{
     localStorage.setItem('locationAsked','1');
   });
 });
-test('Aurora Silk on phone and tablet retains glass, artwork, and all four theme choices',async({page})=>{
+test('Ornamental midnight on phone and tablet retains glass, artwork, and all four theme choices',async({page})=>{
   await page.goto(URL+'/index.html',{waitUntil:'domcontentloaded'});
   for(const size of [{width:320,height:740},{width:412,height:923},{width:1440,height:900}]){
     await page.setViewportSize(size);
@@ -27,9 +27,10 @@ test('Aurora Silk on phone and tablet retains glass, artwork, and all four theme
         width:document.documentElement.scrollWidth,viewport:innerWidth,
       };
     });
-    expect(state.gradient).toContain('#275266');
-    expect(state.bg).toContain('radial-gradient');
+    expect(state.gradient).toContain('background-dark-ornate.jpg');
+    expect(state.bg).toContain('background-dark-ornate.jpg');
     expect(state.bg).not.toContain('Background-dark.webp');
+    await expect.poll(()=>page.evaluate(async()=>{const url=getComputedStyle(document.body).backgroundImage.match(/url\("?([^)"]+)"?\)/)?.[1];const img=new Image();img.src=url;try{await img.decode();return img.naturalWidth>0;}catch{return false;}})).toBe(true);
     expect(state.card).toContain('linear-gradient');
     expect(state.glass).toContain('blur');
     expect(state.nav).toContain('blur');
@@ -40,28 +41,29 @@ test('Aurora Silk on phone and tablet retains glass, artwork, and all four theme
     await page.evaluate(t=>document.documentElement.dataset.theme=t,theme);
     const bg=await page.evaluate(()=>getComputedStyle(document.body).backgroundImage);
     expect(bg).toContain(image);
-    expect(bg).not.toContain('rgb(39, 82, 102)');
+    expect(bg).not.toContain('background-dark-ornate.jpg');
   }
 });
 for(const file of ['audio.html','audio-new.html','audio-download.html','radio.html','azkar.html','notifications.html','about.html','privacy.html','howto.html','takrar.html','tasmee-dashboard.html','tasmee-review.html','video-maker.html']){
   test(`${file} uses the shared dark background without changing light and sepia artwork`,async({page})=>{
     await page.setViewportSize({width:412,height:923});
     await page.goto(URL+'/pages/'+file,{waitUntil:'load'});
-    await expect.poll(()=>page.evaluate(()=>getComputedStyle(document.body).backgroundImage)).toContain('radial-gradient');
+    await expect.poll(()=>page.evaluate(()=>getComputedStyle(document.body).backgroundImage)).toContain('background-dark-ornate.jpg');
     const actual=await page.evaluate(()=>({
       image:getComputedStyle(document.body).backgroundImage,
       token:getComputedStyle(document.documentElement).getPropertyValue('--zad-aurora-image'),
     }));
-    expect(actual.token).toContain('#275266');
-    expect(actual.image).toContain('radial-gradient');
+    expect(actual.token).toContain('background-dark-ornate.jpg');
+    expect(actual.image).toContain('background-dark-ornate.jpg');
     expect(actual.image).not.toContain('Background-dark.webp');
+    await expect.poll(()=>page.evaluate(async()=>{const url=getComputedStyle(document.body).backgroundImage.match(/url\("?([^)"]+)"?\)/)?.[1];const img=new Image();img.src=url;try{await img.decode();return img.naturalWidth>0;}catch{return false;}})).toBe(true);
     const supported = file==='azkar.html' ? ['light','warm'] : file==='privacy.html' ? ['light','plain-dark'] : ['light','sepia'];
     for (const theme of supported) {
       // Use each page's real persisted theme path rather than changing a
       // single DOM attribute while its initialization or transition runs.
       await page.evaluate(({theme,isTasmee})=>localStorage.setItem(isTasmee?'theme':'themeMode',theme),{theme,isTasmee:file.startsWith('tasmee-')});
       await page.reload({waitUntil:'load'});
-      await expect.poll(()=>page.evaluate(()=>getComputedStyle(document.body).backgroundImage)).not.toContain('rgb(39, 82, 102)');
+      await expect.poll(()=>page.evaluate(()=>getComputedStyle(document.body).backgroundImage)).not.toContain('background-dark-ornate.jpg');
     }
   });
 }
