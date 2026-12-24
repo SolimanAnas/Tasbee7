@@ -105,7 +105,7 @@
 </script>
 
 <meta name="theme-color" content="#0b1020">
-<link rel="manifest" href="manifest.json">
+<link rel="manifest" href="install-v300.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -114,6 +114,7 @@
 <meta name="apple-mobile-web-app-title" content="Zad Al-Muslim">
 
 <link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/aurora.css">
 <style>
 @font-face {
   font-family: 'Tajawal-Local';
@@ -168,9 +169,9 @@
 }
 
 [data-theme="dark"] {
-  /* the bubble background home used before the glass redesign */
-  --bg-image: url('images/Background-dark.webp');
-  --bg-base: #0F172A;
+  /* Aurora Silk */
+  --bg-image: var(--zad-aurora-image, url('images/Background-dark.webp'));
+  --bg-base: #182b40;
   --surface: rgba(30, 41, 59, 0.7);
   --surface-raised: rgba(51, 65, 85, 0.8);
   --surface-active: rgba(71, 85, 105, 0.9);
@@ -181,10 +182,10 @@
   --glass-bg: rgba(15, 23, 42, 0.85);
   --shadow-sm: 0 2px 8px rgba(0,0,0,0.2);
   --shadow-lg: 0 12px 32px rgba(0,0,0,0.4);
-  /* violet accent — matches the purple home tiles */
-  --primary: #8B5CF6;
-  --primary-container: rgba(139, 92, 246, 0.16);
-  --primary-grad-end: #6D28D9;
+  /* Muted sea-glass and sapphire accents. */
+  --primary: #4d789c;
+  --primary-container: rgba(82,151,156,.18);
+  --primary-grad-end: #35546e;
   --on-primary: #FFFFFF;
 }
 
@@ -448,7 +449,7 @@ input, textarea, select {
 [data-theme="sepia"] .prayer-widget :is(.prayer-next-label, .prayer-city) { color: #fff; }
 [data-theme="light"] .prayer-widget .prayer-hijri { color: #cfe8ff; }
 [data-theme="sepia"] .prayer-widget .prayer-hijri { color: #ffe1a8; }
-[data-theme="dark"] .prayer-widget .prayer-hijri { color: #d4c4ff; }
+[data-theme="dark"] .prayer-widget .prayer-hijri { color: #d8e5ec; }
 [data-theme="light"] .prayer-widget .prayer-card {
   background: rgba(255, 255, 255, .62); border-color: rgba(20, 70, 140, .14); color: #3b5170;
 }
@@ -810,16 +811,16 @@ body.home-compact .fc-text { flex: none; width: 100%; font-size: var(--fs-label-
   --card-icon-shadow: rgba(20, 60, 120, 0.25);
   --accent-grad: linear-gradient(160deg, #5AB0F5, #1565C0);
 }
-[data-theme="dark"] {            /* purple */
-  --card-glass: rgba(46, 36, 92, 0.59);
-  --card-glass-press: rgba(62, 50, 118, 0.68);
-  --card-glass-solid: rgba(38, 30, 78, 0.96);
-  --card-edge: rgba(196, 181, 253, 0.22);
+[data-theme="dark"] {            /* Aurora Silk */
+  --card-glass: rgba(166,202,213,.09);
+  --card-glass-press: rgba(166,202,213,.15);
+  --card-glass-solid: #263b4a;
+  --card-edge: rgba(183,211,224,.23);
   --card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 1px 2px rgba(0, 0, 0, 0.22), 0 6px 16px -8px rgba(5, 0, 25, 0.55);
-  --card-ink: #F3F0FF;
+  --card-ink: #f1f5f8;
   --card-ink-glow: 0 1px 6px rgba(0, 0, 0, 0.35);
   --card-icon-shadow: rgba(0, 0, 0, 0.45);
-  --accent-grad: linear-gradient(160deg, #A78BFA, #6D28D9);
+  --accent-grad: linear-gradient(155deg,#5f959f,#455d89);
 }
 [data-theme="plain-dark"] {      /* black */
   --card-glass: rgba(255, 255, 255, 0.07);
@@ -860,6 +861,7 @@ body.home-compact .fc-text { flex: none; width: 100%; font-size: var(--fs-label-
 .view-switch { background: var(--card-glass); border-color: var(--card-edge); box-shadow: var(--card-shadow); }
 .view-switch .vs-thumb { background: var(--accent-grad); }
 :root .prayer-widget .prayer-card.is-next { background: var(--accent-grad); border-color: color-mix(in srgb, #fff 45%, transparent); }
+html[data-theme="dark"] .prayer-widget .prayer-card.is-next { background: linear-gradient(158deg,#568e9a,#465e85); border-color:#d1d8e0aa; }
 /* ===== Download center ===== */
 #downloadsSheet .dl-intro { font-size: 13px; color: var(--text-secondary); margin: -4px 4px 10px; line-height: 1.6; }
 .dl-row { cursor: pointer; }
@@ -1244,8 +1246,8 @@ body.fade-out { opacity: 0; transition: opacity 0.2s; }
 
 /* ======================== REFINED GLASS HOME ========================
    Grid view: 3 cards per row with icons on top (the switcher still offers
-   the 2-per-row list for larger text). The purple dark theme gets the calm
-   frosted cards over the bubble background; light, sepia and black keep their look. */
+   the 2-per-row list for larger text). Aurora Silk gets the calm
+   frosted cards over the flowing gradient; light, sepia and black keep their look. */
 body.home-compact .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(8px, 2.5vw, 14px); }
 body.home-compact .feature-card {
   flex-direction: column; align-items: center; justify-content: center;
@@ -1265,53 +1267,54 @@ body.home-compact .grid > .feature-card:last-child:nth-child(3n+1):not(.feature-
 }
 .feature-card:active { transform: scale(0.97); }
 .feature-card:focus-visible { outline: 2px solid #b58aff; outline-offset: 2px; }
+[data-theme="dark"] .feature-card:focus-visible { outline-color:#a4d9df; }
 
 [data-theme="dark"] .feature-card {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.025));
-  -webkit-backdrop-filter: blur(16px) saturate(125%); backdrop-filter: blur(16px) saturate(125%);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  background:linear-gradient(135deg,rgba(218,239,245,.13),rgba(188,219,233,.035));
+  -webkit-backdrop-filter: blur(16px) saturate(105%); backdrop-filter: blur(16px) saturate(105%);
+  border: 1px solid rgba(211,226,239,.23);
   border-radius: 18px;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 -1px 0 rgba(255, 255, 255, 0.025), 0 4px 12px rgba(0, 0, 0, 0.08);
 }
 [data-theme="dark"] .feature-card:active { background: linear-gradient(135deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.05)); }
-[data-theme="dark"] .fc-text { color: #f3f1fb; text-shadow: none; }
+[data-theme="dark"] .fc-text { color: #f2f6f8; text-shadow: none; }
 [data-theme="dark"] .fc-icon-wrap img { filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.35)); }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  [data-theme="dark"] .feature-card { background: rgba(29, 34, 62, 0.88); }
+  [data-theme="dark"] .feature-card { background: rgba(38,59,74,.88); }
 }
 @media (prefers-reduced-transparency: reduce) {
-  [data-theme="dark"] .feature-card { background: rgba(29, 34, 62, 0.94); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  [data-theme="dark"] .feature-card { background: rgba(38,59,74,.94); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 
-/* section headings: a short cyan to violet bar */
-[data-theme="dark"] .section-title { color: #f5f3ff; text-shadow: none; }
+/* Section headings: a champagne to sea-glass accent. */
+[data-theme="dark"] .section-title { color: #f2f6f8; text-shadow: none; }
 [data-theme="dark"] .section-title::before {
   width: 5px; height: 20px; border-radius: 3px;
-  background: linear-gradient(180deg, #79dcea, #9871ed);
+  background: linear-gradient(#e6d1af,#7ecacd);
 }
 [data-theme="dark"] .view-switch { background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.13); box-shadow: none; }
 
-/* the bottom bar keeps its four items; in the purple theme it turns to the same frosted glass */
+/* The navigation uses the same frosted glass in Aurora Silk. */
 [data-theme="dark"] .bottom-nav {
-  --nav-bg: rgba(20, 24, 48, 0.65);
-  --nav-border: rgba(255, 255, 255, 0.15);
+  --nav-bg:rgba(22,33,54,.72);
+  --nav-border:rgba(181,210,224,.19);
   --nav-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 14px 30px -12px rgba(0, 0, 0, 0.75);
-  --nav-muted: #b9b4d4;
-  --nav-active: #c9b6ff;
-  --nav-pill: rgba(152, 113, 237, 0.24);
+  --nav-muted:#c5d5df;
+  --nav-active:#e3d3ad;
+  --nav-pill:rgba(105,170,177,.20);
   -webkit-backdrop-filter: blur(20px) saturate(115%); backdrop-filter: blur(20px) saturate(115%);
   border-radius: 32px;
 }
 [data-theme="dark"] .bottom-nav .nav-pill { border-radius: 26px; }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  [data-theme="dark"] .bottom-nav { --nav-bg: rgba(29, 34, 62, 0.92); }
+  [data-theme="dark"] .bottom-nav { --nav-bg: rgba(38,59,74,.92); }
 }
 @media (prefers-reduced-transparency: reduce) {
-  [data-theme="dark"] .bottom-nav { --nav-bg: rgba(29, 34, 62, 0.94); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  [data-theme="dark"] .bottom-nav { --nav-bg: rgba(38,59,74,.94); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 
 /* a thin full-width bar (تسميع القرآن) in each theme's own colours:
-   purple — violet to indigo; light — sky blue; sepia — honey; black — dark glass with an emerald edge */
+   dark — sea-glass to indigo; light — sky blue; sepia — honey; black — dark glass with an emerald edge */
 .feature-wide {
   --fw-from: rgba(92, 62, 146, 0.92); --fw-mid: rgba(56, 66, 132, 0.9); --fw-to: rgba(30, 118, 142, 0.9);
   --fw-edge: rgba(190, 172, 240, 0.55);
@@ -1321,9 +1324,10 @@ body.home-compact .grid > .feature-card:last-child:nth-child(3n+1):not(.feature-
   --fw-dot-ring: rgba(11, 16, 32, 0.55);
 }
 [data-theme="dark"] .feature-wide {
-  --fw-from: rgba(102, 64, 188, 0.92); --fw-mid: rgba(75, 53, 153, 0.9); --fw-to: rgba(52, 44, 128, 0.9);
-  --fw-edge: rgba(196, 181, 253, 0.55);
-  --fw-shadow: 0 6px 16px -6px rgba(10, 0, 40, 0.6);
+  --fw-from: rgba(54,104,123,.75); --fw-mid: rgba(54,78,115,.69); --fw-to: rgba(47,57,95,.60);
+  --fw-edge: rgba(182,201,227,.54);
+  --fw-sub:#e0eef1; --fw-chev:#e7f2f2;
+  --fw-shadow:0 6px 16px -6px rgba(5,18,29,.55);
 }
 [data-theme="light"] .feature-wide {
   --fw-from: rgba(90, 176, 245, 0.96); --fw-mid: rgba(96, 171, 234, 0.95); --fw-to: rgba(89, 163, 228, 0.95);
@@ -1398,7 +1402,7 @@ body.home-compact .grid > .feature-card.feature-wide {
 .azk-tile img { width: 44px; height: 44px; object-fit: contain; }
 .azk-tile:active { transform: scale(0.97); }
 .azk-tile:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-[data-theme="dark"] .azk-tile { background: linear-gradient(135deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.025)); border-color: rgba(255, 255, 255, 0.16); color: #f5f3ff; }
+[data-theme="dark"] .azk-tile { background: linear-gradient(135deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.025)); border-color: rgba(255, 255, 255, 0.16); color: #f2f6f8; }
 
 /* «طريقة عرض المصحف»: two option rows, a switch to remember the choice */
 .qc-modal { position: relative; max-width: 360px; }
@@ -1443,7 +1447,7 @@ body.home-compact .grid > .feature-card.feature-wide {
 .qc-switch:checked::after { inset-inline-start: 21px; }
 .qc-switch:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 [data-theme="dark"] .qc-modal { background: rgba(28, 26, 58, 0.78); border: 1px solid rgba(255, 255, 255, 0.16); -webkit-backdrop-filter: blur(20px) saturate(120%); backdrop-filter: blur(20px) saturate(120%); }
-[data-theme="dark"] .qc-option { background: linear-gradient(135deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.03)); border-color: rgba(255, 255, 255, 0.16); color: #f5f3ff; }
+[data-theme="dark"] .qc-option { background: linear-gradient(135deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.03)); border-color: rgba(255, 255, 255, 0.16); color: #f2f6f8; }
 [data-theme="dark"] .qc-option:hover { border-color: rgba(201, 182, 255, 0.5); }
 [data-theme="dark"] .qc-hint, [data-theme="dark"] .qc-remember { color: #cfc6ea; }
 [data-theme="dark"] .qc-switch:checked { background: #9871ed; }
@@ -1489,8 +1493,8 @@ html:is([data-theme="dark"], [data-theme="sepia"]) body {
   backdrop-filter: blur(22px) saturate(1.4);
 }
 [data-theme="dark"] .bottom-nav {
-  -webkit-backdrop-filter: blur(24px) saturate(115%);
-  backdrop-filter: blur(24px) saturate(115%);
+  -webkit-backdrop-filter: blur(20px) saturate(105%);
+  backdrop-filter: blur(20px) saturate(105%);
 }
 @media (prefers-reduced-transparency: reduce) {
   .bottom-nav,
@@ -1592,22 +1596,25 @@ html:is([data-theme="dark"], [data-theme="sepia"]) body {
   .home-wide-layout ~ .bottom-nav .nav-item svg { width: clamp(24px, 3.2vw, 48px); height: clamp(24px, 3.2vw, 48px); }
   .home-wide-layout ~ .bottom-nav .nav-label { font-size: clamp(.69rem, 1.35vw, 1.25rem); }
   html[data-theme="dark"] body:has(.home-wide-layout) {
-    background-image: radial-gradient(ellipse at 5% 2%, #15507066, transparent 31%),
-      linear-gradient(#08172dca, #07162de2), var(--bg-image);
+    background-image: linear-gradient(#08172d29, #07162d38), var(--bg-image);
     background-blend-mode: normal;
   }
   [data-theme="dark"] body.home-compact .home-wide-layout .feature-card:not(.feature-wide) {
-    background: linear-gradient(155deg, #284973e8, #0a2142e8);
-    border: 1px solid #6b99cf87;
-    box-shadow: inset 0 0 16px #84b7ee1a, 0 5px 14px #0002;
+    background: linear-gradient(155deg, #daeff522, #bcdbeb09);
+    border: 1px solid #d3e2ef3b;
+    box-shadow: inset 0 1px 0 #ffffff1f, 0 5px 14px #0002;
   }
   [data-theme="dark"] .home-wide-layout ~ .bottom-nav {
-    --nav-bg: rgba(15,31,58,.81);
-    --nav-border: rgba(139,174,218,.47);
-    --nav-muted: #f1f4ff;
+    --nav-bg: rgba(22,33,54,.72);
+    --nav-border: rgba(181,210,224,.19);
+    --nav-muted: #c5d5df;
   }
 }
 
+@media (prefers-reduced-transparency: reduce) {
+  [data-theme="dark"] body.home-compact .home-wide-layout .feature-card:not(.feature-wide) { background:#263b4a; }
+  [data-theme="dark"] .home-wide-layout ~ .bottom-nav { --nav-bg:#263b4a; }
+}
 </style>
 <style>
 #settingsSheet .settings-build-version { align-self: center; margin: -5px 0 4px; color: var(--on-surface-variant); font-size: .72rem; line-height: 1.3; }
