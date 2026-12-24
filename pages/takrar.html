@@ -908,6 +908,7 @@ label { font-size:14px; color:var(--accent-main); font-weight:bold; }
 <script src="../js/quran-structure.js"></script>
 <script src="../js/quran-text-source.js"></script>
 <script src="../js/theme-manager.js"></script>
+<script src="../js/native-media-session.js"></script>
 <script src="../js/back-close.js"></script>
 <script>
 // Per-ayah audio folders on everyayah.com. style: murattal | mujawwad | muallim | warsh
@@ -1059,6 +1060,7 @@ function getSelectedAyahs() {
 // state: 'idle' | 'loading' | 'playing' | 'paused'
 let queue = [], qIdx = 0, errCount = 0, loopRound = 1;
 const audio = document.getElementById('audio');
+window.ZadNativeMedia?.attach(audio);
 
 /* ---------- Persistence ---------- */
 function savePrefs() {
@@ -1740,7 +1742,7 @@ function isLooping() { return S.rangeEnabled && S.rangeInfinite; }
 
 function stopPlay() {
   clearGap(); gapPending = false;
-  setState('idle'); audio.pause();
+  setState('idle'); audio.pause(); window.ZadNativeMedia?.clear();
   try { audio.removeAttribute('src'); audio.load(); } catch(e) {}
   queue = []; qIdx = 0;
   document.getElementById('progressWrap').classList.remove('visible');

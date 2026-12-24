@@ -1054,6 +1054,7 @@
   <script src="../js/i18n.js"></script>
   <script src="../js/app-dialog.js"></script>
   <script src="../js/i18n/names.js"></script>
+  <script src="../js/native-media-session.js"></script>
   <script src="../js/share-card.js"></script>
 
   <script>
@@ -1073,6 +1074,7 @@
     let currentFont = localStorage.getItem('quranFontFamily') || 'MadinahFont';
     
     let audioPlayer = new Audio();
+    window.ZadNativeMedia?.attach(audioPlayer);
     let currentAyahIndex = -1;
     let pageAudioUrls = [];
     let currentPageAyahsData = []; 
@@ -1728,7 +1730,7 @@
         }
     }
 
-    function stopAudio() { audioPlayer.pause(); audioPlayer.currentTime = 0; isPlaying = false; currentAyahIndex = -1; ayahPlaysDone = 0; autoPlayNextPage = false; autoPlayLastOfPage = false; updatePlayBtnUI(); updateAudioNow(); document.querySelectorAll('.ayah-wrapper').forEach(el => el.classList.remove('playing-highlight')); }
+    function stopAudio() { audioPlayer.pause(); window.ZadNativeMedia?.clear(); audioPlayer.currentTime = 0; isPlaying = false; currentAyahIndex = -1; ayahPlaysDone = 0; autoPlayNextPage = false; autoPlayLastOfPage = false; updatePlayBtnUI(); updateAudioNow(); document.querySelectorAll('.ayah-wrapper').forEach(el => el.classList.remove('playing-highlight')); }
     audioPlayer.onended = () => {
       // Repeat the ayah: replay it in place (same highlight, no re-scroll).
       if (audioRepeat.kind === 'ayah' && ayahPlaysDone + 1 < audioRepeat.times) {

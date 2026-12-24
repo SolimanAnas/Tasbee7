@@ -850,6 +850,7 @@ html.player-wide body.is-playing .live-dot{background:currentColor}
 
 <script src="../js/back-close.js"></script>
 <script src="../js/continuous-player.js"></script>
+<script src="../js/native-media-session.js"></script>
 <script src="../js/native-player-widget.js"></script>
 <script>
 // ── helpers ───────────────────────────────────────────────
@@ -1039,6 +1040,7 @@ function canonicalStationUrl(url){return stationByUrl(url)?.url||url}
 //  PLAYBACK — connection states + auto-reconnect
 // ============================================================
 const audio=document.getElementById('audio');
+window.ZadNativeMedia?.attach(audio);
 const playBtn=document.getElementById('playBtn');
 let hls=null,current=null,userWantsPlay=false,hasStartedPlayback=false;
 let state='stopped',reconnectTries=0,reconnectTimer=null,stallTimer=null,candIdx=0,internalPause=false;

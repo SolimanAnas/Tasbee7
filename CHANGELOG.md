@@ -1,5 +1,9 @@
 # Changelog
 
+## Android media session, 24 December 2026
+
+- Restore notification, lock-screen and headset transport controls through one native session for the existing Quran, Audio, Radio and book players. Preserve the PWA and existing playback engine. Requires a native sync and rebuild; verify actual Android controls before release.
+
 ## Player widgets, one-row sizing, 24 December 2026
 
 - Lower the native minimum height and fit the short layout on dense launcher grids. Keep both resizable, the wide layout intact, and preserve existing widget appearance and data across upgrades.
