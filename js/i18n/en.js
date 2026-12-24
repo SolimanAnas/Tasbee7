@@ -894,14 +894,14 @@ export default {
 
   // Offline download
   'setting_offline': `Download for offline`,
-  'setting_offline_desc': `Save all pages and files for offline use`,
+  'setting_offline_desc': `Save pages and selected files for offline use`,
   'offline_title': `Download for offline use`,
-  'offline_subtitle': `Save every page and file so the whole app works without a connection`,
+  'offline_subtitle': `Save the app for offline use. Choose whether to include the full hadith books.`,
   'offline_status_label': `Download status`,
-  'offline_status_complete': `Fully downloaded ✓`,
+  'offline_status_complete': `Selected files downloaded ✓`,
   'offline_status_none': `Not downloaded yet`,
   'offline_status_unavailable': `Not available on this browser`,
-  'offline_download_all': `Download everything for offline use`,
+  'offline_download_all': `Download selected files`,
   'offline_redownload': `Re-download & update`,
   'offline_done': `Downloaded successfully`,
   'offline_downloading': `Downloading…`,
@@ -1011,6 +1011,7 @@ export default {
   'offline_item_quran': `Text Mushaf & tafsir`,
   'offline_item_azkar': `Adhkar & du'as`,
   'offline_item_hadith': `Full hadith books`,
+  'offline_hadith_optional': `Optional`,
 
   // Duaa / Hisn / Hadith runtime strings
   'duaa_default_ref': `From the Quran and Sunnah`,

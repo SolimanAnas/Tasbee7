@@ -866,14 +866,14 @@ export default {
 
   // Offline download
   'setting_offline': `Çevrimdışı için indir`,
-  'setting_offline_desc': `Tüm sayfaları ve dosyaları çevrimdışı kullanım için kaydet`,
+  'setting_offline_desc': `Sayfaları ve seçilen dosyaları çevrimdışı kullanım için kaydedin`,
   'offline_title': `Çevrimdışı kullanım için indir`,
-  'offline_subtitle': `Uygulamayı bağlantı olmadan tam olarak kullanmak için tüm sayfaları ve dosyaları indirin`,
+  'offline_subtitle': `Uygulamayı çevrimdışı kullanmak için kaydedin. Hadis kitaplarının tamamını indirmek isteğe bağlıdır.`,
   'offline_status_label': `İndirme durumu`,
-  'offline_status_complete': `Tamamen indirildi ✓`,
+  'offline_status_complete': `Seçilen dosyalar indirildi ✓`,
   'offline_status_none': `Henüz indirilmedi`,
   'offline_status_unavailable': `Bu tarayıcıda kullanılamıyor`,
-  'offline_download_all': `Çevrimdışı için her şeyi indir`,
+  'offline_download_all': `Seçilen dosyaları indir`,
   'offline_redownload': `Yeniden indir ve güncelle`,
   'offline_done': `İndirme başarılı`,
   'offline_downloading': `İndiriliyor…`,
@@ -983,6 +983,7 @@ export default {
   'offline_item_quran': `Metin Kur'an ve tefsir`,
   'offline_item_azkar': `Zikirler ve dualar`,
   'offline_item_hadith': `Tüm hadis kitapları`,
+  'offline_hadith_optional': `İsteğe bağlı`,
 
   // Duaa / Hisn / Hadith runtime strings
   'duaa_default_ref': `Kur'an ve Sünnet'ten`,

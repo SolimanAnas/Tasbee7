@@ -866,14 +866,14 @@ export default {
 
   // Offline download
   'setting_offline': `آف لائن کے لیے ڈاؤن لوڈ`,
-  'setting_offline_desc': `تمام صفحات اور فائلیں آف لائن استعمال کے لیے محفوظ کریں`,
+  'setting_offline_desc': `صفحات اور منتخب فائلیں آف لائن استعمال کے لیے محفوظ کریں`,
   'offline_title': `آف لائن استعمال کے لیے ڈاؤن لوڈ`,
-  'offline_subtitle': `انٹرنیٹ کے بغیر ایپ مکمل استعمال کرنے کے لیے تمام صفحات اور فائلیں ڈاؤن لوڈ کریں`,
+  'offline_subtitle': `ایپ کو آف لائن استعمال کے لیے محفوظ کریں۔ مکمل کتب حدیث ڈاؤن لوڈ کرنا اختیاری ہے۔`,
   'offline_status_label': `ڈاؤن لوڈ کی حالت`,
-  'offline_status_complete': `مکمل ڈاؤن لوڈ ✓`,
+  'offline_status_complete': `منتخب فائلیں ڈاؤن لوڈ ہو گئیں ✓`,
   'offline_status_none': `ابھی ڈاؤن لوڈ نہیں ہوا`,
   'offline_status_unavailable': `اس براؤزر پر دستیاب نہیں`,
-  'offline_download_all': `آف لائن کے لیے سب کچھ ڈاؤن لوڈ کریں`,
+  'offline_download_all': `منتخب فائلیں ڈاؤن لوڈ کریں`,
   'offline_redownload': `دوبارہ ڈاؤن لوڈ اور اپ ڈیٹ`,
   'offline_done': `ڈاؤن لوڈ کامیاب`,
   'offline_downloading': `ڈاؤن لوڈ ہو رہا ہے…`,
@@ -983,6 +983,7 @@ export default {
   'offline_item_quran': `متنی قرآن اور تفسیر`,
   'offline_item_azkar': `اذکار اور دعائیں`,
   'offline_item_hadith': `مکمل کتبِ حدیث`,
+  'offline_hadith_optional': `اختیاری`,
 
   // Duaa / Hisn / Hadith runtime strings
   'duaa_default_ref': `قرآن و سنت سے`,

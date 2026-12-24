@@ -284,7 +284,7 @@ test('Arabic translations contain Arabic script', async ({ page }) => {
   await page.evaluate(() => window.I18n.setLang('ar'));
   await page.waitForTimeout(300);
 
-  const title = await page.locator('[data-i18n="section_quran"]').textContent();
+  const title = await page.locator('.section-title[data-i18n="section_quran"]').textContent();
   const hasArabic = /[\u0600-\u06FF]/.test(title);
   expect(hasArabic, `section_quran "${title}" should contain Arabic script`).toBe(true);
 });
@@ -299,7 +299,7 @@ test('Kurdish translations contain Kurdish text', async ({ page }) => {
   await page.evaluate(() => window.I18n.setLang('ckb'));
   await page.waitForTimeout(300);
 
-  const title = await page.locator('[data-i18n="section_quran"]').textContent();
+  const title = await page.locator('.section-title[data-i18n="section_quran"]').textContent();
   const hasArabic = /[\u0600-\u06FF]/.test(title);
   expect(hasArabic, `ckb section_quran "${title}" should contain Arabic-script characters`).toBe(true);
 });

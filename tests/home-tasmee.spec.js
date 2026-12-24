@@ -390,7 +390,7 @@ test("the homepage picker art and both build labels use the current shell versio
   const version = worker.match(/const CACHE_NAME = "zad-muslim-(v\d+)";/)?.[1];
   expect(version).toBeTruthy();
   await page.goto(`${BASE_URL}/index.html`, { waitUntil: "load" });
-  await expect(page.locator("#settingsSheet #langSwitcher + .settings-build-version [data-app-build]")).toHaveText(version);
+  await expect(page.locator("#settingsSheet .settings-build-version [data-app-build]")).toHaveText(version);
   const art = await page.locator("#quranChoiceModal .qc-option img").evaluateAll((images) =>
     images.map((img) => img.getAttribute("src")),
   );
