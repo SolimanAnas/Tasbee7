@@ -1,5 +1,9 @@
 # Changelog
 
+## Player widget previews, 25 December 2026
+
+- Show the audio and radio player widgets in the Android widget picker, where their previews were blank. For the next Android release; no web change.
+
 ## Unified settings and offline options, 24 December 2026
 
 - Match home settings, smart notifications and offline download dialogs across all four themes. Group settings, simplify navigation and use the approved gold-edged language artwork and native labels rather than national flags. Full Hadith books are opt-in; progress counts the selected files and existing saved books are preserved across the compatible release upgrade. Web-only update.

@@ -80,6 +80,12 @@ function windowMock(android, search='') {
       assert.ok(meta.includes('android:minHeight="40dp"') && meta.includes('android:minResizeHeight="36dp"'));
       assert.ok(meta.includes('android:resizeMode="horizontal|vertical"'));
       assert.ok(meta.includes('android:maxResizeWidth="640dp"') && meta.includes('android:maxResizeHeight="300dp"'));
+      // The live layout is empty until the app fills it, so the picker needs a picture.
+      assert.ok(!meta.includes('previewLayout') && meta.includes('android:previewImage="@drawable/zad_player_'+kind+'_preview"'));
+      assert.ok(fs.existsSync(path.join(native,'res/drawable-nodpi/zad_player_'+kind+'_preview.webp')));
+      const provider=path.join(native,'res/xml/zad_'+kind+'_player_widget.xml');
+      fs.writeFileSync(provider,meta.replace(/android:previewImage="[^"]+"/,'android:previewLayout="@layout/zad_player_widget"'));
+      assert.equal(sync(root),1,'the 1.2.5 provider is updated');assert.equal(fs.readFileSync(provider,'utf8'),meta);
     }
     const row=fs.readFileSync(path.join(resources,'zad_player_widget.xml'),'utf8');
     assert.ok(row.includes('android:paddingTop="2dp" android:paddingBottom="2dp"'));
