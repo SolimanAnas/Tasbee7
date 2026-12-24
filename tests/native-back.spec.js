@@ -102,6 +102,35 @@ test.describe('Capacitor hardware Back', () => {
     expect(await page.evaluate(() => window.nativeExitCalls || 0)).toBe(0);
   });
 
+  test('Mushaf Back confirms exit, cancels safely and returns to home only on Yes', async ({ page }) => {
+    await fakeAndroid(page);
+    await page.addInitScript(() => {
+      localStorage.setItem('lastPage', '7');
+      localStorage.setItem('quranV3Variant', 'mushaf-colored');
+      localStorage.setItem('quranV3DlDone', '1');
+      localStorage.setItem('zoom_hint_dismissed', '1');
+      localStorage.setItem('locationAsked', '1');
+    });
+    await page.goto('/pages/quran.html', { waitUntil: 'domcontentloaded' });
+    await expect.poll(() => page.evaluate(() => !!window.fireNativeBack && !!history.state?.quran)).toBe(true);
+    await page.evaluate(() => window.fireNativeBack(true));
+    const dialog = page.getByRole('alertdialog', { name: 'تقبل الله منا ومنكم' });
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole('button', { name: 'لا', exact: true }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(page).toHaveURL(/\/quran\.html$/);
+    await page.evaluate(() => window.fireNativeBack(true));
+    await expect(dialog).toBeVisible();
+    await page.evaluate(() => window.fireNativeBack(true));
+    await expect(dialog).toHaveCount(0);
+    await expect(page).toHaveURL(/\/quran\.html$/);
+    expect(await page.evaluate(() => window.nativeExitCalls || 0)).toBe(0);
+    await page.evaluate(() => history.back());
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole('button', { name: 'نعم', exact: true }).click();
+    await expect(page).toHaveURL(/\/index\.html$/);
+  });
+
   test('normal browser does not install Android Back handler', async ({ page }) => {
     await page.goto('/pages/about.html');
     await expect(page.locator('#zadNativeBackScript')).toHaveCount(0);

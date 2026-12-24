@@ -126,7 +126,9 @@
           if (framed.history.state?.backClose) historyBack(framed);
           return;
         }
+        if (framed.dismissQuranDialog?.()) return;
         if (closeUntrackedOverlay(framed)) return;
+        if (typeof framed.requestQuranExit === 'function') { framed.requestQuranExit(); return; }
         if (framedHome()) { backAtHome(framed); return; }
       } catch { /* host history still owns the frame */ }
       // Back already left the player for this page: go on to home, not round to the player.
@@ -147,7 +149,9 @@
       if (history.state?.backClose) historyBack();
       return;
     }
+    if (window.dismissQuranDialog?.()) return;
     if (closeUntrackedOverlay(window)) return;
+    if (typeof window.requestQuranExit === 'function') { window.requestQuranExit(); return; }
     if (Number(history.state?.zad) > 0) { historyBack(); return; }
     if (window.ZadShell?.leave?.()) return; // keep the audio, with the floating player
     if (event.canGoBack && internalReferrer()) { historyBack(); return; }

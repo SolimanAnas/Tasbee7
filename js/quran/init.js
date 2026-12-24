@@ -295,6 +295,10 @@
       // Back-button interception for modals (Android / browser back)
       history.pushState({ quran: true }, '');
       window.addEventListener('popstate', () => {
+        if (dismissQuranDialog()) {
+          history.pushState({ quran: true }, '');
+          return;
+        }
         // If tasmee pro panel is open, close it
         const proPanel = document.getElementById('tasmeeProPanel');
         if (proPanel && proPanel.style.display !== 'none') {
@@ -323,9 +327,44 @@
           history.pushState({ quran: true }, '');
           return;
         }
-        // Otherwise allow normal back (to index.html)
+        // Keep one guard entry so cancel never leaves the reader.
+        history.pushState({ quran: true }, '');
+        requestQuranExit();
       });
     };
 
-    function goHome() { window.location.href = '../index.html'; }
+    let quranExitPending = false;
+    function dismissQuranDialog() {
+      const dialog = document.querySelector('.app-dlg-back:not(.out)');
+      if (!dialog) return quranExitPending;
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true }));
+      return true;
+    }
+
+    function requestQuranExit() {
+      if (dismissQuranDialog()) return;
+      if (!window.AppDialog) return;
+      const language = window.I18n?.getLang?.() || localStorage.getItem('zad_lang') || 'ar';
+      const copy = {
+        ar: ['تقبل الله منا ومنكم', 'هل أنهيت قراءتك؟', 'نعم', 'لا'],
+        en: ['May Allah accept from us and you', 'Have you finished reading?', 'Yes', 'No'],
+        tr: ['Allah bizden ve sizden kabul etsin', 'Okumanızı bitirdiniz mi?', 'Evet', 'Hayır'],
+        ur: ['اللہ ہم سے اور آپ سے قبول فرمائے', 'کیا آپ نے تلاوت مکمل کر لی ہے؟', 'ہاں', 'نہیں'],
+        ckb: ['خوا لە ئێمە و ئێوە قبوڵ بکات', 'خوێندنەوەت تەواو کرد؟', 'بەڵێ', 'نەخێر'],
+      }[language] || ['تقبل الله منا ومنكم', 'هل أنهيت قراءتك؟', 'نعم', 'لا'];
+      quranExitPending = true;
+      window.AppDialog.confirm(copy[1], { title: copy[0], ok: copy[2], cancel: copy[3] }).then(confirmed => {
+        quranExitPending = false;
+        if (!confirmed) return;
+        // Keep an existing continuous-player host alive rather than closing it.
+        if (window.top !== window && window.top.ZadShell?.current?.()) {
+          window.top.ZadShell.replacePage(new URL('../index.html', location.href).href);
+          return;
+        }
+        if (window.ZadShell?.leave?.()) return;
+        window.location.replace('../index.html');
+      }, () => { quranExitPending = false; });
+    }
+
+    function goHome() { requestQuranExit(); }
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('../sw.js').catch(console.warn);
