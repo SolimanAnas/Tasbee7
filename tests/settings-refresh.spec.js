@@ -107,7 +107,7 @@ test('web upgrade copies existing Hadith books before removing only old Zad shel
   const fs=require('node:fs');const vm=require('node:vm');
   const source=fs.readFileSync(require('node:path').join(__dirname,'../sw.js'),'utf8');
   const scope='https://example.test/Tasbee7/';
-  const books=['assets/hadith/bukhari.json','assets/hadith/muslim.json'];
+  const books=['assets/hadith/bukhari.json','assets/hadith/muslim.json','assets/hadith/abudawud.json'];
   const stores=new Map(),actions={},fetches=[];
   const u=k=>new URL(k,scope).href;
   function open(name){
@@ -115,7 +115,9 @@ test('web upgrade copies existing Hadith books before removing only old Zad shel
     const store=stores.get(name);
     return {match:async key=>store.get(u(key))?.clone(),put:async(key,res)=>{store.set(u(key),res);}};
   }
-  const old=open('zad-muslim-v297'); await old.put(books[0],new Response('saved hadith'));
+  const old=open('zad-muslim-v297'); await old.put(books[0],new Response('older saved hadith'));
+  const previous=open('zad-muslim-v299'); await previous.put(books[0],new Response('saved hadith'));
+  await old.put(books[2],new Response('only saved in earlier version'));
   await old.put('index.html',new Response('old page'));
   await open('diwan-library-fixture').put(books[1],new Response('other app'));
   const self={registration:{scope},location:new URL(scope),skipWaiting(){},clients:{claim:async()=>{}},addEventListener:(name,handler)=>{actions[name]=handler;}};
@@ -128,10 +130,12 @@ test('web upgrade copies existing Hadith books before removing only old Zad shel
   const next=open(currentName);
   expect(await (await next.match(books[0])).text()).toBe('saved hadith');
   expect(await next.match(books[1])).toBeUndefined();
+  expect(await (await next.match(books[2])).text()).toBe('only saved in earlier version');
   expect(await (await next.match('index.html')).text()).toBe('new shell');
   expect(fetches.some(asset=>books.some(book=>String(asset).includes(book)))).toBe(false);
   actions.activate({waitUntil:p=>{pending=p;}});await pending;
   expect(stores.has('zad-muslim-v297')).toBe(false);
+  expect(stores.has('zad-muslim-v299')).toBe(false);
   expect(stores.has('diwan-library-fixture')).toBe(true);
   expect(await (await next.match(books[0])).text()).toBe('saved hadith');
 });
