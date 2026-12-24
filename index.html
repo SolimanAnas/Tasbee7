@@ -662,6 +662,39 @@ body:has(#sheetOverlay.active, .modal-overlay.active, #exitOverlay.active, .app-
 .quran-hero-bar { background: var(--qh-bar); }
 .quran-hero-bar i { background: var(--qh-bar-fill); }
 
+/* Antique Gold: retain the lantern and mosque detail under a subtle tinted glass gradient. */
+html[data-theme="sepia"] .quran-hero {
+  --qh-sepia-art:url('images/quran-hero-sepia.webp');
+  --qh-antique-glass:linear-gradient(to left, rgba(218,202,175,.40) 0%, rgba(219,203,176,.33) 27%, rgba(220,202,173,.16) 49%, rgba(221,204,179,.02) 70%, transparent 100%);
+  --qh-sub:#5a452f; --qh-ink:#38291b; --qh-dot:#b28b54;
+  --qh-chip-bg:rgba(246,233,207,.78); --qh-chip-bd:rgba(151,119,76,.39); --qh-chip-ink:#49341f;
+  background-image:none;
+  background-color:#d6bc95;
+  border-color:rgba(255,248,235,.87);
+  box-shadow:0 10px 24px -12px rgba(87,59,28,.33),inset 0 1px 0 rgba(255,253,244,.8);
+}
+html[dir="ltr"][data-theme="sepia"] .quran-hero {
+  background-image:none;
+  --qh-sepia-art:url('images/quran-hero-sepia-ltr.webp');
+  --qh-antique-glass:linear-gradient(to right, rgba(218,202,175,.40) 0%, rgba(219,203,176,.33) 27%, rgba(220,202,173,.16) 49%, rgba(221,204,179,.02) 70%, transparent 100%);
+}
+html[data-theme="sepia"] .quran-hero::after {
+  content:""; position:absolute; inset:0; z-index:-1;
+  background-image:var(--qh-antique-glass),var(--qh-sepia-art);
+  background-size:100% 100%,cover;
+  background-position: center, left 0 bottom 12%;
+  background-repeat:no-repeat;
+  filter:saturate(.89) hue-rotate(5deg) contrast(1.06) brightness(.98);
+  pointer-events:none;
+}
+html[dir="ltr"][data-theme="sepia"] .quran-hero::after {background-position:center,right 0 bottom 12%;}
+@media (orientation:landscape) and (min-width:880px) and (min-height:540px) {
+  html[data-theme="sepia"] .home-wide-layout .quran-hero::after {background-position:center,center 72%;}
+}
+html[data-theme="sepia"] .quran-hero::before {opacity:.40;}
+html[data-theme="sepia"] .quran-hero .quran-hero-title {text-shadow:0 1px 0 rgba(255,255,255,.47);}
+
+
 /* ======================== CONTENT GRID ======================== */
 .section-title {
   margin: 0 var(--spacing-md) var(--grid-gap);
