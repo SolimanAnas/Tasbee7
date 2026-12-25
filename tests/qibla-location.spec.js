@@ -74,6 +74,18 @@ test.describe('Qibla without a live position', () => {
     await expect(page.locator('#val-qibla')).toHaveText('136°');
   });
 
+  test('close to the Kaaba an approximate position comes with a warning', async ({ page }) => {
+    await open(page, { latitude: 21.39, longitude: 39.86, accuracy: 2000 }, false);
+    await expect(page.locator('.app-dlg')).toContainText('close to the Kaaba');
+  });
+
+  test('no warning there with a precise position', async ({ page }) => {
+    await open(page, { latitude: 21.39, longitude: 39.86, accuracy: 15 }, false);
+    await expect(setup(page)).not.toHaveClass(/active/);
+    await page.waitForTimeout(500);
+    await expect(page.locator('.app-dlg')).toHaveCount(0);
+  });
+
   test('a saved place opens the compass after a few seconds', async ({ page }) => {
     await open(page, '', true);
     await expect(setup(page)).not.toHaveClass(/active/, { timeout: 8000 });

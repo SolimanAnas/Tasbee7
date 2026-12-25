@@ -686,6 +686,7 @@
     <script src="../js/back-close.js"></script>
     <script src="../js/wmm.js"></script>
     <script src="../js/qibla-core.js"></script>
+    <script src="../js/native-location.js"></script>
     <script>
         // ================= CONFIGURATION & STORAGE =================
         // Direction maths: js/qibla-core.js (unit-tested in tests/node/qibla-core.test.cjs).
@@ -1017,6 +1018,15 @@
             userLng = coords.longitude;
             localStorage.setItem('last_lat', userLat);
             localStorage.setItem('last_lng', userLng);
+            // a saved place or a city has no accuracy of its own: about 2 km
+            localStorage.setItem('last_acc', Math.round(coords.accuracy || 2000));
+        }
+        let nearWarned = false;
+        function warnNearKaaba() {
+            const accuracy = Number(localStorage.getItem('last_acc')) || 2000;
+            if (nearWarned || !QiblaCore.directionUncertain(userLat, userLng, accuracy)) return;
+            nearWarned = true;
+            AppDialog.alert(t('qibla_near_kaaba'), { icon: 'warn' });
         }
 
         // Keep following the place while the page is open: a fix that arrives later (after a
@@ -1027,7 +1037,7 @@
                 const c = pos.coords;
                 const moved = !hasPlace() || QiblaCore.distanceKm(userLat, userLng, c.latitude, c.longitude) > 1;
                 setPlace(c);
-                if (moved) { calculateQibla(); calculateDistance(); }
+                if (moved) { calculateQibla(); calculateDistance(); warnNearKaaba(); }
                 // the first live position is in: GPS is no longer needed
                 if (!gotLive) { gotLive = true; stopWatch(); watchPlace(); }
             }, () => {}, { enableHighAccuracy: !gotLive, maximumAge: 60 * 1000, timeout: 30000 });
@@ -1044,6 +1054,7 @@
             clearTimeout(retryTimer);
             calculateQibla();
             calculateDistance();
+            warnNearKaaba();
             watchPlace();
             
             closeModal('setup-modal');

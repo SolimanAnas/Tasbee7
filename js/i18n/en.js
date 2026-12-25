@@ -768,6 +768,7 @@ export default {
   'qibla_city_label': `Choose your city`,
   'qibla_city_go': `Use this city`,
   'qibla_city_unknown': `City not found. Choose one from the list.`,
+  'qibla_near_kaaba': `You are close to the Kaaba and your location is only approximate, so the direction may be wrong here. Follow the mosque\u2019s Qibla or the signs.`,
   'qibla_calibrate_title': `Compass Calibration`,
   'qibla_calibrate_desc': `For the most accurate result, move your phone in a figure-8 pattern as shown below for a few seconds.`,
   'qibla_calibrate_done': `Calibration Done ✔️`,
