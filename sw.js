@@ -660,7 +660,7 @@ self.addEventListener("install", (event) => {
       // Copy before activation removes old shells. A failed copy must not
       // activate a worker that would discard the sole saved copy.
       const keys = await caches.keys();
-      for (const oldName of ["zad-muslim-v308", "zad-muslim-v307", "zad-muslim-v306", "zad-muslim-v305", "zad-muslim-v304", "zad-muslim-v303", "zad-muslim-v302", "zad-muslim-v301", "zad-muslim-v300", "zad-muslim-v299", "zad-muslim-v298", "zad-muslim-v297", "zad-muslim-v296"]) {
+      for (const oldName of ["zad-muslim-v309", "zad-muslim-v308", "zad-muslim-v307", "zad-muslim-v306", "zad-muslim-v305", "zad-muslim-v304", "zad-muslim-v303", "zad-muslim-v302", "zad-muslim-v301", "zad-muslim-v300", "zad-muslim-v299", "zad-muslim-v298", "zad-muslim-v297", "zad-muslim-v296"]) {
         if (!keys.includes(oldName)) continue;
         const oldCache = await caches.open(oldName);
         for (const asset of OPTIONAL_ASSETS.filter((a) => a.startsWith("./assets/hadith/"))) {
