@@ -94,3 +94,50 @@ test('retired Cairo link restores the station, favorite and recent without dupli
   await page.locator('#favBtn').click();
   expect(await page.evaluate(()=>JSON.parse(localStorage.favRadios).map(s=>s.url))).toEqual(['https://backup.qurango.net/radio/maher']);
 });
+
+
+test('radio JS and JSON catalogs agree and translations survive reordering', async () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const vm = require('node:vm');
+  const read = rel => fs.readFileSync(path.join(__dirname, '..', rel), 'utf8');
+  const source = read('js/radio-stations.js');
+  const stationRows = JSON.parse(JSON.stringify(vm.runInNewContext(source + '\nRADIO_STATIONS', {})));
+  expect(stationRows).toEqual(JSON.parse(read('json/radio-01.json')).stations);
+  expect(new Set(stationRows.map(st => st.name)).size).toBe(173);
+  const translations = rows => {
+    const sandbox = { window: {}, RADIO_STATIONS: rows };
+    vm.runInNewContext(read('js/i18n/names.js'), sandbox);
+    return JSON.parse(JSON.stringify(sandbox.window.I18N_NAMES.stations));
+  };
+  const names = translations(stationRows);
+  expect(translations([...stationRows].reverse())).toEqual(names);
+  expect(translations([])).toEqual(names);
+  expect(Object.keys(names)).toHaveLength(173);
+  for (const st of stationRows) {
+    expect(names[st.name]?.en).toBeTruthy();
+    expect(names[st.name]?.tr).toBeTruthy();
+  }
+  expect(names[stationRows[0].name].en).toBe('Holy Quran Radio – Makkah');
+  expect(names[stationRows[1].name].en).toBe('Holy Quran Radio – Cairo (Live)');
+  expect(names[stationRows[2].name].en).toBe('Holy Quran Radio – Sharjah');
+  expect(names[stationRows.at(-1).name].en).toBe('Quran Translation – Greek');
+});
+
+for (const lang of ['ar', 'en', 'ckb', 'tr', 'ur']) {
+  test(`radio: correct station identities and search in ${lang}`, async ({ page }) => {
+    await openRadio(page, 390, 844);
+    await page.evaluate(l => I18n.setLang(l), lang);
+    const latin = lang === 'en' || lang === 'tr';
+    const makkah = latin ? 'Holy Quran Radio – Makkah' : 'إذاعة القرآن الكريم - مكة';
+    const cairo = latin ? 'Holy Quran Radio – Cairo (Live)' : 'إذاعة القرآن الكريم - القاهرة (بث مباشر)';
+    await expect(page.locator('#nowCategory')).toHaveText(latin ? 'Makkah' : 'مكة');
+    const names = await page.evaluate(() => allStations.slice(0, 2).map(displayName));
+    expect(names).toEqual([makkah, cairo]);
+    await page.locator('.sel-card').click();
+    await page.locator('#stationSearch').fill(latin ? 'Cairo' : 'القاهرة');
+    await expect(page.locator('#stationList .st-title')).toHaveText([cairo]);
+    await page.locator('#stationSearch').fill(latin ? 'Makkah' : 'مكة');
+    await expect(page.locator('#stationList .st-title')).toHaveText([makkah]);
+  });
+}

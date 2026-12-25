@@ -1,5 +1,10 @@
 # Changelog
 
+## Radio station names and catalog parity, 25 December 2026
+
+- English and Turkish radio names follow the station's Arabic identity rather than its position in the list; Makkah and Cairo no longer have swapped names. The other three languages retain Arabic station names.
+- The standalone radio JSON matches the current JavaScript catalog, including Cairo's official stream metadata and Makkah first. No native changes; saved selections and downloads are preserved.
+
 ## Continuous playback when switching players, 25 December 2026
 
 - Switching between the Quran audio player and radio opens the selected player as the playback host, so Continue Reading keeps its floating controls and playback. Web-only update.
