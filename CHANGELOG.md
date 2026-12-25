@@ -1,5 +1,10 @@
 # Changelog
 
+## Approximate location only, 25 December 2026
+
+- The Android app no longer asks for precise location. Prayer times and the Qibla work from an approximate position, and a small native bridge still reaches GPS on phones without network location. For the next Android release.
+- Close to the Kaaba, the Qibla page warns that an approximate position can point the wrong way.
+
 ## Qibla with Location switched off, 25 December 2026
 
 - When the phone's Location is off, the Qibla page now says so after a few seconds instead of staying on "Locating", continues by itself once Location is on, and lets you choose a city.

@@ -52,6 +52,14 @@
     return norm(Math.atan2(y, x) / D);
   }
 
+  // Close to the Kaaba an approximate position can point the wrong way: true when a position
+  // that may be `accuracyM` metres off could turn the direction by more than 10 degrees.
+  function directionUncertain(lat, lng, accuracyM) {
+    if (!isPlace(lat, lng) || !(accuracyM > 0)) return false;
+    const km = distanceKm(lat, lng, KAABA.lat, KAABA.lng);
+    return accuracyM / 1000 > km * Math.sin(10 * D);
+  }
+
   function distanceToKaaba(lat, lng, miles) {
     if (!isPlace(lat, lng)) return null;
     const km = distanceKm(lat, lng, KAABA.lat, KAABA.lng);
@@ -127,5 +135,5 @@
   // The Qibla relative to a heading: + to the right, − to the left, (−180, 180].
   const relative = (qibla, heading) => diff(qibla, heading);
 
-  return { KAABA, norm, diff, isPlace, distanceKm, qiblaBearing, distanceToKaaba, groundAxes, viewHeading, createTracker, relative };
+  return { KAABA, norm, diff, isPlace, distanceKm, qiblaBearing, distanceToKaaba, directionUncertain, groundAxes, viewHeading, createTracker, relative };
 });

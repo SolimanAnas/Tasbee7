@@ -9,7 +9,9 @@ on:
       - 'tests/node/native-transfer-sync.test.cjs'
       - 'tests/node/native-player-widget.test.cjs'
       - 'tests/node/native-media-session.test.cjs'
+      - 'tests/node/native-location.test.cjs'
       - 'js/native-media-session.js'
+      - 'js/native-location.js'
       - '.github/workflows/android-player-widgets.yml'
   workflow_dispatch:
 
@@ -30,6 +32,7 @@ jobs:
             tests/node
             js/native-player-widget.js
             js/native-media-session.js
+            js/native-location.js
           sparse-checkout-cone-mode: false
           persist-credentials: false
       - uses: actions/checkout@v4
@@ -56,6 +59,7 @@ jobs:
         run: |
           node tests/node/native-player-widget.test.cjs
           node tests/node/native-media-session.test.cjs
+          node tests/node/native-location.test.cjs
           node tests/node/android-release.test.cjs
           node tests/node/native-transfer-sync.test.cjs
           node scripts/sync-prewrap.cjs wrapper

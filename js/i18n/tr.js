@@ -740,6 +740,7 @@ export default {
   'qibla_city_label': `Şehrinizi seçin`,
   'qibla_city_go': `Bu şehri kullan`,
   'qibla_city_unknown': `Şehir bulunamadı. Listeden bir şehir seçin.`,
+  'qibla_near_kaaba': `Kâbe\u2019ye yakınsınız ve konumunuz yalnızca yaklaşık, bu yüzden yön burada yanlış olabilir. Caminin kıblesini veya yön levhalarını izleyin.`,
   'qibla_calibrate_title': `Pusula Kalibrasyonu`,
   'qibla_calibrate_desc': `En doğru sonuç için telefonunuzu aşağıdaki gösterildiği şekilde birkaç saniye boyunca 8 çizecek şekilde hareket ettirin.`,
   'qibla_calibrate_done': `Kalibrasyon Tamamlandı ✔️`,

@@ -144,4 +144,12 @@ test('relative angle is the short way round', () => {
   assert.strictEqual(Q.relative(136, 136), 0);
 });
 
+test('an approximate position is uncertain only close to the Kaaba', () => {
+  assert.strictEqual(Q.directionUncertain(21.39, 39.86, 2000), true);     // Mina side of Makkah
+  assert.strictEqual(Q.directionUncertain(21.39, 39.86, 20), false);      // precise position
+  assert.strictEqual(Q.directionUncertain(21.485, 39.19, 2000), false);   // Jeddah
+  assert.strictEqual(Q.directionUncertain(24.47, 39.61, 2000), false);    // Madinah
+  assert.strictEqual(Q.directionUncertain(NaN, 39.86, 2000), false);
+});
+
 console.log(`\n${passed} tests passed`);
