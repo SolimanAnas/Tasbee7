@@ -1,5 +1,9 @@
 # Changelog
 
+## Continuous playback when switching players, 25 December 2026
+
+- Switching between the Quran audio player and radio opens the selected player as the playback host, so Continue Reading keeps its floating controls and playback. Web-only update.
+
 ## Approximate location only, 25 December 2026
 
 - The Android app no longer asks for precise location. Prayer times and the Qibla work from an approximate position, and a small native bridge still reaches GPS on phones without network location. For the next Android release.

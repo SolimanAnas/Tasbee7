@@ -179,6 +179,22 @@
     renderIsland();
   }
 
+  // Only one dedicated player may own the browsing frame. Opening the other
+  // player inside our frame would play there until the next page replaces it,
+  // leaving the old host's paused controls in the island.
+  function isDedicatedPlayer(url) {
+    try {
+      const dest = new URL(url, location.href);
+      return dest.origin === location.origin && ['audio.html', 'audio-new.html', 'radio.html']
+        .some(name => dest.pathname === new URL(name, location.href).pathname);
+    } catch { return false; }
+  }
+  function leavePage(url) {
+    // After a player switch, the referrer is the old player, not home.
+    // Back from the new playing host should keep it alive over home.
+    return !url || isDedicatedPlayer(url) ? '../index.html' : url;
+  }
+
   // The host page itself, or another address of it (opts.aliases: audio-new.html
   // is also reached as audio.html, which redirects to it).
   function isHostUrl(u) {
@@ -224,6 +240,9 @@
         if (opts && opts.onHostUrl) { try { opts.onHostUrl(url); } catch { /* host's own handler */ } }
         return;
       }
+      // Switching players is a top-level navigation, not a nested player.
+      // The newly selected player then hosts its own floating browsing session.
+      if (isDedicatedPlayer(url)) { location.assign(url); return; }
       push('page', url);
       showInFrame(url);
     });
@@ -254,7 +273,7 @@
   // Android Back on the player (js/native-back.js): show the previous page over it.
   function leave() {
     if (frame || !shouldFrame()) return false;
-    openFrame((opts.leaveUrl && opts.leaveUrl()) || '../index.html', true);
+    openFrame(leavePage(opts.leaveUrl && opts.leaveUrl()), true);
     return true;
   }
   // The page in the frame, and the same frame entry moved to another page.
@@ -268,7 +287,7 @@
     save(); showInFrame(meta[depth].url);
   }
   function navigate(url) {
-    if (shouldFrame()) openFrame(url); else location.href = url;
+    if (shouldFrame() && !isDedicatedPlayer(url)) openFrame(url); else location.href = url;
   }
   // One extra back press is answered by showing the previous page in the
   // frame instead of leaving (armed once per page load, after playback starts).
@@ -278,6 +297,7 @@
     leaveArmed = false; armLeave(leaveUrl);
   }
   function armLeave(url) {
+    url = leavePage(url);
     leaveUrl = url;
     if (leaveArmed || !supported || frame) return;
     // Not while the host has a sheet or dialog open, or the history.back() of one that just

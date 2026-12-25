@@ -104,3 +104,45 @@ for (const player of PLAYERS) {
     await expect(page).toHaveURL(/\/index\.html$/);
   });
 }
+
+for (const source of PLAYERS) {
+  const [file, button] = source;
+  // A dedicated player must become the host, not a disposable document in
+  // the old player's frame. Otherwise its stream ends on Continue Reading.
+  test(`${file}: switch player then continue reading with the selected player`, async ({ page }) => {
+    const target = file === 'radio.html' ? 'audio.html' : 'radio.html';
+    const targetButton = target === 'radio.html' ? '#playBtn' :
+      source[2] === 'new' ? '#surahs .row' : '#mainPlayBtn';
+    await page.addInitScript(() => {
+      localStorage.setItem('preferredQuranVersion', 'image');
+      localStorage.setItem('lastPage', '7');
+    });
+    await openPlayer(page, source);
+    await page.locator(button).first().click();
+    await expect.poll(() => page.evaluate(() => window.testAudio?.currentTime || 0)).toBeGreaterThan(0.2);
+    await back(page);
+    await expectFloating(page);
+
+    // Select the other player from the actual home page displayed in the frame.
+    await page.frameLocator('#zadFrame').locator(`.feature-card[onclick*="pages/${target}"]`).click();
+    await expect(page).toHaveURL(new RegExp('/pages/' + target.replace('.', '\\.') + '$'));
+    await expect(page.locator('#zadFrame')).toHaveCount(0);
+    await expect.poll(() => page.evaluate(() => window.ZadShell?.supported)).toBe(true);
+    if (target === 'audio.html') {
+      await expect.poll(() => page.evaluate(() => !!document.querySelector('audio')?.getAttribute('src')), { timeout: 15000 }).toBe(true);
+    }
+    await page.locator(targetButton).first().click();
+    await expect.poll(() => page.evaluate(() => window.testAudio?.currentTime || 0)).toBeGreaterThan(0.2);
+    await back(page);
+    await expectFloating(page);
+    await expect(page.frameLocator('#zadFrame').locator('#quranHero')).toBeVisible();
+    await page.frameLocator('#zadFrame').locator('#quranHero').click();
+    await expect.poll(() => page.evaluate(() => new URL(ZadShell.current()?.url || location.href).pathname)).toBe('/pages/quran.html');
+    await expect(page.locator('#zadIsland')).toBeVisible();
+    expect(await sounding(page)).toBe(true);
+    await page.locator('#zadIsland .zi-play').click();
+    await expect.poll(() => sounding(page)).toBe(false);
+    await page.locator('#zadIsland .zi-play').click();
+    await expect.poll(() => sounding(page)).toBe(true);
+  });
+}

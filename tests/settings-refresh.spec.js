@@ -107,7 +107,10 @@ test('web upgrade copies existing Hadith books before removing only old Zad shel
   const fs=require('node:fs');const vm=require('node:vm');
   const source=fs.readFileSync(require('node:path').join(__dirname,'../sw.js'),'utf8');
   const scope='https://example.test/Tasbee7/';
-  const books=['assets/hadith/bukhari.json','assets/hadith/muslim.json','assets/hadith/abudawud.json'];
+  const books=['assets/hadith/bukhari.json','assets/hadith/muslim.json','assets/hadith/abudawud.json','assets/hadith/tirmidhi.json'];
+  const currentName=source.match(/const CACHE_NAME\s*=\s*"([^"]+)"/)[1];
+  const build=Number(currentName.match(/v(\d+)$/)[1]);
+  const priorShell=`zad-muslim-v${build-1}`;
   const stores=new Map(),actions={},fetches=[];
   const u=k=>new URL(k,scope).href;
   function open(name){
@@ -122,6 +125,7 @@ test('web upgrade copies existing Hadith books before removing only old Zad shel
   const previousLatest=open('zad-muslim-v302'); await previousLatest.put(books[0],new Response('prior version'));
   const latest=open('zad-muslim-v303'); await latest.put(books[0],new Response('saved hadith'));
   await old.put(books[2],new Response('only saved in earlier version'));
+  await open(priorShell).put(books[3],new Response('only saved in immediately previous version'));
   await old.put('index.html',new Response('old page'));
   await open('diwan-library-fixture').put(books[1],new Response('other app'));
   const self={registration:{scope},location:new URL(scope),skipWaiting(){},clients:{claim:async()=>{}},addEventListener:(name,handler)=>{actions[name]=handler;}};
@@ -130,14 +134,13 @@ test('web upgrade copies existing Hadith books before removing only old Zad shel
     fetch:async asset=>{fetches.push(asset);return new Response('new shell',{status:200});}});
   let pending;
   actions.install({waitUntil:p=>{pending=p;}});await pending;
-  const currentName=source.match(/const CACHE_NAME\s*=\s*"([^"]+)"/)[1];
   // Every bump must carry saved books over from the version it replaces.
-  const build=Number(currentName.match(/v(\d+)$/)[1]);
   expect(source).toContain(`"zad-muslim-v${build-1}"`);
   const next=open(currentName);
   expect(await (await next.match(books[0])).text()).toBe('saved hadith');
   expect(await next.match(books[1])).toBeUndefined();
   expect(await (await next.match(books[2])).text()).toBe('only saved in earlier version');
+  expect(await (await next.match(books[3])).text()).toBe('only saved in immediately previous version');
   expect(await (await next.match('index.html')).text()).toBe('new shell');
   expect(fetches.some(asset=>books.some(book=>String(asset).includes(book)))).toBe(false);
   actions.activate({waitUntil:p=>{pending=p;}});await pending;
@@ -147,7 +150,9 @@ test('web upgrade copies existing Hadith books before removing only old Zad shel
   expect(stores.has('zad-muslim-v301')).toBe(false);
   expect(stores.has('zad-muslim-v302')).toBe(false);
   expect(stores.has('zad-muslim-v303')).toBe(false);
+  expect(stores.has(priorShell)).toBe(false);
   expect(stores.has('diwan-library-fixture')).toBe(true);
+  expect(await (await next.match(books[3])).text()).toBe('only saved in immediately previous version');
   expect(await (await next.match(books[0])).text()).toBe('saved hadith');
 });
 
