@@ -56,6 +56,72 @@ test.describe('reciter data', () => {
     expect(Array.from({ length: 114 }, (_, i) => i + 1).filter(n => !reciter.missing.includes(n))).toEqual([1,18,19,31,49,50,51,55,56,66,67,72,75,87,89,112]);
   });
 
+  test('the eight additional reciters expose their published recitations with accurate styles', () => {
+    const expected = [
+      {
+        "id": "12",
+        "name": "إدريس أبكر",
+        "baseUrl": "https://cdn.mp3quran.net/audio/idrees-abkar/r1/",
+        "missing": []
+      },
+      {
+        "id": "225",
+        "name": "عبدالرحمن العوسي",
+        "baseUrl": "https://cdn.mp3quran.net/audio/abdulrahman-oosi/r1/",
+        "missing": []
+      },
+      {
+        "id": "21201",
+        "name": "عاصم اللحيدان",
+        "baseUrl": "https://cdn.mp3quran.net/audio/asim-luhaidan/r1/",
+        "missing": []
+      },
+      {
+        "id": "21203",
+        "name": "أيمن رشدي سويد (المصحف المعلم)",
+        "baseUrl": "https://cdn.mp3quran.net/audio/ayman-rushdi-swaid/r1/",
+        "missing": []
+      },
+      {
+        "id": "278",
+        "name": "أحمد عيسى المعصراوي",
+        "baseUrl": "https://cdn.mp3quran.net/audio/ahmad-masarawi/r1/",
+        "missing": []
+      },
+      {
+        "id": "301",
+        "name": "فيصل الهاجري",
+        "baseUrl": "https://cdn.mp3quran.net/audio/faisal-hajri/r1/",
+        "missing": []
+      },
+      {
+        "id": "162",
+        "name": "حسين آل الشيخ",
+        "baseUrl": "https://cdn.mp3quran.net/audio/hussain-sheikh/r1/",
+        "missing": [
+          18,
+          27,
+          28,
+          33,
+          84
+        ]
+      },
+      {
+        "id": "305",
+        "name": "هشام الهراز (رواية ورش)",
+        "baseUrl": "https://cdn.mp3quran.net/audio/hicham-lharraz/r1/",
+        "missing": [
+          33
+        ]
+      }
+    ];
+    for (const entry of expected) {
+      const reciter = RECITERS.find(r => r.id === entry.id);
+      expect(reciter).toMatchObject({ name: entry.name, type: 'surah', baseUrl: entry.baseUrl });
+      expect(reciter.missing || []).toEqual(entry.missing);
+    }
+  });
+
   test('every photo in the data exists', () => {
     for (const r of RECITERS.filter(x => x.photo)) {
       expect(fs.existsSync(path.join(ROOT, r.photo)), `${r.id}: ${r.photo}`).toBe(true);

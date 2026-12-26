@@ -50,6 +50,14 @@
 
   // ---- Reciter names by audio-01.json `id` --------------------------------
   const RECITER_LATIN = {
+    '12': "Idrees Abkar",
+    '225': "Abdulrahman Al-Oosi",
+    '21201': "Asim Al-Luhaidan",
+    '21203': "Ayman Rushdi Swaid (Mu'allim)",
+    '278': "Ahmad Isa Al-Masarawi",
+    '301': "Faisal Al-Hajri",
+    '162': "Hussain Al Sheikh",
+    '305': "Hicham El Harraz (Warsh)",
     basit_murattal: 'Abdul Basit Abdul Samad (Murattal)',
     basit_mujawwad: 'Abdul Basit Abdul Samad (Mujawwad)',
     husary_murattal: 'Mahmoud Khalil Al-Hussary (Murattal)',
