@@ -45,6 +45,17 @@ test.describe('reciter data', () => {
     expect(Array.from({ length: 114 }, (_, i) => i + 1).filter(n => !reciter.missing.includes(n))).toHaveLength(91);
   });
 
+  test('Abdelaziz Suhaim uses the 16 published Warsh surahs, not a full mushaf', () => {
+    const reciter = RECITERS.find(r => r.id === '307');
+    expect(reciter).toMatchObject({
+      name: 'عبدالعزيز سحيم (رواية ورش)',
+      englishName: 'Abdelaziz Suhaim (Warsh)',
+      type: 'surah',
+      baseUrl: 'https://cdn.mp3quran.net/audio/abdelaziz-sheim/r1/',
+    });
+    expect(Array.from({ length: 114 }, (_, i) => i + 1).filter(n => !reciter.missing.includes(n))).toEqual([1,18,19,31,49,50,51,55,56,66,67,72,75,87,89,112]);
+  });
+
   test('every photo in the data exists', () => {
     for (const r of RECITERS.filter(x => x.photo)) {
       expect(fs.existsSync(path.join(ROOT, r.photo)), `${r.id}: ${r.photo}`).toBe(true);

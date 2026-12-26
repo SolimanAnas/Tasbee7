@@ -1,8 +1,8 @@
 # Changelog
 
-## Hazza Al-Balushi, 26 December 2026
+## Hazza Al-Balushi and Abdelaziz Suhaim, 26 December 2026
 
-- Added هزاع البلوشي (Hazza Al-Balushi) to both audio layouts using MP3Quran’s Hafs murattal catalog (reciter 231). All 91 published surah URLs were checked: direct HTTP 200, audio/mpeg, and CORS allowed. Unavailable surahs are omitted rather than substituted. Also added to default favorites without changing a listener’s existing favorites. Web-only; saved audio and Hadith downloads remain intact.
+- Added هزاع البلوشي (Hazza Al-Balushi) to both audio layouts using MP3Quran’s Hafs murattal catalog (reciter 231). All 91 published surah URLs were checked: direct HTTP 200, audio/mpeg, and CORS allowed. Unavailable surahs are omitted rather than substituted. Added عبدالعزيز سحيم (Abdelaziz Suhaim, Warsh) with 16 verified direct MP3 links from MP3Quran, without labeling unpublished tracks as available. Hazza also added to default favorites without changing a listener’s existing favorites. Web-only; saved audio and Hadith downloads remain intact.
 
 ## Radio station names and catalog parity, 25 December 2026
 
