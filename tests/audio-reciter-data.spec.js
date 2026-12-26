@@ -123,11 +123,12 @@ test.describe('Hazza Al-Balushi in both audio layouts', () => {
     const pick = page.locator('#rl .pick');
     await expect(pick).toHaveCount(1);
     await expect(pick).toContainText('هزاع البلوشي');
+    await expect(page.locator('#rl .star')).toHaveAttribute('aria-pressed', 'true');
     await pick.click();
     await expect(page.locator('#rName')).toHaveText('هزاع البلوشي');
     await expect(page.locator('#surahs .row')).toHaveCount(91);
-    await expect(page.locator('#surahs .row .num').first()).toHaveText('1');
-    await expect(page.locator('#surahs .row .num').last()).toHaveText('114');
+    await expect(page.locator('#surahs .row .num').first()).toHaveText('١');
+    await expect(page.locator('#surahs .row .num').last()).toHaveText('١١٤');
   });
 
   test('classic layout finds Hazza by Arabic name and omits unavailable surahs', async ({ page }) => {

@@ -40,7 +40,7 @@
   // Favourite reciters (the star) come first. Until the listener changes
   // something, these are the favourites; the stored list then replaces them.
   var KEY = 'favReciters';
-  var DEFAULT_FAV = ['minshawi_new', 'ahmed-kaseb', 'haitham-al-dukhin', 'muhammad-abadh', 'ahmed-al-nafis', '219', 'islam-sobhi', 'abdul-rahman-musaad'];
+  var DEFAULT_FAV = ['minshawi_new', 'ahmed-kaseb', 'haitham-al-dukhin', 'muhammad-abadh', 'ahmed-al-nafis', '219', 'islam-sobhi', 'abdul-rahman-musaad', '231'];
 
   function readFav() {
     try {
