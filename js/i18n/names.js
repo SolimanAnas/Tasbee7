@@ -50,6 +50,14 @@
 
   // ---- Reciter names by audio-01.json `id` --------------------------------
   const RECITER_LATIN = {
+    '12': "Idrees Abkar",
+    '225': "Abdulrahman Al-Oosi",
+    '21201': "Asim Al-Luhaidan",
+    '21203': "Ayman Rushdi Swaid (Mu'allim)",
+    '278': "Ahmad Isa Al-Masarawi",
+    '301': "Faisal Al-Hajri",
+    '162': "Hussain Al Sheikh",
+    '305': "Hicham El Harraz (Warsh)",
     basit_murattal: 'Abdul Basit Abdul Samad (Murattal)',
     basit_mujawwad: 'Abdul Basit Abdul Samad (Mujawwad)',
     husary_murattal: 'Mahmoud Khalil Al-Hussary (Murattal)',
@@ -108,7 +116,8 @@
     '96': 'Yahya Hawwa', '97': "Yousef Al-Shuwai'i", '98': 'Abdullah Abdul',
     '221_alt': 'Raad Mohammad Al-Kurdi', '226': 'Khalid Al-Ghamdi', '227': 'Ramadan Shakoor',
     '228': 'Abdul Majid Al-Arkani', '229': 'Mohammed Khalil Al-Qari', '23': 'Khalid Al-Wuhaibi',
-    '230': "Rami Al-Du'ais", '236': 'Abdul Rahman Al-Majid', '237': 'Marwan Al-Akkari',
+    '230': "Rami Al-Du'ais", '231': 'Hazza Al-Balushi',
+    '307': 'Abdelaziz Suhaim (Warsh)', '236': 'Abdul Rahman Al-Majid', '237': 'Marwan Al-Akkari',
     '24': 'Khalifa Al-Tunaiji', '240': 'Salman Al-Otaibi', '241': 'Mohammed Rifat',
     '243': 'Abdullah Al-Mousa', '244': 'Abdullah Al-Khalaf',
     '248': 'Nasser Al-Osfor', '25': 'Dawood Hamza', '250': 'Mohammed Al-Bukhait',

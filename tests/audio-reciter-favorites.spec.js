@@ -1,10 +1,10 @@
 // Starred (favourite) reciters in the reciter list of pages/audio.html:
-// starred reciters come first, eight are starred until the listener changes
+// starred reciters come first, nine are starred until the listener changes
 // something, and a set of reciters sits right after «محمود علي البنا».
 const { test, expect } = require('@playwright/test');
 
 const BASE_URL = 'http://localhost:8080';
-const DEFAULTS = ['minshawi_new', 'ahmed-kaseb', 'haitham-al-dukhin', 'muhammad-abadh', 'ahmed-al-nafis', '219', 'islam-sobhi', 'abdul-rahman-musaad'];
+const DEFAULTS = ['minshawi_new', 'ahmed-kaseb', 'haitham-al-dukhin', 'muhammad-abadh', 'ahmed-al-nafis', '219', 'islam-sobhi', 'abdul-rahman-musaad', '231'];
 
 async function openPage(page) {
   await page.addInitScript(() => { try { localStorage.setItem('zad_lang', 'ar'); } catch (e) {} });
@@ -20,7 +20,7 @@ const rowIds = page => page.evaluate(() => {
 });
 
 test.describe('favourite reciters', () => {
-  test('the eight default favourites are first and starred', async ({ page }) => {
+  test('the nine default favourites are first and starred', async ({ page }) => {
     await openPage(page);
     await page.evaluate(() => openReciterSheet());
     const ids = await rowIds(page);
