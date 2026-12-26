@@ -228,3 +228,29 @@ test('each surah\'s bar fills as its file arrives', async ({ browser }) => {
   await ctx.close();
   slow.close();
 });
+
+// Exercise the actual player entry points using a simulated installed bridge.
+// The recording bytes are the existing local test fixture; no external audio.
+test('native saved track resolves in both audio layouts while keeping the canonical lastTrack', async ({ browser }) => {
+  const ctx = await browser.newContext({ serviceWorkers:'block',viewport:{width:390,height:844} });
+  const track = SMALL.items[0].url, file = '/_capacitor_file_/no_backup/mushafs/fixture.mp3';
+  await ctx.route(url=>url.pathname===file,route=>route.fulfill({status:200,body:MP3,contentType:'audio/mpeg',headers:{'Accept-Ranges':'bytes','Content-Length':String(MP3.length)}}));
+  await ctx.route(url=>!url.href.startsWith(BASE_URL),route=>route.abort());
+  await ctx.addInitScript(({track,file,size})=>{
+    localStorage.setItem('zad_lang','ar');localStorage.setItem('lastTrack',track);localStorage.setItem('audioUI','classic');
+    window.Capacitor={getPlatform:()=> 'android',isNativePlatform:()=>true,isPluginAvailable:name=>name==='ZadMushafStorage',
+      convertFileSrc:()=>location.origin+file,Plugins:{ZadMushafStorage:{list:async()=>({entries:[{url:track,uri:'file:///no_backup/mushafs/fixture.mp3',bytes:size}],free:100000000})}}};
+  },{track,file,size:MP3.length});
+  const page=await ctx.newPage();
+  try {
+    await page.goto(`${BASE_URL}/pages/audio.html`,{waitUntil:'load'});
+    await page.waitForFunction(()=>window.AudioOffline?.ready);
+    await expect.poll(()=>page.locator('#audio').evaluate(a=>a.src)).toBe(BASE_URL+file);
+    expect(await page.evaluate(()=>localStorage.getItem('lastTrack'))).toBe(track);
+    await page.goto(`${BASE_URL}/pages/audio-new.html`,{waitUntil:'load'});
+    await page.waitForFunction(()=>window.AudioOffline?.ready);
+    await page.locator('#resume').click();
+    await expect.poll(()=>page.locator('#audio').evaluate(a=>a.src)).toBe(BASE_URL+file);
+    expect(await page.evaluate(()=>localStorage.getItem('lastTrack'))).toBe(track);
+  } finally { await ctx.close(); }
+});

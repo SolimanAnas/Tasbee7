@@ -26,7 +26,7 @@ public class ZadMushafStoragePlugin extends Plugin {
     private final Map<String, Transfer> active = new HashMap<>();
     private File root;
     private static final class Transfer {
-        final String url, key; final File part; final long expected; long bytes;
+        final String url, key; final File part; final long expected; long bytes, touched=android.os.SystemClock.elapsedRealtime();
         Transfer(String u, String k, File p, long n) { url=u; key=k; part=p; expected=n; }
     }
     @Override public void load() {
@@ -62,9 +62,17 @@ public class ZadMushafStoragePlugin extends Plugin {
             return new String(bytes, StandardCharsets.UTF_8);
         }
     }
+    private void expireTransfers() {
+        long now=android.os.SystemClock.elapsedRealtime();
+        java.util.Iterator<Map.Entry<String,Transfer>> it=active.entrySet().iterator();
+        while(it.hasNext()) {
+            Map.Entry<String,Transfer> e=it.next();
+            if(now-e.getValue().touched>120000L) { e.getValue().part.delete(); new File(root,e.getKey()+"-url.part").delete(); it.remove(); }
+        }
+    }
     @PluginMethod public synchronized void list(PluginCall call) {
         try {
-            ensureRoot(); JSArray entries = new JSArray(); File[] files = root.listFiles();
+            ensureRoot(); expireTransfers(); JSArray entries = new JSArray(); File[] files = root.listFiles();
             if (files == null) throw new IOException("Storage unavailable");
             for (File f : files) if (f.getName().matches("[a-f0-9]{64}\\.url")) {
                 try { String url=readUrl(f); String k=key(url); if (f.equals(meta(k)) && audio(k).isFile() && audio(k).length()>0) entries.put(entry(url,k)); }
@@ -75,7 +83,7 @@ public class ZadMushafStoragePlugin extends Plugin {
     }
     @PluginMethod public synchronized void begin(PluginCall call) {
         try {
-            ensureRoot(); String url=call.getString("url"), k=key(url); long expected=call.getData().optLong("bytes",0L);
+            ensureRoot(); expireTransfers(); String url=call.getString("url"), k=key(url); long expected=call.getData().optLong("bytes",0L);
             if (expected < 0 || expected > MAX_BYTES || active.size() >= 4) throw new IOException("Invalid transfer size");
             if (expected > root.getUsableSpace()) { call.reject("Insufficient space", "NO_SPACE"); return; }
             for (Transfer t : active.values()) if (t.key.equals(k)) throw new IOException("Recording transfer already active");
@@ -92,7 +100,7 @@ public class ZadMushafStoragePlugin extends Plugin {
             if (bytes.length==0 || bytes.length>MAX_CHUNK || t.bytes+bytes.length>MAX_BYTES || (t.expected>0 && t.bytes+bytes.length>t.expected)) throw new IOException("Invalid chunk size");
             if (bytes.length>root.getUsableSpace()) { call.reject("Insufficient space", "NO_SPACE"); return; }
             try (FileOutputStream out=new FileOutputStream(t.part,true)) { out.write(bytes); }
-            t.bytes+=bytes.length; call.resolve();
+            t.bytes+=bytes.length; t.touched=android.os.SystemClock.elapsedRealtime(); call.resolve();
         } catch (Exception e) { call.reject("Cannot write recording",e); }
     }
     @PluginMethod public synchronized void finish(PluginCall call) {

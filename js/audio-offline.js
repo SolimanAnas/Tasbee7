@@ -35,7 +35,8 @@
   var host = null;            // { reciters(), tracksFor(r), nameOf(r), currentIndex(), onChange() }
   var savedUrls = new Set();  // every URL saved for offline listening
   var native = null, nativeCap = null, nativeEntries = new Map(), nativeFree = null;
-  var migration = Promise.resolve(), stopMigration = false;
+  var migration = Promise.resolve(), stopMigration = false, tokens = new Set();
+  var nativeAliases = new Map();
   var job = null;             // the running download: { id, total, done, failed, bytes, paused, quota }
   var targetIndex = null;     // reciter shown in the sheet
 
@@ -109,8 +110,10 @@
       if(probe && !(await canPlayNative(probe))) { native=null; nativeCap=null; return; }
       (result.entries || []).forEach(function(e) {
         if (e.bytes > 0 && nativeSource(e)) {
-          var renamed = window.ReciterPrefs && ReciterPrefs.movedUrl(e.url);
-          nativeEntries.set(renamed || e.url, e);
+          var renamed = window.ReciterPrefs && window.ReciterPrefs.movedUrl(e.url);
+          var key=renamed||e.url, aliases=nativeAliases.get(key)||new Set();
+          aliases.add(e.url); nativeAliases.set(key,aliases);
+          if(!nativeEntries.has(key)||key===e.url) nativeEntries.set(key,e);
         }
       });
     } catch(e) { native = null; nativeCap = null; }
@@ -143,9 +146,12 @@
     // kept in memory. The native plugin publishes an atomic completed file.
     if (!response.body || !response.body.getReader) throw new Error('Streaming unsupported');
     var total = Number(response.headers.get('content-length')) || 0;
+    var type=response.headers.get('content-type')||'';
+    if (/^(text\/|application\/(json|xml))/i.test(type)) throw new Error('Not an audio response');
+    if(response.status===206){var range=/^bytes 0-(\d+)\/(\d+)$/.exec(response.headers.get('content-range')||'');if(!range||Number(range[1])+1!==Number(range[2]))throw new Error('Partial recording');total=Number(range[2]);}
     var reader = response.body.getReader(), token, got = 0;
     try {
-      token = (await native.begin({url:url,bytes:total})).token;
+      token = (await native.begin({url:url,bytes:total})).token; tokens.add(token);
       item.size = total;
       while (true) {
         var v = await reader.read();
@@ -158,7 +164,7 @@
       }
       if (!got || (total && got !== total)) throw new Error('Incomplete recording');
       var entry = await native.finish({token:token,bytes:got});
-      token = null;
+      tokens.delete(token); token = null;
       if (entry.bytes !== got) throw new Error('Unusable native recording');
       // Test the local file route before dropping any legacy copy. Cancel the
       // body immediately, even if the local server ignores the range header.
@@ -168,10 +174,10 @@
         if (!nativeEntries.has(url)) try { await native.remove({url:url}); } catch(e) {}
         throw new Error('Native playback route unavailable');
       }
-      nativeEntries.set(url,entry); nativeFree = Math.max(0,nativeFree-got);
+      nativeEntries.set(url,entry); var aliases=nativeAliases.get(url)||new Set(); aliases.add(url); nativeAliases.set(url,aliases); nativeFree = Math.max(0,nativeFree-got);
       return got;
     } finally {
-      if (token) { try { await native.abort({token:token}); } catch(e) {} }
+      if (token) { tokens.delete(token); try { await native.abort({token:token}); } catch(e) {} }
       try { await reader.cancel(); } catch(e) {}
     }
   }
@@ -200,7 +206,7 @@
           // Recheck playback after transfer, then remove only the verified copy.
           if (!Array.from(document.querySelectorAll('audio')).some(function(a){return !a.paused && a.currentSrc===url;})) await cache.delete(key);
           notify();
-        } catch(e) { /* leave original cache entry intact and retry on another visit */ }
+        } catch(e) { if(e && e.code==='NO_SPACE') break; /* retain original cache entry */ }
       }
     } catch(e) {}
   }
@@ -381,7 +387,11 @@
     for (var t of tracksOf(r)) {
       var entry = nativeEntries.get(t.url);
       try {
-        if (entry && native) { await native.remove({url:entry.url}); nativeEntries.delete(t.url); nativeFree += Number(entry.bytes)||0; }
+        if (entry && native) {
+          var aliases=nativeAliases.get(t.url)||new Set([entry.url]);
+          for(var original of aliases) await native.remove({url:original});
+          nativeEntries.delete(t.url); nativeAliases.delete(t.url); nativeFree += Number(entry.bytes)||0;
+        }
         if (cache) await cache.delete(t.url);
       } catch(e) { /* reload actual state below */ }
     }
@@ -617,6 +627,7 @@
     writeJSON(INDEX_KEY,idx);
     var body = $('offlineBody');
     if (body) body.addEventListener('click', onClick);
+    window.addEventListener('pagehide', function(){stopMigration=true;if(native)tokens.forEach(function(token){native.abort({token:token}).catch(function(){});});});
     window.addEventListener('beforeunload', function (e) {
       if (job && !job.paused) { e.preventDefault(); e.returnValue = ''; }
     });
