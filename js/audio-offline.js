@@ -133,13 +133,27 @@
     return btoa(str);
   }
   async function canPlayNative(entry) {
+    var reader=null, timer=null, controller=new AbortController();
     try {
-      var source=nativeSource(entry); if(!source) return false;
-      var check=await fetch(source,{headers:{Range:'bytes=0-0'},cache:'no-store'});
-      var valid=check.ok && /audio\//i.test(check.headers.get('content-type')||'');
-      if(check.body) await check.body.cancel();
-      return valid;
+      var source=nativeSource(entry); if(!source || !native || typeof native.sample!=='function') return false;
+      // A 206/MIME alone is insufficient: some Capacitor versions return an
+      // unpositioned whole-file stream. Compare a bounded nonzero range with
+      // independently read native bytes before relying on or deleting anything.
+      var sample=await native.sample({url:entry.url});
+      if(!Number.isSafeInteger(sample.start)||!Number.isSafeInteger(sample.end)||sample.start<1||sample.end<sample.start||sample.end-sample.start>=16||sample.total!==entry.bytes||sample.end>=sample.total)return false;
+      var length=sample.end-sample.start+1;
+      timer=setTimeout(function(){controller.abort();},4000);
+      var check=await fetch(source,{headers:{Range:'bytes='+sample.start+'-'+sample.end},cache:'no-store',signal:controller.signal});
+      if(!check.body||!check.body.getReader)return false;
+      reader=check.body.getReader();
+      if(check.status!==206 || !/audio\//i.test(check.headers.get('content-type')||'') ||
+          check.headers.get('content-range')!=='bytes '+sample.start+'-'+sample.end+'/'+sample.total ||
+          Number(check.headers.get('content-length'))!==length) return false;
+      var bytes=new Uint8Array(length), at=0;
+      while(true){var part=await reader.read();if(part.done)break;if(at+part.value.length>length)return false;bytes.set(part.value,at);at+=part.value.length;}
+      return at===length && encodeChunk(bytes)===sample.data;
     } catch(e) { return false; }
+    finally {if(timer)clearTimeout(timer);if(reader)try{await reader.cancel();}catch(e){}}
   }
   async function writeNative(url, response, item) {
     // No whole-file Blob/base64 crossing the bridge. Only bounded chunks are

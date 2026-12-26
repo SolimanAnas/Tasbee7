@@ -11,6 +11,7 @@ on:
       - 'tests/node/native-media-session.test.cjs'
       - 'tests/node/native-location.test.cjs'
       - 'tests/node/native-mushaf-storage.test.cjs'
+      - 'tests/node/ZadMushafRangesTest.java'
       - 'js/audio-offline.js'
       - 'js/native-media-session.js'
       - 'js/native-location.js'
@@ -64,6 +65,9 @@ jobs:
           node tests/node/native-media-session.test.cjs
           node tests/node/native-location.test.cjs
           node tests/node/native-mushaf-storage.test.cjs
+          mkdir -p /tmp/zad-range-test
+          javac -d /tmp/zad-range-test native/mushaf/java/com/solimananas/zad/ZadMushafRanges.java tests/node/ZadMushafRangesTest.java
+          java -cp /tmp/zad-range-test com.solimananas.zad.ZadMushafRangesTest
           node tests/node/android-release.test.cjs
           node tests/node/native-transfer-sync.test.cjs
           node scripts/sync-prewrap.cjs wrapper

@@ -234,13 +234,18 @@ test('each surah\'s bar fills as its file arrives', async ({ browser }) => {
 test('native saved track resolves in both audio layouts while keeping the canonical lastTrack', async ({ browser }) => {
   const ctx = await browser.newContext({ serviceWorkers:'block',viewport:{width:390,height:844} });
   const track = SMALL.items[0].url, file = '/_capacitor_file_/no_backup/mushafs/fixture.mp3';
-  await ctx.route(url=>url.pathname===file,route=>route.fulfill({status:200,body:MP3,contentType:'audio/mpeg',headers:{'Accept-Ranges':'bytes','Content-Length':String(MP3.length)}}));
+  await ctx.route(url=>url.pathname===file,route=>{
+    const range=/^bytes=(\d+)-(\d*)$/.exec(route.request().headers().range||'');
+    if(range){const start=+range[1],end=range[2]?Math.min(+range[2],MP3.length-1):MP3.length-1;
+      return route.fulfill({status:206,body:MP3.subarray(start,end+1),contentType:'audio/mpeg',headers:{'Accept-Ranges':'bytes','Content-Range':`bytes ${start}-${end}/${MP3.length}`,'Content-Length':String(end-start+1)}});}
+    return route.fulfill({status:200,body:MP3,contentType:'audio/mpeg',headers:{'Accept-Ranges':'bytes','Content-Length':String(MP3.length)}});
+  });
   await ctx.route(url=>!url.href.startsWith(BASE_URL),route=>route.abort());
-  await ctx.addInitScript(({track,file,size})=>{
+  await ctx.addInitScript(({track,file,size,sample})=>{
     localStorage.setItem('zad_lang','ar');localStorage.setItem('lastTrack',track);localStorage.setItem('audioUI','classic');
     window.Capacitor={getPlatform:()=> 'android',isNativePlatform:()=>true,isPluginAvailable:name=>name==='ZadMushafStorage',
-      convertFileSrc:()=>location.origin+file,Plugins:{ZadMushafStorage:{list:async()=>({entries:[{url:track,uri:'file:///no_backup/mushafs/fixture.mp3',bytes:size}],free:100000000})}}};
-  },{track,file,size:MP3.length});
+      convertFileSrc:()=>location.origin+file,Plugins:{ZadMushafStorage:{list:async()=>({entries:[{url:track,uri:'file:///no_backup/mushafs/fixture.mp3',bytes:size}],free:100000000}),sample:async()=>sample}}};
+  },{track,file,size:MP3.length,sample:{start:123,end:138,total:MP3.length,data:MP3.subarray(123,139).toString('base64')}});
   const page=await ctx.newPage();
   try {
     await page.goto(`${BASE_URL}/pages/audio.html`,{waitUntil:'load'});

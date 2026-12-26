@@ -84,13 +84,15 @@ use `quran-audio-offline-v1`. No changes to individual-surah downloads.
 
 On the next in-place upgrade, download state is reconstructed from actual files
 and the old cache. Existing cached tracks migrate without network access;
-only a completed file with a working local media route permits removal of the
-old copy. Low space, failed transfer, interruption or unsupported local routes
+only a completed file whose nonzero, bounded byte-range response exactly matches
+independently read native bytes permits removal of the old copy. The dedicated
+WebView client fixes Capacitor 8.3.1’s local-file range handler for these
+recordings only; every other request stays with Capacitor. Low space, failed transfer, interruption or unsupported local routes
 leave the old copy intact. A normal temporary-cache clear or service-worker
 update does not delete completed native audio. Uninstall or clear app data does.
 
 Before Play submission, install over the current signed APK, save a small
-recitation, restart in airplane mode, seek, switch both audio layouts, confirm
+recitation, restart in airplane mode, seek to a nonzero position (verify exact bounded range bytes), switch both audio layouts, confirm
 media controls and next track, clear only temporary cache, then repeat. Test
 interrupted downloads, low disk, old-cache migration with no connection,
 explicit deletion, and a second in-place upgrade. Do not remove old downloads

@@ -81,6 +81,16 @@ public class ZadMushafStoragePlugin extends Plugin {
             JSObject result = new JSObject(); result.put("entries",entries); result.put("free",root.getUsableSpace()); call.resolve(result);
         } catch (Exception e) { call.reject("Storage unavailable",e); }
     }
+    @PluginMethod public synchronized void sample(PluginCall call) {
+        try {
+            String k=key(call.getString("url")); File file=audio(k);
+            long total=file.length(); if(total<2)throw new IOException("Recording missing or too short");
+            long start=Math.max(1,total/2),end=Math.min(total-1,start+15);
+            byte[] bytes=new byte[(int)(end-start+1)];
+            try(java.io.RandomAccessFile input=new java.io.RandomAccessFile(file,"r")){input.seek(start);input.readFully(bytes);}
+            JSObject result=new JSObject();result.put("start",start);result.put("end",end);result.put("total",total);result.put("data",Base64.encodeToString(bytes,Base64.NO_WRAP));call.resolve(result);
+        }catch(Exception e){call.reject("Cannot verify recording bytes",e);}
+    }
     @PluginMethod public synchronized void begin(PluginCall call) {
         try {
             ensureRoot(); expireTransfers(); String url=call.getString("url"), k=key(url); long expected=call.getData().optLong("bytes",0L);
