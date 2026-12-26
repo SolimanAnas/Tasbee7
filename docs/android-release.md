@@ -17,7 +17,7 @@ node scripts/sync-prewrap.cjs /path/to/existing-wrapper --check
 Use `.` as the wrapper path if Android is already in this checkout. The first
 command validates and applies the release assets, notification/exact-alarm,
 microphone and optional-camera permissions, updated dhikr and player widgets,
-and browser-to-app data-transfer bridge. It copies the approved launcher PNGs
+browser-to-app data-transfer bridge, and native full-Mushaf audio storage. It copies the approved launcher PNGs
 and the full `assets/azan.mp3` into Android's `res/raw/azan.mp3`. It does not create an app,
 install plugins, alter the package ID/signing/version, or replace the web root.
 The second command checks the files without modifying them. For an unexpected
@@ -70,3 +70,31 @@ on Android versions with and without edge-to-edge WebView support. No fixed
 status-bar height should be needed. Browser tabs with zero inset must retain
 their original spacing. The simulated regression suite is
 `tests/safe-area-global.spec.js`; it cannot replace a real Android test.
+
+### Persistent full-Mushaf audio
+
+The existing pre-wrap sync adds `ZadMushafStorage` without a new dependency,
+package/signing change, broad storage permission, or database. The bridge uses
+Android's app-private `getNoBackupFilesDir()/mushafs/` (normally
+`/data/user/0/<applicationId>/no_backup/mushafs/`). Recording URL hashes identify
+files independently of catalog ordering; the original URL is kept in a small
+sidecar. The web downloader streams bounded chunks directly to a temporary
+file and publishes only a complete recording. Browser/TWA and old APKs still
+use `quran-audio-offline-v1`. No changes to individual-surah downloads.
+
+On the next in-place upgrade, download state is reconstructed from actual files
+and the old cache. Existing cached tracks migrate without network access;
+only a completed file whose nonzero, bounded byte-range response exactly matches
+independently read native bytes permits removal of the old copy. The dedicated
+WebView client fixes Capacitor 8.3.1’s local-file range handler for these
+recordings only; every other request stays with Capacitor. Low space, failed transfer, interruption or unsupported local routes
+leave the old copy intact. A normal temporary-cache clear or service-worker
+update does not delete completed native audio. Uninstall or clear app data does.
+
+Before Play submission, install over the current signed APK, save a small
+recitation, restart in airplane mode, seek to a nonzero position (verify exact bounded range bytes), switch both audio layouts, confirm
+media controls and next track, clear only temporary cache, then repeat. Test
+interrupted downloads, low disk, old-cache migration with no connection,
+explicit deletion, and a second in-place upgrade. Do not remove old downloads
+from the device manually. The reference-wrapper compile and browser/mock
+bridge tests cannot replace those physical checks.

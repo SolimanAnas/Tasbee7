@@ -7,6 +7,7 @@ const steps = [
   ['native media session', require('./sync-media-session.cjs').sync],
   ['one-time data transfer', require('./sync-data-transfer.cjs').sync],
   ['approximate location', require('./sync-location.cjs').sync],
+  ['persistent Mushaf audio', require('./sync-mushaf-storage.cjs').sync],
 ];
 const fs = require('node:fs'), path = require('node:path');
 const {locate} = require('./android-wrapper.cjs');
