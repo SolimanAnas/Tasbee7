@@ -1,5 +1,9 @@
 # Changelog
 
+## Persistent full-Mushaf audio (next Android wrap)
+
+- Completed recordings use app-private native files excluded from backup. Existing browser and older Android packages retain CacheStorage. Existing saved tracks migrate in bounded chunks, and their cached copies are removed only after verifying the native file route. Both audio layouts keep the same catalog and favorites. No changes to individual-surah exports or Android package identity.
+
 ## Expanded Quran reciter catalog, 26 December 2026
 
 - Added هزاع البلوشي (Hazza Al-Balushi) to both audio layouts using MP3Quran’s Hafs murattal catalog (reciter 231). All 91 published surah URLs were checked: direct HTTP 200, audio/mpeg, and CORS allowed. Unavailable surahs are omitted rather than substituted. Added عبدالعزيز سحيم (Abdelaziz Suhaim, Warsh) with 16 verified direct MP3 links from MP3Quran, without labeling unpublished tracks as available. Eight more reciters: إدريس أبكر، عبدالرحمن العوسي، عاصم اللحيدان، أيمن رشدي سويد (المصحف المعلم)، أحمد عيسى المعصراوي، فيصل الهاجري، حسين آل الشيخ، هشام الهراز (ورش). Use only the provider-listed recordings. Hazza also added to default favorites without changing a listener’s existing favorites. Web-only; saved audio and Hadith downloads remain intact.

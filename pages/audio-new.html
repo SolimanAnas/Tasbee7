@@ -632,7 +632,7 @@ async function loadData(){
     const lastName=store.get('lastReciter');
     const byTrack=last&&reciters.find(r=>tracksOf(r).some(t=>t.url===last));
     pickReciter(byTrack||reciters.find(r=>r.name===lastName)||reciters[0],false);
-    initOffline();
+    await initOffline();
     nativeAudio?.ready();
   }catch(e){await i18nReady;paintStatic();showDataError()}
 }
@@ -760,12 +760,13 @@ const PLAY='<path d="M7 4.5v15l12-7.5z"/>',PAUSE='<rect x="6" y="5" width="4" he
 const pad=v=>String(v).padStart(2,'0');
 function fmt(s){if(!isFinite(s))return '';s=Math.floor(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return D(h?h+':'+pad(m)+':'+pad(x):m+':'+pad(x))}
 let autoAdvancing=false,errorCount=0;
+function offlinePlaybackUrl(url,retry=false){return window.AudioOffline?.playbackUrl?AudioOffline.playbackUrl(url,retry):retry?url+(url.includes('?')?'&':'?')+'_r='+Date.now():url}
 function setTrack(i,reciter,list){
   // reciter/list: the context the surah was picked from (the page's reciter unless given)
   P=reciter||R;ptracks=list||tracks;pcur=i;
   const t=ptracks[i];
   hideErr();
-  if(audio.src!==t.url){audio.src=t.url}
+  const source=offlinePlaybackUrl(t.url);if(audio.src!==source){audio.src=source}
   store.set('lastTrack',t.url);store.set('lastSurah',t.oname);store.set('lastReciter',P.name);
   updateMediaSession();paintNow();renderList();paintResume();
 }
@@ -781,7 +782,7 @@ function togglePlay(){
   if(pcur<0){if(tracks.length)play(0);return}
   errorCount=0;autoAdvancing=false;
   if(audio.error){retryTrack();return}
-  if(audio.paused)audio.play().catch(e=>{if(e&&e.name!=='AbortError')showToast(T('audio_play_error'),2500,false,true)});
+  if(audio.paused){const t=curTrack(),local=t&&offlinePlaybackUrl(t.url);if(t&&local!==t.url&&audio.src!==local){const time=audio.currentTime;audio.src=local;audio.addEventListener('loadedmetadata',()=>{audio.currentTime=time},{once:true});}audio.play().catch(e=>{if(e&&e.name!=='AbortError')showToast(T('audio_play_error'),2500,false,true)});}
   else audio.pause();
 }
 // user: tapped next. Otherwise the surah ended: the next one plays only with auto-play on (as on audio.html)
@@ -799,7 +800,7 @@ function prev(){
   play(pi,P,ptracks);
 }
 function seekBy(sec){if(!audio.duration)return;audio.currentTime=Math.max(0,Math.min(audio.duration-0.5,audio.currentTime+sec));updatePositionState()}
-function retryTrack(){const t=curTrack();if(!t)return;hideErr();errorCount=0;autoAdvancing=false;audio.src=t.url+(t.url.includes('?')?'&':'?')+'_r='+Date.now();audio.play().catch(()=>{})}
+function retryTrack(){const t=curTrack();if(!t)return;hideErr();errorCount=0;autoAdvancing=false;audio.src=offlinePlaybackUrl(t.url,true);audio.play().catch(()=>{})}
 audio.addEventListener('ended',()=>{
   if(sleepAtEnd){sleepAtEnd=false;paintSleep();showToast(T('audio_timer_stopped'));return}
   if(repeat){audio.currentTime=0;audio.play().catch(()=>{});return}
@@ -816,7 +817,7 @@ audio.addEventListener('error',()=>{
   const time=audio.currentTime>0?audio.currentTime:(lastPos.url===t.url?lastPos.time:0);
   if(time>0&&resumeUrl!==t.url){
     const url=t.url,wasPlaying=playIntent;resumeUrl=url;
-    audio.src=url+(url.includes('?')?'&':'?')+'_r='+Date.now();
+    audio.src=offlinePlaybackUrl(url,true);
     audio.addEventListener('loadedmetadata',()=>{const c=curTrack();if(!c||c.url!==url)return;audio.currentTime=time;if(wasPlaying)audio.play().catch(()=>{})},{once:true});
     return;
   }
@@ -1148,7 +1149,7 @@ $('clearRow').onclick=async()=>{
 // ---------------------------------------------------------------- offline (js/audio-offline.js)
 function initOffline(){
   if(!window.AudioOffline||AudioOffline.ready)return;
-  AudioOffline.init({
+  return AudioOffline.init({
     reciters:()=>reciters,
     tracksFor:r=>tracksOf(r).map(t=>({name:t.oname,originalName:trackTitle(t),url:t.url,number:t.n})),
     nameOf:r=>rNameOf(r),
