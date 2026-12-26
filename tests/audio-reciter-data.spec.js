@@ -33,6 +33,18 @@ test.describe('reciter data', () => {
     for (const kept of ['dosari', '9', 'mansour-al-salmi']) expect(ids).toContain(kept);
   });
 
+  test('Hazza Al-Balushi exposes only the 91 surahs published by MP3Quran', () => {
+    const reciter = RECITERS.find(r => r.id === '231');
+    expect(reciter).toMatchObject({
+      name: 'هزاع البلوشي',
+      englishName: 'Hazza Al-Balushi',
+      type: 'surah',
+      baseUrl: 'https://cdn.mp3quran.net/audio/hazza-balushi/r1/',
+      missing: [2, 3, 4, 5, 7, 9, 10, 11, 16, 23, 24, 26, 27, 28, 33, 48, 58, 59, 60, 62, 64, 65, 66],
+    });
+    expect(Array.from({ length: 114 }, (_, i) => i + 1).filter(n => !reciter.missing.includes(n))).toHaveLength(91);
+  });
+
   test('every photo in the data exists', () => {
     for (const r of RECITERS.filter(x => x.photo)) {
       expect(fs.existsSync(path.join(ROOT, r.photo)), `${r.id}: ${r.photo}`).toBe(true);
@@ -91,5 +103,47 @@ test.describe('merged reciters', () => {
     expect(st.keys).toContain('https://media.way2quran.com/mansour-al-salmi/hafs-an-asim/001.mp3');
     expect(st.keys).not.toContain('https://server14.mp3quran.net/mansor/001.mp3');
     expect(st.idx).toEqual(['mansour-al-salmi']);
+  });
+});
+
+test.describe('Hazza Al-Balushi in both audio layouts', () => {
+  test.beforeEach(async ({ context }) => {
+    await context.route(url => !url.href.startsWith(BASE_URL), route => {
+      if (!/\.mp3(\?|$)/.test(route.request().url())) return route.abort();
+      return route.fulfill({ status: 200, headers: { 'Content-Type': 'audio/mpeg', 'Access-Control-Allow-Origin': '*' }, body: MP3 });
+    });
+  });
+
+  test('new layout finds Hazza by English name and lists the published surahs', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('zad_lang', 'ar'));
+    await page.goto(`${BASE_URL}/pages/audio-new.html`);
+    await expect(page.locator('#openReciters')).toBeEnabled();
+    await page.click('#openReciters');
+    await page.fill('#rq', 'Hazza');
+    const pick = page.locator('#rl .pick');
+    await expect(pick).toHaveCount(1);
+    await expect(pick).toContainText('هزاع البلوشي');
+    await pick.click();
+    await expect(page.locator('#rName')).toHaveText('هزاع البلوشي');
+    await expect(page.locator('#surahs .row')).toHaveCount(91);
+    await expect(page.locator('#surahs .row .num').first()).toHaveText('1');
+    await expect(page.locator('#surahs .row .num').last()).toHaveText('114');
+  });
+
+  test('classic layout finds Hazza by Arabic name and omits unavailable surahs', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('zad_lang', 'ar'));
+    await page.goto(`${BASE_URL}/pages/audio.html?classic=1`);
+    await expect(page.locator('#nowReciter')).not.toHaveText('—');
+    await page.locator('#reciterSelectBtn').click();
+    await page.fill('#reciterSearchInput', 'هزاع البلوشي');
+    const pick = page.locator('#selectionList .selection-item');
+    await expect(pick).toHaveCount(1);
+    await expect(pick).toContainText('هزاع البلوشي');
+    await pick.click();
+    await expect(page.locator('#nowReciter')).toHaveText('هزاع البلوشي');
+    await page.locator('#juzSelectBtn').click();
+    await expect(page.locator('#selectionList .selection-item')).toHaveCount(91);
+    await expect(page.locator('#selectionList .sel-num').first()).toHaveText('1');
+    await expect(page.locator('#selectionList .sel-num').last()).toHaveText('114');
   });
 });
