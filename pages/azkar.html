@@ -363,6 +363,7 @@ body::before {
 .zikr-src.open .zs-more{ display:block; }
 .zikr-src.open .zs-text{ display:block; }
 .zikr-src.open .zs-chev{ transform:rotate(180deg); }
+#englishText[dir="rtl"]{ direction:rtl; text-align:right; }
 
 /* small see-through zoom buttons on the card (pinch still works) */
 .zoom-btns{ position:absolute; top:8px; left:10px; direction:rtl; z-index:3; display:flex; gap:6px; }
@@ -671,6 +672,10 @@ body.player-active .controls {
 }
 #englishText {
   white-space:pre-line;
+}
+#translationSource {
+  margin-top:12px; padding-top:10px; border-top:1px solid var(--glass-border);
+  font:500 12px/1.5 system-ui; color:var(--text-primary); opacity:.8; overflow-wrap:anywhere;
 }
 .reader-panel :focus-visible, .switch input:focus-visible + .slider {
   outline:2px solid var(--accent-main); outline-offset:2px;
@@ -1475,6 +1480,7 @@ button.zikr-index-counter::before {   /* 44 px tall tap area, nothing moves */
       </header>
       <div class="panel-body" tabindex="0">
         <div id="englishText" lang="en" dir="ltr" hidden></div>
+        <div id="translationSource" dir="auto" hidden></div>
         <div id="translationEmpty" data-i18n="azkar_empty">لا تتوفر ترجمة لهذا الذكر.</div>
       </div>
     </div>
@@ -1595,6 +1601,7 @@ button.zikr-index-counter::before {   /* 44 px tall tap area, nothing moves */
 <script>if (window.I18n) I18n.init();</script>
 <script src="../js/back-close.js"></script>
 <script src="../js/share-card.js"></script>
+<script src="../js/azkar-translations.js"></script>
 <script src="../js/dhikr-stats.js"></script>
 <script>
 let currentIndex = 0;
@@ -1623,6 +1630,7 @@ function loadAzkarData() {
     azkarData = isPoster ? data : data[type];
     loadZikr();
     syncAdhkarLauncher();
+    if (window.AzkarTranslations) AzkarTranslations.attach(azkarData, type, redrawMeaning);
   })
   .catch(err => {
     console.error('Failed to load azkar data:', err);
@@ -1631,6 +1639,14 @@ function loadAzkarData() {
   });
 }
 loadAzkarData();
+
+/* The reader's language arrives after the Arabic is on screen (js/azkar-translations.js) */
+function redrawMeaning() {
+  const z = azkarData[currentIndex];
+  AzkarTranslations.mark(z);
+  renderTranslation(z.english);
+  renderZikrSource(z);
+}
 
 /* --- فضل الذكر of the current zikr (assets/azkar.json: fadl, source) --- */
 function renderZikrSource(z) {
@@ -1861,6 +1877,7 @@ function loadZikr() {
   setTimeout(() => {
     currentCount = Math.min(savedCounts[currentIndex] || 0, azkarData && azkarData[currentIndex] ? azkarData[currentIndex].count : 0);
     if(azkarData && azkarData[currentIndex]){
+        if (window.AzkarTranslations) AzkarTranslations.mark(azkarData[currentIndex]);
         renderZikrArabic(azkarData[currentIndex]);
         renderZikrSource(azkarData[currentIndex]);
         fitZikrText();
@@ -2147,6 +2164,7 @@ function renderTranslation(english) {
   document.getElementById('englishText').hidden = !available;
   document.getElementById('translationLanguage').hidden = !available;
   document.getElementById('translationEmpty').hidden = available;
+  if (!available) document.getElementById('translationSource').hidden = true;
 }
 
 function openSettings() {

@@ -137,6 +137,11 @@ test("missing translation is localized and has no English badge", async ({
     delete data.morning[0].english;
     await route.fulfill({ json: data });
   });
+  await page.route("**/assets/azkar-tr/fr.json", async (route) => {
+    const data = await (await route.fetch()).json();
+    delete data.entries["morning:1"];
+    await route.fulfill({ json: data });
+  });
   await open(page, "fr");
   await page.locator("#translationBtn").tap();
   await expect(page.locator("#translationEmpty")).toContainText(
