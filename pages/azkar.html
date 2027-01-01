@@ -1011,6 +1011,20 @@ body::after {
           mask-image:linear-gradient(to bottom, transparent 0, #000 18px, #000 calc(100% - 24px), transparent 100%);
 }
 .zikr-text { line-height:2.5; letter-spacing:.2px; max-width:42ch; margin-inline:auto; }
+/* Recitation openings are distinct from the Qur'anic passage, but scale with
+   the reader's text size. Numbered verses and ordinary supplications stay as-is. */
+.zikr-text .recitation-opening {
+  display:block;
+  font-size:max(14px, .68em);
+  line-height:1.85;
+  margin-block:.2em .35em;
+  color:color-mix(in srgb, var(--gold) 62%, var(--text-primary));
+  text-align:center;
+  letter-spacing:normal;
+}
+.zikr-text .recitation-body { display:block; }
+.zikr-text .recitation-boundary { display:none; }
+
 :root .zikr-text { text-shadow:0 1px 18px rgba(0,0,0,.35); }
 [data-theme="light"] .zikr-text, [data-theme="warm"] .zikr-text { text-shadow:none; }
 
@@ -1562,6 +1576,47 @@ function toggleSwipeNav(enabled) {
   localStorage.setItem("zikrSwipeNav", enabled ? "true" : "false");
 }
 
+/* Render only explicitly marked openings; preserve every original character. */
+function renderZikrArabic(z) {
+  const el = document.getElementById("arabicText");
+  const text = z.arabic;
+  const openings = z.recitationOpenings;
+  if (!Array.isArray(openings) || !openings.length) {
+    el.textContent = text;
+    return;
+  }
+  const fragment = document.createDocumentFragment();
+  // Whitespace adjoining a block must not become a full, verse-sized empty
+  // line. Keep it in textContent without displaying a blank line.
+  function appendBody(chunk) {
+    const match = chunk.match(/^(\s*)([\s\S]*?)(\s*)$/);
+    const append = (value, className) => {
+      if (!value) return;
+      const span = document.createElement('span');
+      span.className = className;
+      span.textContent = value;
+      fragment.append(span);
+    };
+    append(match[1], 'recitation-boundary');
+    append(match[2], 'recitation-body');
+    append(match[3], 'recitation-boundary');
+  }
+  let cursor = 0;
+  for (const opening of openings) {
+    const at = typeof opening === 'string' && opening.length ? text.indexOf(opening, cursor) : -1;
+    // A stale or malformed annotation must never hide or alter any text.
+    if (at < 0) { el.textContent = text; return; }
+    appendBody(text.slice(cursor, at));
+    const span = document.createElement('span');
+    span.className = 'recitation-opening';
+    span.textContent = opening;
+    fragment.append(span);
+    cursor = at + opening.length;
+  }
+  appendBody(text.slice(cursor));
+  el.replaceChildren(fragment);
+}
+
 /* Load Zikr with fade */
 function loadZikr() {
   const container = document.querySelector(".zikr-container");
@@ -1571,7 +1626,7 @@ function loadZikr() {
   setTimeout(() => {
     currentCount = Math.min(savedCounts[currentIndex] || 0, azkarData && azkarData[currentIndex] ? azkarData[currentIndex].count : 0);
     if(azkarData && azkarData[currentIndex]){
-        document.getElementById("arabicText").innerText = azkarData[currentIndex].arabic;
+        renderZikrArabic(azkarData[currentIndex]);
         renderZikrSource(azkarData[currentIndex]);
         fitZikrText();
         document.getElementById("englishText").innerText = azkarData[currentIndex].english;
