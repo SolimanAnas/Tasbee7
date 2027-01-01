@@ -6,18 +6,22 @@
 const path = require('path');
 const { pathToFileURL } = require('url');
 
-const LOCALES = ['ar', 'en', 'tr', 'ckb', 'ur', 'hi', 'bn', 'id', 'fr', 'es'];
+const LOCALES = ['ar', 'en', 'tr', 'ckb', 'ur', 'hi', 'bn', 'id', 'fr', 'es', 'ml', 'fa'];
 
 // Letters that must not appear in a language's own text.
 const ARABIC = /[\u0620-\u064A\u066E-\u06D3]/;
 const DEVANAGARI = /[\u0900-\u0963\u0966-\u097F]/; // not the danda, which Bengali shares
 const BENGALI = /[\u0980-\u09FF]/;
+const MALAYALAM = /[\u0D00-\u0D7F]/;
+const ARABIC_YEH_KAF = /[\u064A\u0643]/; // ي ك, where Persian writes ی ک
 const FOREIGN = {
-  hi: [ARABIC, BENGALI],
-  bn: [ARABIC, DEVANAGARI],
-  id: [ARABIC, DEVANAGARI, BENGALI],
-  fr: [ARABIC, DEVANAGARI, BENGALI],
-  es: [ARABIC, DEVANAGARI, BENGALI],
+  hi: [ARABIC, BENGALI, MALAYALAM],
+  bn: [ARABIC, DEVANAGARI, MALAYALAM],
+  id: [ARABIC, DEVANAGARI, BENGALI, MALAYALAM],
+  fr: [ARABIC, DEVANAGARI, BENGALI, MALAYALAM],
+  es: [ARABIC, DEVANAGARI, BENGALI, MALAYALAM],
+  ml: [ARABIC, DEVANAGARI, BENGALI],
+  fa: [ARABIC_YEH_KAF, DEVANAGARI, BENGALI, MALAYALAM],
 };
 const found = (text, re) => (text.match(re) || []).sort().join(' ');
 

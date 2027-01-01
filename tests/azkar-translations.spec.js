@@ -7,7 +7,7 @@ const read = (file) =>
   JSON.parse(
     fs.readFileSync(path.resolve(__dirname, "..", "assets", file), "utf8"),
   );
-const LANGS = ["tr", "ckb", "ur", "hi", "bn", "id", "fr", "es"];
+const LANGS = ["tr", "ckb", "ur", "hi", "bn", "id", "fr", "es", "ml", "fa"];
 const azkar = read("azkar.json");
 
 async function open(page, lang, type = "morning") {
@@ -47,6 +47,9 @@ test.describe("adhkar meanings", () => {
       await expect(page.locator("#zikrSrc .zs-more")).toHaveText(
         file.narrated["رواه البخاري"],
       );
+      await expect(page.locator("#translationSource")).toHaveText(
+        file.sources[file.entries["morning:6"].from],
+      );
     });
   }
 
@@ -59,6 +62,17 @@ test.describe("adhkar meanings", () => {
     await expect(meaning(page)).toHaveAttribute("lang", "en");
     await expect(meaning(page)).toHaveAttribute("dir", "ltr");
     await expectMeaning(page, azkar.morning.find((z) => z.id === 28).english);
+  });
+
+  test("unverified Turkish translation uses the existing English meaning", async ({
+    page,
+  }) => {
+    await open(page, "tr");
+    await expect(meaning(page)).toHaveAttribute("lang", "tr");
+    await show(page, 26);
+    await expect(meaning(page)).toHaveAttribute("lang", "en");
+    await expect(page.locator("#translationSource")).toBeHidden();
+    await expectMeaning(page, azkar.morning.find((z) => z.id === 26).english);
   });
 
   test("a text that renders a close wording says so", async ({ page }) => {

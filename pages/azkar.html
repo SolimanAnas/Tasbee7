@@ -15,7 +15,7 @@
   try { t = localStorage.getItem('themeMode'); l = localStorage.getItem('zad_lang'); } catch (e) { /* storage blocked */ }
   t = t || 'dark';
   d.setAttribute('data-theme', t);
-  if (l) { d.lang = l; d.dir = ['ar', 'ckb', 'ur'].indexOf(l) < 0 ? 'ltr' : 'rtl'; }
+  if (l) { d.lang = l; d.dir = ['ar', 'ckb', 'ur', 'fa'].indexOf(l) < 0 ? 'ltr' : 'rtl'; }
 })();
 </script>
 <style>html{touch-action:pan-x pan-y}</style>  <!-- no page pinch-zoom on touch screens (iOS ignores user-scalable=no); pinching the dhikr card resizes its text instead. Computers zoom with Ctrl/⌘ + / − as usual. -->
@@ -672,6 +672,10 @@ body.player-active .controls {
 }
 #englishText {
   white-space:pre-line;
+}
+#translationSource {
+  margin-top:12px; padding-top:10px; border-top:1px solid var(--glass-border);
+  font:500 12px/1.5 system-ui; color:var(--text-primary); opacity:.8; overflow-wrap:anywhere;
 }
 .reader-panel :focus-visible, .switch input:focus-visible + .slider {
   outline:2px solid var(--accent-main); outline-offset:2px;
@@ -1476,6 +1480,7 @@ button.zikr-index-counter::before {   /* 44 px tall tap area, nothing moves */
       </header>
       <div class="panel-body" tabindex="0">
         <div id="englishText" lang="en" dir="ltr" hidden></div>
+        <div id="translationSource" dir="auto" hidden></div>
         <div id="translationEmpty" data-i18n="azkar_empty">لا تتوفر ترجمة لهذا الذكر.</div>
       </div>
     </div>
@@ -2159,6 +2164,7 @@ function renderTranslation(english) {
   document.getElementById('englishText').hidden = !available;
   document.getElementById('translationLanguage').hidden = !available;
   document.getElementById('translationEmpty').hidden = available;
+  if (!available) document.getElementById('translationSource').hidden = true;
 }
 
 function openSettings() {

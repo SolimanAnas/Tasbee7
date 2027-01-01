@@ -55,7 +55,9 @@
     bn:  ['ইন্টারনেট নেই — সেভ করা সবকিছু আগের মতোই চলবে', 'ইন্টারনেট ফিরে এসেছে'],
     id:  ['Anda sedang offline — konten tersimpan tetap bisa dipakai', 'Kembali online'],
     fr:  ['Vous êtes hors ligne — le contenu enregistré reste accessible', 'Connexion rétablie'],
-    es:  ['Sin conexión — el contenido guardado sigue funcionando', 'Conexión recuperada']
+    es:  ['Sin conexión — el contenido guardado sigue funcionando', 'Conexión recuperada'],
+    ml:  ['ഇന്റർനെറ്റില്ല — സേവ് ചെയ്തവ പ്രവർത്തിക്കും', 'ഇന്റർനെറ്റ് തിരിച്ചെത്തി'],
+    fa:  ['اینترنت قطع است — محتوای ذخیره‌شده همچنان کار می‌کند', 'اینترنت دوباره وصل شد']
   };
   var SEEN_KEY = 'zad_offline_notice_shown';
 
@@ -112,7 +114,7 @@
     if (!document.body) return;
     var n = ensure();
     var l = lang();
-    n.setAttribute('dir', ['ar', 'ckb', 'ur'].indexOf(l) < 0 ? 'ltr' : 'rtl');
+    n.setAttribute('dir', ['ar', 'ckb', 'ur', 'fa'].indexOf(l) < 0 ? 'ltr' : 'rtl');
     n.lastChild.textContent = text(offline);
     n.classList.toggle('online', !offline);
     // Next frame, so the entry transition runs on first use too.

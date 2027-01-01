@@ -111,9 +111,16 @@ fine-tuned from NVIDIA FastConformer Arabic. Used under NPL-1.1 (no-profit use).
   (`ku.asan`; its published text has no translation for 108:3, shown as such) and al-Tafsir
   al-Muyassar (`ar.muyassar`), Muhammad Farooq Khan and Muhammad Ahmed (Hindi, `hi.farooq`), Zohurul
   Hoque (Bengali, `bn.hoque`), the Indonesian Ministry of Religious Affairs (`id.indonesian`), Muhammad
-  Hamidullah (French, `fr.hamidullah`) and Muhammad Isa García (Spanish, `es.garcia`). Tanzil's terms: non-commercial use only (this app is free, with no
+  Hamidullah (French, `fr.hamidullah`), Muhammad Isa García (Spanish, `es.garcia`) and Cheriyamundam Abdul
+  Hameed and Kunhi Mohammed Parappoor (Malayalam, `ml.abdulhameed`). Tanzil's terms: non-commercial use only (this app is free, with no
   ads or payments); apps using more than three of them link back to https://tanzil.net/trans/ —
   the text mushaf's settings do.
+- `data/translations/fa.rowwad.json` — the Persian Quran translation by the Rowwad Translation Center, in
+  cooperation with the Rabwah Dawah Association, the Islamic Content Service Association in Languages and
+  IslamHouse.com, published by [QuranEnc.com](https://quranenc.com/en/browse/persian_ih), version 1.1.3.
+  QuranEnc's terms: the text is not changed, added to or cut; the publisher, the source and the version are
+  named (the reader shows them under the verse); QuranEnc is told of any remark on the translation; the app
+  follows its new versions; and no unsuitable advertising is shown with it.
 
 ## Reading fonts for «تعلم التجويد»
 
@@ -123,13 +130,18 @@ fine-tuned from NVIDIA FastConformer Arabic. Used under NPL-1.1 (no-profit use).
   beside it as `fonts/extra/OFL-<font>.txt`. Declared in `css/tajweed-fonts.css` and served from the
   repo (never from Google Fonts), fetched only when chosen in the page's settings.
 
-## Hindi and Bengali letters
+## Hindi, Bengali, Malayalam and Persian letters
 
 - `fonts/Hind-Devanagari-*.woff2` ([Hind](https://github.com/itfoundry/hind)) and
   `fonts/HindSiliguri-Bengali-*.woff2` ([Hind Siliguri](https://github.com/itfoundry/hind-siliguri)),
   © Indian Type Foundry, regular and bold, cut down to those scripts, under the SIL Open Font License 1.1
   (`fonts/extra/OFL-hind.txt`, `OFL-hind-siliguri.txt`). The danda (।) from Hind is inline in
   `css/fonts.css`. They are declared as part of 'Tajawal' and 'Amiri' and fetched only when needed.
+- `fonts/AnekMalayalam-*.woff2` ([Anek](https://github.com/EkType/Anek), © The Anek Project Authors), regular
+  and bold, cut down to Malayalam, under the same licence (`fonts/extra/OFL-anek-malayalam.txt`).
+- `fonts/Vazirmatn-Arabic-*.woff2` ([Vazirmatn](https://github.com/rastikerdar/vazirmatn), © The Vazirmatn
+  Project Authors), regular and bold, cut down to the Arabic letters, under the same licence
+  (`fonts/extra/OFL-vazirmatn.txt`), for Persian only.
 
 ## Meanings of the adhkar and ruqyah (`assets/azkar-tr/`)
 
@@ -153,11 +165,9 @@ else is changed.
   Sorani, 23 in Malayalam and a few in the other languages: the words of the dua, quoted from the translated
   hadith. Each file gives the version used. Its terms: no changes to the content, the source and version named.
 - **Kurdish Sorani Hisn al-Muslim** from [muslim-data-flutter](https://github.com/my-prayers/muslim-data-flutter),
-  © 2025 Kosrat Dlshad Ahmed, Apache License 2.0. The translator is not named there.
-- **[hadith-api](https://github.com/fawazahmed0/hadith-api)**: three to ten ruqyah, morning and sleep entries each in Turkish,
-  French, Bengali, Urdu and Indonesian, from translations of the six hadith books. The collection is in the public
-  domain, but it does not name the translators, so **the terms of those translations are not verified**.
-  They are the entries marked `six-books`.
+  © 2025 Kosrat Dlshad Ahmed, Apache License 2.0 (`docs/licenses/muslim-data-flutter-LICENSE.txt`). The translator is not named there.
+- Translations from the six-books collection were not bundled because the translators and their redistribution terms
+  could not be verified. Those entries keep the existing English meaning instead.
 - The Quran passages in these files are the translations of `data/translations/` (above), word for word.
 
 ## PDF books (pages/books.html)
