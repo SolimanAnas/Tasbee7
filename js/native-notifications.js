@@ -24,6 +24,7 @@
   var CH_ADHAN = 'adhan_v2';       // sound: res/raw/azan.mp3 in the app, the whole 4-minute adhan
   var CH_ADHAN_OLD = 'adhan_v1';   // 30-second clip of the first wrapper builds; dropped so Settings shows one adhan channel
   var CH_PRAYER = 'prayer_v1';     // pre-reminders: the phone's normal sound
+  var CH_POST = 'post_prayer_v1';
   var CH_REMIND = 'reminders_v1';  // azkar, Kahf, streak, tests
   var ADHAN_SOUND = 'azan.mp3';
 
@@ -51,6 +52,7 @@
         importance: 5, visibility: 1, vibration: true, sound: ADHAN_SOUND }),
       LN.createChannel({ id: CH_PRAYER, name: 'تذكير قبل الصلاة', description: 'تنبيه قبل دخول وقت الصلاة',
         importance: 4, visibility: 1, vibration: true }),
+      LN.createChannel({ id: CH_POST, name: 'تذكير بعد الأذان', importance: 4, visibility: 1, vibration: true }),
       LN.createChannel({ id: CH_REMIND, name: 'الأذكار والتذكيرات', description: 'أذكار الصباح والمساء وسورة الكهف',
         importance: 4, visibility: 1, vibration: true })
     ]);
@@ -94,6 +96,7 @@
 
   function channelFor(tag, adhan) {
     if (/^prayer-/.test(tag)) return adhan ? CH_ADHAN : CH_PRAYER;
+    if (/^post-/.test(tag)) return CH_POST;
     if (/^pre-/.test(tag)) return CH_PRAYER;
     return CH_REMIND;
   }

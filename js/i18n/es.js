@@ -775,6 +775,8 @@ export default {
   notif_toggle_preremind: "Recordatorio antes de la oración",
   'prayer_adjustments': "Ajustar horarios de oración (minutos)",
   'prayer_calculated': "Hora calculada",
+  'post_reminders': "Recordatorios después del adhan",
+  'post_minutes': "Minutos después de cada oración. Se respeta el horario de silencio.",
   'notif_toggle_preremind_desc': "Minutos antes del adhan",
   notif_toggle_autoloc: "Detectar ubicación automáticamente",
   notif_toggle_autoloc_desc:

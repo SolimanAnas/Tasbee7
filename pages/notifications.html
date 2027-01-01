@@ -124,7 +124,10 @@
     .exact-alarm-card { margin-block-end:14px; }
     .location-card { background:var(--subtle); border:1px solid var(--glass-border); border-radius:13px; padding:10px; margin-bottom:7px; }
     .location-card .card-header { padding-block-end:6px; }
-    #preReminderMinutes { width:100%; min-height:44px; padding:8px 12px; margin-bottom:10px; font:inherit;
+    #postDelays label { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:8px; }
+    #postDelays select { max-width:110px; margin:0; }
+    #postHint { margin-block:8px; }
+    #preReminderMinutes, #postDelays select { width:100%; min-height:44px; padding:8px 12px; margin-bottom:10px; font:inherit;
       color:inherit; background:var(--card-bg); border:1px solid var(--glass-border); border-radius:12px; }
     .location-actions { display:flex; flex-wrap:wrap; gap:6px; }
     .location-card h3 { font-size:.97rem; }
@@ -272,6 +275,12 @@
 
       <select id="preReminderMinutes"
               aria-labelledby="notif_toggle_preremind_desc" onchange="toggleSetting('preReminderMinutes', Number(this.value))"></select>
+
+      <details class="times-panel post-panel">
+        <summary><span data-i18n="post_reminders">تذكير بعد الأذان</span><span class="summary-chevron" aria-hidden="true"></span></summary>
+        <p id="postHint" data-i18n="post_minutes">عدد الدقائق بعد دخول وقت كل صلاة. تسري ساعات الهدوء.</p>
+        <div id="postDelays"></div>
+      </details>
 
       <label class="toggle-row">
         <span class="toggle-label">
@@ -569,6 +578,25 @@
       }
       minutes.value = s.preReminderMinutes;
       minutes.disabled = !getVal('preReminders');
+      for (const key of ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha']) {
+        let select = document.getElementById('post-' + key);
+        if (!select) {
+          const label = document.createElement('label');
+          select = document.createElement('select');
+          select.id = 'post-' + key;
+          select.setAttribute('aria-describedby', 'postHint');
+          select.add(new Option('', '0'));
+          for (let n = 1; n <= 60; n++) select.add(new Option(String(n), String(n)));
+          select.onchange = () => toggleSetting('postMinutes', {
+            ...NotificationSystem.settings.postMinutes, [key]: Number(select.value)
+          });
+          label.append(document.createElement('span'), select);
+          document.getElementById('postDelays').append(label);
+        }
+        select.previousElementSibling.textContent = t('prayer_' + key);
+        select.options[0].textContent = t('takrar_gap_off');
+        select.value = s.postMinutes?.[key] || 0;
+      }
       document.getElementById('toggleAdhan').checked = getVal('adhan');
       document.getElementById('toggleAutoLocation').checked = getVal('autoLocation');
       document.getElementById('toggleQuiet').checked = getVal('quietHours');

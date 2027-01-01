@@ -692,6 +692,8 @@ export default {
   'notif_toggle_preremind': `نماز سے پہلے یاد دہانی`,
   'prayer_adjustments': "نماز کے اوقات میں تبدیلی (منٹ)",
   'prayer_calculated': "حساب کے مطابق وقت",
+  'post_reminders': "اذان کے بعد یاد دہانی",
+  'post_minutes': "ہر نماز کے وقت کے بعد منٹ۔ خاموش اوقات لاگو ہوں گے۔",
   'notif_toggle_preremind_desc': "اذان سے کتنے منٹ پہلے",
   'notif_toggle_autoloc': `خودکار مقام کی شناخت`,
   'notif_toggle_autoloc_desc': `درست نماز کے اوقات کے لیے اپنے کوآرڈینیٹس استعمال کریں`,

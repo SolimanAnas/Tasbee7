@@ -70,14 +70,25 @@ test.describe('Android app: native notifications', () => {
     await open(page);
     const last = (list, tag) => Date.parse(list.filter(n => n.extra.tag === tag).at(-1)?.schedule.at);
     await expect.poll(async () => (await pending(page)).length, { timeout: 8000 }).toBeGreaterThan(30);
+    expect((await pending(page)).some(n => n.extra.tag.startsWith('post-'))).toBe(false);
     const original = last(await pending(page), 'prayer-dhuhr');
     await page.evaluate(() => {
       localStorage.setItem('prayerAdjustments', JSON.stringify({ dhuhr: -4 }));
       NotificationSystem.settings.quietHours = false;
     });
+    await page.locator('.post-panel summary').click();
+    await page.selectOption('#post-dhuhr', '13');
     await page.selectOption('#preReminderMinutes', '17');
     await expect.poll(async () => last(await pending(page), 'prayer-dhuhr')).toBe(original - 4 * 60000);
     expect(last(await pending(page), 'pre-dhuhr')).toBe(original - 21 * 60000);
+    await expect.poll(async () => last(await pending(page), 'post-dhuhr')).toBe(original + 9 * 60000);
+    const posts = (await pending(page)).filter(n => n.extra.tag.startsWith('post-'));
+    expect(posts.every(n => n.channelId === 'post_prayer_v1' && !n.sound && n.extra.tag === 'post-dhuhr')).toBe(true);
+    await page.reload();
+    await expect(page.locator('#post-dhuhr')).toHaveValue('13');
+    await page.locator('.post-panel summary').click();
+    await page.selectOption('#post-dhuhr', '0');
+    await expect.poll(async () => (await pending(page)).filter(n => n.extra.tag.startsWith('post-'))).toEqual([]);
   });
 
   test('without exact-alarm access alerts are scheduled inexact, so Android settings never open by themselves', async ({ page }) => {

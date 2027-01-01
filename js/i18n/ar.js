@@ -720,6 +720,8 @@ export default {
   'notif_toggle_preremind': `تذكير مسبق للصلاة`,
   'prayer_adjustments': "تعديل مواقيت الصلاة بالدقائق",
   'prayer_calculated': "الوقت المحسوب",
+  'post_reminders': "تذكير بعد الأذان",
+  'post_minutes': "عدد الدقائق بعد دخول وقت كل صلاة. تسري ساعات الهدوء.",
   'notif_toggle_preremind_desc': "عدد الدقائق قبل الأذان",
   'notif_toggle_autoloc': `الضبط التلقائي للموقع`,
   'notif_toggle_autoloc_desc': `الاعتماد على إحداثياتك لتحديد المواقيت بدقة`,

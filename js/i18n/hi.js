@@ -754,6 +754,8 @@ export default {
   notif_toggle_preremind: "नमाज़ से पहले रिमाइंडर",
   'prayer_adjustments': "नमाज़ का समय बदलें (मिनट)",
   'prayer_calculated': "गणना का समय",
+  'post_reminders': "अज़ान के बाद याद दिलाएँ",
+  'post_minutes': "हर नमाज़ का समय शुरू होने के कितने मिनट बाद। शांत समय लागू रहेगा।",
   'notif_toggle_preremind_desc': "अज़ान से कितने मिनट पहले",
   notif_toggle_autoloc: "ऑटो लोकेशन",
   notif_toggle_autoloc_desc: "नमाज़ के सही समय के लिए अपनी लोकेशन का इस्तेमाल करें",

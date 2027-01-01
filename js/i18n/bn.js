@@ -761,6 +761,8 @@ export default {
   notif_toggle_preremind: "নামাজের আগাম রিমাইন্ডার",
   'prayer_adjustments': "নামাজের সময় সমন্বয় (মিনিট)",
   'prayer_calculated': "গণনা করা সময়",
+  'post_reminders': "আজানের পর অনুস্মারক",
+  'post_minutes': "প্রতি ওয়াক্ত শুরুর কত মিনিট পরে। নীরব সময় প্রযোজ্য।",
   'notif_toggle_preremind_desc': "আজানের কত মিনিট আগে",
   notif_toggle_autoloc: "অটো অবস্থান",
   notif_toggle_autoloc_desc:

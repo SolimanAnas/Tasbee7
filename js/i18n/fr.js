@@ -783,6 +783,8 @@ export default {
   notif_toggle_preremind: "Rappel avant la prière",
   'prayer_adjustments': "Ajuster les horaires (minutes)",
   'prayer_calculated': "Heure calculée",
+  'post_reminders': "Rappels après l’adhan",
+  'post_minutes': "Minutes après l’heure de chaque prière. Les heures de silence s’appliquent.",
   'notif_toggle_preremind_desc': "Minutes avant l’adhan",
   notif_toggle_autoloc: "Position automatique",
   notif_toggle_autoloc_desc:

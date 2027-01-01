@@ -766,6 +766,8 @@ export default {
   notif_toggle_preremind: "Pengingat Sebelum Salat",
   'prayer_adjustments': "Sesuaikan waktu salat (menit)",
   'prayer_calculated': "Waktu perhitungan",
+  'post_reminders': "Pengingat setelah azan",
+  'post_minutes': "Menit setelah masuk waktu salat. Jam hening berlaku.",
   'notif_toggle_preremind_desc': "Menit sebelum azan",
   notif_toggle_autoloc: "Deteksi Lokasi Otomatis",
   notif_toggle_autoloc_desc: "Gunakan koordinat Anda agar waktu salat akurat",

@@ -93,6 +93,7 @@ const NotificationSystem = {
     azkarEvening: true,
     fridayKahf: true,
     preReminderMinutes: 10,
+    postMinutes: {},
     preReminders: true,
     quietHours: true,
     autoLocation: true,
@@ -733,7 +734,12 @@ const NotificationSystem = {
         }
         const minutes = parsed.preReminderMinutes;
         if (!Number.isInteger(minutes) || minutes < 1 || minutes > 60) delete parsed.preReminderMinutes;
-        this.settings = { ...this.settings, ...parsed };
+        const post = {};
+        for (const key of ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha']) {
+          const delay = parsed.postMinutes?.[key];
+          if (Number.isInteger(delay) && delay > 0 && delay <= 60) post[key] = delay;
+        }
+        this.settings = { ...this.settings, ...parsed, postMinutes: post };
       }
 
       const savedTimes = localStorage.getItem('prayerTimes');
@@ -912,6 +918,16 @@ const NotificationSystem = {
     const located = this.hasLocation();
     if (!pushActive && located && this.settings.prayerTimes) {
       this.checkPrayerTimes(currentTime);
+      // Use absolute instants for late Isha reminders that can cross midnight.
+      if (Object.values(this.settings.postMinutes).some(Boolean)) {
+        const since = now.getTime() - (this.GRACE_MINUTES + 1) * 60000;
+        for (const e of buildNotificationSchedule(this.scheduleContext(), 1, since)) {
+          if (!e.tag.startsWith('post-') || e.ts > now.getTime() || !this.shouldTrigger(e.tag)) continue;
+          this.showNotification(e.title, { body: e.body, tag: e.tag,
+            data: { url: _assetUrl('index.html'), type: e.tag } });
+          this.markTriggered(e.tag);
+        }
+      }
     }
 
     // The adhan itself plays from the open page, whoever delivers the notification.

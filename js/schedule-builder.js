@@ -5,7 +5,7 @@
  * Requires the `adhan` global (data/adhan.js) and js/prayer-service.js first.
  *
  * ctx = {
- *   settings: { enabled, prayerTimes, preReminders, azkarMorning,
+ *   settings: { enabled, prayerTimes, preReminders, postMinutes, azkarMorning,
  *               azkarEvening, fridayKahf, quietHours },
  *   lat, lng,                  // numbers
  *   prayerAdjustments, calcMethod, // 'UmmAlQura' | 'Egypt' | 'Karachi' | 'UAE' | other→MWL
@@ -18,7 +18,7 @@
 (function (global) {
   'use strict';
 
-  function buildNotificationSchedule(ctx, days) {
+  function buildNotificationSchedule(ctx, days, since = Date.now()) {
     days = days || 7;
     const events = [];
     if (!ctx || !ctx.settings || !ctx.settings.enabled) return events;
@@ -28,7 +28,7 @@
     const settings = ctx.settings;
     const method = PrayerService.method(ctx.calcMethod, ctx.asrMadhab, ctx.prayerAdjustments); // madhab included
     const coords = new adhan.Coordinates(lat, lng);
-    const now = Date.now();
+
     const prayers = [
       ['fajr', 'الفجر'], ['dhuhr', 'الظهر'], ['asr', 'العصر'],
       ['maghrib', 'المغرب'], ['isha', 'العشاء']
@@ -42,7 +42,9 @@
       return h >= ctx.quietHoursStart || h < ctx.quietHoursEnd;
     };
 
-    for (let d = 0; d < days; d++) {
+    // Include yesterday when an adjusted late prayer's reminder may still be due.
+    const start = settings.postMinutes && new Date().getHours() < 2 ? -1 : 0;
+    for (let d = start; d < days; d++) {
       const day = new Date(); day.setDate(day.getDate() + d); day.setHours(0, 0, 0, 0);
       const pt = new adhan.PrayerTimes(coords, day, method);
 
@@ -58,6 +60,14 @@
             url: './index.html',
             ts: t.getTime()
           });
+          const delay = settings.postMinutes?.[k];
+          if (Number.isInteger(delay) && delay >= 1 && delay <= 60) {
+            const ts = t.getTime() + delay * 60000;
+            if (!settings.quietHours || !inQuiet(ts)) {
+              events.push({ tag: `post-${k}`, title: `تذكير بصلاة ${name}`,
+                body: `مضى على أذان ${name} ${delay} د`, url: './index.html', ts });
+            }
+          }
           // Pre-reminder — respects quiet hours
           if (settings.preReminders) {
             const preTs = t.getTime() - ctx.preReminderMinutes * 60000;
@@ -85,7 +95,7 @@
       }
     }
 
-    return events.filter(e => e.ts > now).sort((a, b) => a.ts - b.ts);
+    return events.filter(e => e.ts > since).sort((a, b) => a.ts - b.ts);
   }
 
   global.buildNotificationSchedule = buildNotificationSchedule;

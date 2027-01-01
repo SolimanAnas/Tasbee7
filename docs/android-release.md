@@ -16,7 +16,7 @@ node scripts/sync-prewrap.cjs /path/to/existing-wrapper --check
 
 Use `.` as the wrapper path if Android is already in this checkout. The first
 command validates and applies the release assets, notification/exact-alarm,
-microphone and optional-camera permissions, updated dhikr and player widgets,
+microphone and optional-camera permissions, vertical prayer times, updated dhikr and player widgets,
 browser-to-app data-transfer bridge, and native full-Mushaf audio storage. It copies the approved launcher PNGs
 and the full `assets/azan.mp3` into Android's `res/raw/azan.mp3`. It does not create an app,
 install plugins, alter the package ID/signing/version, or replace the web root.
@@ -40,10 +40,13 @@ Before release, check on a physical Android device:
 - Notification permission, selected location and Alarms & reminders; schedule a
   prayer and check that the full adhan begins with the app closed. Android may
   preserve old channel settings; check the current adhan channel's sound.
+- Enable one post-Adhan reminder, verify its separate notification channel, then
+  disable it and confirm the phone removes the reminder. The delay starts at
+  the adjusted prayer time, independent of audio playback.
 - System Back from multiple routes and launcher widget deep links.
 - Tasmee microphone allow/deny, Qibla camera allow/deny, and recordings.
 - In-place upgrade from the existing Play package, with browser data transfer if needed.
-- All six widgets and the new launcher icon under different launcher masks.
+- All seven widgets and the new launcher icon under different launcher masks.
 - Package ID, signing identity and increasing Android version code before Play.
 
 Local resource regressions: `node tests/node/android-release.test.cjs` and

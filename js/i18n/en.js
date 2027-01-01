@@ -720,6 +720,8 @@ export default {
   'notif_toggle_preremind': `Prayer Pre-reminder`,
   'prayer_adjustments': "Adjust prayer times (minutes)",
   'prayer_calculated': "Calculated time",
+  'post_reminders': "After-Adhan reminders",
+  'post_minutes': "Minutes after each prayer time. Quiet hours apply.",
   'notif_toggle_preremind_desc': "Minutes before Adhan",
   'notif_toggle_autoloc': `Auto Location Detection`,
   'notif_toggle_autoloc_desc': `Use your coordinates for accurate prayer times`,

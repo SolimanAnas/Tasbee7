@@ -692,6 +692,8 @@ export default {
   'notif_toggle_preremind': `Namaz Öncesi Hatırlatma`,
   'prayer_adjustments': "Namaz vakitlerini ayarla (dakika)",
   'prayer_calculated': "Hesaplanan vakit",
+  'post_reminders': "Ezan sonrası hatırlatmalar",
+  'post_minutes': "Her namaz vaktinden kaç dakika sonra. Sessiz saatler geçerlidir.",
   'notif_toggle_preremind_desc': "Ezandan kaç dakika önce",
   'notif_toggle_autoloc': `Otomatik Konum Algılama`,
   'notif_toggle_autoloc_desc': `Doğru namaz vakitleri için koordinatlarınızı kullanın`,

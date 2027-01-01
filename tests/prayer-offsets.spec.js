@@ -47,3 +47,33 @@ for (const lang of ['ar', 'en']) {
     await expect(page.locator('#offset-sunrise')).toHaveValue('0');
   });
 }
+
+test('A foreground post-Adhan reminder fires once, without replaying the Adhan', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.assign(localStorage, { zad_lang: 'en', locationAsked: '1',
+      prayer_lat: '25.2', prayer_lng: '55.27', current_location_name: 'Dubai' });
+    window.Notification = { permission: 'granted' };
+  });
+  await page.clock.setFixedTime(new Date('2026-04-02T10:00:00+04:00'));
+  await page.goto('/pages/notifications.html');
+  await page.locator('.post-panel summary').click();
+  await expect(page.locator('#postDelays select')).toHaveCount(5);
+  await page.selectOption('#post-dhuhr', '15');
+  const due = await page.evaluate(() => {
+    const n = NotificationSystem;
+    n.settings.adhan = false;
+    n.settings.preReminders = false;
+    n.state.triggers = {};
+    n.state.subscribed = false;
+    return n.buildSchedule(1).find(e => e.tag === 'post-dhuhr').ts;
+  });
+  await page.clock.setFixedTime(new Date(due));
+  const tags = await page.evaluate(async () => {
+    const tags = [];
+    NotificationSystem.showNotification = (_, options) => tags.push(options.tag);
+    await NotificationSystem.checkAndNotify();
+    await NotificationSystem.checkAndNotify();
+    return tags;
+  });
+  expect(tags).toEqual(['post-dhuhr']);
+});

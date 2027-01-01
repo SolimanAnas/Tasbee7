@@ -277,7 +277,7 @@ async function dispatchDue(env) {
           // TTL makes it drop stale ones itself: a prayer alert that can't arrive
           // within 5 min is worse than none; other reminders get 30 min.
           urgency: 'high',
-          ttl: /^(prayer|pre)-/.test(e.tag || '') ? 300 : 1800
+          ttl: /^(prayer|pre|post)-/.test(e.tag || '') ? 300 : 1800
         });
         if (status === 410 || status === 404) { gone = true; break; }
       } catch { /* transient — will retry next minute if still within MAX_LATE */ }

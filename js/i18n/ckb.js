@@ -720,6 +720,8 @@ export default {
   'notif_toggle_preremind': `ئاگاداری پێش کاتی نوێژ`,
   'prayer_adjustments': "ڕێکخستنی کاتەکانی نوێژ (خولەک)",
   'prayer_calculated': "کاتی هەژمارکراو",
+  'post_reminders': "بیرهێنانەوە دوای بانگ",
+  'post_minutes': "ژمارەی خولەک دوای کاتی هەر نوێژێک. کاتە بێدەنگەکان جێبەجێ دەکرێن.",
   'notif_toggle_preremind_desc': "چەند خولەک پێش بانگ",
   'notif_toggle_autoloc': `دۆزینەوەی خۆکاری شوێن`,
   'notif_toggle_autoloc_desc': `بەکارهێنانی کۆۆردیناتەکانت بۆ کاتی نوێژی ورد`,
