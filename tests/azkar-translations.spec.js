@@ -64,18 +64,15 @@ test.describe("adhkar meanings", () => {
     await expectMeaning(page, azkar.morning.find((z) => z.id === 28).english);
   });
 
-  test("a translation from the hadith books says its translator is not named", async ({
+  test("unverified Turkish translation uses the existing English meaning", async ({
     page,
   }) => {
-    const file = read("azkar-tr/tr.json");
     await open(page, "tr");
     await expect(meaning(page)).toHaveAttribute("lang", "tr");
     await show(page, 26);
-    await expect(meaning(page)).toHaveAttribute("lang", "tr");
-    await expectMeaning(page, file.entries["morning:26"].text);
-    await expect(page.locator("#translationSource")).toContainText(
-      "translator not named",
-    );
+    await expect(meaning(page)).toHaveAttribute("lang", "en");
+    await expect(page.locator("#translationSource")).toBeHidden();
+    await expectMeaning(page, azkar.morning.find((z) => z.id === 26).english);
   });
 
   test("a text that renders a close wording says so", async ({ page }) => {

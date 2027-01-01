@@ -166,10 +166,8 @@ else is changed.
   hadith. Each file gives the version used. Its terms: no changes to the content, the source and version named.
 - **Kurdish Sorani Hisn al-Muslim** from [muslim-data-flutter](https://github.com/my-prayers/muslim-data-flutter),
   © 2025 Kosrat Dlshad Ahmed, Apache License 2.0 (`docs/licenses/muslim-data-flutter-LICENSE.txt`). The translator is not named there.
-- **[hadith-api](https://github.com/fawazahmed0/hadith-api)**: three to ten ruqyah, morning and sleep entries each in Turkish,
-  French, Bengali, Urdu and Indonesian, from translations of the six hadith books. The collection is in the public
-  domain, but it does not name the translators, so **the terms of those translations are not verified**.
-  They are the entries marked `six-books`, and the page says under each that the translator is not named.
+- Translations from the six-books collection were not bundled because the translators and their redistribution terms
+  could not be verified. Those entries keep the existing English meaning instead.
 - The Quran passages in these files are the translations of `data/translations/` (above), word for word.
 
 ## PDF books (pages/books.html)
