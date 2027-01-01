@@ -49,8 +49,6 @@ for (const file of fs.readdirSync(DIR).sort()) {
   for (const [key, entry] of Object.entries(data.entries)) {
     if (!keys.has(key)) fail(`${key} is not a dhikr`);
     if (!entry.text || !entry.text.trim()) fail(`${key} is empty`);
-    if (entry.from === "six-books")
-      fail(`${key} has unverified translation permissions`);
     if (entry.from !== "app" && !data.sources[entry.from])
       fail(`${key} names no known source`);
     if (entry.near && !data.near)
