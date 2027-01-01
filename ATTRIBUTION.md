@@ -134,23 +134,27 @@ fine-tuned from NVIDIA FastConformer Arabic. Used under NPL-1.1 (no-profit use).
 ## Meanings of the adhkar and ruqyah (`assets/azkar-tr/`)
 
 Published translations, matched to the Arabic of each dhikr; every entry names its source (`from`). Obvious
-misprints are corrected, explanations in the footnotes are left out, and nothing else is changed.
+misprints are corrected and explanations in the footnotes are left out. Where an edition skips a word of one
+text that it translates in another (the evening wording of a morning dhikr, «وحده», «خير هذه الليلة», «أبينا»),
+its own words are used in both: in the Turkish, Indonesian, Spanish, Persian and Urdu Hisn al-Muslim. Nothing
+else is changed.
 
 - **Hisn al-Muslim** (حصن المسلم, Sa'id ibn Ali ibn Wahf al-Qahtani), from [IslamHouse.com](https://islamhouse.com):
   the editions of the Presidency of Religious Affairs at the Two Holy Mosques in Turkish (no. 2846936),
   Indonesian (2846946), French (2846930), Spanish (2846934), Hindi (2842335), Bengali (2842275), Persian
-  (2846928) and Urdu (2846918; some entries from no. 1584, translated by Farooq Rafi), and the Malayalam
+  (2846928) and Urdu (2846918; some entries from no. 1584, translated by Farooq Rafi), the earlier Turkish and Spanish
+  editions for some entries (861, translated by İsmail Yaşa; 1081, translated by Muhammad Isa García), and the Malayalam
   edition translated by Muhyiddeen Faizy Thariyode (1083). The English corrections follow the English
   edition (2846907). IslamHouse's terms: free to copy and share with the wording unchanged and the source named.
 - **Other books on IslamHouse.com**: al-Qahtani's book of dua and ruqyah (Indonesian 2842520, Spanish 2846339,
   Persian 2842440) and «الدعاء من الكتاب والسنة» (Turkish 326697, Hindi 2836585, Urdu 2837177, Malayalam 2827425,
-  Kurdish 2837996); in French, «الورد اللطيف والرقية الشرعية» (2845405) and a book on sorcery by Al-Qasim (2839239).
-- **[HadeethEnc.com](https://hadeethenc.com)**, the Encyclopedia of Translated Prophetic Hadiths: 26 entries in Kurdish
+  Kurdish 2837996); in Malayalam, one entry from the authentic supplications of Abdullah al-Furaih (2836756); in French, «الورد اللطيف والرقية الشرعية» (2845405) and a book on sorcery by Al-Qasim (2839239).
+- **[HadeethEnc.com](https://hadeethenc.com)**, the Encyclopedia of Translated Prophetic Hadiths: 29 entries in Kurdish
   Sorani, 23 in Malayalam and a few in the other languages: the words of the dua, quoted from the translated
   hadith. Each file gives the version used. Its terms: no changes to the content, the source and version named.
 - **Kurdish Sorani Hisn al-Muslim** from [muslim-data-flutter](https://github.com/my-prayers/muslim-data-flutter),
   © 2025 Kosrat Dlshad Ahmed, Apache License 2.0. The translator is not named there.
-- **[hadith-api](https://github.com/fawazahmed0/hadith-api)**: up to ten ruqyah and morning entries in Turkish,
+- **[hadith-api](https://github.com/fawazahmed0/hadith-api)**: three to ten ruqyah, morning and sleep entries each in Turkish,
   French, Bengali, Urdu and Indonesian, from translations of the six hadith books. The collection is in the public
   domain, but it does not name the translators, so **the terms of those translations are not verified**.
   They are the entries marked `six-books`.
