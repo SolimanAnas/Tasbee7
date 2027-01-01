@@ -1,0 +1,25 @@
+name: fetch translation
+on:
+  push:
+    branches: [tmp/fetch-rowwad]
+permissions:
+  contents: write
+jobs:
+  fetch:
+    if: "!startsWith(github.event.head_commit.message, 'data:')"
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p tmp-rowwad
+          cd tmp-rowwad
+          curl -fsS --retry 3 -o list.json 'https://quranenc.com/api/v1/translations/list/fa/?localization=en'
+          seq 1 114 | xargs -P 4 -I{} curl -fsS --retry 4 --retry-all-errors -o {}.json 'https://quranenc.com/api/v1/translation/sura/persian_ih/{}'
+          ls | wc -l
+          cd ..
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add tmp-rowwad
+          git commit -qm 'data: translation files'
+          git push -q
