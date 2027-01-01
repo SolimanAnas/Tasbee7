@@ -77,14 +77,18 @@ test.describe("adhkar meanings", () => {
     await expect(page.locator("#translationEnglish")).toBeHidden();
   });
 
-  test("unverified Turkish translation uses the existing English meaning", async ({
+  test("an unverified Turkish translation is left out, with the English on request", async ({
     page,
   }) => {
     await open(page, "tr");
     await expect(meaning(page)).toHaveAttribute("lang", "tr");
     await show(page, 26);
-    await expect(meaning(page)).toHaveAttribute("lang", "en");
+    await page.locator("#translationBtn").click();
+    await expect(page.locator("#translationEmpty")).toBeVisible();
+    await expect(meaning(page)).toBeHidden();
     await expect(page.locator("#translationSource")).toBeHidden();
+    await page.locator("#translationEnglish").click();
+    await expect(meaning(page)).toHaveAttribute("lang", "en");
     await expectMeaning(page, azkar.morning.find((z) => z.id === 26).english);
   });
 
