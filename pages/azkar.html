@@ -362,6 +362,7 @@ body::before {
 .zikr-src.open .zs-more{ display:block; }
 .zikr-src.open .zs-text{ display:block; }
 .zikr-src.open .zs-chev{ transform:rotate(180deg); }
+#englishText[dir="rtl"]{ direction:rtl; text-align:right; }
 
 /* small see-through zoom buttons on the card (pinch still works) */
 .zoom-btns{ position:absolute; top:8px; inset-inline-end:10px; z-index:3; display:flex; gap:6px; }
@@ -1362,6 +1363,7 @@ button.zikr-index-counter::before {   /* 44 px tall tap area, nothing moves */
 <script>if (window.I18n) I18n.init();</script>
 <script src="../js/back-close.js"></script>
 <script src="../js/share-card.js"></script>
+<script src="../js/azkar-translations.js"></script>
 <script src="../js/dhikr-stats.js"></script>
 <script>
 let currentIndex = 0;
@@ -1390,6 +1392,7 @@ function loadAzkarData() {
     azkarData = isPoster ? data : data[type];
     loadZikr();
     syncAdhkarLauncher();
+    if (window.AzkarTranslations) AzkarTranslations.attach(azkarData, type, redrawMeaning);
   })
   .catch(err => {
     console.error('Failed to load azkar data:', err);
@@ -1398,6 +1401,14 @@ function loadAzkarData() {
   });
 }
 loadAzkarData();
+
+/* The reader's language arrives after the Arabic is on screen (js/azkar-translations.js) */
+function redrawMeaning() {
+  const z = azkarData[currentIndex];
+  AzkarTranslations.mark(z);
+  document.getElementById('englishText').innerText = z.english;
+  renderZikrSource(z);
+}
 
 /* --- فضل الذكر of the current zikr (assets/azkar.json: fadl, source) --- */
 function renderZikrSource(z) {
@@ -1626,6 +1637,7 @@ function loadZikr() {
   setTimeout(() => {
     currentCount = Math.min(savedCounts[currentIndex] || 0, azkarData && azkarData[currentIndex] ? azkarData[currentIndex].count : 0);
     if(azkarData && azkarData[currentIndex]){
+        if (window.AzkarTranslations) AzkarTranslations.mark(azkarData[currentIndex]);
         renderZikrArabic(azkarData[currentIndex]);
         renderZikrSource(azkarData[currentIndex]);
         fitZikrText();
