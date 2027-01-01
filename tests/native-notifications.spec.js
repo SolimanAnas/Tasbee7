@@ -298,3 +298,35 @@ test('Imported Adhan supplies Android PCM, Dua and channel fallback on deletion'
   await expect.poll(channel).toBe('adhan_mishary_v1');
   expect(await page.evaluate(() => window.importedSizes)).toEqual({});
 });
+
+test('lock screen display is opt-in, private and independent of prayer alerts', async ({ page }) => {
+  await installNativeApp(page);
+  await page.addInitScript(() => {
+    window.Capacitor.getPlatform = () => 'android';
+    window.Capacitor.isPluginAvailable = name => name === 'ZadPrayerDisplay';
+    window.Capacitor.Plugins.ZadPrayerDisplay = { update: async ({ options }) => { window.displayOptions = options; } };
+  });
+  await open(page);
+  const options = () => page.evaluate(() => window.displayOptions);
+  await expect.poll(options).toEqual({ enabled: false });
+  await expect(page.locator('#lockOptions')).toBeHidden();
+  const toggle = id => page.locator('#' + id).evaluate(input => input.click());
+  await toggle('lockDisplay');
+  await expect.poll(options).toMatchObject({ enabled: true, countdown: true, highlight: true,
+    city: false, schedule: { city: '', rtl: true } });
+  const schedule = (await options()).schedule;
+  expect(schedule.days).toHaveLength(14);
+  expect(schedule.days[0].times).toHaveLength(6);
+  await toggle('lockCity');
+  await toggle('lockCountdown');
+  await page.reload();
+  await expect.poll(options).toMatchObject({ countdown: false, city: true, schedule: { city: 'Cairo' } });
+  await toggle('toggleEnabled');
+  await expect.poll(options).toEqual({ enabled: false });
+});
+
+test('older Android wrappers hide the lock screen settings', async ({ page }) => {
+  await installNativeApp(page);
+  await open(page);
+  await expect(page.locator('#lockCard')).toBeHidden();
+});

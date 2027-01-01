@@ -14,7 +14,7 @@ function insertOnce(text, anchor, addition) {
 
 function sync(wrapper, check = false) {
   const root = path.resolve(wrapper, 'android/app/src/main');
-  const { activityFile, pkg } = android.locate(root);
+  const { activityFile, activity, pkg } = android.locate(root);
   const provider = path.join(path.dirname(activityFile), 'ZadPrayerWidget.java');
   const manifest = path.join(root, 'AndroidManifest.xml');
   const changes = new Map();
@@ -32,8 +32,38 @@ function sync(wrapper, check = false) {
     if (java.split(guard).length !== 2 || java.includes('verticalIds')) throw new Error('Unknown prayer widget refresh logic');
     java = java.replace(guard, combined);
   }
-  java = insertOnce(java, 'Display display = new Display(schedule, now);', `
-        if (verticalIds.length > 0) manager.updateAppWidget(verticalIds, ZadVerticalPrayerWidget.vertical(context, display));`);
+  java = insertOnce(java, 'long transition = 0;', '\n        long nextEpoch = 0;');
+  java = insertOnce(java, 'nextTime = time;', '\n            nextEpoch = at;');
+  java = insertOnce(java, 'long event = epochs.optLong(k, 0);', '\n                    if (k == 1) continue; // sunrise');
+  const registration = insertOnce(activity, 'registerPlugin(ZadPrayerWidgetPlugin.class);',
+    '\n        registerPlugin(ZadPrayerDisplayPlugin.class);');
+  if (registration !== activity) changes.set(activityFile, registration);
+
+  // Keep the location on home widgets private on a keyguard host.
+  const batch = 'if (verticalIds.length > 0) manager.updateAppWidget(verticalIds, ZadVerticalPrayerWidget.vertical(context, display));';
+  const single = 'for (int id : ids) manager.updateAppWidget(id, render(context, manager.getAppWidgetOptions(id), display));';
+  const render = `for (int id : verticalIds) {
+            Bundle options = manager.getAppWidgetOptions(id);
+            manager.updateAppWidget(id, ZadVerticalPrayerWidget.vertical(context, forHost(options, display, schedule, now)));
+        }
+        for (int id : ids) {
+            Bundle options = manager.getAppWidgetOptions(id);
+            manager.updateAppWidget(id, render(context, options, forHost(options, display, schedule, now)));
+        }`;
+  if (!java.includes(render)) {
+    const previous = java.includes(batch) ? batch + '\n        ' + single : single;
+    const anchor = 'Display display = new Display(schedule, now);\n        ';
+    if (java.split(anchor + previous).length !== 2) throw new Error('Unknown widget rendering');
+    java = java.replace(anchor + previous, anchor + render);
+  }
+  java = insertOnce(java, 'public class ZadPrayerWidget extends AppWidgetProvider {', `
+    private static Display forHost(Bundle options, Display display, JSONObject schedule, long now) {
+        if ((options.getInt(AppWidgetManager.OPTION_APPWIDGET_HOST_CATEGORY) &
+                android.appwidget.AppWidgetProviderInfo.WIDGET_CATEGORY_KEYGUARD) == 0) return display;
+        Display locked = new Display(schedule, now);
+        locked.city = "";
+        return locked;
+    }`);
   if (java !== original.replaceAll('\r\n', '\n')) changes.set(provider, java);
 
   const xml = fs.readFileSync(manifest, 'utf8');
@@ -50,6 +80,33 @@ function sync(wrapper, check = false) {
     }
     changes.set(manifest, xml.replace('</application>', '    ' + receiver + '\n    </application>'));
   }
+  let updated = changes.get(manifest) || xml;
+  const display = `<receiver android:name="${pkg}.ZadPrayerDisplay" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.DATE_CHANGED" />
+            </intent-filter>
+        </receiver>`;
+  if (!updated.includes(display)) {
+    if (updated.includes('ZadPrayerDisplay')) throw new Error('Unknown prayer display receiver');
+    updated = updated.replace('</application>', '    ' + display + '\n    </application>');
+  }
+  if (!updated.includes('android.permission.RECEIVE_BOOT_COMPLETED')) {
+    updated = updated.replace('<application', '<uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />\n    <application');
+  }
+  if (updated !== xml) changes.set(manifest, updated);
+
+  const home = 'android:widgetCategory="home_screen"';
+  const both = 'android:widgetCategory="home_screen|keyguard"';
+  const horizontal = path.join(root, 'res/xml/zad_prayer_widget.xml');
+  const meta = fs.readFileSync(horizontal, 'utf8');
+  if (!meta.includes(both)) {
+    if (!meta.includes(home)) throw new Error('Unknown horizontal widget category');
+    changes.set(horizontal, meta.replace(home, both));
+  }
   for (const file of fs.readdirSync(source, { recursive: true })) {
     const src = path.join(source, file);
     if (!fs.statSync(src).isFile()) continue;
@@ -58,6 +115,11 @@ function sync(wrapper, check = false) {
     const bytes = android.adapt(fs.readFileSync(src), relative, pkg);
     if (!fs.existsSync(dest)) changes.set(dest, bytes);
     else if (fs.readFileSync(dest, 'utf8').replaceAll('\r\n', '\n') !== bytes.toString().replaceAll('\r\n', '\n')) {
+      if (relative === 'res/xml/zad_vertical_prayer.xml' &&
+          fs.readFileSync(dest, 'utf8').replaceAll('\r\n', '\n').replace(home, both) === bytes.toString()) {
+        changes.set(dest, bytes);
+        continue;
+      }
       throw new Error('Refusing to overwrite modified ' + dest);
     }
   }

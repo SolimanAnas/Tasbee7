@@ -348,6 +348,44 @@
       </div>
     </div>
     
+    <div class="card" id="lockCard" hidden>
+      <div class="card-header">
+        <div>
+          <h2 data-i18n="lock_title">مواقيت الصلاة على شاشة القفل</h2>
+          <p data-i18n="lock_hint"></p>
+        </div>
+      </div>
+      <label class="toggle-row">
+        <span class="toggle-label" data-i18n="lock_display"></span>
+        <span class="switch">
+          <input type="checkbox" id="lockDisplay" onchange="toggleSetting('lockDisplay', this.checked)">
+          <span class="slider"></span>
+        </span>
+      </label>
+      <div id="lockOptions" hidden>
+        <label class="toggle-row">
+          <span class="toggle-label" data-i18n="lock_countdown"></span>
+          <span class="switch">
+            <input type="checkbox" id="lockCountdown" onchange="toggleSetting('lockCountdown', this.checked)">
+            <span class="slider"></span>
+          </span>
+        </label>
+        <label class="toggle-row">
+          <span class="toggle-label" data-i18n="lock_highlight"></span>
+          <span class="switch">
+            <input type="checkbox" id="lockHighlight" onchange="toggleSetting('lockHighlight', this.checked)">
+            <span class="slider"></span>
+          </span>
+        </label>
+        <label class="toggle-row">
+          <span class="toggle-label" data-i18n="lock_city"></span>
+          <span class="switch">
+            <input type="checkbox" id="lockCity" onchange="toggleSetting('lockCity', this.checked)">
+            <span class="slider"></span>
+          </span>
+        </label>
+      </div>
+    </div>
     </div>
     <div class="reminder-column">
     <div class="card">
@@ -467,12 +505,13 @@
   <script src="../js/schedule-builder.js"></script>
   <script src="../js/featured-adhans.js"></script>
   <script src="../js/adhan-imports.js"></script>
+  <script src="../js/native-prayer-widget.js"></script>
   <script src="../js/native-notifications.js"></script>
   <script src="../js/notifications.js"></script>
   <meta name="i18n-title" content="notif_title">
   <script src="../js/i18n.js"></script>
   <script src="../js/app-dialog.js"></script>
-  <script>if (window.I18n) I18n.init().then(() => { if (window.updateUI) updateUI(); if (window.initTheme) initTheme(); });</script>
+  <script>if (window.I18n) I18n.init().then(() => { NotificationSystem.syncPrayerDisplay(); if (window.updateUI) updateUI(); if (window.initTheme) initTheme(); });</script>
   <script>
     // Keep the notifications page in sync with the same theme setting as home.
     function initTheme() {
@@ -737,6 +776,15 @@
       updateExactAlarmCard();
 
       const s = NotificationSystem.settings || {};
+      const card = document.getElementById('lockCard');
+      card.hidden = !NotificationSystem.displayPlugin;
+      if (!card.hidden) {
+        for (const input of card.querySelectorAll('input')) input.checked = s[input.id] === true;
+        const display = document.getElementById('lockDisplay');
+        display.disabled = !s.enabled;
+        display.checked = s.enabled && s.lockDisplay === true;
+        document.getElementById('lockOptions').hidden = !display.checked;
+      }
       const state = NotificationSystem.state || {};
       const times = NotificationSystem.prayerTimes || {};
       
@@ -854,7 +902,12 @@
       // Flipping the master toggle ON is the user's explicit gesture to allow
       // notifications — request permission here (not on page load, see
       // js/notifications.js initLocalMode()).
-      if (key === 'enabled' && value === true && Notification.permission !== 'granted') {
+      if (key === 'lockDisplay' && value && !(localStorage.getItem('prayer_lat') && localStorage.getItem('prayer_lng'))) {
+        updateUI();
+        AppDialog.alert(t('prayer_no_location_desc'), { icon: 'warn' });
+        return;
+      }
+      if ((key === 'enabled' || key === 'lockDisplay') && value === true && Notification.permission !== 'granted') {
         const result = await NotificationSystem.enableNotifications();
         if (result !== 'granted') {
           wantsNotifications = true; AppDialog.alert(t(NotificationSystem.blockedMessageKey('notif_permission_denied')), { icon: 'warn' });

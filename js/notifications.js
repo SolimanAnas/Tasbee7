@@ -100,6 +100,10 @@ const NotificationSystem = {
     streakReminders: true,   // FIX: was missing — caused toggle in notifications.html to break
     adhanVoices: { all: 'original' },
     duaVoice: 'off',
+    lockDisplay: false,
+    lockCountdown: true,
+    lockHighlight: true,
+    lockCity: false,
     adhan: true,             // play assets/azan.mp3 at prayer time while the app is open
     pushEnabled: false
   },
@@ -158,6 +162,8 @@ const NotificationSystem = {
     await window.ZadImports.ready;
     this.generateUserId();
     this.loadState();
+    this._displayReady = true;
+    window.addEventListener('langchange', () => this.syncPrayerDisplay());
     window.dispatchEvent(new Event('adhan:ready'));
     if (!this.isSupported) return;
     void this.isPlayApp;   // record the Play-app launch referrer while it is present
@@ -518,9 +524,42 @@ const NotificationSystem = {
     clearTimeout(this._nativeSyncTimer);
     this._nativeSyncTimer = setTimeout(() => this.syncNative(), 600);
   },
+  get displayPlugin() {
+    const cap = window.Capacitor;
+    return this.isNative && cap?.getPlatform?.() === 'android' && cap.isPluginAvailable?.('ZadPrayerDisplay')
+      ? cap.Plugins.ZadPrayerDisplay : null;
+  },
+
+  async syncPrayerDisplay() {
+    if (!this._displayReady || !this.displayPlugin) return;
+    try {
+      const s = this.settings;
+      const { lat, lng } = this.scheduleContext();
+      const enabled = !!(s.enabled && s.lockDisplay === true && lat && lng && Notification.permission === 'granted');
+      if (!enabled) return await this.displayPlugin.update({ options: { enabled: false } });
+      const launcher = window.ZadLauncherPrayer;
+      if (!launcher || !window.I18n || I18n.t('prayer_fajr') === 'prayer_fajr') return;
+      const labels = launcher.keys.map(key => I18n.t('prayer_' + key));
+      const schedule = launcher.snapshot({
+        now: new Date(), lat: Number(lat), lng: Number(lng),
+        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone, lang: I18n.getLang(),
+        city: s.lockCity === true ? localStorage.getItem('current_location_name') : '',
+        labels, upcoming: labels, calculate: PrayerService.times,
+        formatTime: day => day.toTimeString().slice(0, 5), formatHijri: () => ''
+      });
+      await this.displayPlugin.update({ options: {
+        enabled, title: I18n.t('lock_title'), countdown: s.lockCountdown !== false,
+        highlight: s.lockHighlight !== false, city: s.lockCity === true, schedule
+      } });
+    } catch (error) {
+      console.warn('Prayer display update failed', error);
+    }
+  },
+
   async syncNative() {
     if (!this.isNative) return { ok: false, reason: 'not_native' };
     const nn = window.NativeNotifications;
+    this.syncPrayerDisplay();
     const events = (this.settings.enabled && this.hasLocation()) ? this.buildSchedule(nn.horizonDays) : [];
     return nn.sync(events, { adhan: !!this.settings.adhan, duaVoice: this.settings.duaVoice, adhanVoices: this.settings.adhanVoices });
   },
@@ -1227,6 +1266,11 @@ const NotificationSystem = {
       }
       this.settings[key] = value;
       this.saveState();
+      if (key.startsWith('lock')) {
+        this.syncPrayerDisplay();
+        return;
+      }
+      if (key === 'enabled') this.syncPrayerDisplay();
       dlog(`🔧 Setting '${key}' → ${value}`);
       // Settings change what should be pushed — refresh the server's schedule.
       this.uploadSchedule();
