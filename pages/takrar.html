@@ -1139,7 +1139,7 @@ function applyPrefs() {
   if (curSheet === 'unit') renderUnitSheet(document.getElementById('unitSearch').value.trim());
   syncWakeLock();
 }
-const LANG_LABELS = { ar: 'العربية', en: 'English', tr: 'Türkçe', ckb: 'کوردی', ur: 'اردو' };
+const LANG_LABELS = { ar: 'العربية', en: 'English', tr: 'Türkçe', ckb: 'کوردی', ur: 'اردو', hi: 'हिन्दी', bn: 'বাংলা', id: 'Indonesia', fr: 'Français', es: 'Español' };
 function renderPrefs() {
   document.querySelectorAll('[data-pref-group]').forEach(row => {
     const k = row.dataset.prefGroup, g = PREF_GROUPS[k];
@@ -1302,10 +1302,10 @@ function closeSheet() {
 }
 
 /* ---------- Reciters ---------- */
-// Latin names for en/tr (the app's other Latin-script locales use them too).
+// Latin names, except in the languages written in Arabic script.
 function reciterName(r) {
   const lang = window.I18n ? I18n.getLang() : 'ar';
-  return (lang === 'en' || lang === 'tr') && r.en ? r.en : r.name;
+  return !['ar', 'ckb', 'ur'].includes(lang) && r.en ? r.en : r.name;
 }
 function reciterStyleLabel(r) { return t('takrar_style_' + r.style); }
 function reciterRowHtml(r) {

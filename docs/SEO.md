@@ -101,7 +101,7 @@ File: `sitemap.xml`
 
 ## 7. i18n Keys for Install Prompts
 
-Add to every language file (`js/i18n/{ar,en,ckb,tr,ur}.js`):
+Add to every language file (`js/i18n/{ar,en,ckb,tr,ur,hi,bn,id,fr,es}.js`):
 
 ```js
 'pwa_install_desc': `حمّل التطبيق للوصول السريع`,   // Arabic example

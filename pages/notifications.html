@@ -698,7 +698,7 @@
       const yes = '✓', no = '✗';
       const permKey = { granted: 'notif_diag_perm_granted', default: 'notif_diag_perm_default', denied: 'notif_diag_perm_denied' }[d.permission] || 'notif_diag_perm_denied';
       const modeKey = { play: 'notif_diag_mode_play', pwa: 'notif_diag_mode_pwa', browser: 'notif_diag_mode_browser' }[d.mode];
-      const when = d.lastUpload ? new Date(d.lastUpload).toLocaleString(document.documentElement.lang || undefined, { dateStyle: 'short', timeStyle: 'short' }) : '';
+      const when = d.lastUpload ? new Date(d.lastUpload).toLocaleString(document.documentElement.lang === 'bn' ? 'bn-u-nu-latn' : document.documentElement.lang || undefined, { dateStyle: 'short', timeStyle: 'short' }) : '';
       const schedule = d.lastError ? [no + ' ' + d.lastError, 'bad']
         : d.lastUpload ? [(d.lastCount > 0 ? yes : no) + ' ' + t('notif_diag_schedule_value', { n: d.lastCount, time: when }), d.lastCount > 0 ? 'ok' : 'bad']
         : [no + ' ' + t('notif_diag_none'), 'bad'];

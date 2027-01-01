@@ -93,7 +93,7 @@
     textAlign: null,
     textY: null,        // where the text block sits between the safe margins: 0 top … 1 bottom (null = textAlign / the mode's own)
     ayahView: 'full',
-    trans: null,        // a translation under the ayat: 'en.sahih' | 'tr.diyanet' | 'ur.junagarhi' | 'ku.asan' | 'ar.muyassar' (data/translations, Tanzil), or null   // Shorts: the ayah 'full' (all at once), 'line' (lines, the word recited lit) or 'word' (one word at a time)    // 'top' | 'middle' | 'bottom' (null = the mode's own); textPos (a drag) wins over it      // where the text sits (its centre, shares of the frame), moved by holding and dragging on the preview; null = the middle
+    trans: null,        // a translation under the ayat: 'en.sahih' | 'tr.diyanet' | 'ur.junagarhi' | 'ku.asan' | 'ar.muyassar' | 'hi.farooq' | 'bn.hoque' | 'id.indonesian' | 'fr.hamidullah' | 'es.garcia' (data/translations, Tanzil), or null   // Shorts: the ayah 'full' (all at once), 'line' (lines, the word recited lit) or 'word' (one word at a time)    // 'top' | 'middle' | 'bottom' (null = the mode's own); textPos (a drag) wins over it      // where the text sits (its centre, shares of the frame), moved by holding and dragging on the preview; null = the middle
     kStyle: 'line',     // «خاطرة»: how the text shows: 'line' (the whole line, the word recited lit), 'build' (words appear in place as recited), 'word' (one word at a time)
     kFont: 'amiri',     // «خاطرة»: the face of the words (Khatira.FONTS id, or 'u:<id>' for a font from the device)
     tvTemplate: 'dawn', // long mode: template id (js/tv-templates.js)
@@ -623,6 +623,11 @@
     return (typeof SURAH_MAP !== 'undefined' && SURAH_MAP[s.n - 1] && SURAH_MAP[s.n - 1].name) || s.name;
   }
   function surahLatin(s) { return window.I18n ? I18n.name('surahs', s.n, s.nameEn) : s.nameEn; }
+  // «Surah X» in the app language, for the languages not written in Arabic script
+  function surahCaption(s) {
+    const name = surahLatin(s), text = window.t ? window.t('qt_surah_n', { name }) : '';
+    return text && text !== 'qt_surah_n' ? text : 'Surah ' + name;
+  }
   function basmalaApplies() {
     if (isKhatira()) return false;           // the word timings start at the first ayah
     return state.from === 1 && state.surah !== 1 && state.surah !== 9;
@@ -1818,6 +1823,11 @@
     { id: 'ur.junagarhi', dir: 'rtl', label: 'اردو' },
     { id: 'ku.asan', dir: 'rtl', label: 'کوردی' },
     { id: 'ar.muyassar', dir: 'rtl', label: null },          // «التفسير الميسر» (tr)
+    { id: 'hi.farooq', dir: 'ltr', label: 'हिन्दी' },
+    { id: 'bn.hoque', dir: 'ltr', label: 'বাংলা' },
+    { id: 'id.indonesian', dir: 'ltr', label: 'Indonesia' },
+    { id: 'fr.hamidullah', dir: 'ltr', label: 'Français' },
+    { id: 'es.garcia', dir: 'ltr', label: 'Español' },
   ];
   const TRANS_CACHE = 'quran-offline-translations-v1';
   const transFiles = {};
@@ -1841,11 +1851,16 @@
     }
     return transFiles[id];
   }
+  const translationSample = t => String(t.surahs[0][0] || 'A');
   // the chosen translation, loaded (resolves either way: a video is not held up by it)
   function ensureTrans() {
     const id = state.trans;
     if (!id || (transData && transData.id === id)) return Promise.resolve();
-    return loadTrans(id).then(t => { if (state.trans === id) { transData = { id, t }; transLayouts.clear(); renderIdle(); } })
+    return loadTrans(id).then(async t => {
+      // its letters must be ready before they are measured and drawn
+      try { await document.fonts.load('600 40px VMTajawal', translationSample(t)); } catch (e) { /* system font */ }
+      return t;
+    }).then(t => { if (state.trans === id) { transData = { id, t }; transLayouts.clear(); renderIdle(); } })
       .catch(e => { console.warn('[video-maker] translation', e); if (state.trans === id) setStatus(tr('vm_tr_err'), true); });
   }
   // the translation of a segment (an ayah, or the basmala), or null
@@ -2012,7 +2027,7 @@
       c.fillText(s.name, w / 2, y);
     } else {
       c.font = (base * 0.04) + 'px VMTajawal';
-      c.fillText('Surah ' + surahLatin(s), w / 2, y);
+      c.fillText(surahCaption(s), w / 2, y);
     }
     c.fillStyle = 'rgba(255,255,255,0.75)';
     c.font = (base * 0.03) + 'px VMTajawal';
@@ -3301,7 +3316,7 @@
     const file = new File([blob], name, { type });
     const s = surahObj();
     // Shared alongside the clip (WhatsApp/Telegram use it as the caption).
-    const text = (arabicNames() ? 'سورة ' + surahPlain(s) : 'Surah ' + surahLatin(s)) + ' (' + state.from +
+    const text = (arabicNames() ? 'سورة ' + surahPlain(s) : surahCaption(s)) + ' (' + state.from +
       (state.to !== state.from ? '–' + state.to : '') + ')\n\n' + tr('vm_share_text') +
       '\nGoogle Play: ' + PLAY_URL + '\n' + tr('vm_share_page') + ': ' + PAGE_URL;
     const shareBtn = $('vmShare');
@@ -3513,7 +3528,7 @@
   // ---------- settings sheet + theme button (header) ----------
   function renderSettings() {
     const lang = window.I18n ? I18n.getLang() : 'ar';
-    const names = { ar: 'العربية', en: 'English', ckb: 'کوردی', tr: 'Türkçe', ur: 'اردو' };
+    const names = { ar: 'العربية', en: 'English', ckb: 'کوردی', tr: 'Türkçe', ur: 'اردو', hi: 'हिन्दी', bn: 'বাংলা', id: 'Indonesia', fr: 'Français', es: 'Español' };
     $('vmLangSub').textContent = names[lang] || lang;
     $('vmPingPong').checked = state.pingPong;
   }
@@ -4668,6 +4683,7 @@
     else window.addEventListener('resize', layoutStage);
     window.addEventListener('langchange', () => {
       fillSurahs(); fillReciters(); updatePreviewBtn(); updateSummary(); updateDuration(); renderIdle();
+      renderSettings();
       if (own.renderBox) own.renderBox();
       if (fxUi) fxUi.render();
       if (isLong()) { markTemplates(); refreshTemplateThumbs(); }
@@ -4745,7 +4761,7 @@
     if (window.VMLong && window.TV_TEMPLATES) {
       long = VMLong({
         state, GRADIENTS, BRAND, appIcon, AUDIO_BASE, own, displayName, fxRoute, fxActive,
-        tr, lang, arabicNames, arDigits, surahObj, reciterObj, reciterName, surahLatin,
+        tr, lang, arabicNames, arDigits, surahObj, reciterObj, reciterName, surahLatin, surahCaption,
         qfont: () => QFONT, segments, ayahWords, wrapWords, fillAyahLine, audioCtx, bgSrc,
         onAsset: () => { renderIdle(); if (isLong()) refreshTemplateThumbs(); },
       });
@@ -4790,7 +4806,7 @@
     if (fxUi) { fxUi.bindUi(); fxUi.render(); }
     // Canvas text silently falls back to a system font if drawn before the
     // webfont is ready, so wait for both faces before the first frame.
-    try { await Promise.all([document.fonts.load('40px ' + QFONT), document.fonts.load('40px VMTajawal')]); } catch (e) { /* fall through */ }
+    try { await Promise.all([document.fonts.load('40px ' + QFONT), document.fonts.load('40px VMTajawal', 'A' + tr('vm_share_text') + tr('vm_title'))]); } catch (e) { /* fall through */ }
     if (isLong()) setMode('long');
     else if (isKhatira()) { setMode('khatira'); await kFontReady(); renderIdle(); }
     else selectBackground(state.bg);

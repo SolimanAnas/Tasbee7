@@ -234,7 +234,7 @@
       const s = api.surahObj(), r = api.reciterObj();
       const ar = api.arabicNames();
       // Plates are part of the design, so they stay even with the names turned off.
-      drawLabel(c, tpl.surah, S.caption && s ? (ar ? s.name : 'Surah ' + api.surahLatin(s)) : '', ar ? api.qfont() : 'VMTajawal', w, h);
+      drawLabel(c, tpl.surah, S.caption && s ? (ar ? s.name : api.surahCaption(s)) : '', ar ? api.qfont() : 'VMTajawal', w, h);
       drawLabel(c, tpl.reciter, S.caption && r ? api.displayName() : '', 'VMTajawal', w, h);
       if (S.branding) drawBranding(c, w, h, tpl);
     }

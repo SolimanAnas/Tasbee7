@@ -152,7 +152,7 @@
 
   // ---------- card ----------
   function weekdayLabels(days) {
-    const loc = { ar: 'ar', ckb: 'ckb', ur: 'ur', tr: 'tr', en: 'en' }[lang()] || 'ar';
+    const loc = { ar: 'ar', ckb: 'ckb', ur: 'ur', tr: 'tr', en: 'en', hi: 'hi', bn: 'bn', id: 'id', fr: 'fr', es: 'es' }[lang()] || 'ar';
     let f;
     try { f = new Intl.DateTimeFormat(loc, { weekday: 'short' }); } catch (e) { f = new Intl.DateTimeFormat('ar', { weekday: 'short' }); }
     return days.map((x, i) => (i === days.length - 1 ? tr('ds_today') : f.format(x.date)));

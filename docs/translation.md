@@ -1,366 +1,118 @@
 # Translation Guide — زاد المسلم (Zad Al-Muslim)
 
-## Overview
+How the app speaks its languages, what is and isn't translated, and everything a new language needs.
 
-This document tracks the internationalization (i18n) progress for all pages in the Zad Al-Muslim Islamic companion app.
+## Languages
 
-**Supported Languages:**
+| Code  | Language               | Direction | Quran translation (Tanzil)                                |
+| ----- | ---------------------- | --------- | --------------------------------------------------------- |
+| `ar`  | العربية (default)      | RTL       | `ar.muyassar`, al-Tafsir al-Muyassar                      |
+| `en`  | English                | LTR       | `en.sahih`, Saheeh International                          |
+| `tr`  | Türkçe                 | LTR       | `tr.diyanet`, Diyanet İşleri                              |
+| `ckb` | کوردی (Kurdish Sorani) | RTL       | `ku.asan`, Burhan Muhammad-Amin                           |
+| `ur`  | اردو                   | RTL       | `ur.junagarhi`, Muhammad Junagarhi                        |
+| `hi`  | हिन्दी                  | LTR       | `hi.farooq`, Muhammad Farooq Khan and Muhammad Ahmed      |
+| `bn`  | বাংলা                  | LTR       | `bn.hoque`, Zohurul Hoque                                 |
+| `id`  | Indonesia              | LTR       | `id.indonesian`, Indonesian Ministry of Religious Affairs |
+| `fr`  | Français               | LTR       | `fr.hamidullah`, Muhammad Hamidullah                      |
+| `es`  | Español                | LTR       | `es.garcia`, Muhammad Isa García                          |
 
-| Code | Language | RTL | Status |
-|------|----------|-----|--------|
-| `ar` | العربية (Arabic) | ✅ | Complete |
-| `en` | English | ❌ | Complete |
-| `ckb` | کوردی (Kurdish Sorani) | ✅ | Complete |
-| `tr` | Türkçe (Turkish) | ❌ | Complete |
-| `ur` | اردو (Urdu) | ✅ | Complete |
+Every dictionary holds the same 2,276 keys. `node scripts/check-i18n.cjs` prints the current number and
+fails when a language misses a key, loses a `{placeholder}` or a tag, is empty, or has letters of another
+script. CI runs it.
 
----
+Bengali uses `bn.hoque` and not Tanzil's `bn.bengali` (Muhiuddin Khan) because 44 verses of that file have
+broken characters in the published text (3:125, 5:9 and 51:34, for example).
 
-## Translation Status
+## What is translated
 
-### Translated Pages (14/22)
+| Translated                                                                                    | Stays as it is                                                                                                                                           |
+| --------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The interface: labels, buttons, headings, toasts, dialogs, settings, guides                   | The Quran text, in Arabic in every language                                                                                                              |
+| Surah names, Islamic months, and the radio stations that are not one reciter's                | The adhkar, duas, hadith and mutun, in Arabic; English text is shown beside them where the data has one, for every language not written in Arabic script |
+| The meaning of the Quran, only ever from a published translation (`data/translations/*.json`) | Reciters' names, in Latin letters outside the languages written in Arabic script                                                                         |
+|                                                                                               | Notification texts and the page-image mushaf's own controls (`pages/quran.html`), Arabic for every language today                                        |
 
-| Page | i18n.js | data-i18n | JS t() | Status |
-|------|---------|-----------|--------|--------|
-| `index.html` | ✅ | ✅ | ✅ | Complete |
-| `pages/audio.html` | ✅ | ✅ | ✅ | Complete |
-| `pages/radio.html` | ✅ | ✅ | ✅ | Complete |
-| `pages/about.html` | ✅ | ✅ | ✅ | Complete |
-| `pages/howto.html` | ✅ | ✅ | ✅ | Complete |
-| `pages/notifications.html` | ✅ | ✅ | ✅ | Complete |
-| `pages/qibla.html` | ✅ | ✅ | ✅ | Complete |
-| `pages/tasmee-dashboard.html` | ✅ | ✅ | ✅ | Complete |
-| `pages/masbaha.html` | ✅ | ✅ | ✅ | Complete |
-| `pages/hadith.html` | ✅ | ✅ | ✅ | Complete |
-| `pages/azkar.html` | ✅ | ✅ | ✅ | Complete |
-| `pages/hisn.html` | ✅ | ✅ | ✅ | Complete |
-| `pages/duaa.html` | ✅ | ✅ | ✅ | Complete |
-| `pages/takrar.html` | ✅ | ✅ | ✅ | Complete |
+Never translate a verse or a hadith yourself, in any file. A label that alludes to one is written in the
+app's own voice, without quotation marks.
 
-### Pages Without i18n (8/22)
+Pages without the i18n engine, Arabic only: `quran.html`, `hadith-viewer.html`, `tasmee-review.html`,
+`sleeping.html`, `salah.html`, `transfer.html` (which has its own text for every language, see below) and
+the retired `quran_v2.html` and `video.html`.
 
-| Page | Reason | Notes |
-|------|--------|-------|
-| `pages/quran.html` | Quran reader — religious content stays Arabic | UI chrome still pending |
-| `pages/quran-text.html` | Quran text viewer — religious content | UI chrome still pending |
-| `pages/tasmee-review.html` | Spaced-repetition review page | UI chrome still pending |
-| `pages/sleeping.html` | Sleeping adhkar — religious content | Legacy/duplicate page |
-| `pages/salah.html` | Post-prayer adhkar — religious content | Legacy/duplicate page |
-| `pages/hadith-viewer.html` | Hadith viewer — religious content | Legacy/duplicate page |
-| `pages/azkar2.html` | Azkar page variant | Legacy/duplicate page |
-| `pages/quran2.html` | Quran reader variant | Legacy/duplicate page |
+## How it works
 
----
+`js/i18n.js` reads the language from `localStorage.zad_lang`, imports `js/i18n/<code>.js`, sets `lang` and
+`dir` on `<html>` and fills the elements marked in the page. A missing key falls back to Arabic.
 
-## Architecture
+| Attribute               | Fills                |
+| ----------------------- | -------------------- |
+| `data-i18n`             | text                 |
+| `data-i18n-html`        | HTML                 |
+| `data-i18n-placeholder` | an input placeholder |
+| `data-i18n-title`       | `title`              |
+| `data-i18n-aria`        | `aria-label`         |
 
-### File Structure
-
-```
-js/
-├── i18n.js          # i18n engine (RTL detection, language switcher)
-└── i18n/
-    ├── ar.js        # Arabic (default)
-    ├── en.js        # English
-    ├── ckb.js       # Kurdish Sorani
-    ├── tr.js        # Turkish
-    └── ur.js        # Urdu
-```
-
-### How It Works
-
-1. **Loading**: Each page loads `i18n.js` which provides the `t()` function
-2. **Initialization**: `I18n.init()` loads the current language file
-3. **HTML Elements**: Uses `data-i18n` attributes for static text
-4. **JavaScript**: Uses `t('key')` function for dynamic text
-5. **Language Switcher**: Widget in settings for user selection
-
-### Supported Attributes
-
-| Attribute | Usage | Example |
-|-----------|-------|---------|
-| `data-i18n` | Text content | `<span data-i18n="home">Home</span>` |
-| `data-i18n-html` | InnerHTML (mixed content) | `<div data-i18n-html="subtitle">...</div>` |
-| `data-i18n-placeholder` | Input placeholders | `<input data-i18n-placeholder="search">` |
-| `data-i18n-title` | Title attributes | `<button data-i18n-title="settings">` |
-| `data-i18n-aria` | Aria labels | `<input data-i18n-aria="email">` |
-
----
-
-## Adding Translations to a Page
-
-### Step 1: Add i18n.js Script
-
-In the `<head>` or before closing `</body>`:
-
-```html
-<script src="../js/i18n.js"></script>
-```
-
-### Step 2: Add Meta Tag (Optional)
-
-For page title translation:
-
-```html
-<meta name="i18n-title" content="page_title">
-```
-
-### Step 3: Add data-i18n Attributes
-
-Replace hardcoded text with translation keys:
-
-```html
-<!-- Before -->
-<h1>الإعدادات</h1>
-
-<!-- After -->
-<h1 data-i18n="settings_title">الإعدادات</h1>
-```
-
-### Step 4: Add JS t() Calls
-
-For dynamic text in JavaScript:
+In scripts:
 
 ```javascript
-// Before
-alert('تم النسخ بنجاح');
-
-// After
-alert(t('copied'));
+t("loaded_count", { n: 42 }); // {n} in the text is replaced
+I18n.name("surahs", 36, "يس"); // a name from js/i18n/names.js, or the fallback
+I18n.isRTL();
+window.addEventListener("langchange", redraw); // text a script wrote itself
 ```
 
----
+To add a key, add it to every dictionary. To translate a page, load `../js/i18n.js`, mark its elements and
+set `<meta name="i18n-title" content="page_title">`.
 
-## Translation Keys
+## Adding a language
 
-### Common Keys
+The dictionary is most of the work, but not all of it: these places hold text, names or a list of languages
+of their own.
 
-| Key | Arabic | English | Kurdish | Turkish | Urdu |
-|-----|--------|---------|---------|---------|------|
-| `app_name` | زاد المسلم | Zad Al-Muslim | ... | ... | ... |
-| `home` | الرئيسية | Home | ... | ... | ... |
-| `settings` | الإعدادات | Settings | ... | ... | ... |
-| `close` | إغلاق | Close | ... | ... | ... |
-| `search` | بحث | Search | ... | ... | ... |
-| `loading` | جاري التحميل... | Loading... | ... | ... | ... |
-| `copied` | تم النسخ | Copied | ... | ... | ... |
-| `previous` | السابق | Previous | ... | ... | ... |
-| `next` | التالي | Next | ... | ... | ... |
+1. **Dictionary** — `js/i18n/<code>.js`, every key of `en.js`. Translate from the Arabic and the English
+   together. Keep `{placeholders}`, tags, `<img>` icons and the `locale_*` values' form. Digits are Western
+   (`-u-nu-latn` where the locale would use others).
+2. **Engine** — `LANGS` and the `--ls-rim` colour in `js/i18n.js`; `RTL_LANGS` if it is right-to-left, with
+   the inline copies of that list (`grep -rn "'ckb', 'ur'\]" js pages index.html`).
+3. **Badges** — `icons/language/<code>-badge.webp` (160×160) and `<code>-pill.webp` (360×144).
+4. **Names** — surahs and stations in `js/i18n/names.js`; Islamic months in `index.html`
+   (`ISLAMIC_MONTHS`).
+5. **Scripts that speak before the dictionary loads** — `js/app-dialog.js`, `js/net-status.js`,
+   `js/data-transfer-text.js`, `js/pdf-reader.js`, `js/quran/init.js`, `js/reader-saved-ayahs.js`.
+6. **Language labels and date locales** — `index.html` (`PRAYER_WIDGET_STALE`, the prayer-time and date
+   locales, `inLanguage`), `pages/takrar.html`, `pages/audio.html`, `pages/audio-new.html`,
+   `js/video-maker.js`, `js/khatma.js`, `js/achievements.js`, `js/dhikr-stats.js`, `js/thabat.js`.
+7. **Quran translation** — an entry in `scripts/build-translations.cjs`, its file in `data/translations/`,
+   and the lists in `pages/quran-text.html`, `js/video-maker.js`, `pages/video-maker.html` and `index.html`
+   (`DL_TRANSLATIONS`). Check the licence and credit it in `ATTRIBUTION.md`. Look for broken characters,
+   not only for 6,236 verses.
+8. **Font** — if Tajawal and Amiri lack the script, add a subset to those same families with `unicode-range`
+   in `css/fonts.css`, as Hindi and Bengali do. Pages with faces of their own need it too:
+   `pages/audio-new.html` and, for the canvas, `pages/video-maker.html`.
+9. **Offline** — the dictionary, badges and fonts in `STATIC_ASSETS` in `sw.js`, with a new `CACHE_NAME`
+   and the same number in `js/app-version.js`.
+10. **Checks** — `LOCALES` in `scripts/check-i18n.cjs`, `LANGS` in `tests/i18n.spec.js`, and the language
+    lists in `tests/settings-refresh.spec.js`, `tests/radio-player.spec.js`, `tests/qibla-location.spec.js`
+    and `tests/pwa-seo.spec.js`.
 
-### Page-Specific Keys
-
-Each page has its own set of keys prefixed with the page name:
-
-- `hadith_*` - Hadith encyclopedia keys
-- `azkar_*` - Adhkar page keys
-- `hisn_*` - Hisn Al-Muslim keys
-- `duaa_*` - Duaa Garden keys
-- `takrar_*` - Takrar (repetition) keys
-- `quran_*` - Quran reader keys
-- `prayer_*` - Prayer times keys
-- etc.
-
----
-
-## RTL Support
-
-RTL languages (`ar`, `ckb`, `ur`) are automatically detected:
-
-```javascript
-const RTL_LANGS = ['ar', 'ckb', 'ur'];
-
-// In i18n.js
-function isRTL() {
-  return RTL_LANGS.includes(currentLang);
-}
-
-function updateDir() {
-  document.documentElement.dir = isRTL() ? 'rtl' : 'ltr';
-}
-```
-
-**CSS Considerations:**
-- Use logical properties: `margin-inline-start` instead of `margin-left`
-- Use `dir="rtl"` on HTML element for automatic RTL support
-- Test with all RTL languages
-
----
+The Android app bundles these files, so its users get a new language with the next release
+(`docs/android-release.md`).
 
 ## Testing
 
-### Manual Testing
-
-1. Open app in browser
-2. Switch language in settings
-3. Navigate through all pages
-4. Verify all text is translated
-5. Check RTL/LTR layout
-
-### Automated Tests
-
-Run Playwright tests:
-
 ```bash
-npx playwright test tests/i18n.spec.js
+node scripts/check-i18n.cjs
+node scripts/build-translations.cjs --check
+node scripts/verify-precache.cjs
+npx playwright test tests/i18n.spec.js tests/settings-refresh.spec.js
 ```
 
-Tests verify:
-- All 5 languages load correctly
-- Language switcher works
-- RTL detection works
-- Page titles translate
-- Key UI elements translate
+Then look at it on a phone-sized screen, in light and dark: long words in tabs and buttons (French and
+Spanish run about a third longer than English), the prayer card, the settings sheet, an image card and a
+video with the translation turned on.
 
----
+## Layout
 
-## Adding a New Language
-
-### Step 1: Create Language File
-
-Create `js/i18n/{code}.js`:
-
-```javascript
-export default {
-  app_name: '...',
-  home: '...',
-  // ... all keys
-};
-```
-
-### Step 2: Update i18n.js
-
-Add to language switcher array:
-
-```javascript
-const langs = [
-  { code: 'ar', label: 'العربية', flag: '🇸🇦' },
-  { code: 'en', label: 'English', flag: '🇬🇧' },
-  { code: 'ckb', label: 'کوردی', flag: '☀️' },
-  { code: 'tr', label: 'Türkçe', flag: '🇹🇷' },
-  { code: 'ur', label: 'اردو', flag: '🇵🇰' },
-  { code: 'new', label: 'New Language', flag: '🏳️' },  // Add here
-];
-```
-
-### Step 3: Add RTL (if needed)
-
-```javascript
-const RTL_LANGS = ['ar', 'ckb', 'ur', 'new'];
-```
-
-### Step 4: Translate All Keys
-
-Copy `en.js` as template and translate all values.
-
----
-
-## Key Counts
-
-| Language | Unique Keys | Status |
-|----------|-------------|--------|
-| Arabic (ar) | 582 | Complete |
-| English (en) | 582 | Complete |
-| Kurdish (ckb) | 582 | Complete |
-| Turkish (tr) | 582 | Complete |
-| Urdu (ur) | 582 | Complete |
-
-**All 5 language files contain the same 582 unique translation keys.**
-
----
-
-## Common Patterns
-
-### Interpolation
-
-Use `{param}` syntax:
-
-```javascript
-// Translation key
-loaded_count: 'تم تحميل {n} حديث'
-
-// Usage
-t('loaded_count', { n: 42 })
-// Result: "تم تحميل 42 حديث"
-```
-
-### Conditional Text
-
-```javascript
-const text = t('no_results');
-if (text === 'no_results') {
-  // Fallback if key missing
-}
-```
-
-### Safe Fallback
-
-```javascript
-// In files that may load before i18n.js
-const text = window.t ? t('key') : 'fallback';
-```
-
----
-
-## Notes
-
-1. **Religious Content**: Quran text, hadiths, adhkar, and duaas stay in Arabic regardless of language
-2. **UI Only**: Only interface elements (labels, buttons, headings, toasts) are translated
-3. **Fallback**: If a key is missing in current language, falls back to Arabic
-4. **Performance**: Language files are loaded on demand, not all at once
-5. **Caching**: Language files are cached in memory after first load
-
----
-
-## Troubleshooting
-
-### Text Not Translating
-
-1. Check if `i18n.js` is loaded
-2. Verify `data-i18n` attribute exists on element
-3. Check key exists in language file
-4. Verify `I18n.init()` is called
-
-### RTL Layout Issues
-
-1. Check `RTL_LANGS` array includes language code
-2. Use CSS logical properties
-3. Test with `dir="rtl"` attribute
-
-### Missing Keys
-
-1. Add key to all 5 language files
-2. Use English as placeholder if translation pending
-3. Run tests to verify
-
----
-
-## Progress Log
-
-### Completed
-- ✅ Created `js/i18n/ckb.js` — Kurdish Sorani translation
-- ✅ Updated `js/i18n.js` — RTL_LANGS includes `['ar', 'ckb', 'ur']`
-- ✅ Fixed all translation files for missing keys
-- ✅ Created Playwright test suite — 33 tests, all passing
-- ✅ Audio page translated (24 JS + 1 HTML key)
-- ✅ Radio page translated (16 JS keys)
-- ✅ About page translated (17 data-i18n)
-- ✅ Howto page translated (13 data-i18n)
-- ✅ Notifications page translated (37 data-i18n + 18 JS)
-- ✅ Qibla page translated (17 data-i18n + 7 JS)
-- ✅ Tasmee dashboard translated (20 data-i18n + 16 JS)
-- ✅ Hadith page translated (10 data-i18n + 25 JS)
-- ✅ Azkar page translated (24 data-i18n + 2 JS)
-- ✅ Hisn page translated (18 data-i18n + 9 JS)
-- ✅ Duaa page translated (18 data-i18n + 7 JS)
-- ✅ Takrar page translated (25+ data-i18n + 25 JS)
-- ✅ Index page translated (15+ data-i18n + 15 JS)
-- ✅ Added 47 missing keys to ckb.js (11 prayer + 36 takrar)
-- ✅ Added 47 missing keys to tr.js (11 prayer + 36 takrar)
-- ✅ Added 47 missing keys to ur.js (11 prayer + 36 takrar)
-
-### In Progress
-- 🔄 None — all 582 keys are now present in all 5 language files
-
-### Remaining
-- ⏳ Quran pages (quran.html, quran-text.html) — UI elements only
-- ⏳ Religious content pages — mostly Arabic-only
+- Use logical properties (`margin-inline-start`, `inset-inline-end`) instead of left and right.
+- Arabic text inside a left-to-right page needs its own `dir="rtl" lang="ar"`.

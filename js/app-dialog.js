@@ -23,6 +23,11 @@
     tr: { ok: 'Tamam', cancel: 'İptal', delete: 'Sil' },
     ur: { ok: 'ٹھیک ہے', cancel: 'منسوخ', delete: 'حذف کریں' },
     ckb: { ok: 'باشە', cancel: 'پاشگەزبوونەوە', delete: 'سڕینەوە' },
+    hi: { ok: 'ठीक है', cancel: 'रद्द करें', delete: 'मिटाएँ' },
+    bn: { ok: 'ঠিক আছে', cancel: 'বাতিল', delete: 'মুছুন' },
+    id: { ok: 'Oke', cancel: 'Batal', delete: 'Hapus' },
+    fr: { ok: 'OK', cancel: 'Annuler', delete: 'Supprimer' },
+    es: { ok: 'Aceptar', cancel: 'Cancelar', delete: 'Eliminar' },
   };
   function lang() {
     let l = '';

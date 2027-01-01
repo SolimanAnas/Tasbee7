@@ -1,7 +1,8 @@
 /**
  * i18n content-name dictionaries — surahs, reciters, radio stations.
  *
- * Stores ONLY the Latin (en/tr) forms. For ar/ckb/ur the helper
+ * Stores the Latin forms, plus the surah names and the descriptive station names
+ * (not the reciters') in hi/bn/id/fr/es. For ar/ckb/ur the helper
  * `I18n.name()` falls back to the Arabic name supplied by the caller
  * (the original data), since those languages use Arabic script and the
  * native Arabic names are correct as-is.
@@ -47,6 +48,87 @@
     'Kâria', 'Tekâsür', 'Asr', 'Hümeze', 'Fîl', 'Kureyş', 'Mâûn', 'Kevser', 'Kâfirûn',
     'Nasr', 'Mesed', 'İhlâs', 'Felak', 'Nâs'
   ];
+
+  // The same names as usually written in the other languages (index 0 = surah 1).
+  const SURAH_IN = {
+    hi: [
+      "अल-फ़ातिहा", "अल-बक़रा", "आले इमरान", "अन-निसा", "अल-माइदा", "अल-अनआम", "अल-आराफ़", "अल-अनफ़ाल", "अत-तौबा",
+      "यूनुस", "हूद", "यूसुफ़", "अर-रअद", "इब्राहीम", "अल-हिज्र", "अन-नहल", "अल-इसरा", "अल-कहफ़", "मरयम", "ता-हा",
+      "अल-अंबिया", "अल-हज", "अल-मोमिनून", "अन-नूर", "अल-फ़ुरक़ान", "अश-शुअरा", "अन-नम्ल", "अल-क़सस", "अल-अनकबूत",
+      "अर-रूम", "लुक़मान", "अस-सजदा", "अल-अहज़ाब", "सबा", "फ़ातिर", "यासीन", "अस-साफ़्फ़ात", "साद", "अज़-ज़ुमर",
+      "ग़ाफ़िर", "फ़ुस्सिलत", "अश-शूरा", "अज़-ज़ुख़रुफ़", "अद-दुख़ान", "अल-जासिया", "अल-अहक़ाफ़", "मुहम्मद",
+      "अल-फ़त्ह", "अल-हुजुरात", "क़ाफ़", "अज़-ज़ारियात", "अत-तूर", "अन-नज्म", "अल-क़मर", "अर-रहमान", "अल-वाक़िआ",
+      "अल-हदीद", "अल-मुजादला", "अल-हश्र", "अल-मुमतहिना", "अस-सफ़्फ़", "अल-जुमुआ", "अल-मुनाफ़िक़ून", "अत-तग़ाबुन",
+      "अत-तलाक़", "अत-तहरीम", "अल-मुल्क", "अल-क़लम", "अल-हाक़्क़ा", "अल-मआरिज", "नूह", "अल-जिन्न",
+      "अल-मुज़्ज़म्मिल", "अल-मुद्दस्सिर", "अल-क़ियामा", "अल-इंसान", "अल-मुरसलात", "अन-नबा", "अन-नाज़िआत", "अबसा",
+      "अत-तकवीर", "अल-इनफ़ितार", "अल-मुतफ़्फ़िफ़ीन", "अल-इनशिक़ाक़", "अल-बुरूज", "अत-तारिक़", "अल-आला",
+      "अल-ग़ाशिया", "अल-फ़ज्र", "अल-बलद", "अश-शम्स", "अल-लैल", "अज़-ज़ुहा", "अश-शर्ह", "अत-तीन", "अल-अलक़",
+      "अल-क़द्र", "अल-बय्यिना", "अज़-ज़लज़ला", "अल-आदियात", "अल-क़ारिआ", "अत-तकासुर", "अल-अस्र", "अल-हुमज़ा",
+      "अल-फ़ील", "क़ुरैश", "अल-माऊन", "अल-कौसर", "अल-काफ़िरून", "अन-नस्र", "अल-मसद", "अल-इख़लास", "अल-फ़लक़",
+      "अन-नास"
+    ],
+    bn: [
+      "ফাতিহা", "বাকারা", "আলে ইমরান", "নিসা", "মায়িদা", "আনআম", "আরাফ", "আনফাল", "তাওবা", "ইউনুস", "হুদ",
+      "ইউসুফ", "রাদ", "ইবরাহিম", "হিজর", "নাহল", "বনি ইসরাইল", "কাহফ", "মারইয়াম", "ত্ব-হা", "আম্বিয়া", "হজ",
+      "মুমিনুন", "নূর", "ফুরকান", "শুআরা", "নামল", "কাসাস", "আনকাবুত", "রুম", "লুকমান", "সাজদা", "আহযাব", "সাবা",
+      "ফাতির", "ইয়াসিন", "সাফফাত", "সোয়াদ", "যুমার", "মুমিন", "হা-মীম সাজদা", "শুরা", "যুখরুফ", "দুখান",
+      "জাসিয়া", "আহকাফ", "মুহাম্মদ", "ফাতহ", "হুজুরাত", "কাফ", "যারিয়াত", "তুর", "নাজম", "কামার", "আর-রাহমান",
+      "ওয়াকিয়া", "হাদিদ", "মুজাদালা", "হাশর", "মুমতাহিনা", "সাফ", "জুমুআ", "মুনাফিকুন", "তাগাবুন", "তালাক",
+      "তাহরিম", "মুলক", "কলম", "হাক্কাহ", "মাআরিজ", "নূহ", "জিন", "মুযযাম্মিল", "মুদ্দাসসির", "কিয়ামাহ", "দাহর",
+      "মুরসালাত", "নাবা", "নাযিয়াত", "আবাসা", "তাকভির", "ইনফিতার", "মুতাফফিফিন", "ইনশিকাক", "বুরুজ", "তারিক",
+      "আলা", "গাশিয়া", "ফজর", "বালাদ", "শামস", "লাইল", "দুহা", "ইনশিরাহ", "তীন", "আলাক", "কদর", "বাইয়িনাহ",
+      "যিলযাল", "আদিয়াত", "কারিআ", "তাকাসুর", "আসর", "হুমাযা", "ফিল", "কুরাইশ", "মাউন", "কাউসার", "কাফিরুন",
+      "নাসর", "লাহাব", "ইখলাস", "ফালাক", "নাস"
+    ],
+    id: [
+      "Al-Fatihah", "Al-Baqarah", "Ali 'Imran", "An-Nisa'", "Al-Ma'idah", "Al-An'am", "Al-A'raf", "Al-Anfal",
+      "At-Taubah", "Yunus", "Hud", "Yusuf", "Ar-Ra'd", "Ibrahim", "Al-Hijr", "An-Nahl", "Al-Isra'", "Al-Kahfi",
+      "Maryam", "Taha", "Al-Anbiya'", "Al-Hajj", "Al-Mu'minun", "An-Nur", "Al-Furqan", "Asy-Syu'ara'", "An-Naml",
+      "Al-Qasas", "Al-'Ankabut", "Ar-Rum", "Luqman", "As-Sajdah", "Al-Ahzab", "Saba'", "Fatir", "Yasin",
+      "As-Saffat", "Sad", "Az-Zumar", "Gafir", "Fussilat", "Asy-Syura", "Az-Zukhruf", "Ad-Dukhan", "Al-Jasiyah",
+      "Al-Ahqaf", "Muhammad", "Al-Fath", "Al-Hujurat", "Qaf", "Az-Zariyat", "At-Tur", "An-Najm", "Al-Qamar",
+      "Ar-Rahman", "Al-Waqi'ah", "Al-Hadid", "Al-Mujadalah", "Al-Hasyr", "Al-Mumtahanah", "As-Saff", "Al-Jumu'ah",
+      "Al-Munafiqun", "At-Tagabun", "At-Talaq", "At-Tahrim", "Al-Mulk", "Al-Qalam", "Al-Haqqah", "Al-Ma'arij",
+      "Nuh", "Al-Jinn", "Al-Muzzammil", "Al-Muddassir", "Al-Qiyamah", "Al-Insan", "Al-Mursalat", "An-Naba'",
+      "An-Nazi'at", "'Abasa", "At-Takwir", "Al-Infitar", "Al-Mutaffifin", "Al-Insyiqaq", "Al-Buruj", "At-Tariq",
+      "Al-A'la", "Al-Gasyiyah", "Al-Fajr", "Al-Balad", "Asy-Syams", "Al-Lail", "Ad-Duha", "Asy-Syarh", "At-Tin",
+      "Al-'Alaq", "Al-Qadr", "Al-Bayyinah", "Az-Zalzalah", "Al-'Adiyat", "Al-Qari'ah", "At-Takasur", "Al-'Asr",
+      "Al-Humazah", "Al-Fil", "Quraisy", "Al-Ma'un", "Al-Kausar", "Al-Kafirun", "An-Nasr", "Al-Lahab",
+      "Al-Ikhlas", "Al-Falaq", "An-Nas"
+    ],
+    fr: [
+      "Al-Fatiha", "Al-Baqara", "Al-Imran", "An-Nisa", "Al-Ma'ida", "Al-An'am", "Al-A'raf", "Al-Anfal",
+      "At-Tawba", "Yunus", "Hud", "Yusuf", "Ar-Ra'd", "Ibrahim", "Al-Hijr", "An-Nahl", "Al-Isra", "Al-Kahf",
+      "Maryam", "Ta-Ha", "Al-Anbiya", "Al-Hajj", "Al-Mu'minun", "An-Nur", "Al-Furqan", "Ach-Chu'ara", "An-Naml",
+      "Al-Qasas", "Al-Ankabut", "Ar-Rum", "Luqman", "As-Sajda", "Al-Ahzab", "Saba", "Fatir", "Ya-Sin",
+      "As-Saffat", "Sad", "Az-Zumar", "Ghafir", "Fussilat", "Ach-Chura", "Az-Zukhruf", "Ad-Dukhan", "Al-Jathiya",
+      "Al-Ahqaf", "Muhammad", "Al-Fath", "Al-Hujurat", "Qaf", "Adh-Dhariyat", "At-Tur", "An-Najm", "Al-Qamar",
+      "Ar-Rahman", "Al-Waqi'a", "Al-Hadid", "Al-Mujadala", "Al-Hachr", "Al-Mumtahana", "As-Saff", "Al-Jumu'a",
+      "Al-Munafiqun", "At-Taghabun", "At-Talaq", "At-Tahrim", "Al-Mulk", "Al-Qalam", "Al-Haqqa", "Al-Ma'arij",
+      "Nuh", "Al-Jinn", "Al-Muzzammil", "Al-Muddaththir", "Al-Qiyama", "Al-Insan", "Al-Mursalat", "An-Naba",
+      "An-Nazi'at", "Abasa", "At-Takwir", "Al-Infitar", "Al-Mutaffifin", "Al-Inchiqaq", "Al-Buruj", "At-Tariq",
+      "Al-A'la", "Al-Ghachiya", "Al-Fajr", "Al-Balad", "Ach-Chams", "Al-Layl", "Ad-Duha", "Ach-Charh", "At-Tin",
+      "Al-Alaq", "Al-Qadr", "Al-Bayyina", "Az-Zalzala", "Al-Adiyat", "Al-Qari'a", "At-Takathur", "Al-Asr",
+      "Al-Humaza", "Al-Fil", "Quraych", "Al-Ma'un", "Al-Kawthar", "Al-Kafirun", "An-Nasr", "Al-Masad",
+      "Al-Ikhlas", "Al-Falaq", "An-Nas"
+    ],
+    es: [
+      "Al-Fatiha", "Al-Baqara", "Al Imran", "An-Nisa", "Al-Ma'ida", "Al-An'am", "Al-A'raf", "Al-Anfal",
+      "At-Tawba", "Yunus", "Hud", "Yusuf", "Ar-Ra'd", "Ibrahim", "Al-Hijr", "An-Nahl", "Al-Isra", "Al-Kahf",
+      "Maryam", "Ta-Ha", "Al-Anbiya", "Al-Hajj", "Al-Mu'minun", "An-Nur", "Al-Furqan", "Ash-Shu'ara", "An-Naml",
+      "Al-Qasas", "Al-Ankabut", "Ar-Rum", "Luqman", "As-Sajda", "Al-Ahzab", "Saba", "Fatir", "Ya-Sin",
+      "As-Saffat", "Sad", "Az-Zumar", "Ghafir", "Fussilat", "Ash-Shura", "Az-Zukhruf", "Ad-Dukhan", "Al-Jathiya",
+      "Al-Ahqaf", "Muhammad", "Al-Fath", "Al-Hujurat", "Qaf", "Adh-Dhariyat", "At-Tur", "An-Najm", "Al-Qamar",
+      "Ar-Rahman", "Al-Waqi'a", "Al-Hadid", "Al-Mujadila", "Al-Hashr", "Al-Mumtahana", "As-Saff", "Al-Jumu'a",
+      "Al-Munafiqun", "At-Taghabun", "At-Talaq", "At-Tahrim", "Al-Mulk", "Al-Qalam", "Al-Haqqa", "Al-Ma'arij",
+      "Nuh", "Al-Jinn", "Al-Muzzammil", "Al-Muddaththir", "Al-Qiyama", "Al-Insan", "Al-Mursalat", "An-Naba",
+      "An-Nazi'at", "Abasa", "At-Takwir", "Al-Infitar", "Al-Mutaffifin", "Al-Inshiqaq", "Al-Buruj", "At-Tariq",
+      "Al-A'la", "Al-Ghashiya", "Al-Fajr", "Al-Balad", "Ash-Shams", "Al-Layl", "Ad-Duha", "Ash-Sharh", "At-Tin",
+      "Al-Alaq", "Al-Qadr", "Al-Bayyina", "Az-Zalzala", "Al-Adiyat", "Al-Qari'a", "At-Takathur", "Al-Asr",
+      "Al-Humaza", "Al-Fil", "Quraysh", "Al-Ma'un", "Al-Kawthar", "Al-Kafirun", "An-Nasr", "Al-Masad",
+      "Al-Ikhlas", "Al-Falaq", "An-Nas"
+    ],
+  };
 
   // ---- Reciter names by audio-01.json `id` --------------------------------
   const RECITER_LATIN = {
@@ -319,10 +401,66 @@
     "ترجمة معاني القرآن باللغة اليونانية": "Quran Translation – Greek"
   };
 
+  // Descriptive station names in the other languages: [hi, bn, id, fr, es]. A station
+  // named after its reciter keeps the Latin name above.
+  const STATION_IN = {
+    "إذاعة القرآن الكريم - القاهرة (بث مباشر)": ["क़ुरआन रेडियो – काहिरा (लाइव)", "কুরআন রেডিও – কায়রো (সরাসরি)", "Radio Al-Qur'an Al-Karim – Kairo (Langsung)", "Radio du Saint Coran – Le Caire (en direct)", "Radio del Sagrado Corán – El Cairo (en vivo)"],
+    "إذاعة القرآن الكريم - مكة": ["क़ुरआन रेडियो – मक्का", "কুরআন রেডিও – মক্কা", "Radio Al-Qur'an Al-Karim – Makkah", "Radio du Saint Coran – La Mecque", "Radio del Sagrado Corán – La Meca"],
+    "إذاعة القرآن الكريم - الشارقة": ["क़ुरआन रेडियो – शारजाह", "কুরআন রেডিও – শারজাহ", "Radio Al-Qur'an Al-Karim – Sharjah", "Radio du Saint Coran – Charjah", "Radio del Sagrado Corán – Sharjah"],
+    "-الإذاعة العامة - اذاعة متنوعة لمختلف القراء": ["सामान्य रेडियो – अलग-अलग क़ारी", "সাধারণ রেডিও – বিভিন্ন কারী", "Radio Umum – Beragam Qari", "Radio générale – Divers récitateurs", "Radio general – Varios recitadores"],
+    "إذاعة -تلاوات خاشعة-": ["ख़ुशू भरी तिलावतें", "খুশুপূর্ণ তিলাওয়াত রেডিও", "Radio Tilawah Khusyuk", "Récitations empreintes de recueillement", "Radio de recitaciones con recogimiento"],
+    "إذاعة الرقية الشرعية": ["रुक़्या रेडियो", "রুকইয়াহ রেডিও", "Radio Ruqyah Syar'iyyah", "Radio de la roqya", "Radio de ruqyah"],
+    "أذكار الصباح": ["सुबह के अज़कार", "সকালের জিকির", "Zikir Pagi", "Invocations du matin", "Adhkar de la mañana"],
+    "أذكار المساء": ["शाम के अज़कार", "সন্ধ্যার জিকির", "Zikir Petang", "Invocations du soir", "Adhkar de la tarde"],
+    "إذاعة ---سورة البقرة - لعدد من القراء---": ["सूरह अल-बक़रा – अलग-अलग क़ारी", "সূরা বাকারা – বিভিন্ন কারী", "Surah Al-Baqarah – Beragam Qari", "Sourate Al-Baqara – Divers récitateurs", "Sura Al-Baqara – Varios recitadores"],
+    "-تراتيل قصيرة متميزة-": ["छोटी चुनिंदा तिलावतें", "বাছাই করা ছোট তিলাওয়াত", "Tilawah Pendek Pilihan", "Courtes récitations choisies", "Recitaciones breves selectas"],
+    "إذاعة محمد أيوب - قراءة مميزة": ["Mohammed Ayyoub – ख़ास तिलावत", "Mohammed Ayyoub – বিশেষ তিলাওয়াত", "Mohammed Ayyoub – Tilawah Istimewa", "Mohammed Ayyoub – Récitation exceptionnelle", "Mohammed Ayyoub – Recitación especial"],
+    "إذاعة --تفسير القران الكريم--": ["क़ुरआन की तफ़सीर", "কুরআন মাজিদের তাফসির", "Tafsir Al-Qur'an Al-Karim", "Tafsir du Saint Coran", "Tafsir del Sagrado Corán"],
+    "تفسير القران الكريم-الخلاصة من تفسير الطبري": ["क़ुरआन की तफ़सीर – तफ़सीर-ए-तबरी का ख़ुलासा", "কুরআনের তাফসির – তাফসিরে তাবারির সারসংক্ষেপ", "Tafsir Al-Qur'an – Ringkasan Tafsir Ath-Thabari", "Tafsir du Coran – Résumé d'at-Tabari", "Tafsir del Corán – Resumen de Al-Tabari"],
+    "المختصر في تفسير القرآن الكريم": ["क़ुरआन की मुख़्तसर तफ़सीर", "কুরআনের সংক্ষিপ্ত তাফসির", "Tafsir Ringkas Al-Qur'an", "Tafsir abrégé du Coran", "Tafsir abreviado del Corán"],
+    "تفسير غريب القرآن": ["क़ुरआन के मुश्किल अल्फ़ाज़ की तफ़सीर", "কুরআনের কঠিন শব্দের তাফসির", "Tafsir Kata-Kata Gharib Al-Qur'an", "Explication des mots rares du Coran", "Tafsir de las palabras poco comunes del Corán"],
+    "المختصر في السيرة النبوية": ["मुख़्तसर सीरत-ए-नबवी", "সংক্ষিপ্ত সিরাতুন্নবী ﷺ", "Sirah Nabawiyah Ringkas", "Biographie abrégée du Prophète ﷺ", "Biografía abreviada del Profeta ﷺ"],
+    "***قصص الأنبياء***": ["नबियों के क़िस्से", "নবীদের কাহিনি", "Kisah Para Nabi", "Récits des Prophètes", "Historias de los profetas"],
+    "---إذاعة صور من حياة الصحابة والتابعين رضوان الله عليهم---": ["सहाबा और ताबिईन की ज़िंदगी", "সাহাবি ও তাবেয়িদের জীবনী", "Kisah Hidup Sahabat dan Tabiin", "Vie des Compagnons et des Successeurs", "Vidas de los compañeros del Profeta ﷺ"],
+    "رياض الصالحين": ["रियाज़ुस्सालिहीन", "রিয়াদুস সালিহিন", "Riyadhus Shalihin", "Riyad as-Salihin", "Riyad As-Salihin"],
+    "صحيح البخاري": ["सहीह बुख़ारी", "সহিহ বুখারি", "Sahih Al-Bukhari", "Sahih al-Boukhari", "Sahih Al-Bukhari"],
+    "كتاب الاختيارات الفقهية في مسائل العبادات والمعاملات": ["फ़िक़्ही इख़्तियारात", "ফিকহি মাসায়েল", "Pilihan Pendapat Fikih", "Choix jurisprudentiels (fiqh)", "Selección de cuestiones de jurisprudencia (fiqh)"],
+    "فضل شهر رمضان": ["रमज़ान की फ़ज़ीलत", "রমজানের ফজিলত", "Keutamaan Bulan Ramadan", "Mérites du mois de ramadan", "Virtudes de Ramadán"],
+    "إذاعة الفتاوى العامة": ["आम फ़तवे", "সাধারণ ফতোয়া", "Fatwa Umum", "Fatwas générales", "Fatwas generales"],
+    "ترجمة معاني القرآن باللغة الأوردية - عبدالباسط عبدالصمد": ["क़ुरआन का अनुवाद – उर्दू (Abdul Basit)", "কুরআনের অনুবাদ – উর্দু (Abdul Basit)", "Terjemahan Al-Qur'an – Urdu (Abdul Basit)", "Traduction du Coran – Ourdou (Abdul Basit)", "Traducción del Corán – Urdu (Abdul Basit)"],
+    "ترجمة معاني القرآن باللغة الأوردية - السديس والشريم": ["क़ुरआन का अनुवाद – उर्दू (Al-Sudais और Al-Shuraim)", "কুরআনের অনুবাদ – উর্দু (Al-Sudais ও Al-Shuraim)", "Terjemahan Al-Qur'an – Urdu (Al-Sudais & Al-Shuraim)", "Traduction du Coran – Ourdou (Al-Sudais et Al-Shuraim)", "Traducción del Corán – Urdu (Al-Sudais y Al-Shuraim)"],
+    "ترجمة معاني القرآن باللغة الأوردية - المنشاوي": ["क़ुरआन का अनुवाद – उर्दू (Al-Minshawi)", "কুরআনের অনুবাদ – উর্দু (Al-Minshawi)", "Terjemahan Al-Qur'an – Urdu (Al-Minshawi)", "Traduction du Coran – Ourdou (Al-Minshawi)", "Traducción del Corán – Urdu (Al-Minshawi)"],
+    "ترجمة معاني القرآن باللغة الإنجليزية - عبدالباسط عبدالصمد": ["क़ुरआन का अनुवाद – अंग्रेज़ी (Abdul Basit)", "কুরআনের অনুবাদ – ইংরেজি (Abdul Basit)", "Terjemahan Al-Qur'an – Inggris (Abdul Basit)", "Traduction du Coran – Anglais (Abdul Basit)", "Traducción del Corán – Inglés (Abdul Basit)"],
+    "ترجمة معاني القرآن باللغة الإنجليزية - عبدالله بصفر": ["क़ुरआन का अनुवाद – अंग्रेज़ी (Abdullah Basfar)", "কুরআনের অনুবাদ – ইংরেজি (Abdullah Basfar)", "Terjemahan Al-Qur'an – Inggris (Abdullah Basfar)", "Traduction du Coran – Anglais (Abdullah Basfar)", "Traducción del Corán – Inglés (Abdullah Basfar)"],
+    "ترجمة معاني القرآن باللغة الإنجليزية -ترجمة والك-": ["क़ुरआन का अनुवाद – अंग्रेज़ी (Walk)", "কুরআনের অনুবাদ – ইংরেজি (Walk)", "Terjemahan Al-Qur'an – Inggris (Walk)", "Traduction du Coran – Anglais (Walk)", "Traducción del Corán – Inglés (Walk)"],
+    "ترجمة معاني القرآن باللغة الفرنسية": ["क़ुरआन का अनुवाद – फ़्रेंच", "কুরআনের অনুবাদ – ফরাসি", "Terjemahan Al-Qur'an – Prancis", "Traduction du Coran – Français", "Traducción del Corán – Francés"],
+    "ترجمة معاني القرآن باللغة البرتغالية": ["क़ुरआन का अनुवाद – पुर्तगाली", "কুরআনের অনুবাদ – পর্তুগিজ", "Terjemahan Al-Qur'an – Portugis", "Traduction du Coran – Portugais", "Traducción del Corán – Portugués"],
+    "ترجمة معاني القرآن باللغة الفارسية": ["क़ुरआन का अनुवाद – फ़ारसी", "কুরআনের অনুবাদ – ফারসি", "Terjemahan Al-Qur'an – Persia", "Traduction du Coran – Persan", "Traducción del Corán – Persa"],
+    "ترجمة معاني القرآن باللغة الألبانية": ["क़ुरआन का अनुवाद – अल्बानियाई", "কুরআনের অনুবাদ – আলবেনীয়", "Terjemahan Al-Qur'an – Albania", "Traduction du Coran – Albanais", "Traducción del Corán – Albanés"],
+    "ترجمة معاني القرآن باللغة الأمازيغية": ["क़ुरआन का अनुवाद – अमाज़ीग़", "কুরআনের অনুবাদ – আমাজিগ", "Terjemahan Al-Qur'an – Amazigh", "Traduction du Coran – Amazigh", "Traducción del Corán – Amazig"],
+    "ترجمة معاني القرآن باللغة الهوسا": ["क़ुरआन का अनुवाद – हौसा", "কুরআনের অনুবাদ – হাউসা", "Terjemahan Al-Qur'an – Hausa", "Traduction du Coran – Haoussa", "Traducción del Corán – Hausa"],
+    "ترجمة معاني القرآن باللغة المجرية": ["क़ुरआन का अनुवाद – हंगेरियाई", "কুরআনের অনুবাদ – হাঙ্গেরীয়", "Terjemahan Al-Qur'an – Hungaria", "Traduction du Coran – Hongrois", "Traducción del Corán – Húngaro"],
+    "إذاعة تكبيرات العيد": ["ईद की तकबीरात", "ঈদের তাকবির", "Takbiran Hari Raya", "Takbirs de l'Aïd", "Takbirs del Eid"],
+    "آيات السكينة": ["सकीनत की आयतें", "প্রশান্তির আয়াত", "Ayat-Ayat Sakinah", "Versets de la sérénité", "Aleyas de sosiego"],
+    "سورة الملك": ["सूरह अल-मुल्क", "সূরা মুলক", "Surah Al-Mulk", "Sourate Al-Mulk", "Sura Al-Mulk"],
+    "في ظلال السيرة النبوية - 400 حلقة عن سيرة نبينا محمد صلى الله عليه وسلم": ["सीरत-ए-नबवी के साए में", "সিরাতুন্নবী ﷺ-এর ছায়ায়", "Di Bawah Naungan Sirah Nabawiyah", "À l'ombre de la biographie du Prophète ﷺ", "A la sombra de la biografía del Profeta ﷺ"],
+    "صحيح مسلم": ["सहीह मुस्लिम", "সহিহ মুসলিম", "Sahih Muslim", "Sahih Muslim", "Sahih Muslim"],
+    "ترجمة معاني القرآن باللغة الألمانية": ["क़ुरआन का अनुवाद – जर्मन", "কুরআনের অনুবাদ – জার্মান", "Terjemahan Al-Qur'an – Jerman", "Traduction du Coran – Allemand", "Traducción del Corán – Alemán"],
+    "ترجمة معاني القرآن باللغة الإسبانية": ["क़ुरआन का अनुवाद – स्पेनिश", "কুরআনের অনুবাদ – স্প্যানিশ", "Terjemahan Al-Qur'an – Spanyol", "Traduction du Coran – Espagnol", "Traducción del Corán – Español"],
+    "ترجمة معاني القرآن باللغة التركية": ["क़ुरआन का अनुवाद – तुर्की", "কুরআনের অনুবাদ – তুর্কি", "Terjemahan Al-Qur'an – Turki", "Traduction du Coran – Turc", "Traducción del Corán – Turco"],
+    "ترجمة معاني القرآن باللغة الروسية": ["क़ुरआन का अनुवाद – रूसी", "কুরআনের অনুবাদ – রুশ", "Terjemahan Al-Qur'an – Rusia", "Traduction du Coran – Russe", "Traducción del Corán – Ruso"],
+    "ترجمة معاني القرآن باللغة الصينية": ["क़ुरआन का अनुवाद – चीनी", "কুরআনের অনুবাদ – চীনা", "Terjemahan Al-Qur'an – Mandarin", "Traduction du Coran – Chinois", "Traducción del Corán – Chino"],
+    "ترجمة معاني القرآن باللغة الكردية": ["क़ुरआन का अनुवाद – कुर्दी", "কুরআনের অনুবাদ – কুর্দি", "Terjemahan Al-Qur'an – Kurdi", "Traduction du Coran – Kurde", "Traducción del Corán – Kurdo"],
+    "ترجمة معاني القرآن باللغة البوسنية": ["क़ुरआन का अनुवाद – बोस्नियाई", "কুরআনের অনুবাদ – বসনীয়", "Terjemahan Al-Qur'an – Bosnia", "Traduction du Coran – Bosniaque", "Traducción del Corán – Bosnio"],
+    "ترجمة معاني القرآن باللغة الكورية": ["क़ुरआन का अनुवाद – कोरियाई", "কুরআনের অনুবাদ – কোরীয়", "Terjemahan Al-Qur'an – Korea", "Traduction du Coran – Coréen", "Traducción del Corán – Coreano"],
+    "ترجمة معاني القرآن باللغة اليونانية": ["क़ुरआन का अनुवाद – यूनानी", "কুরআনের অনুবাদ – গ্রিক", "Terjemahan Al-Qur'an – Yunani", "Traduction du Coran – Grec", "Traducción del Corán – Griego"],
+  };
+
   // ---- Build the lookup tables --------------------------------------------
   const surahs = {}, reciters = {}, stations = {};
   for (let i = 0; i < SURAH_EN.length; i++) {
     surahs[i + 1] = { en: SURAH_EN[i], tr: SURAH_TR[i] || SURAH_EN[i] };
+    for (const lang in SURAH_IN) surahs[i + 1][lang] = SURAH_IN[lang][i];
   }
   for (const id in RECITER_LATIN) {
     const v = RECITER_LATIN[id];
@@ -330,6 +468,7 @@
   }
   for (const [name, v] of Object.entries(STATION_LATIN)) {
     stations[name] = { en: v, tr: v };
+    (STATION_IN[name] || []).forEach((w, i) => { stations[name][['hi', 'bn', 'id', 'fr', 'es'][i]] = w; });
   }
 
   window.I18N_NAMES = { surahs, reciters, stations };
