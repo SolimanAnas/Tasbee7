@@ -259,7 +259,8 @@ export default {
   azkar_theme_warm: "Cálido",
   azkar_theme_light: "Claro",
   azkar_swipe_nav: "Deslizar para navegar",
-  azkar_swipe_hint: "Desliza la tarjeta hacia la izquierda o la derecha para cambiar de dhikr.",
+  azkar_swipe_hint:
+    "Desliza la tarjeta hacia la izquierda o la derecha para cambiar de dhikr.",
   azkar_sound: "Sonido",
   azkar_morning_sound:
     '<img src="../img/SVG/sun.svg" class="setting-icon" style="width:1em;height:1em;vertical-align:-0.125em;"> Mañana',
@@ -934,9 +935,9 @@ export default {
   azkar_prev: "Anterior",
   azkar_ruqyah: "Ruqyah",
   azkar_translation: "Traducción",
-  'azkar_translate': "Traducción",
-  'azkar_empty': "No hay traducción disponible para este dhikr.",
-  'azkar_reading': "Lectura",
+  azkar_translate: "Traducción",
+  azkar_empty: "No hay traducción disponible para este dhikr.",
+  azkar_reading: "Lectura",
   azkar_warm: "Cálido",
 
   // Hisn Al-Muslim page

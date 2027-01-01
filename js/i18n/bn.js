@@ -916,9 +916,9 @@ export default {
   azkar_prev: "আগের",
   azkar_ruqyah: "রুকইয়াহ",
   azkar_translation: "অনুবাদ",
-  'azkar_translate': "অনুবাদ",
-  'azkar_empty': "এই জিকিরের অনুবাদ পাওয়া যায়নি।",
-  'azkar_reading': "পঠন",
+  azkar_translate: "অনুবাদ",
+  azkar_empty: "এই জিকিরের অনুবাদ পাওয়া যায়নি।",
+  azkar_reading: "পঠন",
   azkar_warm: "উষ্ণ",
 
   // Hisn Al-Muslim page

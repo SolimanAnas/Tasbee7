@@ -923,9 +923,9 @@ export default {
   azkar_prev: "Kembali",
   azkar_ruqyah: "Ruqyah",
   azkar_translation: "Terjemahan",
-  'azkar_translate': "Terjemahan",
-  'azkar_empty': "Terjemahan zikir ini belum tersedia.",
-  'azkar_reading': "Bacaan",
+  azkar_translate: "Terjemahan",
+  azkar_empty: "Terjemahan zikir ini belum tersedia.",
+  azkar_reading: "Bacaan",
   azkar_warm: "Hangat",
 
   // Hisn Al-Muslim page
