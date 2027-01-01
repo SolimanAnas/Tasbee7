@@ -42,18 +42,19 @@ test.describe('adhkar layout', () => {
     expect(area.y).toBeGreaterThanOrEqual(zoom.y + zoom.height);
   });
 
-  test('the translation is in Settings, not the header; Back closes it and stays on the page', async ({ page, context }) => {
+  test('translation opens from the card; Back closes it and stays on the page', async ({ page, context }) => {
     await openWithInsets(page, context);
     await expect(page.locator('.top-bar .icon-btn')).toHaveCount(4);
-    await page.locator('.top-bar .icon-btn[onclick="openSettings()"]').tap();
-    // Wait for the opening animation so the touch lands on the settled button.
-    await expect(page.locator('#settingsModal .modal-content')).toHaveCSS('transform', 'matrix(1, 0, 0, 1, 0, 0)');
-    await page.locator('#translationBtn').tap();
-    await expect(page.locator('#translationModal')).toHaveClass(/active/);
-    await expect(page.locator('#settingsModal')).not.toHaveClass(/active/);
-    await expect(page.locator('#englishText')).not.toBeEmpty();
+    await expect(page.locator('#settingsModal #translationBtn')).toHaveCount(0);
+    const before = await page.evaluate(() => [currentIndex, currentCount]);
+    await page.locator('.zikr-container #translationBtn').tap();
+    await expect(page.locator('#translationModal')).toBeVisible();
+    await expect(page.locator('#translationLanguage')).toHaveText('English');
+    await expect(page.locator('#englishText')).toHaveText(require('../assets/azkar.json').morning[0].english);
     await page.evaluate(() => history.back());
-    await expect(page.locator('#translationModal')).not.toHaveClass(/active/);
+    await expect(page.locator('#translationModal')).toBeHidden();
+    await expect(page.locator('#translationBtn')).toBeFocused();
+    expect(await page.evaluate(() => [currentIndex, currentCount])).toEqual(before);
     expect(page.url()).toContain('/pages/azkar.html');
   });
 
