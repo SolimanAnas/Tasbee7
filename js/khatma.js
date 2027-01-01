@@ -35,7 +35,9 @@
   const juzOf = p => JUZ.filter(s => s <= p).length;
   function surahAt(p) {
     const starts = SURAHS.filter(x => x.page === p);
-    return starts.length ? starts[0] : SURAHS.filter(x => x.page < p).pop() || SURAHS[0] || { name: '' };
+    const s = starts.length ? starts[0] : SURAHS.filter(x => x.page < p).pop() || SURAHS[0];
+    if (!s) return { name: '' };
+    return { name: window.I18n ? I18n.name('surahs', s.number, s.name) : s.name };   // «Al-Mulk» outside the Arabic script
   }
   const surahSpan = (a, b) => { const x = surahAt(a).name, y = surahAt(b).name; return x === y ? x : `${x} — ${y}`; };
   const wrap = p => ((p - 1) % PAGES + PAGES) % PAGES + 1;
@@ -51,7 +53,7 @@
   }
   const pages = n => counted(n, 'page');
   const days = n => counted(n, 'day');
-  const LOC = { ar: 'ar-u-nu-latn', en: 'en', tr: 'tr', ur: 'ur-u-nu-latn', ckb: 'ckb-u-nu-latn' };
+  const LOC = { ar: 'ar-u-nu-latn', en: 'en', tr: 'tr', ur: 'ur-u-nu-latn', ckb: 'ckb-u-nu-latn', hi: 'hi', bn: 'bn-u-nu-latn', id: 'id', fr: 'fr', es: 'es' };
   function fmtDate(k, opts) {
     try { return new Intl.DateTimeFormat(LOC[lang()] || 'ar-u-nu-latn', opts || { day: 'numeric', month: 'long' }).format(new Date(k + 'T12:00')); } catch { return k; }
   }

@@ -9,9 +9,48 @@ const ReaderSavedAyahs = (() => {
     unavailable: ["تعذّر فتح الآية", "Could not open the verse"],
   };
 
+  // languages with their own words; the others read the English
+  const translated = {
+    hi: {
+      save: "आयत सेव करें",
+      remove: "सेव की हुई आयत हटाएँ",
+      empty: "कोई आयत सेव नहीं है। सेव करने के लिए किसी आयत को देर तक दबाएँ।",
+      error: "बदलाव सेव नहीं हो सका",
+      unavailable: "आयत नहीं खुल सकी",
+    },
+    bn: {
+      save: "আয়াত সেভ করুন",
+      remove: "সেভ করা আয়াত সরান",
+      empty: "কোনো আয়াত সেভ করা নেই। সেভ করতে আয়াতে চেপে ধরে রাখুন।",
+      error: "পরিবর্তন সেভ করা যায়নি",
+      unavailable: "আয়াতটি খোলা যায়নি",
+    },
+    id: {
+      save: "Simpan ayat",
+      remove: "Hapus ayat tersimpan",
+      empty: "Belum ada ayat tersimpan. Tekan lama sebuah ayat untuk menyimpannya.",
+      error: "Perubahan tidak dapat disimpan",
+      unavailable: "Ayat tidak dapat dibuka",
+    },
+    fr: {
+      save: "Enregistrer le verset",
+      remove: "Retirer le verset enregistré",
+      empty: "Aucun verset enregistré. Maintenez le doigt sur un verset pour l'enregistrer.",
+      error: "Impossible d'enregistrer la modification",
+      unavailable: "Impossible d'ouvrir le verset",
+    },
+    es: {
+      save: "Guardar aleya",
+      remove: "Quitar la aleya guardada",
+      empty: "No hay aleyas guardadas. Mantén pulsada una aleya para guardarla.",
+      error: "No se pudo guardar el cambio",
+      unavailable: "No se pudo abrir la aleya",
+    },
+  };
+
   function label(name) {
     const language = window.I18n?.getLang?.() || document.documentElement.lang || "ar";
-    return copy[name][language === "ar" ? 0 : 1];
+    return translated[language]?.[name] || copy[name][language === "ar" ? 0 : 1];
   }
 
   function valid(ref) {
@@ -81,7 +120,7 @@ const ReaderSavedAyahs = (() => {
         open.className = "saved-ayah-open";
         const surah = SURAH_MAP.find((entry) => entry.number === ref.surah);
         const name = window.I18n?.name?.("surahs", ref.surah, surah?.name) || surah?.name || String(ref.surah);
-        const n = new Intl.NumberFormat(document.documentElement.lang || "ar").format(ref.ayah);
+        const n = new Intl.NumberFormat(document.documentElement.lang === "bn" ? "bn-u-nu-latn" : document.documentElement.lang || "ar").format(ref.ayah);
         open.textContent = window.I18n
           ? I18n.t("qt_surah_ayah", { name, n })
           : `سورة ${name} · الآية ${n}`;

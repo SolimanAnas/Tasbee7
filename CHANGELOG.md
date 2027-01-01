@@ -1,5 +1,12 @@
 # Changelog
 
+## Hindi, Bengali, Indonesian, French and Spanish, 1 January 2027
+
+- The app now speaks ten languages. The five new ones cover every screen, dialog and setting the others do, with their own badge in the language sheet, localized surah, station and Islamic month names, and bundled fonts for Hindi and Bengali that also work offline, on image cards and in videos.
+- Each new language has a published Quran translation from the Tanzil Project, for the text mushaf, offline downloads and the video maker: Muhammad Farooq Khan and Muhammad Ahmed (Hindi), Zohurul Hoque (Bengali), the Indonesian Ministry of Religious Affairs, Muhammad Hamidullah (French) and Muhammad Isa García (Spanish). All 6,236 verses each.
+- Arabic stays for the Quran, the adhkar and the hadith; their translations remain in English for these languages, as they are for Turkish.
+- Every language not written in Arabic script now also shows surah names in its own letters in the khatma and Steadfast pages, its own time format in the prayer times list, and translated lines in the audio settings, the download page and the home settings that used to stay Arabic. Web-only update.
+
 ## Expanded Quran reciter catalog, 26 December 2026
 
 - Added هزاع البلوشي (Hazza Al-Balushi) to both audio layouts using MP3Quran’s Hafs murattal catalog (reciter 231). All 91 published surah URLs were checked: direct HTTP 200, audio/mpeg, and CORS allowed. Unavailable surahs are omitted rather than substituted. Added عبدالعزيز سحيم (Abdelaziz Suhaim, Warsh) with 16 verified direct MP3 links from MP3Quran, without labeling unpublished tracks as available. Eight more reciters: إدريس أبكر، عبدالرحمن العوسي، عاصم اللحيدان، أيمن رشدي سويد (المصحف المعلم)، أحمد عيسى المعصراوي، فيصل الهاجري، حسين آل الشيخ، هشام الهراز (ورش). Use only the provider-listed recordings. Hazza also added to default favorites without changing a listener’s existing favorites. Web-only; saved audio and Hadith downloads remain intact.

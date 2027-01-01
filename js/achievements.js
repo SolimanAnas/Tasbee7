@@ -22,7 +22,7 @@
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const lang = () => (window.I18n ? I18n.getLang() : 'ar');
   const num = n => Math.round(n).toLocaleString('en-US');
-  const LOC = { ar: 'ar-u-nu-latn', en: 'en', tr: 'tr', ur: 'ur-u-nu-latn', ckb: 'ckb-u-nu-latn' };
+  const LOC = { ar: 'ar-u-nu-latn', en: 'en', tr: 'tr', ur: 'ur-u-nu-latn', ckb: 'ckb-u-nu-latn', hi: 'hi', bn: 'bn-u-nu-latn', id: 'id', fr: 'fr', es: 'es' };
   const fmt = (d, o) => { try { return new Intl.DateTimeFormat(LOC[lang()] || 'ar-u-nu-latn', o).format(d); } catch { return d.toDateString(); } };
   const two = n => String(n).padStart(2, '0');
   const keyOf = d => `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;

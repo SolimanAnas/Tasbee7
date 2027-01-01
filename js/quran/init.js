@@ -351,6 +351,11 @@
         tr: ['Allah bizden ve sizden kabul etsin', 'Okumanızı bitirdiniz mi?', 'Evet', 'Hayır'],
         ur: ['اللہ ہم سے اور آپ سے قبول فرمائے', 'کیا آپ نے تلاوت مکمل کر لی ہے؟', 'ہاں', 'نہیں'],
         ckb: ['خوا لە ئێمە و ئێوە قبوڵ بکات', 'خوێندنەوەت تەواو کرد؟', 'بەڵێ', 'نەخێر'],
+        hi: ['अल्लाह हमसे और आपसे क़बूल फ़रमाए', 'क्या आपकी तिलावत पूरी हो गई?', 'हाँ', 'नहीं'],
+        bn: ['আল্লাহ আমাদের ও আপনার আমল কবুল করুন', 'আপনার পড়া কি শেষ হয়েছে?', 'হ্যাঁ', 'না'],
+        id: ['Semoga Allah menerima amal kita semua', 'Sudah selesai membaca?', 'Ya', 'Belum'],
+        fr: ['Qu\'Allah accepte de nous et de vous', 'Avez-vous terminé votre lecture ?', 'Oui', 'Non'],
+        es: ['Que Allah acepte nuestras obras y las tuyas', '¿Has terminado de leer?', 'Sí', 'No'],
       }[language] || ['تقبل الله منا ومنكم', 'هل أنهيت قراءتك؟', 'نعم', 'لا'];
       quranExitPending = true;
       window.AppDialog.confirm(copy[1], { title: copy[0], ok: copy[2], cancel: copy[3] }).then(confirmed => {

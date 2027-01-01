@@ -48,7 +48,7 @@
   const countLabel = n => lang() !== 'ar' ? B('count', T('hb_count', '{n}'), { n: ar(n) })
     : n === 1 ? L.count[0] : n === 2 ? L.count[1] : `${ar(n)} ${n <= 10 ? L.count[2] : L.count[3]}`;
   const $ = id => document.getElementById(id);
-  const ar = n => Number(n).toLocaleString(['en', 'tr'].includes(lang()) ? 'en-US' : 'ar-EG');
+  const ar = n => Number(n).toLocaleString(!['ar', 'ckb', 'ur'].includes(lang()) ? 'en-US' : 'ar-EG');
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 
   let H = [];                 // hadiths
@@ -631,7 +631,7 @@
   function renderAll() { renderChips(); renderList(); renderStats(); renderDaily(); syncPlayer(); }
   function onLang() {
     document.documentElement.dir = 'rtl';          // Arabic book text: keep the RTL layout
-    document.documentElement.classList.toggle('ui-ltr', ['en', 'tr'].includes(lang()));
+    document.documentElement.classList.toggle('ui-ltr', !['ar', 'ckb', 'ur'].includes(lang()));
     relabel();
     if (!H.length) return;
     renderAll();
