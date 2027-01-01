@@ -98,7 +98,7 @@
     if (trState === 'loading') return '';
     const e = trEntry(n);
     if (e) return box(trFile.lang, trFile.dir, (cls && keepsLead(en) ? lead : '') + br(e.text) + (e.near ? `<small class="near">${esc(trFile.near)}</small>` : ''));
-    const note = trState === 'failed' ? T('tr_failed', 'تعذّر تحميل الترجمة.') : T('tr_none', 'لم نجد ترجمة منشورة لهذا النص بلغتك.');
+    const note = trState === 'failed' ? T('tr_failed', 'تعذّر تحميل الترجمة.') : T('tr_none', 'ليست لدينا ترجمة منشورة لهذا النص بلغتك بعد.');
     return box(lang(), ['ckb', 'ur', 'fa'].includes(lang()) ? 'rtl' : 'ltr', `<span class="tr-note">${esc(note)}</span>`
       + (english ? `<button type="button" class="tr-show">${esc(T('tr_show_english', 'عرضه بالإنجليزية'))}</button><div class="tr-en" lang="en" dir="ltr" tabindex="-1" hidden>${english}</div>` : ''));
   }

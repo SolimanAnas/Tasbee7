@@ -1607,7 +1607,7 @@ export default {
   "hb_reveal_all": "Show all",
   "hb_hide_all": "Hide all",
   "hb_translation": "Translation",
-  "tr_none": "We found no published translation of this text in your language.",
+  "tr_none": "We don't have a published translation of this text in your language yet.",
   "tr_failed": "Couldn't load the translation. Check your connection, then open the page again.",
   "tr_show_english": "Show in English",
   "tr_source": "Translation source",

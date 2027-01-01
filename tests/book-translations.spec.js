@@ -71,7 +71,7 @@ test.describe("book translations", () => {
       numbers.forEach((n, i) => {
         if (file.entries[n])
           expect(squash(texts[i])).toContain(squash(file.entries[n].text));
-        else expect(texts[i]).toContain("प्रकाशित हिन्दी अनुवाद नहीं मिला");
+        else expect(texts[i]).toContain("प्रकाशित हिन्दी अनुवाद नहीं है");
       });
       await page.locator("#tTrans").click();
     }
@@ -81,7 +81,7 @@ test.describe("book translations", () => {
     page,
   }) => {
     await open(page, "qudsi", 7, "ur");
-    await expect(trans(page)).toContainText("اردو ترجمہ نہیں ملا");
+    await expect(trans(page)).toContainText("اردو ترجمہ نہیں ہے");
     await expect(trans(page)).toHaveAttribute("dir", "rtl");
     await expect(page.locator(".tr-en")).toBeHidden();
     await page.locator(".tr-show").click();

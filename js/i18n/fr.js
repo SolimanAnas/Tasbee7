@@ -1789,7 +1789,7 @@ export default {
   hb_hide_all: "Tout masquer",
   hb_translation: "Traduction",
   tr_none:
-    "Nous n’avons trouvé aucune traduction française publiée de ce texte.",
+    "Nous n’avons pas encore de traduction française publiée de ce texte.",
   tr_failed:
     "La traduction n’a pas pu être chargée. Vérifiez la connexion, puis rouvrez la page.",
   tr_show_english: "Afficher en anglais",

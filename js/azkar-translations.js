@@ -66,7 +66,17 @@
       notes.set(entry, found || english ? "" : file ? "tr_none" : "tr_failed");
       entry.source =
         (file && file.narrated[original.source]) || original.source;
-      shown.set(entry, found ? file : ENGLISH);
+      shown.set(
+        entry,
+        found
+          ? {
+              lang: file.lang,
+              dir: file.dir,
+              name: file.name,
+              credit: file.sources[found.from] || "",
+            }
+          : ENGLISH,
+      );
     }
   }
 
@@ -87,7 +97,7 @@
   }
 
   function mark(entry) {
-    const { lang, dir, name } = shown.get(entry) || ENGLISH;
+    const { lang, dir, name, credit } = shown.get(entry) || ENGLISH;
     const text = document.getElementById("englishText");
     if (text) {
       text.lang = lang;
@@ -98,6 +108,11 @@
       label.lang = lang;
       label.dir = dir;
       label.textContent = name;
+    }
+    const source = document.getElementById("translationSource");
+    if (source) {
+      source.textContent = credit || "";
+      source.hidden = !credit;
     }
   }
 

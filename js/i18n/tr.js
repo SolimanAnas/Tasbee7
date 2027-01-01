@@ -1579,7 +1579,7 @@ export default {
   "hb_reveal_all": "Tümünü göster",
   "hb_hide_all": "Tümünü gizle",
   "hb_translation": "Çeviri",
-  "tr_none": "Bu metnin yayımlanmış bir Türkçe çevirisini bulamadık.",
+  "tr_none": "Bu metnin yayımlanmış bir Türkçe çevirisi henüz elimizde yok.",
   "tr_failed": "Çeviri yüklenemedi. Bağlantınızı kontrol edip sayfayı yeniden açın.",
   "tr_show_english": "İngilizcesini göster",
   "tr_source": "Çeviri kaynağı",

@@ -73,8 +73,9 @@ in `assets/azkar.json`, `assets/salah.json` and `assets/sleeping-zikr.json`; eve
 
 Each text is a published translation (`ATTRIBUTION.md`), and the Quran passages are the ones in
 `data/translations/`. An entry that is left out shows a note in the reader's language (`tr_none`) and a
-button for the English, which is right when no published translation of that wording was found. Arabic and
-English readers get the English as before. The virtues (`fadl`) are Arabic in every language. For a new
+button for the English, which is right when no published translation of that wording was found or its
+redistribution terms could not be verified. Arabic and English readers get the English as before. The
+translation dialog displays the source and version of a translation when available. The virtues (`fadl`) are Arabic in every language. For a new
 language, add its file; `node scripts/check-azkar-translations.cjs` checks it and lists what has none.
 
 ### Hisn al-Muslim, the Forty Nawawi and the Forty Qudsi

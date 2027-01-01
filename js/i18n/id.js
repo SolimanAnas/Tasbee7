@@ -1747,7 +1747,7 @@ export default {
   hb_hide_all: "Sembunyikan semua",
   hb_translation: "Terjemahan",
   tr_none:
-    "Kami tidak menemukan terjemahan bahasa Indonesia yang telah diterbitkan untuk teks ini.",
+    "Kami belum memiliki terjemahan bahasa Indonesia yang telah diterbitkan untuk teks ini.",
   tr_failed:
     "Terjemahan tidak dapat dimuat. Periksa koneksi, lalu buka halaman ini lagi.",
   tr_show_english: "Tampilkan dalam bahasa Inggris",
