@@ -171,7 +171,7 @@ function qcT(key, fallback, params) {
   return out;
 }
 const qcName = s => (window.I18n && typeof I18n.name === 'function' ? I18n.name('surahs', s.number, s.name) : s.name);
-const qcNum = n => (window.I18n && typeof I18n.getLang === 'function' && !['ar', 'ckb', 'ur'].includes(I18n.getLang()) ? String(n) : n);
+const qcNum = n => (window.I18n && typeof I18n.getLang === 'function' && !['ar', 'ckb', 'ur', 'fa'].includes(I18n.getLang()) ? String(n) : n);
 
 // Helper functions
 const getCurrentSurah = () => [...SURAH_MAP].reverse().find(s => currentPage >= s.page);
@@ -760,7 +760,7 @@ function publishQuranWidgetReading(page, mode, surah, juz) {
   if (capacitor?.getPlatform?.() !== 'android' || !capacitor.Plugins?.ZadQuranWidget) return;
   if (!Number.isInteger(page) || page < 1 || page > 604 || !surah || !juz) return;
   const lang = window.I18n?.getLang?.() || document.documentElement.lang || 'ar';
-  const rtl = ['ar', 'ckb', 'ur'].includes(lang);
+  const rtl = ['ar', 'ckb', 'ur', 'fa'].includes(lang);
   const translate = (key, params, fallback) => window.t?.(key, params) || fallback;
   const name = window.I18n?.surahName?.(surah.number) || surah.name;
   pendingLauncherReading = {

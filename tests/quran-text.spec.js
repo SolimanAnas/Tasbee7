@@ -278,6 +278,17 @@ test.describe('translations (offline)', () => {
     await expect(page.locator('#ayahResultBox')).toContainText('Saheeh International');
   });
 
+  test('Persian names its source and version, as QuranEnc.com asks', async ({ page }) => {
+    await blockNetwork(page);
+    await page.addInitScript(() => { try { localStorage.setItem('qtZoomHintDone', '1'); localStorage.setItem('zad_lang', 'fa'); localStorage.setItem('zad_lang_chosen', '1'); } catch { /* storage blocked */ } });
+    await openPage(page, 2);
+    await page.evaluate(() => { openAyahMenu(1); fetchTranslation(); });
+    const { version, surahs } = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/translations/fa.rowwad.json'), 'utf8'));
+    await expect(page.locator('#ayahResultBox')).toContainText(surahs[1][1]);
+    await expect(page.locator('#ayahResultBox .trans-src')).toHaveText('Rowwad Translation Center · QuranEnc.com v' + version);
+    await expect(page.locator('.trans-credit a[href="https://quranenc.com"]')).toHaveCount(1);
+  });
+
   test('reading mode puts a translation under every ayah, and says where the translation has none', async ({ page }) => {
     await blockNetwork(page);
     await page.addInitScript(() => { try { localStorage.setItem('qtZoomHintDone', '1'); localStorage.setItem('quranTransUnder', '1'); localStorage.setItem('quranTranslation', 'ku.asan'); } catch { /* storage blocked */ } });

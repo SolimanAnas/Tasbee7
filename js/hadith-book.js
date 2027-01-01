@@ -631,7 +631,7 @@
   function renderAll() { renderChips(); renderList(); renderStats(); renderDaily(); syncPlayer(); }
   function onLang() {
     document.documentElement.dir = 'rtl';          // Arabic book text: keep the RTL layout
-    document.documentElement.classList.toggle('ui-ltr', !['ar', 'ckb', 'ur'].includes(lang()));
+    document.documentElement.classList.toggle('ui-ltr', !['ar', 'ckb', 'ur', 'fa'].includes(lang()));
     relabel();
     if (!H.length) return;
     renderAll();

@@ -97,7 +97,7 @@ test.describe('Qibla without a live position', () => {
     await page.setViewportSize({ width: 320, height: 568 });
     await open(page, 1, false);
     await expect(page.locator('#loc-help')).toBeVisible();
-    for (const lang of ['ar', 'ckb', 'tr', 'ur', 'hi', 'bn', 'id', 'fr', 'es', 'en']) {
+    for (const lang of ['ar', 'ckb', 'tr', 'ur', 'hi', 'bn', 'id', 'fr', 'es', 'ml', 'fa', 'en']) {
       await page.evaluate(l => I18n.setLang(l), lang);
       const box = await page.locator('#setup-modal .modal-box').evaluate(el => {
         const r = el.getBoundingClientRect(), b = document.querySelector('#loc-city-form button');
