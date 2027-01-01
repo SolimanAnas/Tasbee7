@@ -248,8 +248,8 @@ export default {
   'azkar_theme_dark': 'تاریک',
   'azkar_theme_warm': 'گەرم',
   'azkar_theme_light': 'ڕووناک',
-  'azkar_swipe_nav': 'لەسەر کارت بۆ لای ڕاست/چەپ بکە بۆ گواستنەوە',
-  'azkar_swipe_hint': 'بە شێوەی بنەڕەت کارا نییە بۆ ڕزگاربوون لە گواستنەوەی هەڵە لە کاتی گەورەکردنەوەی دەق. دوگمەکانی دواتر/پێشتر لە خوارەوە هەمیشە کاردەکەن.',
+  'azkar_swipe_nav': "گۆڕین بە ڕاکێشان",
+  'azkar_swipe_hint': "کارتەکە بۆ ڕاست یان چەپ ڕابکێشە بۆ گۆڕینی زیکر.",
   'azkar_sound': 'دەنگ',
   'azkar_morning_sound': '<img src="../img/SVG/sun.svg" class="setting-icon" style="width:1em;height:1em;vertical-align:-0.125em;"> بەیانی',
   'azkar_evening_sound': '<img src="../img/SVG/moon.svg" class="setting-icon" style="width:1em;height:1em;vertical-align:-0.125em;"> ئێوارە',
@@ -851,7 +851,9 @@ export default {
   'azkar_prev': `پێشوو`,
   'azkar_ruqyah': `ڕوۆخیا`,
   'azkar_translation': `وەرگێڕان`,
-  'azkar_translation_show': "پیشاندانی وەرگێڕانی بیرخستنەوە",
+  'azkar_translate': "وەرگێڕان",
+  'azkar_empty': "وەرگێڕان بۆ ئەم زیکرە بەردەست نییە.",
+  'azkar_reading': "خوێندنەوە",
   'azkar_warm': `گەرم`,
 
   // Hisn Al-Muslim page

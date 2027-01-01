@@ -257,9 +257,8 @@ export default {
   azkar_theme_dark: "Gelap",
   azkar_theme_warm: "Hangat",
   azkar_theme_light: "Terang",
-  azkar_swipe_nav: "Geser kartu ke kiri/kanan untuk berpindah",
-  azkar_swipe_hint:
-    "Nonaktif secara bawaan agar zikir tidak berpindah tanpa sengaja saat teks diperbesar. Tombol Berikutnya/Sebelumnya di bawah selalu berfungsi.",
+  azkar_swipe_nav: "Geser untuk berpindah",
+  azkar_swipe_hint: "Geser kartu ke kiri atau kanan untuk mengganti zikir.",
   azkar_sound: "Suara",
   azkar_morning_sound:
     '<img src="../img/SVG/sun.svg" class="setting-icon" style="width:1em;height:1em;vertical-align:-0.125em;"> Pagi',
@@ -924,7 +923,9 @@ export default {
   azkar_prev: "Kembali",
   azkar_ruqyah: "Ruqyah",
   azkar_translation: "Terjemahan",
-  azkar_translation_show: "Tampilkan terjemahan zikir",
+  'azkar_translate': "Terjemahan",
+  'azkar_empty': "Terjemahan zikir ini belum tersedia.",
+  'azkar_reading': "Bacaan",
   azkar_warm: "Hangat",
 
   // Hisn Al-Muslim page
