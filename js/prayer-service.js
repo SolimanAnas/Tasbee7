@@ -40,9 +40,23 @@
     return 'shafi';
   }
 
+  const keys = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
+  function adjustments(raw) {
+    if (raw === undefined) {
+      try { raw = JSON.parse(localStorage.getItem('prayerAdjustments')); }
+      catch { raw = null; }
+    }
+    const result = {};
+    for (const key of keys) {
+      const value = raw && raw[key];
+      result[key] = Number.isInteger(value) && Math.abs(value) <= 30 ? value : 0;
+    }
+    return result;
+  }
+
   // `asr` ('hanafi' | 'shafi') must be passed in the service worker;
   // pages may omit it to use the stored setting.
-  function method(name, asr) {
+  function method(name, asr, offsets) {
     let m;
     switch (name || methodName()) {
       case 'UmmAlQura': m = adhan.CalculationMethod.UmmAlQura(); break;
@@ -52,16 +66,17 @@
       default:          m = adhan.CalculationMethod.MuslimWorldLeague();
     }
     m.madhab = (asr || asrName()) === 'hanafi' ? adhan.Madhab.Hanafi : adhan.Madhab.Shafi;
+    m.adjustments = adjustments(offsets);
     return m;
   }
 
   // adhan.PrayerTimes for the given coords/date, or null when impossible.
-  function times(lat, lng, date, name) {
+  function times(lat, lng, date, name, offsets) {
     if (typeof adhan === 'undefined') return null;
     lat = parseFloat(lat); lng = parseFloat(lng);
     if (!isFinite(lat) || !isFinite(lng)) return null;
-    return new adhan.PrayerTimes(new adhan.Coordinates(lat, lng), date || new Date(), method(name));
+    return new adhan.PrayerTimes(new adhan.Coordinates(lat, lng), date || new Date(), method(name, undefined, offsets));
   }
 
-  global.PrayerService = { methodName, method, times, asrSetting, asrName };
+  global.PrayerService = { keys, adjustments, methodName, method, times, asrSetting, asrName };
 })(typeof self !== 'undefined' ? self : this);

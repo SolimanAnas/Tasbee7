@@ -773,8 +773,9 @@ export default {
   notif_toggle_enabled_desc:
     "Permite que la app envíe notificaciones de la oración y los adhkar",
   notif_toggle_preremind: "Recordatorio antes de la oración",
-  notif_toggle_preremind_desc:
-    "Aviso 10 minutos antes de la hora de la oración para prepararte",
+  'prayer_adjustments': "Ajustar horarios de oración (minutos)",
+  'prayer_calculated': "Hora calculada",
+  'notif_toggle_preremind_desc': "Minutos antes del adhan",
   notif_toggle_autoloc: "Detectar ubicación automáticamente",
   notif_toggle_autoloc_desc:
     "Usa tus coordenadas para unos horarios de oración precisos",

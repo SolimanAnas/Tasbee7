@@ -1092,6 +1092,13 @@ body.home-swap .feature-card { animation: cardSwap .34s var(--ease-smooth) backw
 .sheet-header { padding: 8px var(--spacing-lg) var(--spacing-md); text-align: center; }
 .sheet-title { font-size: 1.2rem; font-weight: 700; color: var(--on-surface); }
 .sheet-content { padding: 0 var(--spacing-md) calc(var(--spacing-lg) + var(--zad-safe-bottom)); overflow-y: auto; display: flex; flex-direction: column; gap: var(--spacing-sm); }
+#prayerOffsets { padding: 14px 16px; }
+#prayerOffsets summary { cursor: pointer; font-weight: 700; }
+.offset-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--sm-border); }
+.offset-row small { color: var(--sm-muted); display: block; margin-top: 3px; }
+.offset-row output { font-weight: bold; margin-inline-start: 6px; }
+.offset-row select { width: 86px; min-height: 44px; padding: 6px; text-align: center; }
+#resetOffsets { margin-top: 12px; min-height: 44px; padding: 0 16px; }
 .setting-item[hidden] { display: none !important; }
 .setting-item { background: var(--surface-raised); border-radius: var(--radius-md); padding: 16px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: transform var(--ease-smooth); }
 .setting-item:active { transform: scale(0.98); background: var(--surface-active); }
@@ -2003,6 +2010,11 @@ try { if (localStorage.getItem('homeGridView') !== 'list') document.body.classLi
         </div>
       </div>
     </div>
+        <details id="prayerOffsets" ontoggle="if (this.open) renderOffsets()">
+          <summary data-i18n="prayer_adjustments">تعديل مواقيت الصلاة بالدقائق</summary>
+          <div id="offsetRows"></div>
+          <button type="button" class="input-styled" id="resetOffsets" onclick="saveOffsets({})" data-i18n="masbaha_reset_short">إعادة ضبط</button>
+        </details>
       </div>
     </section>
     <section class="menu-section"><h2 class="menu-heading" data-i18n="section_tools">أدوات وخدمات</h2>
@@ -2587,6 +2599,7 @@ const PRAYER_WIDGET_STALE = {
   es: 'Abre Zad para actualizar los horarios',
 };
 function refreshPrayerTimes() {
+  if (document.getElementById('prayerOffsets')?.open) renderOffsets();
   const lat = localStorage.getItem('prayer_lat'), lng = localStorage.getItem('prayer_lng');
   updateUIWithPrayerTimes(lat ? parseFloat(lat) : null, lng ? parseFloat(lng) : null);
   const launcher = window.ZadLauncherPrayer;
@@ -3190,6 +3203,62 @@ function setTheme(mode, persist = true) {
   document.getElementById(id)?.classList.add('active');
 }
 function autoTheme() { setTheme(window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); }
+
+function renderOffsets() {
+  const rows = document.getElementById('offsetRows');
+  const loc = ptGetLatLng();
+  const today = new Date();
+  const base = loc && PrayerService.times(loc.lat, loc.lng, today, calcMethod, {});
+  const adjusted = loc && PrayerService.times(loc.lat, loc.lng, today, calcMethod);
+  const offsets = PrayerService.adjustments();
+  const reset = document.getElementById('resetOffsets');
+  reset.hidden = !base;
+  reset.disabled = !Object.values(offsets).some(Boolean);
+  if (!base) {
+    rows.textContent = t('prayer_no_location_desc');
+    return;
+  }
+  rows.replaceChildren();
+  for (const [i, key] of PrayerService.keys.entries()) {
+    const row = document.createElement('label');
+    row.className = 'offset-row';
+    const info = document.createElement('span');
+    info.textContent = getPrayerName(key);
+    const time = document.createElement('output');
+    time.dir = 'auto';
+    time.textContent = formatPrayerCardTime(adjusted[key]);
+    const original = document.createElement('small');
+    original.textContent = t('prayer_calculated') + ' ' + formatPrayerCardTime(base[key]);
+    info.append(time, original);
+    const select = document.createElement('select');
+    select.className = 'input-styled';
+    select.id = 'offset-' + key;
+    row.htmlFor = select.id;
+    select.dir = 'ltr';
+    // Keep today's times in chronological order for the countdown and widget.
+    const previous = adjusted[PrayerService.keys[i - 1]];
+    const next = adjusted[PrayerService.keys[i + 1]];
+    for (let n = -30; n <= 30; n++) {
+      const option = new Option(n > 0 ? '+' + n : String(n), String(n));
+      const candidate = base[key].getTime() + n * 60000;
+      option.disabled = candidate <= previous || candidate >= next;
+      select.add(option);
+    }
+    select.value = offsets[key];
+    select.onchange = () => {
+      saveOffsets({ ...offsets, [key]: Number(select.value) });
+      document.getElementById(select.id).focus({preventScroll: true});
+    };
+    row.append(info, select);
+    rows.append(row);
+  }
+}
+
+function saveOffsets(offsets) {
+  localStorage.setItem('prayerAdjustments', JSON.stringify(PrayerService.adjustments(offsets)));
+  refreshPrayerTimes();
+  resyncNotifications();
+}
 
 function setCalcMethod(m) { calcMethod=m; localStorage.setItem('calcMethod',m); refreshPrayerTimes(); resyncNotifications(); }
 function setAsrMadhab(v) { localStorage.setItem('asrMadhab', v); refreshPrayerTimes(); resyncNotifications(); }

@@ -48,7 +48,6 @@ const NotificationSystem = {
     vapidPublicKey: 'BFBoJ96GEU6t_hIBX_MaWHQRTSdChk2yA78dDNcQuNyXfiL2gFVnyRsrZW5d1kO5aEY2oCkafBQHX7kRU3tS1Y',
     quietHoursStart: 23,
     quietHoursEnd: 5,
-    preReminderMinutes: 10,
     // Days of notifications uploaded to the push server. The Play Store (TWA)
     // build gets no periodic background sync to renew the schedule while the
     // app is closed, so a long horizon keeps it notifying for a month after
@@ -93,6 +92,7 @@ const NotificationSystem = {
     azkarMorning: true,
     azkarEvening: true,
     fridayKahf: true,
+    preReminderMinutes: 10,
     preReminders: true,
     quietHours: true,
     autoLocation: true,
@@ -165,7 +165,8 @@ const NotificationSystem = {
     this.adhanFromNotification();
 
     // FIX: Attach to existing SW instead of re-registering (index.html already registers)
-    await this.attachServiceWorker();
+    // Android schedules locally, even if the web worker is still installing.
+    if (!this.isNative) await this.attachServiceWorker();
 
     // Local scheduling is the source of truth — always compute times + run checks.
     await this.initLocalMode();
@@ -354,7 +355,10 @@ const NotificationSystem = {
   // opts.force sends even when nothing changed; opts.extraEvents are added to
   // the schedule (the background test). Returns { ok, events, skipped, error }.
   async uploadSchedule(subscription, opts = {}) {
-    this._syncNativeSoon();   // Android app: settings or location changed, so refresh the phone's alarms too
+    if (this.isNative) {
+      this._syncNativeSoon();
+      return { ok: true, native: true };
+    }
     if (!this.config.serverUrl || !this.swRegistration) return { ok: false, error: 'no_worker' };
     subscription = subscription || await this.swRegistration.pushManager.getSubscription();
     if (!subscription) return { ok: false, error: 'no_subscription' };
@@ -494,10 +498,11 @@ const NotificationSystem = {
       lat: localStorage.getItem('prayer_lat'),
       lng: localStorage.getItem('prayer_lng'),
       calcMethod: localStorage.getItem('calcMethod') || 'UAE',
+      prayerAdjustments: typeof PrayerService !== 'undefined' ? PrayerService.adjustments() : {},
       asrMadhab: (typeof PrayerService !== 'undefined') ? PrayerService.asrName() : 'shafi',
       quietHoursStart: this.config.quietHoursStart,
       quietHoursEnd: this.config.quietHoursEnd,
-      preReminderMinutes: this.config.preReminderMinutes,
+      preReminderMinutes: this.settings.preReminderMinutes,
       serverUrl: this.config.serverUrl,
       scheduleDays: this.config.scheduleDays,
       userId: this.state.userId
@@ -532,7 +537,7 @@ const NotificationSystem = {
   async persistScheduleContext() {
     try {
       const cache = await caches.open('push-ctx-v1');
-      await cache.put('./__push-ctx', new Response(
+      await cache.put(new URL('__push-ctx', _APP_ROOT).href, new Response(
         JSON.stringify(this.scheduleContext()),
         { headers: { 'Content-Type': 'application/json' } }
       ));
@@ -726,6 +731,8 @@ const NotificationSystem = {
           parsed.enabled = true;
           parsed._version = this.SETTINGS_VERSION;
         }
+        const minutes = parsed.preReminderMinutes;
+        if (!Number.isInteger(minutes) || minutes < 1 || minutes > 60) delete parsed.preReminderMinutes;
         this.settings = { ...this.settings, ...parsed };
       }
 
@@ -963,11 +970,11 @@ const NotificationSystem = {
       const prayerMin = prayer.hour * 60 + prayer.minute;
 
       // Pre-prayer reminder
-      if (this.settings.preReminders &&
-          this._withinWindow(currentTime, prayerMin - this.config.preReminderMinutes) &&
+      if (this.settings.preReminders && currentTime < prayerMin &&
+          this._withinWindow(currentTime, prayerMin - this.settings.preReminderMinutes) &&
           this.shouldTrigger(`pre-${key}`)) {
         this.showNotification(`⏰ تذكير: ${prayer.name}`, {
-          body: `باقي ${this.config.preReminderMinutes} دقائق على أذان ${prayer.name}`,
+          body: `أذان ${prayer.name} بعد ${prayerMin - currentTime} د`,
           tag: `pre-${key}`,
           data: { url: _assetUrl('index.html'), type: 'prayer' }
         });

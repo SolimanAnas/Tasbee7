@@ -752,7 +752,9 @@ export default {
   notif_toggle_enabled: "ज़रूरी सूचनाएँ चालू करें",
   notif_toggle_enabled_desc: "ऐप को नमाज़ और अज़कार की सूचनाएँ भेजने की अनुमति दें",
   notif_toggle_preremind: "नमाज़ से पहले रिमाइंडर",
-  notif_toggle_preremind_desc: "तैयारी के लिए नमाज़ के समय से 10 मिनट पहले सूचना",
+  'prayer_adjustments': "नमाज़ का समय बदलें (मिनट)",
+  'prayer_calculated': "गणना का समय",
+  'notif_toggle_preremind_desc': "अज़ान से कितने मिनट पहले",
   notif_toggle_autoloc: "ऑटो लोकेशन",
   notif_toggle_autoloc_desc: "नमाज़ के सही समय के लिए अपनी लोकेशन का इस्तेमाल करें",
   notif_refresh_times:

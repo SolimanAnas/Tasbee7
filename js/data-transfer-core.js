@@ -6,7 +6,7 @@
   const ZAD_KEYS = new Set([
     'ach_metric', 'ach_period', 'appTheme', 'appThemeIndex', 'appThemeIdx',
     'asrMadhab', 'audioAutoPlay', 'audioUI', 'azkar_last_date', 'azkar_today',
-    'calcMethod', 'continuousAudio', 'currentDhikr', 'customDhikrs', 'current_location_name',
+    'prayerAdjustments', 'calcMethod', 'continuousAudio', 'currentDhikr', 'customDhikrs', 'current_location_name',
     'dhikr_log', 'dhikr_names', 'favRadios', 'favReciters', 'grand_total',
     'hadithHistory', 'homeGridCompact', 'homeGridView', 'khatma_last_date', 'khatma_today',
     'lastPage', 'lastPageText', 'lastPageTime', 'lastReciter', 'lastStation',

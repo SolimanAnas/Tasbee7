@@ -759,7 +759,9 @@ export default {
   notif_toggle_enabled_desc:
     "নামাজ ও জিকিরের নোটিফিকেশন পাঠাতে অ্যাপকে অনুমতি দিন",
   notif_toggle_preremind: "নামাজের আগাম রিমাইন্ডার",
-  notif_toggle_preremind_desc: "প্রস্তুতির জন্য ওয়াক্ত শুরুর 10 মিনিট আগে জানাবে",
+  'prayer_adjustments': "নামাজের সময় সমন্বয় (মিনিট)",
+  'prayer_calculated': "গণনা করা সময়",
+  'notif_toggle_preremind_desc': "আজানের কত মিনিট আগে",
   notif_toggle_autoloc: "অটো অবস্থান",
   notif_toggle_autoloc_desc:
     "নামাজের সঠিক সময়ের জন্য আপনার অবস্থান ব্যবহার করা হবে",

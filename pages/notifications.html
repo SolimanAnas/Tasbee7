@@ -124,6 +124,8 @@
     .exact-alarm-card { margin-block-end:14px; }
     .location-card { background:var(--subtle); border:1px solid var(--glass-border); border-radius:13px; padding:10px; margin-bottom:7px; }
     .location-card .card-header { padding-block-end:6px; }
+    #preReminderMinutes { width:100%; min-height:44px; padding:8px 12px; margin-bottom:10px; font:inherit;
+      color:inherit; background:var(--card-bg); border:1px solid var(--glass-border); border-radius:12px; }
     .location-actions { display:flex; flex-wrap:wrap; gap:6px; }
     .location-card h3 { font-size:.97rem; }
     .toggle-row { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:9px 0;
@@ -260,13 +262,16 @@
       <label class="toggle-row">
         <span class="toggle-label">
           <span id="notif_toggle_preremind" data-i18n="notif_toggle_preremind">تذكير مسبق للصلاة</span>
-          <small id="notif_toggle_preremind_desc" data-i18n="notif_toggle_preremind_desc">تنبيه قبل دخول وقت الصلاة بـ 10 دقائق لتستعد</small>
+          <small id="notif_toggle_preremind_desc" data-i18n="notif_toggle_preremind_desc">عدد الدقائق قبل الأذان</small>
         </span>
         <span class="switch">
           <input type="checkbox" role="switch" aria-labelledby="notif_toggle_preremind" aria-describedby="notif_toggle_preremind_desc" id="togglePreReminders" onchange="toggleSetting('preReminders', this.checked)">
           <span class="slider"></span>
         </span>
       </label>
+
+      <select id="preReminderMinutes"
+              aria-labelledby="notif_toggle_preremind_desc" onchange="toggleSetting('preReminderMinutes', Number(this.value))"></select>
 
       <label class="toggle-row">
         <span class="toggle-label">
@@ -558,6 +563,12 @@
       document.getElementById('toggleEvening').checked = getVal('azkarEvening');
       document.getElementById('toggleFriday').checked = getVal('fridayKahf');
       document.getElementById('togglePreReminders').checked = getVal('preReminders');
+      const minutes = document.getElementById('preReminderMinutes');
+      if (!minutes.options.length) {
+        for (let n = 1; n <= 60; n++) minutes.add(new Option(String(n), String(n)));
+      }
+      minutes.value = s.preReminderMinutes;
+      minutes.disabled = !getVal('preReminders');
       document.getElementById('toggleAdhan').checked = getVal('adhan');
       document.getElementById('toggleAutoLocation').checked = getVal('autoLocation');
       document.getElementById('toggleQuiet').checked = getVal('quietHours');

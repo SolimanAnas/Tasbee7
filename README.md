@@ -131,7 +131,7 @@ The GitHub APK and Google Play edition may use different signing identities. If 
 | 📿 | **المسبحة (Tasbih)** | Tap counter with vibration and sound, a target for each dhikr, statistics per dhikr and in total, custom dhikr, meanings and virtues, a daily reminder, undo, and a black power-saving screen |
 | 🌱 | **ثبات** | Private journeys of repentance and steadfastness — leave a habit, keep one, or keep a daily Quran wird — with milestones, a growing plant, verses, hadith and duas for each stage, a 4-digit PIN lock and export / import. Nothing leaves the device |
 | 🧭 | **اتجاه القبلة** | Compass with an AR camera view, calibration, magnetic declination correction (WMM2025), the distance to the Kaaba in km or miles, adjustable sensitivity and a vibration when aligned |
-| 🕐 | **مواقيت الصلاة** | 5 calculation methods (UAE, MWL, Umm al-Qura, Egyptian, Karachi), Asr by the majority or the Hanafi school (automatic by country), the Hijri date, a day reel and date picker, GPS or city search, and a countdown on the home card |
+| 🕐 | **مواقيت الصلاة** | 5 calculation methods (UAE, MWL, Umm al-Qura, Egyptian, Karachi), Asr by the majority or the Hanafi school (automatic by country), individual adjustments of up to 30 minutes earlier or later for each prayer and sunrise, the Hijri date, a day reel and date picker, GPS or city search, and a countdown on the home card |
 | 🔔 | **الإشعارات الذكية** | The adhan, reminders before prayers, morning and evening adhkar, Surah al-Kahf on Friday, streak reminders and quiet hours — supported web push or native Android notifications, subject to device permissions |
 | 🏆 | **إنجازاتي** | Today's counters, charts of tasbeeh, adhkar and Quran pages over 7 days, 30 days or all time, totals, streaks, completed khatmas, and a weekly card to share |
 | ⬇️ | **مركز التحميل** | One place for offline use: the app, text mushaf, optional full hadith collections, recitations, translations and the PDF library, with storage and progress indicators |
@@ -512,7 +512,7 @@ Cloudflare KV ◄── Cloudflare Worker (cron * * * * *)
 | Type | Timing | Description |
 |---|---|---|
 | Adhan | At each prayer time | Not silenced by the app’s quiet hours; device permissions and scheduling still apply |
-| Before the prayer | 10 min before (default) | Prepare for the next prayer |
+| Before the prayer | 1–60 minutes before the adjusted time (default 10) | Prepare for the next prayer |
 | Morning Adhkar | 6:00 AM | Opens the morning adhkar |
 | Evening Adhkar | 4:00 PM | Opens the evening adhkar |
 | Surah Al-Kahf | Friday, 7:00 AM | Opens Surah al-Kahf |

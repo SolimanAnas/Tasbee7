@@ -8,7 +8,7 @@
  *   settings: { enabled, prayerTimes, preReminders, azkarMorning,
  *               azkarEvening, fridayKahf, quietHours },
  *   lat, lng,                  // numbers
- *   calcMethod,                // 'UmmAlQura' | 'Egypt' | 'Karachi' | 'UAE' | other→MWL
+ *   prayerAdjustments, calcMethod, // 'UmmAlQura' | 'Egypt' | 'Karachi' | 'UAE' | other→MWL
  *   quietHoursStart, quietHoursEnd, preReminderMinutes
  * }
  *
@@ -26,7 +26,7 @@
     if (!isFinite(lat) || !isFinite(lng) || typeof adhan === 'undefined') return events;
 
     const settings = ctx.settings;
-    const method = PrayerService.method(ctx.calcMethod, ctx.asrMadhab); // madhab included
+    const method = PrayerService.method(ctx.calcMethod, ctx.asrMadhab, ctx.prayerAdjustments); // madhab included
     const coords = new adhan.Coordinates(lat, lng);
     const now = Date.now();
     const prayers = [
@@ -65,7 +65,7 @@
               events.push({
                 tag: `pre-${k}`,
                 title: `⏰ تذكير: ${name}`,
-                body: `باقي ${ctx.preReminderMinutes} دقائق على أذان ${name}`,
+                body: `أذان ${name} بعد ${ctx.preReminderMinutes} د`,
                 url: './index.html',
                 ts: preTs
               });

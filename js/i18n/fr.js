@@ -781,8 +781,9 @@ export default {
   notif_toggle_enabled_desc:
     "Autoriser l'application à envoyer des notifications de prière et d'invocations",
   notif_toggle_preremind: "Rappel avant la prière",
-  notif_toggle_preremind_desc:
-    "Alerte 10 minutes avant l'heure de la prière pour vous préparer",
+  'prayer_adjustments': "Ajuster les horaires (minutes)",
+  'prayer_calculated': "Heure calculée",
+  'notif_toggle_preremind_desc': "Minutes avant l’adhan",
   notif_toggle_autoloc: "Position automatique",
   notif_toggle_autoloc_desc:
     "Utiliser vos coordonnées pour des horaires de prière précis",

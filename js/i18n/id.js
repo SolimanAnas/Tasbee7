@@ -764,8 +764,9 @@ export default {
   notif_toggle_enabled_desc:
     "Izinkan aplikasi mengirim notifikasi salat dan zikir",
   notif_toggle_preremind: "Pengingat Sebelum Salat",
-  notif_toggle_preremind_desc:
-    "Diingatkan 10 menit sebelum masuk waktu salat agar bisa bersiap",
+  'prayer_adjustments': "Sesuaikan waktu salat (menit)",
+  'prayer_calculated': "Waktu perhitungan",
+  'notif_toggle_preremind_desc': "Menit sebelum azan",
   notif_toggle_autoloc: "Deteksi Lokasi Otomatis",
   notif_toggle_autoloc_desc: "Gunakan koordinat Anda agar waktu salat akurat",
   notif_refresh_times:

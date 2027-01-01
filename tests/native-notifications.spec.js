@@ -65,6 +65,21 @@ test.describe('Android app: native notifications', () => {
     expect(channels.find(c => c.id === 'adhan_v2').sound).toBe('azan.mp3');
   });
 
+  test('reschedules Android alarms with the adjusted prayer and chosen lead time', async ({ page }) => {
+    await installNativeApp(page);
+    await open(page);
+    const last = (list, tag) => Date.parse(list.filter(n => n.extra.tag === tag).at(-1)?.schedule.at);
+    await expect.poll(async () => (await pending(page)).length, { timeout: 8000 }).toBeGreaterThan(30);
+    const original = last(await pending(page), 'prayer-dhuhr');
+    await page.evaluate(() => {
+      localStorage.setItem('prayerAdjustments', JSON.stringify({ dhuhr: -4 }));
+      NotificationSystem.settings.quietHours = false;
+    });
+    await page.selectOption('#preReminderMinutes', '17');
+    await expect.poll(async () => last(await pending(page), 'prayer-dhuhr')).toBe(original - 4 * 60000);
+    expect(last(await pending(page), 'pre-dhuhr')).toBe(original - 21 * 60000);
+  });
+
   test('without exact-alarm access alerts are scheduled inexact, so Android settings never open by themselves', async ({ page }) => {
     await installNativeApp(page, { exact: 'denied' });
     await open(page);
