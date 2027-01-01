@@ -1,0 +1,48 @@
+name: Adhkar translation checks
+on:
+  push:
+    branches: [tmp/azkar-translations, tmp/azkar-translations-merged]
+permissions:
+  contents: write
+env:
+  BR: ${{ github.ref_name }}
+jobs:
+  shots:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        lang: ["en,tr,id", "ur,ckb,fa", "hi,bn,ml", "fr,es,ar"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - run: npm ci && npx playwright install --with-deps chromium
+      - run: |
+          (node tests/server.js & ) ; sleep 2
+          node tmp-ci/shots.cjs ${{ matrix.lang }}
+      - run: bash tmp-ci/save.sh tmp-shots
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - run: npm ci && npx playwright install --with-deps chromium
+      - if: matrix.shard == 1
+        run: |
+          mkdir -p tmp-results
+          set +e
+          (npx tsc --noEmit; echo "tsc $?"; npx eslint . --quiet; echo "eslint $?"; npx vite build > /dev/null 2>&1; echo "vite $?"; npm run verify; echo "verify $?"; npm run test:unit; echo "unit $?"; node tests/node/dhikr-widgets.test.cjs; echo "widgets $?") > tmp-results/static.txt 2>&1
+          rm -rf dist
+      - run: |
+          mkdir -p tmp-results
+          npx playwright test --shard=${{ matrix.shard }}/4 --reporter=line > /tmp/out.txt 2>&1 || true
+          sed 's/\x1b\[[0-9;]*[A-Za-z]//g' /tmp/out.txt | grep -v '^\[[0-9]*/' | tail -n 400 > tmp-results/shard-${{ matrix.shard }}.txt
+      - run: bash tmp-ci/save.sh tmp-results
