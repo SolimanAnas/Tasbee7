@@ -224,3 +224,18 @@ test.describe('Android app: native notifications', () => {
     await expect(page.locator('#exactAlarmCard')).toBeHidden();
   });
 });
+
+test('Android schedules the selected Adhan and Dua recording only for prayers', async ({ page }) => {
+  await installNativeApp(page);
+  await open(page);
+  for (const voice of ['mishary', 'shaarawi', 'off']) {
+    await page.selectOption('#duaVoice', voice);
+    const id = voice === 'off' ? 'adhan_v2' : 'adhan_' + voice + '_v1';
+    const sound = voice === 'off' ? 'azan.mp3' : 'azan_' + voice + '.mp3';
+    await expect.poll(async () => (await pending(page)).find(n => n.extra.tag === 'prayer-asr')?.channelId).toBe(id);
+    const list = await pending(page);
+    expect(list.filter(n => n.extra.tag.startsWith('prayer-')).every(n => n.sound === sound)).toBe(true);
+    expect(list.filter(n => !n.extra.tag.startsWith('prayer-')).every(n => !n.sound)).toBe(true);
+    expect(await page.evaluate(id => window.__native.channels.find(c => c.id === id).sound, id)).toBe(sound);
+  }
+});

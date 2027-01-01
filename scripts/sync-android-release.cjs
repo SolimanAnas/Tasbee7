@@ -84,6 +84,7 @@ function sync(wrapper, check = false) {
       assets.push(file);
     }
   }
+  assets.push('raw/azan_shaarawi.mp3', 'raw/azan_mishary.mp3');
   const files = assets.map(file => ({
     file: path.join(target, 'res', file),
     bytes: fs.readFileSync(path.join(source, 'native/release/res', file))

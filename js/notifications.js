@@ -98,6 +98,7 @@ const NotificationSystem = {
     quietHours: true,
     autoLocation: true,
     streakReminders: true,   // FIX: was missing — caused toggle in notifications.html to break
+    duaVoice: 'off',
     adhan: true,             // play assets/azan.mp3 at prayer time while the app is open
     pushEnabled: false
   },
@@ -521,7 +522,7 @@ const NotificationSystem = {
     if (!this.isNative) return { ok: false, reason: 'not_native' };
     const nn = window.NativeNotifications;
     const events = (this.settings.enabled && this.hasLocation()) ? this.buildSchedule(nn.horizonDays) : [];
-    return nn.sync(events, { adhan: !!this.settings.adhan });
+    return nn.sync(events, { adhan: !!this.settings.adhan, duaVoice: this.settings.duaVoice });
   },
 
   // Build absolute-time notification events for the next `days` days.
@@ -734,6 +735,7 @@ const NotificationSystem = {
         }
         const minutes = parsed.preReminderMinutes;
         if (!Number.isInteger(minutes) || minutes < 1 || minutes > 60) delete parsed.preReminderMinutes;
+        if (!['shaarawi', 'mishary'].includes(parsed.duaVoice)) parsed.duaVoice = 'off';
         const post = {};
         for (const key of ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha']) {
           const delay = parsed.postMinutes?.[key];
@@ -1061,27 +1063,49 @@ const NotificationSystem = {
       (this.prayerTimes && this.prayerTimes[key] && this.prayerTimes[key].name) || '';
   },
 
+  duaSource() {
+    const voice = this.settings.duaVoice;
+    return this.settings.adhan && ['shaarawi', 'mishary'].includes(voice)
+      ? _assetUrl('assets/dua_' + voice + '.mp3') : '';
+  },
+
   async playAdhan(key) {
     this.stopAdhan();
+    document.getElementById('duaPreview')?.pause();
     const audio = new Audio(_assetUrl(this.ADHAN_SRC));
     audio.preload = 'auto';
-    audio.addEventListener('ended', () => this.stopAdhan());
+    // Reuse the authorized media element. A stop, error or replacement never
+    // starts the Dua, even if an old ended event arrives after cancellation.
+    let voice = '';
+    audio.addEventListener('ended', () => {
+      if (this._adhanAudio !== audio) return;
+      const src = this.duaSource();
+      if (voice || !src || !this.settings.enabled) return this.stopAdhan();
+      voice = this.settings.duaVoice;
+      audio.src = src;
+      this._playAdhanPart(audio, key, voice);
+    });
     audio.addEventListener('error', () => { if (this._adhanAudio === audio) this.stopAdhan(); });
     this._adhanAudio = audio;
-    this._showAdhanBar(key, false);
+    return this._playAdhanPart(audio, key, '');
+  },
+
+  async _playAdhanPart(audio, key, voice) {
+    this._showAdhanBar(key, false, voice);
     try {
       await audio.play();
+      if (this._adhanAudio !== audio) return;
       if ('mediaSession' in navigator && typeof MediaMetadata === 'function') {
         navigator.mediaSession.metadata = new MediaMetadata({
-          title: this._adhanText('adhan_bar_title', { prayer: this._prayerLabel(key) }) || 'الأذان',
-          artist: this._adhanText('app_name') || 'زاد المسلم',
+          title: voice ? this._adhanText('adhan_dua') : this._adhanText('adhan_bar_title', { prayer: this._prayerLabel(key) }) || 'الأذان',
+          artist: voice ? this._adhanText('dua_' + voice) : this._adhanText('app_name') || 'زاد المسلم',
           artwork: [{ src: _assetUrl('icons/icon-192.png'), sizes: '192x192', type: 'image/png' }]
         });
       }
     } catch (err) {
       // Sound needs a tap first (autoplay rules): the bar now offers a play button.
       dlog('🔇 Adhan autoplay blocked:', err && err.message);
-      if (this._adhanAudio === audio) this._showAdhanBar(key, true);
+      if (this._adhanAudio === audio) this._showAdhanBar(key, true, voice);
     }
   },
 
@@ -1095,7 +1119,7 @@ const NotificationSystem = {
     if (bar) bar.remove();
   },
 
-  _showAdhanBar(key, needsTap) {
+  _showAdhanBar(key, needsTap, voice) {
     if (!document.body) return;
     if (!document.getElementById('adhanBarStyle')) {
       const st = document.createElement('style');
@@ -1129,11 +1153,11 @@ const NotificationSystem = {
     const prayer = this._prayerLabel(key);
     const text = document.createElement('div');
     text.className = 'ab-text';
-    text.textContent = '🕌 ' + (this._adhanText('adhan_bar_title', { prayer }) || `أذان ${prayer}`);
-    if (needsTap) {
+    text.textContent = voice ? (this._adhanText('adhan_dua') || 'دعاء الوسيلة بعد الأذان') : '🕌 ' + (this._adhanText('adhan_bar_title', { prayer }) || `أذان ${prayer}`);
+    if (voice || needsTap) {
       const sub = document.createElement('span');
       sub.className = 'ab-sub';
-      sub.textContent = this._adhanText('adhan_bar_tap') || 'اضغط للاستماع إلى الأذان';
+      sub.textContent = voice ? this._adhanText('dua_' + voice) : this._adhanText('adhan_bar_tap') || 'اضغط للاستماع إلى الأذان';
       text.appendChild(sub);
     }
     const main = document.createElement('button');
@@ -1146,7 +1170,7 @@ const NotificationSystem = {
       main.addEventListener('click', () => {
         const a = this._adhanAudio;
         if (!a) return;
-        a.play().then(() => this._showAdhanBar(key, false)).catch(() => this.stopAdhan());
+        this._playAdhanPart(a, key, voice);
       });
       const close = document.createElement('button');
       close.type = 'button';
@@ -1182,6 +1206,9 @@ const NotificationSystem = {
   // ========== PUBLIC API ==========
   toggleSetting(key, value) {
     if (key in this.settings) {
+      if (this._adhanAudio && (key === 'duaVoice' || (['enabled', 'adhan'].includes(key) && !value))) {
+        this.stopAdhan();
+      }
       this.settings[key] = value;
       this.saveState();
       dlog(`🔧 Setting '${key}' → ${value}`);

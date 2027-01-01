@@ -27,6 +27,12 @@
   var CH_POST = 'post_prayer_v1';
   var CH_REMIND = 'reminders_v1';  // azkar, Kahf, streak, tests
   var ADHAN_SOUND = 'azan.mp3';
+  // Android owns playback while the app is closed. Each channel has one
+  // immutable sound containing the full adhan followed by the selected Dua.
+  var duaChannels = {
+    shaarawi: { id: 'adhan_shaarawi_v1', name: 'الأذان ودعاء الشيخ الشعراوي', sound: 'azan_shaarawi.mp3' },
+    mishary: { id: 'adhan_mishary_v1', name: 'الأذان ودعاء الشيخ مشاري العفاسي', sound: 'azan_mishary.mp3' }
+  };
 
   var NN = window.NativeNotifications = { active: true, horizonDays: 14, lastSync: null };
 
@@ -89,7 +95,9 @@
   var queue = Promise.resolve();
   NN.sync = function (events, options) {
     var adhan = !!(options && options.adhan);
-    queue = queue.then(function () { return doSync(events || [], adhan); })
+    var voice = adhan && options.duaVoice;
+    var dua = (voice === 'shaarawi' || voice === 'mishary') ? duaChannels[voice] : null;
+    queue = queue.then(function () { return doSync(events || [], adhan, dua); })
       .catch(function (e) { console.warn('Native notification sync failed:', e && e.message); return { ok: false, error: e && e.message }; });
     return queue;
   };
@@ -101,13 +109,14 @@
     return CH_REMIND;
   }
 
-  function doSync(events, adhan) {
+  function doSync(events, adhan, dua) {
     return NN.ready.then(function () {
       if (NativeNotification.permission !== 'granted') return { ok: false, reason: 'permission' };
       // Asking for exact alarms while they are not allowed makes the plugin open Android's settings
       // on every sync. Only the card on the notifications page may do that.
       var exact = false;
-      return NN.exactAlarmAllowed().then(function (allowed) { exact = allowed; return LN.getPending(); }).then(function (p) {
+      var channel = dua ? LN.createChannel(Object.assign({ importance: 5, visibility: 1, vibration: true }, dua)) : null;
+      return Promise.resolve(channel).then(function () { return NN.exactAlarmAllowed(); }).then(function (allowed) { exact = allowed; return LN.getPending(); }).then(function (p) {
         var old = (p && p.notifications) || [];
         return old.length ? LN.cancel({ notifications: old }) : null;
       }).then(function () {
@@ -122,7 +131,10 @@
               schedule: { at: new Date(e.ts), allowWhileIdle: true },
               extra: { url: e.url || '', tag: e.tag || '' }
             };
-            if (adhan && /^prayer-/.test(e.tag)) item.sound = ADHAN_SOUND;   // Android 7 and older
+            if (adhan && /^prayer-/.test(e.tag)) {
+              if (dua) item.channelId = dua.id;
+              item.sound = dua ? dua.sound : ADHAN_SOUND; // Android 7 and older
+            }
             return item;
           });
         var chain = Promise.resolve();

@@ -18,7 +18,8 @@ Use `.` as the wrapper path if Android is already in this checkout. The first
 command validates and applies the release assets, notification/exact-alarm,
 microphone and optional-camera permissions, vertical prayer times, updated dhikr and player widgets,
 browser-to-app data-transfer bridge, and native full-Mushaf audio storage. It copies the approved launcher PNGs
-and the full `assets/azan.mp3` into Android's `res/raw/azan.mp3`. It does not create an app,
+and the full Adhan into Android’s `res/raw/azan.mp3`, along with the two
+optional Adhan and Dua recordings from `native/release/res/raw/`. It does not create an app,
 install plugins, alter the package ID/signing/version, or replace the web root.
 The second command checks the files without modifying them. For an unexpected
 manifest or missing plugin, fix that wrapper setup first.
@@ -40,6 +41,10 @@ Before release, check on a physical Android device:
 - Notification permission, selected location and Alarms & reminders; schedule a
   prayer and check that the full adhan begins with the app closed. Android may
   preserve old channel settings; check the current adhan channel's sound.
+- In notification settings, preview both Dua voices and try each with the screen
+  locked. The Android channel plays one continuous recording. Check playback
+  through the end, then dismiss an alert early and confirm that no separate
+  Dua starts. Select Off and check that the original Adhan channel returns.
 - Enable one post-Adhan reminder, verify its separate notification channel, then
   disable it and confirm the phone removes the reminder. The delay starts at
   the adjusted prayer time, independent of audio playback.
@@ -101,3 +106,23 @@ interrupted downloads, low disk, old-cache migration with no connection,
 explicit deletion, and a second in-place upgrade. Do not remove old downloads
 from the device manually. The reference-wrapper compile and browser/mock
 bridge tests cannot replace those physical checks.
+
+## Dua recordings
+
+The web player uses `assets/dua_shaarawi.mp3` and `assets/dua_mishary.mp3`.
+The Android resources combine the complete Adhan with a 600 ms pause and the
+selected Dua. A device that limits notification sound duration can cut off
+playback. Rebuild the wrapper when the sounds change. Android keeps existing
+channel settings, so use new channel IDs when changing channel sound URIs.
+
+To regenerate the two Android files after replacing the source recordings,
+run the following from the Tasbee7 root with FFmpeg installed.
+
+```sh
+for voice in shaarawi mishary; do
+  ffmpeg -i assets/azan.mp3 -i "assets/dua_${voice}.mp3" \
+    -filter_complex '[0:a]aformat=sample_rates=44100:channel_layouts=mono,apad=pad_dur=0.6[a];[1:a]aformat=sample_rates=44100:channel_layouts=mono[b];[a][b]concat=n=2:v=0:a=1[out]' \
+    -map '[out]' -map_metadata -1 -c:a libmp3lame -b:a 96k \
+    "native/release/res/raw/azan_${voice}.mp3"
+done
+```
