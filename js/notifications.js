@@ -48,7 +48,6 @@ const NotificationSystem = {
     vapidPublicKey: 'BFBoJ96GEU6t_hIBX_MaWHQRTSdChk2yA78dDNcQuNyXfiL2gFVnyRsrZW5d1kO5aEY2oCkafBQHX7kRU3tS1Y',
     quietHoursStart: 23,
     quietHoursEnd: 5,
-    preReminderMinutes: 10,
     // Days of notifications uploaded to the push server. The Play Store (TWA)
     // build gets no periodic background sync to renew the schedule while the
     // app is closed, so a long horizon keeps it notifying for a month after
@@ -93,12 +92,20 @@ const NotificationSystem = {
     azkarMorning: true,
     azkarEvening: true,
     fridayKahf: true,
+    preReminderMinutes: 10,
+    postMinutes: {},
     preReminders: true,
     quietHours: true,
     autoLocation: true,
-    streakReminders: true,   // FIX: was missing — caused toggle in notifications.html to break
-    adhan: true,             // play assets/azan.mp3 at prayer time while the app is open
-    pushEnabled: false
+    streakReminders: true, // FIX: was missing — caused toggle in notifications.html to break
+    adhanVoices: { all: "original" },
+    duaVoice: "off",
+    lockDisplay: false,
+    lockCountdown: true,
+    lockHighlight: true,
+    lockCity: false,
+    adhan: true, // play assets/azan.mp3 at prayer time while the app is open
+    pushEnabled: false,
   },
 
   // ========== STATE ==========
@@ -141,7 +148,7 @@ const NotificationSystem = {
   // so the server can deliver admin/broadcast messages — it never replaces the
   // local scheduler and never fires per-event self-broadcasts.
   async init() {
-    dlog('🔔 Initializing Notification System v4.2 (local-first)...');
+    dlog("🔔 Initializing Notification System v4.2 (local-first)...");
 
     // FIX: Initialize prayerTimes here where 'this' is valid
     if (!this.prayerTimes) {
@@ -151,21 +158,23 @@ const NotificationSystem = {
     // Android app: wait until the real permission is known, so the first render is right.
     if (this.isNative) await window.NativeNotifications.ready;
 
-    if (!this.isSupported) {
-      console.warn('⚠️ Notifications not supported in this browser');
-      return;
-    }
-
+    // Load device-only recordings before validating saved prayer selections.
+    await window.ZadImports.ready;
     this.generateUserId();
     this.loadState();
-    void this.isPlayApp;   // record the Play-app launch referrer while it is present
+    this._displayReady = true;
+    window.addEventListener("langchange", () => this.syncPrayerDisplay());
+    window.dispatchEvent(new Event("adhan:ready"));
+    if (!this.isSupported) return;
+    void this.isPlayApp; // record the Play-app launch referrer while it is present
 
     // Before any await: finding the location or the worker can take a while,
     // and the adhan from a tapped prayer notification should start at once.
     this.adhanFromNotification();
 
     // FIX: Attach to existing SW instead of re-registering (index.html already registers)
-    await this.attachServiceWorker();
+    // Android schedules locally, even if the web worker is still installing.
+    if (!this.isNative) await this.attachServiceWorker();
 
     // Local scheduling is the source of truth — always compute times + run checks.
     await this.initLocalMode();
@@ -174,19 +183,28 @@ const NotificationSystem = {
     this.syncNative();
 
     // Best-effort push subscription (additive; for server/admin broadcasts only).
-    if (!this.isNative && this.config.serverUrl && this.swRegistration && Notification.permission === 'granted') {
-      this.subscribeToPush().catch(err => console.warn('⚠️ Push subscribe skipped:', err.message));
+    if (
+      !this.isNative &&
+      this.config.serverUrl &&
+      this.swRegistration &&
+      Notification.permission === "granted"
+    ) {
+      this.subscribeToPush().catch((err) =>
+        console.warn("⚠️ Push subscribe skipped:", err.message),
+      );
     }
 
     this.updateStreak();
-    dlog('✅ Notification System ready');
+    dlog("✅ Notification System ready");
 
     // Let UI pages (notifications.html) re-render once async init has real
     // data — they run their first render before prayer times are computed.
-    try { window.dispatchEvent(new CustomEvent('notifications:ready')); } catch (e) {}
+    try {
+      window.dispatchEvent(new CustomEvent("notifications:ready"));
+    } catch (e) {}
 
     // On the home page, offer to turn notifications on (see offerOnFirstUse).
-    if (new URL('./', window.location.href).href === _APP_ROOT) {
+    if (new URL("./", window.location.href).href === _APP_ROOT) {
       setTimeout(() => this.offerOnFirstUse(), this.OFFER_DELAY_MS);
     }
   },
@@ -354,29 +372,42 @@ const NotificationSystem = {
   // opts.force sends even when nothing changed; opts.extraEvents are added to
   // the schedule (the background test). Returns { ok, events, skipped, error }.
   async uploadSchedule(subscription, opts = {}) {
-    this._syncNativeSoon();   // Android app: settings or location changed, so refresh the phone's alarms too
-    if (!this.config.serverUrl || !this.swRegistration) return { ok: false, error: 'no_worker' };
-    subscription = subscription || await this.swRegistration.pushManager.getSubscription();
-    if (!subscription) return { ok: false, error: 'no_subscription' };
+    if (this.isNative) {
+      this._syncNativeSoon();
+      return { ok: true, native: true };
+    }
+    if (!this.config.serverUrl || !this.swRegistration)
+      return { ok: false, error: "no_worker" };
+    subscription =
+      subscription || (await this.swRegistration.pushManager.getSubscription());
+    if (!subscription) return { ok: false, error: "no_subscription" };
 
     const extra = Array.isArray(opts.extraEvents) ? opts.extraEvents : [];
     const schedule = this.buildSchedule().concat(extra);
-    const sig = _hash(subscription.endpoint + '|' + JSON.stringify(this.scheduleContext()));
-    const fresh = Date.now() - (this.state.lastScheduleUpload || 0) < this.RESEND_AFTER_MS;
-    if (!opts.force && !extra.length && sig === this.state.lastScheduleSig && fresh) {
+    const sig = _hash(
+      subscription.endpoint + "|" + JSON.stringify(this.scheduleContext()),
+    );
+    const fresh =
+      Date.now() - (this.state.lastScheduleUpload || 0) < this.RESEND_AFTER_MS;
+    if (
+      !opts.force &&
+      !extra.length &&
+      sig === this.state.lastScheduleSig &&
+      fresh
+    ) {
       return { ok: true, events: this.state.lastScheduleCount, skipped: true };
     }
 
     try {
       const res = await fetch(`${this.config.serverUrl}/subscribe`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           subscription,
           userId: this.state.userId,
           tzOffset: new Date().getTimezoneOffset(),
-          schedule
-        })
+          schedule,
+        }),
       });
       const result = await res.json().catch(() => ({}));
       if (result.success) {
@@ -385,7 +416,7 @@ const NotificationSystem = {
         this.state.lastScheduleUpload = Date.now();
         this.state.lastScheduleCount = schedule.length - extra.length;
         this.state.lastScheduleSig = sig;
-        this.state.lastUploadError = '';
+        this.state.lastUploadError = "";
         this.saveState();
         // Let the SW refresh this schedule from periodicsync while the app is closed.
         await this.persistScheduleContext();
@@ -393,12 +424,12 @@ const NotificationSystem = {
         dlog(`✅ Schedule uploaded to server (${schedule.length} events)`);
         return { ok: true, events: schedule.length };
       }
-      this.state.lastUploadError = `HTTP ${res.status}${result.error ? ' — ' + result.error : ''}`;
+      this.state.lastUploadError = `HTTP ${res.status}${result.error ? " — " + result.error : ""}`;
       this.saveState();
       return { ok: false, error: this.state.lastUploadError };
     } catch (e) {
-      console.warn('⚠️ Schedule upload failed:', e.message);
-      this.state.lastUploadError = e.message || 'network error';
+      console.warn("⚠️ Schedule upload failed:", e.message);
+      this.state.lastUploadError = e.message || "network error";
       this.saveState();
       return { ok: false, error: this.state.lastUploadError };
     }
@@ -489,18 +520,28 @@ const NotificationSystem = {
   // push-ctx cache so the service worker can rebuild the schedule from
   // periodicsync while the app is closed (localStorage is page-only).
   scheduleContext() {
+    const city = localStorage.getItem("userCity");
+    const known =
+      city && typeof cityCoordinatesMap !== "undefined"
+        ? cityCoordinatesMap[city]
+        : null;
     return {
       settings: this.settings,
-      lat: localStorage.getItem('prayer_lat'),
-      lng: localStorage.getItem('prayer_lng'),
-      calcMethod: localStorage.getItem('calcMethod') || 'UAE',
-      asrMadhab: (typeof PrayerService !== 'undefined') ? PrayerService.asrName() : 'shafi',
+      lat: localStorage.getItem("prayer_lat") || known?.lat,
+      lng: localStorage.getItem("prayer_lng") || known?.lng,
+      calcMethod: localStorage.getItem("calcMethod") || "UAE",
+      prayerAdjustments:
+        typeof PrayerService !== "undefined" ? PrayerService.adjustments() : {},
+      asrMadhab:
+        typeof PrayerService !== "undefined"
+          ? PrayerService.asrName()
+          : "shafi",
       quietHoursStart: this.config.quietHoursStart,
       quietHoursEnd: this.config.quietHoursEnd,
-      preReminderMinutes: this.config.preReminderMinutes,
+      preReminderMinutes: this.settings.preReminderMinutes,
       serverUrl: this.config.serverUrl,
       scheduleDays: this.config.scheduleDays,
-      userId: this.state.userId
+      userId: this.state.userId,
     };
   },
 
@@ -511,11 +552,77 @@ const NotificationSystem = {
     clearTimeout(this._nativeSyncTimer);
     this._nativeSyncTimer = setTimeout(() => this.syncNative(), 600);
   },
+  get displayPlugin() {
+    const cap = window.Capacitor;
+    return this.isNative &&
+      cap?.getPlatform?.() === "android" &&
+      cap.isPluginAvailable?.("ZadPrayerDisplay")
+      ? cap.Plugins.ZadPrayerDisplay
+      : null;
+  },
+
+  async syncPrayerDisplay() {
+    if (!this._displayReady || !this.displayPlugin) return;
+    try {
+      const s = this.settings;
+      const { lat, lng } = this.scheduleContext();
+      const enabled = !!(
+        s.enabled &&
+        s.lockDisplay === true &&
+        lat &&
+        lng &&
+        Notification.permission === "granted"
+      );
+      if (!enabled)
+        return await this.displayPlugin.update({ options: { enabled: false } });
+      const launcher = window.ZadLauncherPrayer;
+      if (!launcher || !window.I18n || I18n.t("prayer_fajr") === "prayer_fajr")
+        return;
+      const labels = launcher.keys.map((key) => I18n.t("prayer_" + key));
+      const schedule = launcher.snapshot({
+        now: new Date(),
+        lat: Number(lat),
+        lng: Number(lng),
+        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        lang: I18n.getLang(),
+        city:
+          s.lockCity === true
+            ? localStorage.getItem("current_location_name")
+            : "",
+        labels,
+        upcoming: labels,
+        calculate: PrayerService.times,
+        formatTime: (day) => day.toTimeString().slice(0, 5),
+        formatHijri: () => "",
+      });
+      await this.displayPlugin.update({
+        options: {
+          enabled,
+          title: I18n.t("lock_title"),
+          countdown: s.lockCountdown !== false,
+          highlight: s.lockHighlight !== false,
+          city: s.lockCity === true,
+          schedule,
+        },
+      });
+    } catch (error) {
+      console.warn("Prayer display update failed", error);
+    }
+  },
+
   async syncNative() {
-    if (!this.isNative) return { ok: false, reason: 'not_native' };
+    if (!this.isNative) return { ok: false, reason: "not_native" };
     const nn = window.NativeNotifications;
-    const events = (this.settings.enabled && this.hasLocation()) ? this.buildSchedule(nn.horizonDays) : [];
-    return nn.sync(events, { adhan: !!this.settings.adhan });
+    this.syncPrayerDisplay();
+    const events =
+      this.settings.enabled && this.hasLocation()
+        ? this.buildSchedule(nn.horizonDays)
+        : [];
+    return nn.sync(events, {
+      adhan: !!this.settings.adhan,
+      duaVoice: this.settings.duaVoice,
+      adhanVoices: this.settings.adhanVoices,
+    });
   },
 
   // Build absolute-time notification events for the next `days` days.
@@ -531,12 +638,16 @@ const NotificationSystem = {
   // only storage both contexts share without IDB ceremony).
   async persistScheduleContext() {
     try {
-      const cache = await caches.open('push-ctx-v1');
-      await cache.put('./__push-ctx', new Response(
-        JSON.stringify(this.scheduleContext()),
-        { headers: { 'Content-Type': 'application/json' } }
-      ));
-    } catch (e) { /* cache unavailable — periodicsync refresh just won't run */ }
+      const cache = await caches.open("push-ctx-v1");
+      await cache.put(
+        new URL("__push-ctx", _APP_ROOT).href,
+        new Response(JSON.stringify(this.scheduleContext()), {
+          headers: { "Content-Type": "application/json" },
+        }),
+      );
+    } catch (e) {
+      /* cache unavailable — periodicsync refresh just won't run */
+    }
   },
 
   // Ask the browser to wake the SW ~daily so it can re-upload a fresh
@@ -653,17 +764,18 @@ const NotificationSystem = {
   async fetchPrayerTimesByCoords(lat, lng) {
     try {
       const calcMethod = this.getAdhanMethod();
-      if (!calcMethod) throw new Error('adhan.js not loaded');
-      const coords = new adhan.Coordinates(lat, lng);
+      if (!calcMethod) throw new Error("adhan.js not loaded");
       const now = new Date();
-      const pt = new adhan.PrayerTimes(coords, now, calcMethod);
+      const pt = PrayerService.times(lat, lng, now);
       this.parseAdhanTimes(pt);
-      dlog('✅ Prayer times calculated via adhan.js (coords)');
+      dlog("✅ Prayer times calculated via adhan.js (coords)");
     } catch (err) {
-      console.warn('⚠️ fetchPrayerTimesByCoords failed:', err.message);
-      const saved = localStorage.getItem('prayerTimes');
+      console.warn("⚠️ fetchPrayerTimesByCoords failed:", err.message);
+      const saved = localStorage.getItem("prayerTimes");
       if (saved) {
-        try { this.prayerTimes = { ...this.defaultTimes, ...JSON.parse(saved) }; } catch (e) {}
+        try {
+          this.prayerTimes = { ...this.defaultTimes, ...JSON.parse(saved) };
+        } catch (e) {}
       }
     }
   },
@@ -671,19 +783,24 @@ const NotificationSystem = {
   async fetchPrayerTimesByCity(city, country) {
     try {
       const calcMethod = this.getAdhanMethod();
-      if (!calcMethod) throw new Error('adhan.js not loaded');
+      if (!calcMethod) throw new Error("adhan.js not loaded");
       // Look the city up in the bundled cities database when available;
       // otherwise fall back to Cairo (matches the declared default city).
-      const known = (typeof cityCoordinatesMap !== 'undefined' && cityCoordinatesMap[city]) || null;
+      const known =
+        (typeof cityCoordinatesMap !== "undefined" &&
+          cityCoordinatesMap[city]) ||
+        null;
       const coords = known
         ? new adhan.Coordinates(known.lat, known.lng)
         : new adhan.Coordinates(30.0444, 31.2357);
       const now = new Date();
-      const pt = new adhan.PrayerTimes(coords, now, calcMethod);
+      const pt = PrayerService.times(coords.latitude, coords.longitude, now);
       this.parseAdhanTimes(pt);
-      dlog(`✅ Prayer times calculated via adhan.js (${known ? 'city: ' + city : 'Cairo fallback'})`);
+      dlog(
+        `✅ Prayer times calculated via adhan.js (${known ? "city: " + city : "Cairo fallback"})`,
+      );
     } catch (err) {
-      console.warn('⚠️ fetchPrayerTimesByCity failed:', err.message);
+      console.warn("⚠️ fetchPrayerTimesByCity failed:", err.message);
     }
   },
 
@@ -717,7 +834,7 @@ const NotificationSystem = {
 
   loadState() {
     try {
-      const savedSettings = localStorage.getItem('notificationSettings');
+      const savedSettings = localStorage.getItem("notificationSettings");
       if (savedSettings) {
         const parsed = JSON.parse(savedSettings);
         // Version 1 (no _version field) may have corrupted enabled=false
@@ -726,20 +843,32 @@ const NotificationSystem = {
           parsed.enabled = true;
           parsed._version = this.SETTINGS_VERSION;
         }
-        this.settings = { ...this.settings, ...parsed };
+        const minutes = parsed.preReminderMinutes;
+        if (!Number.isInteger(minutes) || minutes < 1 || minutes > 60)
+          delete parsed.preReminderMinutes;
+        if (!["shaarawi", "mishary"].includes(parsed.duaVoice))
+          parsed.duaVoice = "off";
+        parsed.adhanVoices = window.ZadAdhans.clean(parsed.adhanVoices);
+        const post = {};
+        for (const key of ["fajr", "dhuhr", "asr", "maghrib", "isha"]) {
+          const delay = parsed.postMinutes?.[key];
+          if (Number.isInteger(delay) && delay > 0 && delay <= 60)
+            post[key] = delay;
+        }
+        this.settings = { ...this.settings, ...parsed, postMinutes: post };
       }
 
-      const savedTimes = localStorage.getItem('prayerTimes');
+      const savedTimes = localStorage.getItem("prayerTimes");
       if (savedTimes) {
         this.prayerTimes = { ...this.defaultTimes, ...JSON.parse(savedTimes) };
       }
 
-      const savedState = localStorage.getItem('notificationState');
+      const savedState = localStorage.getItem("notificationState");
       if (savedState) {
         this.state = { ...this.state, ...JSON.parse(savedState) };
       }
     } catch (e) {
-      console.warn('⚠️ Failed to load state, starting fresh:', e);
+      console.warn("⚠️ Failed to load state, starting fresh:", e);
     }
   },
 
@@ -849,6 +978,16 @@ const NotificationSystem = {
     this.saveState();
   },
 
+  shouldTriggerOccurrence(key, ts) {
+    const previous = this.state.triggers[key];
+    return previous !== ts && previous !== new Date(ts).toDateString();
+  },
+
+  markTriggeredOccurrence(key, ts) {
+    this.state.triggers[key] = ts;
+    this.saveState();
+  },
+
   // ========== SCHEDULING ==========
   // How many minutes after a scheduled moment we'll still fire it. The check
   // runs every 30s, so a small grace window absorbs ticks that land slightly
@@ -897,93 +1036,118 @@ const NotificationSystem = {
     // background too) — skip them locally to avoid duplicates. If the upload
     // failed or expired, local delivery takes over. Streak reminders always
     // stay local: the server can't know today's activity.
-    const pushActive = this.isNative ||
-      (this.state.subscribed && this.settings.pushEnabled && this.serverScheduleActive());
+    const pushActive =
+      this.isNative ||
+      (this.state.subscribed &&
+        this.settings.pushEnabled &&
+        this.serverScheduleActive());
 
     // Prayer time notifications (only for a chosen location, never for the
     // Cairo placeholder times)
     const located = this.hasLocation();
-    if (!pushActive && located && this.settings.prayerTimes) {
-      this.checkPrayerTimes(currentTime);
+    if (located && !this.isNative && this.settings.prayerTimes) {
+      const since = now.getTime() - (this.GRACE_MINUTES + 1) * 60000;
+      const events = buildNotificationSchedule(
+        this.scheduleContext(),
+        1,
+        since,
+        now.getTime(),
+      );
+      if (!pushActive) this.checkPrayerTimes(events, now);
+      // The open web page owns playback even when Web Push owns alert delivery.
+      // Android's alarm sound already plays the Adhan.
+      this.checkAdhan(events);
     }
 
-    // The adhan itself plays from the open page, whoever delivers the notification.
-    // (In the Android app the adhan is the alert's own sound, so the page must not play it too.)
-    if (located && !this.isNative) this.checkAdhan(currentTime);
-
     // Morning azkar reminder (4–8 AM)
-    if (!pushActive && this.settings.azkarMorning && ctx.isMorning && this.shouldTrigger('azkar-morning')) {
-      this.showNotification('🌅 أذكار الصباح', {
-        body: 'اللهم بك أصبحنا — ابدأ يومك بالأذكار',
-        tag: 'azkar-morning',
-        data: { url: _assetUrl('pages/azkar.html?type=morning'), type: 'azkar' }
+    if (
+      !pushActive &&
+      this.settings.azkarMorning &&
+      ctx.isMorning &&
+      this.shouldTrigger("azkar-morning")
+    ) {
+      this.showNotification("🌅 أذكار الصباح", {
+        body: "اللهم بك أصبحنا — ابدأ يومك بالأذكار",
+        tag: "azkar-morning",
+        data: {
+          url: _assetUrl("pages/azkar.html?type=morning"),
+          type: "azkar",
+        },
       });
-      this.markTriggered('azkar-morning');
+      this.markTriggered("azkar-morning");
     }
 
     // Evening azkar reminder (3–6 PM)
-    if (!pushActive && this.settings.azkarEvening && ctx.isEvening && this.shouldTrigger('azkar-evening')) {
-      this.showNotification('🌙 أذكار المساء', {
-        body: 'اللهم بك أمسينا — اختتم يومك بالأذكار',
-        tag: 'azkar-evening',
-        data: { url: _assetUrl('pages/azkar.html?type=night'), type: 'azkar' }
+    if (
+      !pushActive &&
+      this.settings.azkarEvening &&
+      ctx.isEvening &&
+      this.shouldTrigger("azkar-evening")
+    ) {
+      this.showNotification("🌙 أذكار المساء", {
+        body: "اللهم بك أمسينا — اختتم يومك بالأذكار",
+        tag: "azkar-evening",
+        data: { url: _assetUrl("pages/azkar.html?type=night"), type: "azkar" },
       });
-      this.markTriggered('azkar-evening');
+      this.markTriggered("azkar-evening");
     }
 
     // Friday Kahf reminder (6–10 AM on Friday)
-    if (!pushActive && this.settings.fridayKahf && ctx.isFriday &&
-        now.getHours() >= 6 && now.getHours() < 10 &&
-        this.shouldTrigger('friday-kahf')) {
-      this.showNotification('🕋 يوم الجمعة المبارك', {
-        body: 'لا تنسَ قراءة سورة الكهف اليوم',
-        tag: 'friday-kahf',
-        data: { url: _assetUrl('pages/quran.html?surah=18'), type: 'kahf' }
+    if (
+      !pushActive &&
+      this.settings.fridayKahf &&
+      ctx.isFriday &&
+      now.getHours() >= 6 &&
+      now.getHours() < 10 &&
+      this.shouldTrigger("friday-kahf")
+    ) {
+      this.showNotification("🕋 يوم الجمعة المبارك", {
+        body: "لا تنسَ قراءة سورة الكهف اليوم",
+        tag: "friday-kahf",
+        data: { url: _assetUrl("pages/quran.html?surah=18"), type: "kahf" },
       });
-      this.markTriggered('friday-kahf');
+      this.markTriggered("friday-kahf");
     }
 
     // Streak reminder (after 8 PM if not active today)
-    if (this.settings.streakReminders &&
-        now.getHours() >= 20 &&
-        this.state.lastActive !== today &&
-        this.shouldTrigger('streak-reminder')) {
-      this.showNotification('🔥 حافظ على استمراريتك!', {
+    if (
+      this.settings.streakReminders &&
+      now.getHours() >= 20 &&
+      this.state.lastActive !== today &&
+      this.shouldTrigger("streak-reminder")
+    ) {
+      this.showNotification("🔥 حافظ على استمراريتك!", {
         body: `لديك ${this.state.streak} يوم متتالي — لا تكسر السلسلة`,
-        tag: 'streak-reminder',
-        data: { url: _assetUrl('index.html'), type: 'default' }
+        tag: "streak-reminder",
+        data: { url: _assetUrl("index.html"), type: "default" },
       });
-      this.markTriggered('streak-reminder');
+      this.markTriggered("streak-reminder");
     }
   },
 
-  checkPrayerTimes(currentTime) {
-    if (!this.prayerTimes) return;
-    for (const [key, prayer] of Object.entries(this.prayerTimes)) {
-      const prayerMin = prayer.hour * 60 + prayer.minute;
-
-      // Pre-prayer reminder
-      if (this.settings.preReminders &&
-          this._withinWindow(currentTime, prayerMin - this.config.preReminderMinutes) &&
-          this.shouldTrigger(`pre-${key}`)) {
-        this.showNotification(`⏰ تذكير: ${prayer.name}`, {
-          body: `باقي ${this.config.preReminderMinutes} دقائق على أذان ${prayer.name}`,
-          tag: `pre-${key}`,
-          data: { url: _assetUrl('index.html'), type: 'prayer' }
-        });
-        this.markTriggered(`pre-${key}`);
+  checkPrayerTimes(events, now) {
+    for (let e of events) {
+      if (!/^(prayer|pre|post)-/.test(e.tag)) continue;
+      const prayer = e.tag.startsWith("prayer-");
+      const key = prayer ? e.tag.slice(7) : e.tag;
+      if (!this.shouldTriggerOccurrence(key, e.ts)) continue;
+      // Never deliver a late pre-reminder after the corresponding prayer.
+      if (e.tag.startsWith("pre-")) {
+        const prayerTs = e.ts + this.settings.preReminderMinutes * 60000;
+        if (prayerTs <= now.getTime()) continue;
+        const remaining = Math.ceil((prayerTs - now.getTime()) / 60000);
+        e = {
+          ...e,
+          body: e.body.replace(/بعد \d+ د$/, "بعد " + remaining + " د"),
+        };
       }
-
-      // Prayer time notification — bypasses quiet hours so the adhan (incl. Fajr) is never silenced
-      if (this._withinWindow(currentTime, prayerMin) && this.shouldTrigger(key)) {
-        this.showNotification(`🕌 حان وقت ${prayer.name}`, {
-          body: `الآن وقت صلاة ${prayer.name} — حي على الصلاة`,
-          tag: `prayer-${key}`,
-          forceQuiet: true,
-          data: { url: _assetUrl('index.html'), type: 'prayer' }
-        });
-        this.markTriggered(key);
-      }
+      this.showNotification(e.title, {
+        body: e.body,
+        tag: e.tag,
+        forceQuiet: prayer,
+        data: { url: _assetUrl("index.html"), type: e.tag },
+      });
+      this.markTriggeredOccurrence(key, e.ts);
     }
   },
 
@@ -997,14 +1161,14 @@ const NotificationSystem = {
   ADHAN_SRC: 'assets/azan.mp3',
   ADHAN_TAP_WINDOW_MS: 10 * 60 * 1000,   // a tap later than this opens the app quietly
 
-  checkAdhan(currentTime) {
-    if (!this.settings.adhan || !this.settings.prayerTimes || !this.prayerTimes) return;
-    for (const [key, prayer] of Object.entries(this.prayerTimes)) {
-      const prayerMin = prayer.hour * 60 + prayer.minute;
-      if (this._withinWindow(currentTime, prayerMin) && this.shouldTrigger(`adhan-${key}`)) {
-        this.markTriggered(`adhan-${key}`);
-        this.playAdhan(key);
-      }
+  checkAdhan(events) {
+    if (!this.settings.adhan || !this.settings.prayerTimes) return;
+    for (const e of events) {
+      if (!e.tag.startsWith("prayer-")) continue;
+      const key = e.tag.slice(7);
+      if (!this.shouldTriggerOccurrence("adhan-" + key, e.ts)) continue;
+      this.markTriggeredOccurrence("adhan-" + key, e.ts);
+      this.playAdhan(key);
     }
   },
 
@@ -1013,17 +1177,41 @@ const NotificationSystem = {
   adhanFromNotification() {
     if (this.isNative) return;
     let url;
-    try { url = new URL(window.location.href); } catch (e) { return; }
-    const key = url.searchParams.get('adhan');
+    try {
+      url = new URL(window.location.href);
+    } catch (e) {
+      return;
+    }
+    const key = url.searchParams.get("adhan");
     if (!key) return;
-    const at = Number(url.searchParams.get('at')) || 0;
-    url.searchParams.delete('adhan');
-    url.searchParams.delete('at');
-    try { history.replaceState(history.state, '', url.pathname + url.search + url.hash); } catch (e) {}
-    if (!this.settings.adhan || !this.hasLocation() || !this.prayerTimes || !this.prayerTimes[key]) return;
+    const at = Number(url.searchParams.get("at")) || 0;
+    url.searchParams.delete("adhan");
+    url.searchParams.delete("at");
+    try {
+      history.replaceState(
+        history.state,
+        "",
+        url.pathname + url.search + url.hash,
+      );
+    } catch (e) {}
+    if (
+      !this.settings.adhan ||
+      !this.hasLocation() ||
+      !this.prayerTimes ||
+      !this.prayerTimes[key]
+    )
+      return;
     if (!at || Date.now() - at > this.ADHAN_TAP_WINDOW_MS) return;
-    if (!this.shouldTrigger(`adhan-${key}`)) return;   // already played for this prayer
-    this.markTriggered(`adhan-${key}`);
+    const events = buildNotificationSchedule(
+      this.scheduleContext(),
+      1,
+      at - this.ADHAN_TAP_WINDOW_MS,
+      Date.now(),
+    );
+    const event = events.filter((e) => e.tag === "prayer-" + key).at(-1);
+    if (!event || !this.shouldTriggerOccurrence("adhan-" + key, event.ts))
+      return;
+    this.markTriggeredOccurrence("adhan-" + key, event.ts);
     this.playAdhan(key);
   },
 
@@ -1038,27 +1226,77 @@ const NotificationSystem = {
       (this.prayerTimes && this.prayerTimes[key] && this.prayerTimes[key].name) || '';
   },
 
+  duaSource() {
+    const voice = this.settings.duaVoice;
+    return this.settings.adhan && ["shaarawi", "mishary"].includes(voice)
+      ? _assetUrl("assets/dua_" + voice + ".mp3")
+      : "";
+  },
+
+  adhanSource(key) {
+    const track = window.ZadAdhans.resolve(this.settings.adhanVoices, key);
+    return track?.local ? track.src : _assetUrl(track?.src || this.ADHAN_SRC);
+  },
+
   async playAdhan(key) {
     this.stopAdhan();
-    const audio = new Audio(_assetUrl(this.ADHAN_SRC));
-    audio.preload = 'auto';
-    audio.addEventListener('ended', () => this.stopAdhan());
-    audio.addEventListener('error', () => { if (this._adhanAudio === audio) this.stopAdhan(); });
+    document.getElementById("duaPreview")?.pause();
+    document.getElementById("adhanPreview")?.pause();
+    document.querySelectorAll("#importedList audio").forEach((a) => a.pause());
+    const source = this.adhanSource(key);
+    let canFallback = source !== _assetUrl(this.ADHAN_SRC);
+    const audio = new Audio(source);
+    audio.preload = "auto";
+    // Reuse the authorized media element. A stop, error or replacement never
+    // starts the Dua, even if an old ended event arrives after cancellation.
+    let voice = "";
+    audio.addEventListener("ended", () => {
+      if (this._adhanAudio !== audio) return;
+      const src = this.duaSource();
+      if (voice || !src || !this.settings.enabled) return this.stopAdhan();
+      voice = this.settings.duaVoice;
+      audio.src = src;
+      this._playAdhanPart(audio, key, voice);
+    });
+    audio.addEventListener("error", () => {
+      if (this._adhanAudio !== audio) return;
+      if (!canFallback || voice) return this.stopAdhan();
+      canFallback = false;
+      audio.src = _assetUrl(this.ADHAN_SRC);
+      this._playAdhanPart(audio, key, "");
+    });
     this._adhanAudio = audio;
-    this._showAdhanBar(key, false);
+    return this._playAdhanPart(audio, key, "");
+  },
+
+  async _playAdhanPart(audio, key, voice) {
+    this._showAdhanBar(key, false, voice);
     try {
       await audio.play();
-      if ('mediaSession' in navigator && typeof MediaMetadata === 'function') {
+      if (this._adhanAudio !== audio) return;
+      if ("mediaSession" in navigator && typeof MediaMetadata === "function") {
         navigator.mediaSession.metadata = new MediaMetadata({
-          title: this._adhanText('adhan_bar_title', { prayer: this._prayerLabel(key) }) || 'الأذان',
-          artist: this._adhanText('app_name') || 'زاد المسلم',
-          artwork: [{ src: _assetUrl('icons/icon-192.png'), sizes: '192x192', type: 'image/png' }]
+          title: voice
+            ? this._adhanText("adhan_dua")
+            : this._adhanText("adhan_bar_title", {
+                prayer: this._prayerLabel(key),
+              }) || "الأذان",
+          artist: voice
+            ? this._adhanText("dua_" + voice)
+            : this._adhanText("app_name") || "زاد المسلم",
+          artwork: [
+            {
+              src: _assetUrl("icons/icon-192.png"),
+              sizes: "192x192",
+              type: "image/png",
+            },
+          ],
         });
       }
     } catch (err) {
       // Sound needs a tap first (autoplay rules): the bar now offers a play button.
-      dlog('🔇 Adhan autoplay blocked:', err && err.message);
-      if (this._adhanAudio === audio) this._showAdhanBar(key, true);
+      dlog("🔇 Adhan autoplay blocked:", err && err.message);
+      if (this._adhanAudio === audio) this._showAdhanBar(key, true, voice);
     }
   },
 
@@ -1072,69 +1310,77 @@ const NotificationSystem = {
     if (bar) bar.remove();
   },
 
-  _showAdhanBar(key, needsTap) {
+  _showAdhanBar(key, needsTap, voice) {
     if (!document.body) return;
-    if (!document.getElementById('adhanBarStyle')) {
-      const st = document.createElement('style');
-      st.id = 'adhanBarStyle';
+    if (!document.getElementById("adhanBarStyle")) {
+      const st = document.createElement("style");
+      st.id = "adhanBarStyle";
       st.textContent =
-        '#adhanBar{position:fixed;left:50%;transform:translateX(-50%);' +
-        'bottom:calc(84px + var(--zad-safe-bottom, env(safe-area-inset-bottom,0px)));z-index:100000;' +
-        'display:flex;align-items:center;gap:clamp(6px,2vw,12px);' +
-        'box-sizing:border-box;width:min(calc(100vw - 24px),400px);' +
-        'padding:10px 10px 10px 16px;border-radius:18px;font-family:inherit;' +
-        'background:rgba(15,23,42,.92);color:#fff;border:1px solid rgba(212,175,55,.55);' +
-        'box-shadow:0 10px 30px rgba(0,0,0,.35);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}' +
-        '#adhanBar .ab-text{flex:1;min-width:0;font-size:15px;font-weight:700;line-height:1.35}' +
-        '#adhanBar .ab-sub{display:block;font-size:12px;font-weight:400;opacity:.8}' +
-        '#adhanBar button{flex-shrink:0;min-height:44px;min-width:44px;padding:0 12px;border-radius:14px;border:0;' +
-        'font:inherit;font-weight:700;font-size:14px;cursor:pointer}' +
-        '#adhanBar .ab-main{background:#d4af37;color:#1a1a1a}' +
-        '#adhanBar .ab-close{background:rgba(255,255,255,.14);color:#fff;padding:0 12px}' +
+        "#adhanBar{position:fixed;left:50%;transform:translateX(-50%);" +
+        "bottom:calc(84px + var(--zad-safe-bottom, env(safe-area-inset-bottom,0px)));z-index:100000;" +
+        "display:flex;align-items:center;gap:clamp(6px,2vw,12px);" +
+        "box-sizing:border-box;width:min(calc(100vw - 24px),400px);" +
+        "padding:10px 10px 10px 16px;border-radius:18px;font-family:inherit;" +
+        "background:rgba(15,23,42,.92);color:#fff;border:1px solid rgba(212,175,55,.55);" +
+        "box-shadow:0 10px 30px rgba(0,0,0,.35);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}" +
+        "#adhanBar .ab-text{flex:1;min-width:0;font-size:15px;font-weight:700;line-height:1.35}" +
+        "#adhanBar .ab-sub{display:block;font-size:12px;font-weight:400;opacity:.8}" +
+        "#adhanBar button{flex-shrink:0;min-height:44px;min-width:44px;padding:0 12px;border-radius:14px;border:0;" +
+        "font:inherit;font-weight:700;font-size:14px;cursor:pointer}" +
+        "#adhanBar .ab-main{background:#d4af37;color:#1a1a1a}" +
+        "#adhanBar .ab-close{background:rgba(255,255,255,.14);color:#fff;padding:0 12px}" +
         '[data-theme="light"] #adhanBar,[data-theme="sepia"] #adhanBar{background:rgba(255,255,255,.96);color:#1f2937}' +
         '[data-theme="light"] #adhanBar .ab-close,[data-theme="sepia"] #adhanBar .ab-close{background:rgba(0,0,0,.08);color:#1f2937}';
       document.head.appendChild(st);
     }
-    let bar = document.getElementById('adhanBar');
+    let bar = document.getElementById("adhanBar");
     if (!bar) {
-      bar = document.createElement('div');
-      bar.id = 'adhanBar';
-      bar.setAttribute('role', 'status');
+      bar = document.createElement("div");
+      bar.id = "adhanBar";
+      bar.setAttribute("role", "status");
       document.body.appendChild(bar);
     }
-    bar.textContent = '';
+    bar.textContent = "";
     const prayer = this._prayerLabel(key);
-    const text = document.createElement('div');
-    text.className = 'ab-text';
-    text.textContent = '🕌 ' + (this._adhanText('adhan_bar_title', { prayer }) || `أذان ${prayer}`);
-    if (needsTap) {
-      const sub = document.createElement('span');
-      sub.className = 'ab-sub';
-      sub.textContent = this._adhanText('adhan_bar_tap') || 'اضغط للاستماع إلى الأذان';
+    const text = document.createElement("div");
+    text.className = "ab-text";
+    text.textContent = voice
+      ? this._adhanText("adhan_dua") || "دعاء الوسيلة بعد الأذان"
+      : "🕌 " +
+        (this._adhanText("adhan_bar_title", { prayer }) || `أذان ${prayer}`);
+    if (voice || needsTap) {
+      const sub = document.createElement("span");
+      sub.className = "ab-sub";
+      sub.textContent = voice
+        ? this._adhanText("dua_" + voice)
+        : this._adhanText("adhan_bar_tap") || "اضغط للاستماع إلى الأذان";
       text.appendChild(sub);
     }
-    const main = document.createElement('button');
-    main.type = 'button';
-    main.className = 'ab-main';
+    const main = document.createElement("button");
+    main.type = "button";
+    main.className = "ab-main";
     bar.appendChild(text);
     bar.appendChild(main);
     if (needsTap) {
-      main.textContent = '▶ ' + (this._adhanText('adhan_bar_play') || 'استماع');
-      main.addEventListener('click', () => {
+      main.textContent = "▶ " + (this._adhanText("adhan_bar_play") || "استماع");
+      main.addEventListener("click", () => {
         const a = this._adhanAudio;
         if (!a) return;
-        a.play().then(() => this._showAdhanBar(key, false)).catch(() => this.stopAdhan());
+        this._playAdhanPart(a, key, voice);
       });
-      const close = document.createElement('button');
-      close.type = 'button';
-      close.className = 'ab-close';
-      close.textContent = '✕';
-      close.setAttribute('aria-label', this._adhanText('adhan_bar_stop') || 'إيقاف');
-      close.addEventListener('click', () => this.stopAdhan());
+      const close = document.createElement("button");
+      close.type = "button";
+      close.className = "ab-close";
+      close.textContent = "✕";
+      close.setAttribute(
+        "aria-label",
+        this._adhanText("adhan_bar_stop") || "إيقاف",
+      );
+      close.addEventListener("click", () => this.stopAdhan());
       bar.appendChild(close);
     } else {
-      main.textContent = '■ ' + (this._adhanText('adhan_bar_stop') || 'إيقاف');
-      main.addEventListener('click', () => this.stopAdhan());
+      main.textContent = "■ " + (this._adhanText("adhan_bar_stop") || "إيقاف");
+      main.addEventListener("click", () => this.stopAdhan());
     }
   },
 
@@ -1159,8 +1405,19 @@ const NotificationSystem = {
   // ========== PUBLIC API ==========
   toggleSetting(key, value) {
     if (key in this.settings) {
+      if (
+        this._adhanAudio &&
+        (key === "duaVoice" || (["enabled", "adhan"].includes(key) && !value))
+      ) {
+        this.stopAdhan();
+      }
       this.settings[key] = value;
       this.saveState();
+      if (key.startsWith("lock")) {
+        this.syncPrayerDisplay();
+        return;
+      }
+      if (key === "enabled") this.syncPrayerDisplay();
       dlog(`🔧 Setting '${key}' → ${value}`);
       // Settings change what should be pushed — refresh the server's schedule.
       this.uploadSchedule();

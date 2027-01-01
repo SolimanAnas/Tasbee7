@@ -131,8 +131,8 @@ The GitHub APK and Google Play edition may use different signing identities. If 
 | 📿 | **المسبحة (Tasbih)** | Tap counter with vibration and sound, a target for each dhikr, statistics per dhikr and in total, custom dhikr, meanings and virtues, a daily reminder, undo, and a black power-saving screen |
 | 🌱 | **ثبات** | Private journeys of repentance and steadfastness — leave a habit, keep one, or keep a daily Quran wird — with milestones, a growing plant, verses, hadith and duas for each stage, a 4-digit PIN lock and export / import. Nothing leaves the device |
 | 🧭 | **اتجاه القبلة** | Compass with an AR camera view, calibration, magnetic declination correction (WMM2025), the distance to the Kaaba in km or miles, adjustable sensitivity and a vibration when aligned |
-| 🕐 | **مواقيت الصلاة** | 5 calculation methods (UAE, MWL, Umm al-Qura, Egyptian, Karachi), Asr by the majority or the Hanafi school (automatic by country), the Hijri date, a day reel and date picker, GPS or city search, and a countdown on the home card |
-| 🔔 | **الإشعارات الذكية** | The adhan, reminders before prayers, morning and evening adhkar, Surah al-Kahf on Friday, streak reminders and quiet hours — supported web push or native Android notifications, subject to device permissions |
+| 🕐 | **مواقيت الصلاة** | 5 calculation methods (UAE, MWL, Umm al-Qura, Egyptian, Karachi), Asr by the majority or the Hanafi school (automatic by country), individual adjustments of up to 30 minutes earlier or later for each prayer and sunrise, the Hijri date, a day reel and date picker, GPS or city search, and a countdown on the home card |
+| 🔔 | **الإشعارات الذكية** | The adhan, reminders before and after prayers, morning and evening adhkar, Surah al-Kahf on Friday, streak reminders and quiet hours — supported web push or native Android notifications, subject to device permissions |
 | 🏆 | **إنجازاتي** | Today's counters, charts of tasbeeh, adhkar and Quran pages over 7 days, 30 days or all time, totals, streaks, completed khatmas, and a weekly card to share |
 | ⬇️ | **مركز التحميل** | One place for offline use: the app, text mushaf, optional full hadith collections, recitations, translations and the PDF library, with storage and progress indicators |
 
@@ -143,7 +143,7 @@ The GitHub APK and Google Play edition may use different signing identities. If 
 | 🎨 | **Themes** | **Light**, **Dark**, **Sepia** and **OLED Black**, with ornamental midnight aurora, warm sepia, light and OLED surfaces, translucent cards and original 3D icons; the home and main pages honor the saved theme |
 | 🌐 | **5 Languages** | Full i18n — العربية, English, Türkçe, کوردی (Sorani), اردو — with 2,200+ keys each at full parity, right to left and left to right |
 | 📱 | **Installable** | Install as an app on supported browsers or get the Capacitor Android edition from Google Play and GitHub Releases |
-| 🧩 | **Android widgets** | Six native home-screen widgets: prayer times, Quran continue-reading, daily adhkar, masbaha, audio player and radio player; available layouts depend on the Android launcher and installed version |
+| 🧩 | **Android widgets** | Seven native home-screen widgets: horizontal and vertical prayer times, Quran continue-reading, daily adhkar, masbaha, audio player and radio player; available layouts depend on the Android launcher and installed version |
 | 📦 | **Offline-first** | The core app shell is precached; optional recitations, translations and books are downloaded when requested and kept across compatible app updates |
 | 🚗 | **Big screens** | Responsive phone, tablet and landscape layouts including the audio and radio players |
 | 🎵 | **Continuous playback** | The recitation keeps playing in a floating player while you browse the rest of the app |
@@ -468,7 +468,7 @@ Zad Al-Muslim is a fully featured PWA that works reliably even without an intern
 
 Zad runs as a native Capacitor Android app alongside the installable web app. The repository contains the web assets, Android bridge templates and guarded synchronization scripts, not the owner's production signing credentials.
 
-- Six native widgets: prayer times, continue reading, daily adhkar, masbaha, Quran audio and radio. The player widgets use compact and expanded layouts, with availability depending on the launcher.
+- Seven native widgets: horizontal and vertical prayer times, continue reading, daily adhkar, masbaha, Quran audio and radio. The player widgets use compact and expanded layouts, with availability depending on the launcher.
 - Android Media Session bridge for lock-screen, notification and Bluetooth controls, with behavior dependent on the installed Android build and device.
 - Native permission handling for notifications, exact alarms, microphone and optional Qibla camera; safe-area and hardware Back handling.
 - A browser-to-app data transfer path for supported saved settings and progress.
@@ -512,7 +512,11 @@ Cloudflare KV ◄── Cloudflare Worker (cron * * * * *)
 | Type | Timing | Description |
 |---|---|---|
 | Adhan | At each prayer time | Not silenced by the app’s quiet hours; device permissions and scheduling still apply |
-| Before the prayer | 10 min before (default) | Prepare for the next prayer |
+| Featured Adhans | Choose a default and override it by prayer | Nasser Al-Qatami and ten [Assabile recordings](ATTRIBUTION.md#featured-adhans), including a Fajr-only call. The original remains the default. |
+| Imported Adhans | Notifications → Import Adhan | Pick audio from the device or SD card, preview and rename it, then choose it as the default or for one prayer. Up to 25 MB and 10 minutes per file. |
+| Dua Al-Wasilah | After the full Adhan, off by default | Preview and choose Sheikh Al-Shaarawi or Sheikh Mishary Alafasy in notification settings |
+| Before the prayer | 1–60 minutes before the adjusted time (default 10) | Prepare for the next prayer |
+| After the prayer time | Off by default, selectable from 1–60 minutes per prayer | Follows the adjusted start time and respects quiet hours |
 | Morning Adhkar | 6:00 AM | Opens the morning adhkar |
 | Evening Adhkar | 4:00 PM | Opens the evening adhkar |
 | Surah Al-Kahf | Friday, 7:00 AM | Opens Surah al-Kahf |

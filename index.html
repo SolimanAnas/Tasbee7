@@ -1092,6 +1092,41 @@ body.home-swap .feature-card { animation: cardSwap .34s var(--ease-smooth) backw
 .sheet-header { padding: 8px var(--spacing-lg) var(--spacing-md); text-align: center; }
 .sheet-title { font-size: 1.2rem; font-weight: 700; color: var(--on-surface); }
 .sheet-content { padding: 0 var(--spacing-md) calc(var(--spacing-lg) + var(--zad-safe-bottom)); overflow-y: auto; display: flex; flex-direction: column; gap: var(--spacing-sm); }
+#prayerOffsets {
+  padding: 14px 16px;
+}
+#prayerOffsets summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.offset-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--sm-border);
+}
+.offset-row small {
+  color: var(--sm-muted);
+  display: block;
+  margin-top: 3px;
+}
+.offset-row output {
+  font-weight: bold;
+  margin-inline-start: 6px;
+}
+.offset-row select {
+  width: 86px;
+  min-height: 44px;
+  padding: 6px;
+  text-align: center;
+}
+#resetOffsets {
+  margin-top: 12px;
+  min-height: 44px;
+  padding: 0 16px;
+}
 .setting-item[hidden] { display: none !important; }
 .setting-item { background: var(--surface-raised); border-radius: var(--radius-md); padding: 16px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: transform var(--ease-smooth); }
 .setting-item:active { transform: scale(0.98); background: var(--surface-active); }
@@ -2060,6 +2095,19 @@ try { if (localStorage.getItem('homeGridView') !== 'list') document.body.classLi
         </div>
       </div>
     </div>
+        <details id="prayerOffsets" ontoggle="if (this.open) renderOffsets();">
+          <summary data-i18n="prayer_adjustments">تعديل مواقيت الصلاة بالدقائق</summary>
+          <div id="offsetRows"></div>
+          <button
+            type="button"
+            class="input-styled"
+            id="resetOffsets"
+            onclick="saveOffsets({})"
+            data-i18n="masbaha_reset_short"
+          >
+            إعادة ضبط
+          </button>
+        </details>
       </div>
     </section>
     <section class="menu-section"><h2 class="menu-heading" data-i18n="section_tools">أدوات وخدمات</h2>
@@ -2435,6 +2483,8 @@ try { if (localStorage.getItem('homeGridView') !== 'list') document.body.classLi
 
 <script src="js/native-init.js"></script>
 <script src="js/native-location.js"></script>
+<script src="js/featured-adhans.js"></script>
+<script src="js/adhan-imports.js"></script>
 <script src="js/native-notifications.js"></script>
 <script src="js/native-transfer.js"></script>
 <script src="js/schedule-builder.js"></script>
@@ -2576,26 +2626,19 @@ function startCountdown(nextObj, nameAr, nextKey) {
 }
 
 // Single source of truth: js/prayer-service.js (madhab already set there).
-function getCalculationMethod() {
-  return PrayerService.method(calcMethod);
-}
-
-// Shared computation used by both the home widget and the prayer modal
+// Shared computation used by both the home widget and the prayer modal.
 function computePrayer(lat, lng) {
-  if(!window.adhan || !lat || !lng) return null;
-  const coords = new adhan.Coordinates(lat, lng);
-  const params = getCalculationMethod();
+  if (!window.adhan || lat == null || lng == null) return null;
   const now = new Date();
-  const pt = new adhan.PrayerTimes(coords, now, params);
-  let nextEnum = pt.nextPrayer();
-  let nextDate = nextEnum !== 'none' ? pt[nextEnum] : null;
-  let nextName = getPrayerName(nextEnum);
-  if(nextEnum === 'none') {
-    const tmw = new Date(now); tmw.setDate(tmw.getDate()+1);
-    const tpt = new adhan.PrayerTimes(coords, tmw, params);
-    nextEnum='fajr'; nextDate=tpt.fajr; nextName=getPrayerName('fajr');
-  }
-  const city = cityLabel(localStorage.getItem('current_location_name')) || t('prayer_saved_location');
+  const pt = PrayerService.times(lat, lng, now, calcMethod);
+  if (!pt) return null;
+  const next = PrayerService.next(lat, lng, now, calcMethod);
+  const nextEnum = next?.key || "none";
+  const nextDate = next?.date || null;
+  const nextName = getPrayerName(nextEnum);
+  const city =
+    cityLabel(localStorage.getItem("current_location_name")) ||
+    t("prayer_saved_location");
   const hijri = formatHijriDate(now, false);
   return { pt, nextEnum, nextDate, nextName, city, hijri };
 }
@@ -2630,7 +2673,7 @@ function renderPrayerCards(pt, nextEnum, nextDate) {
     const cls = (isNext ? ' is-next' : '') + (pt ? '' : ' is-empty') +
       (isSunrise ? ' is-sunrise' + (pt && nextEnum === 'sunrise' ? ' is-countdown' : '') : '');
     const time = !pt ? '--:--'
-      : (isNext && k === 'fajr' && nextDate && nextDate > pt.isha) ? formatPrayerCardTime(nextDate)   // tomorrow's Fajr
+      : (k === nextEnum && nextDate) ? formatPrayerCardTime(nextDate)
       : formatPrayerCardTime(pt[k]);
     return `
       <div class="prayer-card${cls}" role="listitem"${isNext ? ' aria-current="time"' : ''}>
@@ -2688,10 +2731,12 @@ const PRAYER_WIDGET_STALE = {
   fa: 'برای به‌روز شدن اوقات، زاد را باز کنید',
 };
 function refreshPrayerTimes() {
+  if (document.getElementById('prayerOffsets')?.open) renderOffsets();
   const lat = localStorage.getItem('prayer_lat'), lng = localStorage.getItem('prayer_lng');
   updateUIWithPrayerTimes(lat ? parseFloat(lat) : null, lng ? parseFloat(lng) : null);
   const launcher = window.ZadLauncherPrayer;
   if (launcher?.available && window.PrayerService && window.I18n) {
+    if (typeof NotificationSystem !== 'undefined') NotificationSystem.syncPrayerDisplay();
     const names = launcher.keys.map(getPrayerName);
     const lang = I18n.getLang();
     launcher.publish({
@@ -2930,7 +2975,7 @@ function renderPrayerModal() {
     const isNext = isToday && k === nextEnum;
     html += `<div class="prayer-row ${isNext ? 'next' : ''}">
       <span class="pr-name"><span class="pr-dot"></span>${getPrayerName(k)}</span>
-      <span class="pr-time">${formatPrayerCardTime(pt[k])}</span>
+      <span class="pr-time">${formatPrayerCardTime(isNext && nextDate ? nextDate : pt[k])}</span>
     </div>`;
   }
   document.getElementById('prayerModalList').innerHTML = html;
@@ -3296,6 +3341,74 @@ function setTheme(mode, persist = true) {
 }
 function autoTheme() { setTheme(window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); }
 
+function renderOffsets() {
+  const rows = document.getElementById("offsetRows");
+  const loc = ptGetLatLng();
+  const today = new Date();
+  const base =
+    loc && PrayerService.times(loc.lat, loc.lng, today, calcMethod, {});
+  const adjusted =
+    loc && PrayerService.times(loc.lat, loc.lng, today, calcMethod);
+  const offsets = PrayerService.adjustments();
+  const reset = document.getElementById("resetOffsets");
+  reset.hidden = !base;
+  reset.disabled = !Object.values(offsets).some(Boolean);
+  if (!base) {
+    rows.textContent = t("prayer_no_location_desc");
+    return;
+  }
+  rows.replaceChildren();
+  for (const [i, key] of PrayerService.keys.entries()) {
+    const row = document.createElement("label");
+    row.className = "offset-row";
+    const info = document.createElement("span");
+    info.textContent = getPrayerName(key);
+    const time = document.createElement("output");
+    time.dir = "auto";
+    time.textContent = formatPrayerCardTime(adjusted[key]);
+    const original = document.createElement("small");
+    original.textContent =
+      t("prayer_calculated") + " " + formatPrayerCardTime(base[key]);
+    if (
+      adjusted[key].getTime() - base[key].getTime() !==
+      offsets[key] * 60000
+    ) {
+      original.textContent += " · " + t("prayer_offset_limited");
+    }
+    info.append(time, original);
+    const select = document.createElement("select");
+    select.className = "input-styled";
+    select.id = "offset-" + key;
+    row.htmlFor = select.id;
+    select.dir = "ltr";
+    // Keep today's times in chronological order for the countdown and widget.
+    const previous = adjusted[PrayerService.keys[i - 1]];
+    const next = adjusted[PrayerService.keys[i + 1]];
+    for (let n = -30; n <= 30; n++) {
+      const option = new Option(n > 0 ? "+" + n : String(n), String(n));
+      const candidate = base[key].getTime() + n * 60000;
+      option.disabled = candidate <= previous || candidate >= next;
+      select.add(option);
+    }
+    select.value = offsets[key];
+    select.onchange = () => {
+      saveOffsets({ ...offsets, [key]: Number(select.value) });
+      document.getElementById(select.id).focus({ preventScroll: true });
+    };
+    row.append(info, select);
+    rows.append(row);
+  }
+}
+
+function saveOffsets(offsets) {
+  localStorage.setItem(
+    "prayerAdjustments",
+    JSON.stringify(PrayerService.adjustments(offsets)),
+  );
+  refreshPrayerTimes();
+  resyncNotifications();
+}
+
 function setCalcMethod(m) { calcMethod=m; localStorage.setItem('calcMethod',m); refreshPrayerTimes(); resyncNotifications(); }
 function setAsrMadhab(v) { localStorage.setItem('asrMadhab', v); refreshPrayerTimes(); resyncNotifications(); }
 // Method / Asr changes move prayer times → refresh the pushed schedule too.
@@ -3304,7 +3417,26 @@ function resyncNotifications() {
     NotificationSystem.refreshPrayerTimes().catch(() => {});
   }
 }
-async function resetData() { if (await AppDialog.confirm(t('confirm_reset_data'), { icon: 'warn', danger: true })) { localStorage.clear(); location.reload(); } }
+async function resetData() {
+  if (
+    !(await AppDialog.confirm(t("confirm_reset_data"), {
+      icon: "warn",
+      danger: true,
+    }))
+  )
+    return;
+  try {
+    await window.ZadImports.ready;
+    for (const track of window.ZadAdhans.tracks.filter((item) => item.local)) {
+      await window.ZadImports.remove(track);
+    }
+  } catch {
+    await AppDialog.alert(t("adhan_storage_error"), { icon: "error" });
+    return;
+  }
+  localStorage.clear();
+  location.reload();
+}
 function shareApp() {
   const link = 'https://play.google.com/store/apps/details?id=io.github.solimananas.twa';
   

@@ -113,10 +113,15 @@ for (const [lang, theme, width, height] of [
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBeLessThanOrEqual(width + 1);
-    await page.locator('.times-panel summary').click();
-    await expect(page.locator('.times-panel')).toHaveAttribute('open', '');
-    await page.locator('.times-panel summary').click();
-    await expect(page.locator('.times-panel')).not.toHaveAttribute('open', '');
+    await page.locator('.times-panel:has(#timesList) summary').click();
+    await expect(page.locator('.times-panel:has(#timesList)')).toHaveAttribute(
+      'open',
+      '',
+    );
+    await page.locator('.times-panel:has(#timesList) summary').click();
+    await expect(
+      page.locator('.times-panel:has(#timesList)'),
+    ).not.toHaveAttribute('open', '');
   });
 }
 
@@ -354,13 +359,11 @@ test('text Mushaf offline modal has the same opt-in, safe sizing and close contr
   const modal = page.locator('#offlineModal');
   await expect(modal).toHaveClass(/active/);
   await expect(modal.locator('#offlineIncludeHadith')).not.toBeChecked();
-  const size = await modal
-    .locator('.modal-content')
-    .evaluate((el) => ({
-      client: el.clientWidth,
-      scroll: el.scrollWidth,
-      top: el.getBoundingClientRect().top,
-    }));
+  const size = await modal.locator('.modal-content').evaluate((el) => ({
+    client: el.clientWidth,
+    scroll: el.scrollWidth,
+    top: el.getBoundingClientRect().top,
+  }));
   expect(size.scroll).toBeLessThanOrEqual(size.client + 1);
   expect(size.top).toBeGreaterThanOrEqual(35);
   await modal.locator('.offline-btn-secondary').click();

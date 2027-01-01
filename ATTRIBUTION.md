@@ -281,3 +281,28 @@ from [IslamHouse](https://islamhouse.com/). The PDFs are linked directly, and
 each supplemental catalog entry credits that edition's publisher page.
 First-page thumbnails are derived from the original downloaded PDFs, without
 changing their artwork. See [edition verification](docs/islamhouse-book-editions.md).
+
+## Featured Adhans
+
+Nasser Al-Qatami (ناصر القطامي) was supplied as `510_NaserElQetami_Azan_Call_To_Prayer.mp3` and is stored as `assets/adhan/qetami.mp3`.
+
+The other ten recording names and catalog IDs come from [Assabile’s Adhan collection](https://ar.assabile.com/adhan-call-prayer).
+The app stores volume-adjusted MP3s in `assets/adhan/`. The two Mulla files
+are similar versions distinguished by their running times. The original
+metadata for a133 identifies it as a Fajr call.
+
+| ID | Muezzin | Source file | Origin |
+|---|---|---|---|
+| a121 | علي بن أحمد ملا | a4ab138564ce.mp3 | User upload |
+| a123 | علي بن أحمد ملا | 166d1f7c435a.mp3 | User upload |
+| a133 | مشاري بن راشد العفاسي | b91e1c5095cd.mp3 | User upload |
+| a138 | عبد الباسط عبد الصمد | 02f1bec971bb.mp3 | User upload |
+| a141 | مصطفى إسماعيل | dd5f42239b71.mp3 | User upload |
+| a128 | فاروق عبد الرحمن حضراوي | 1aadb2df7d5c.mp3 | Assabile |
+| a129 | عصام بخاري | 7487fa449eeb.mp3 | Assabile |
+| a150 | نور الدين حمزة المغربي | 768559b47c2e.mp3 | Assabile |
+| a142 | محمود خليل الحصري | cdb24a4bd658.mp3 | Assabile |
+| a149 | محمد رفعت | d8a3a72860e8.mp3 | Assabile |
+
+The download listing does not establish a redistribution license. Confirm
+distribution rights for the recordings before publishing a release.

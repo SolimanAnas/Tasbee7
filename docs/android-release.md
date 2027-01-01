@@ -16,9 +16,10 @@ node scripts/sync-prewrap.cjs /path/to/existing-wrapper --check
 
 Use `.` as the wrapper path if Android is already in this checkout. The first
 command validates and applies the release assets, notification/exact-alarm,
-microphone and optional-camera permissions, updated dhikr and player widgets,
+microphone and optional-camera permissions, vertical prayer times, updated dhikr and player widgets,
 browser-to-app data-transfer bridge, and native full-Mushaf audio storage. It copies the approved launcher PNGs
-and the full `assets/azan.mp3` into Android's `res/raw/azan.mp3`. It does not create an app,
+and the full Adhan into Android’s `res/raw/azan.mp3`, along with the two
+optional Adhan and Dua recordings from `native/release/res/raw/`. It does not create an app,
 install plugins, alter the package ID/signing/version, or replace the web root.
 The second command checks the files without modifying them. For an unexpected
 manifest or missing plugin, fix that wrapper setup first.
@@ -40,10 +41,17 @@ Before release, check on a physical Android device:
 - Notification permission, selected location and Alarms & reminders; schedule a
   prayer and check that the full adhan begins with the app closed. Android may
   preserve old channel settings; check the current adhan channel's sound.
+- In notification settings, preview both Dua voices and try each with the screen
+  locked. The Android channel plays one continuous recording. Check playback
+  through the end, then dismiss an alert early and confirm that no separate
+  Dua starts. Select Off and check that the original Adhan channel returns.
+- Enable one post-Adhan reminder, verify its separate notification channel, then
+  disable it and confirm the phone removes the reminder. The delay starts at
+  the adjusted prayer time, independent of audio playback.
 - System Back from multiple routes and launcher widget deep links.
 - Tasmee microphone allow/deny, Qibla camera allow/deny, and recordings.
 - In-place upgrade from the existing Play package, with browser data transfer if needed.
-- All six widgets and the new launcher icon under different launcher masks.
+- All seven widgets and the new launcher icon under different launcher masks.
 - Package ID, signing identity and increasing Android version code before Play.
 
 Local resource regressions: `node tests/node/android-release.test.cjs` and
@@ -98,3 +106,64 @@ interrupted downloads, low disk, old-cache migration with no connection,
 explicit deletion, and a second in-place upgrade. Do not remove old downloads
 from the device manually. The reference-wrapper compile and browser/mock
 bridge tests cannot replace those physical checks.
+
+## Dua recordings
+
+The web player uses `assets/dua_shaarawi.mp3` and `assets/dua_mishary.mp3`.
+The Android resources combine the complete Adhan with a 600 ms pause and the
+selected Dua. A device that limits notification sound duration can cut off
+playback. Rebuild the wrapper when the sounds change. Android keeps existing
+channel settings, so use new channel IDs when changing channel sound URIs.
+
+To regenerate the two Android files after replacing the source recordings,
+run the following from the Tasbee7 root with FFmpeg installed.
+
+```sh
+for voice in shaarawi mishary; do
+  ffmpeg -i assets/azan.mp3 -i "assets/dua_${voice}.mp3" \
+    -filter_complex '[0:a]aformat=sample_rates=44100:channel_layouts=mono,apad=pad_dur=0.6[a];[1:a]aformat=sample_rates=44100:channel_layouts=mono[b];[a][b]concat=n=2:v=0:a=1[out]' \
+    -map '[out]' -map_metadata -1 -c:a libmp3lame -b:a 96k \
+    "native/release/res/raw/azan_${voice}.mp3"
+done
+```
+
+## Featured Adhans
+
+The pre-wrap sync reads `js/featured-adhans.js` and writes three sounds per
+recording to `res/raw`. It copies the call and creates two variants by appending
+one of the matching Dua segments from `native/adhan/`. These add about 31 MiB
+of Android resources before compression. The web recordings add about 9 MiB.
+Only selected combinations get notification channels.
+
+Keep all featured calls and Dua segments in the same frame format when
+replacing audio. Use headerless, constant-rate mono MP3 at 24 kHz and
+32 kbps with no Xing or ID3 tags. The Dua segments include a leading
+600 ms pause. Run `node tests/node/android-release.test.cjs` to verify
+the joins. Test the original sound, a shared selection, a Fajr override
+and both Dua variants on a phone with the screen locked.
+
+## Phone and SD card imports
+
+The existing pre-wrap command registers ZadAdhanFiles and its non-exported
+provider. Rebuild the wrapper for Android 8+ notification channels. Older native builds keep the original bundled Adhan for background alerts; web
+previews and prayer settings remain usable, and new native audio choices are
+activated only after the next planned wrapper update. The audio picker uses the system file
+chooser and requires no shared-storage permissions.
+
+The web app stores the selected audio and name in IndexedDB on the device.
+The Android bridge also writes 24 kHz mono WAV files to the private
+no-backup directory. It creates the variant with the selected Dua on first
+use. Removing the original file or ejecting the card leaves the copy intact.
+Deleting the import removes the local copies and corresponding channels.
+A missing prayer override uses the default. A missing default uses the original
+Adhan. Changing devices requires importing the file again.
+
+On a phone, test the file picker with internal storage and a removable card,
+then disconnect the card. Preview, rename and assign an import. Check the
+next alarm with the screen locked, with and without a Dua, and after reboot.
+Delete the import and confirm the next scheduled sound uses the fallback.
+
+The optional lock-screen display refresh is best-effort and never requests a
+wake-up/while-idle alarm. This leaves Android's idle-alarm quota for actual
+prayer alerts. Test prayer/reminder delivery with the screen locked in Doze,
+then unlock and verify the next-prayer countdown refreshes.

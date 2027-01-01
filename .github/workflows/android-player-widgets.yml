@@ -4,8 +4,11 @@ on:
     branches: [main]
     paths:
       - 'native/**'
+      - 'assets/adhan/**'
+      - 'js/featured-adhans.js'
       - 'scripts/sync-*.cjs'
       - 'tests/node/android-release.test.cjs'
+      - 'tests/node/adhan-import-sync.test.cjs'
       - 'tests/node/native-transfer-sync.test.cjs'
       - 'tests/node/native-player-widget.test.cjs'
       - 'tests/node/native-media-session.test.cjs'
@@ -31,6 +34,8 @@ jobs:
           sparse-checkout: |
             native
             assets/azan.mp3
+            assets/adhan
+            js/featured-adhans.js
             scripts
             tests/node
             js/native-player-widget.js
@@ -69,6 +74,7 @@ jobs:
           javac -d /tmp/zad-range-test native/mushaf/java/com/solimananas/zad/ZadMushafRanges.java tests/node/ZadMushafRangesTest.java
           java -cp /tmp/zad-range-test com.solimananas.zad.ZadMushafRangesTest
           node tests/node/android-release.test.cjs
+          node tests/node/adhan-import-sync.test.cjs
           node tests/node/native-transfer-sync.test.cjs
           node scripts/sync-prewrap.cjs wrapper
           node scripts/sync-prewrap.cjs wrapper --check

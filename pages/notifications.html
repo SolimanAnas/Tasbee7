@@ -124,6 +124,94 @@
     .exact-alarm-card { margin-block-end:14px; }
     .location-card { background:var(--subtle); border:1px solid var(--glass-border); border-radius:13px; padding:10px; margin-bottom:7px; }
     .location-card .card-header { padding-block-end:6px; }
+    #postDelays label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 8px;
+    }
+    #postDelays select {
+      max-width: 110px;
+      margin: 0;
+    }
+    #postHint {
+      margin-block: 8px;
+    }
+    #localAdhans {
+      margin: 8px 0 15px;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--subtle);
+    }
+    #localAdhans p {
+      margin-block: 6px;
+    }
+    #localAdhans fieldset {
+      border: 0;
+      min-width: 0;
+      padding: 0;
+      margin: 0;
+    }
+    .recording {
+      border-top: 1px solid var(--glass-border);
+      margin-top: 10px;
+      padding-top: 10px;
+    }
+    .recording input {
+      width: 100%;
+      min-height: 44px;
+      color: inherit;
+      font: inherit;
+      padding: 8px;
+      background: var(--card-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 10px;
+    }
+    .recording audio {
+      width: 100%;
+      margin-top: 8px;
+    }
+    .adhan-choice {
+      margin-bottom: 10px;
+    }
+    .adhan-choice label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .adhan-controls {
+      display: flex;
+      align-items: start;
+      gap: 8px;
+    }
+    .adhan-controls select {
+      flex: 1;
+      min-width: 0;
+    }
+    .adhan-controls button {
+      flex: none;
+      width: 44px;
+    }
+    #adhanPreview,
+    #duaPreview {
+      width: 100%;
+      margin-bottom: 10px;
+    }
+    .adhan-controls select,
+    #duaVoice,
+    #preReminderMinutes,
+    #postDelays select {
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+      font: inherit;
+      color: inherit;
+      background: var(--card-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+    }
     .location-actions { display:flex; flex-wrap:wrap; gap:6px; }
     .location-card h3 { font-size:.97rem; }
     .toggle-row { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:9px 0;
@@ -260,13 +348,22 @@
       <label class="toggle-row">
         <span class="toggle-label">
           <span id="notif_toggle_preremind" data-i18n="notif_toggle_preremind">تذكير مسبق للصلاة</span>
-          <small id="notif_toggle_preremind_desc" data-i18n="notif_toggle_preremind_desc">تنبيه قبل دخول وقت الصلاة بـ 10 دقائق لتستعد</small>
+          <small id="notif_toggle_preremind_desc" data-i18n="notif_toggle_preremind_desc">عدد الدقائق قبل الأذان</small>
         </span>
         <span class="switch">
           <input type="checkbox" role="switch" aria-labelledby="notif_toggle_preremind" aria-describedby="notif_toggle_preremind_desc" id="togglePreReminders" onchange="toggleSetting('preReminders', this.checked)">
           <span class="slider"></span>
         </span>
       </label>
+
+      <select id="preReminderMinutes"
+              aria-labelledby="notif_toggle_preremind_desc" onchange="toggleSetting('preReminderMinutes', Number(this.value))"></select>
+
+      <details class="times-panel post-panel">
+        <summary><span data-i18n="post_reminders">تذكير بعد الأذان</span><span class="summary-chevron" aria-hidden="true"></span></summary>
+        <p id="postHint" data-i18n="post_minutes">عدد الدقائق بعد دخول وقت كل صلاة. تسري ساعات الهدوء.</p>
+        <div id="postDelays"></div>
+      </details>
 
       <label class="toggle-row">
         <span class="toggle-label">
@@ -279,6 +376,33 @@
         </span>
       </label>
       
+      <p id="nativeAdhanHint" data-i18n="adhan_native_update" hidden></p>
+      <div id="localAdhans">
+        <fieldset id="importControls" disabled>
+          <input id="adhanFile" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.opus,.aac" hidden>
+          <button type="button" class="btn btn-secondary" id="pickAdhan" data-i18n="adhan_import"
+                  aria-describedby="importHint" onclick="document.getElementById('adhanFile').click()">استيراد أذان</button>
+          <p id="importHint" data-i18n="adhan_import_hint"></p>
+          <p id="importStatus" role="status"></p>
+          <div id="importedList"></div>
+        </fieldset>
+      </div>
+      <div id="defaultAdhan"></div>
+      <details class="times-panel" id="prayerVoices">
+        <summary><span data-i18n="adhan_each">اختيار صوت لكل صلاة</span><span class="summary-chevron" aria-hidden="true"></span></summary>
+        <p data-i18n="adhan_fajr_hint">أذان مشاري العفاسي متاح للفجر فقط.</p>
+        <div id="prayerChoices"></div>
+      </details>
+      <audio id="adhanPreview" controls hidden preload="none"></audio>
+
+      <label for="duaVoice" class="toggle-label" data-i18n="adhan_dua">دعاء الوسيلة بعد الأذان</label>
+      <select id="duaVoice" onchange="toggleSetting('duaVoice', this.value)">
+        <option value="off" data-i18n="takrar_gap_off">إيقاف</option>
+        <option value="shaarawi" data-i18n="dua_shaarawi">الشيخ محمد متولي الشعراوي</option>
+        <option value="mishary" data-i18n="dua_mishary">الشيخ مشاري راشد العفاسي</option>
+      </select>
+      <audio id="duaPreview" controls hidden preload="metadata" aria-labelledby="duaVoice"></audio>
+
       <label class="toggle-row">
         <span class="toggle-label">
           <span id="notif_toggle_autoloc" data-i18n="notif_toggle_autoloc">الضبط التلقائي للموقع</span>
@@ -295,6 +419,44 @@
       </div>
     </div>
     
+    <div class="card" id="lockCard" hidden>
+      <div class="card-header">
+        <div>
+          <h2 data-i18n="lock_title">مواقيت الصلاة على شاشة القفل</h2>
+          <p data-i18n="lock_hint"></p>
+        </div>
+      </div>
+      <label class="toggle-row">
+        <span class="toggle-label" data-i18n="lock_display"></span>
+        <span class="switch">
+          <input type="checkbox" id="lockDisplay" onchange="toggleSetting('lockDisplay', this.checked)">
+          <span class="slider"></span>
+        </span>
+      </label>
+      <div id="lockOptions" hidden>
+        <label class="toggle-row">
+          <span class="toggle-label" data-i18n="lock_countdown"></span>
+          <span class="switch">
+            <input type="checkbox" id="lockCountdown" onchange="toggleSetting('lockCountdown', this.checked)">
+            <span class="slider"></span>
+          </span>
+        </label>
+        <label class="toggle-row">
+          <span class="toggle-label" data-i18n="lock_highlight"></span>
+          <span class="switch">
+            <input type="checkbox" id="lockHighlight" onchange="toggleSetting('lockHighlight', this.checked)">
+            <span class="slider"></span>
+          </span>
+        </label>
+        <label class="toggle-row">
+          <span class="toggle-label" data-i18n="lock_city"></span>
+          <span class="switch">
+            <input type="checkbox" id="lockCity" onchange="toggleSetting('lockCity', this.checked)">
+            <span class="slider"></span>
+          </span>
+        </label>
+      </div>
+    </div>
     </div>
     <div class="reminder-column">
     <div class="card">
@@ -412,12 +574,15 @@
   <script src="../data/adhan.js"></script>
   <script src="../js/prayer-service.js"></script>
   <script src="../js/schedule-builder.js"></script>
+  <script src="../js/featured-adhans.js"></script>
+  <script src="../js/adhan-imports.js"></script>
+  <script src="../js/native-prayer-widget.js"></script>
   <script src="../js/native-notifications.js"></script>
   <script src="../js/notifications.js"></script>
   <meta name="i18n-title" content="notif_title">
   <script src="../js/i18n.js"></script>
   <script src="../js/app-dialog.js"></script>
-  <script>if (window.I18n) I18n.init().then(() => { if (window.updateUI) updateUI(); if (window.initTheme) initTheme(); });</script>
+  <script>if (window.I18n) I18n.init().then(() => { NotificationSystem.syncPrayerDisplay(); if (window.updateUI) updateUI(); if (window.initTheme) initTheme(); });</script>
   <script>
     // Keep the notifications page in sync with the same theme setting as home.
     function initTheme() {
@@ -517,92 +682,374 @@
       if (window.NativeNotifications) window.NativeNotifications.openExactAlarmSettings();
     }
 
+    const importControls = document.getElementById('importControls');
+    const importStatus = document.getElementById('importStatus');
+    const importedList = document.getElementById('importedList');
+
+    async function changeRecordings(action, message = "adhan_storage_error") {
+      importControls.disabled = true;
+      importStatus.textContent = "…";
+      try {
+        await action();
+        importStatus.textContent = "";
+        renderRecordings();
+        updateUI();
+      } catch {
+        importStatus.textContent = t(message);
+      } finally {
+        importControls.disabled = false;
+      }
+    }
+
+    document.getElementById('adhanFile').onchange = event => {
+      const file = event.target.files[0];
+      event.target.value = '';
+      if (file) changeRecordings(() => ZadImports.add(file), 'adhan_import_error');
+    };
+
+    function renderRecordings() {
+      importedList.replaceChildren();
+      for (const track of ZadAdhans.tracks.filter((item) => item.local)) {
+        const row = document.createElement("div");
+        row.className = "recording";
+        const name = document.createElement("input");
+        name.value = track.ar;
+        name.dir = "auto";
+        name.maxLength = 80;
+        name.setAttribute("aria-label", t("adhan_import") + " · " + track.ar);
+        const audio = document.createElement("audio");
+        audio.controls = true;
+        audio.preload = "none";
+        audio.src = track.src;
+        audio.setAttribute("aria-label", track.ar);
+        const buttons = document.createElement("div");
+        buttons.className = "btn-group";
+        const save = document.createElement("button");
+        save.type = "button";
+        save.className = "btn btn-primary";
+        save.textContent = t("save");
+        save.onclick = () =>
+          changeRecordings(async () => {
+            await ZadImports.rename(track, name.value);
+            if (NotificationSystem.isNative) await NotificationSystem.syncNative();
+          });
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "btn btn-secondary";
+        del.textContent = t("delete");
+        del.onclick = async () => {
+          if (
+            !(await AppDialog.confirm(t("adhan_delete"), {
+              danger: true,
+              icon: "delete",
+            }))
+          )
+            return;
+          await changeRecordings(async () => {
+            audio.pause();
+            stopAdhanPreview();
+            if (NotificationSystem._adhanAudio?.src === track.src)
+              NotificationSystem.stopAdhan();
+            await ZadImports.remove(track);
+            const voices = ZadAdhans.clean(NotificationSystem.settings.adhanVoices);
+            NotificationSystem.toggleSetting("adhanVoices", voices);
+          });
+        };
+        buttons.append(save, del);
+        row.append(name, audio, buttons);
+        importedList.append(row);
+      }
+    }
+
+    function importsReady() {
+      ZadImports.ready.then((available) => {
+        importControls.disabled = !available;
+        if (!available) importStatus.textContent = t("adhan_unavailable");
+        renderRecordings();
+        updateUI();
+      });
+    }
+    window.addEventListener('adhan:ready', importsReady);
+    window.addEventListener('langchange', renderRecordings);
+    document.addEventListener('play', e => {
+      if (e.target.tagName !== 'AUDIO') return;
+      for (const other of document.querySelectorAll('#importedList audio, #adhanPreview, #duaPreview')) {
+        if (other !== e.target) other.pause();
+      }
+      NotificationSystem.stopAdhan();
+    }, true);
+
+    function stopAdhanPreview() {
+      const player = document.getElementById("adhanPreview");
+      player.pause();
+      player.removeAttribute("src");
+      player.load();
+      player.hidden = true;
+    }
+
+    document.getElementById('prayerVoices').addEventListener('toggle', function () {
+      if (!this.open && this.contains(document.getElementById('adhanPreview'))) stopAdhanPreview();
+    });
+
+    function renderAdhanChoices(settings) {
+      const catalog = window.ZadAdhans;
+      const choices = catalog.clean(settings.adhanVoices);
+      const rtl = document.documentElement.dir === "rtl";
+      const preview = document.getElementById("adhanPreview");
+      for (const key of ["all", ...catalog.prayers]) {
+        const shared = key === "all";
+        const id = "adhan-" + key;
+        let select = document.getElementById(id);
+        if (!select) {
+          const row = document.createElement("div");
+          row.className = "adhan-choice";
+          const label = document.createElement("label");
+          label.htmlFor = id;
+          const controls = document.createElement("div");
+          controls.className = "adhan-controls";
+          select = document.createElement("select");
+          select.id = id;
+          select.onchange = () => {
+            stopAdhanPreview();
+            const current = NotificationSystem.settings.adhanVoices;
+            toggleSetting(
+              "adhanVoices",
+              catalog.clean({ ...current, [key]: select.value }),
+            );
+          };
+          const play = document.createElement("button");
+          play.type = "button";
+          play.className = "btn btn-secondary";
+          play.textContent = "▶";
+          play.onclick = () => {
+            NotificationSystem.stopAdhan();
+            document.getElementById("duaPreview").pause();
+            row.append(preview);
+            preview.hidden = false;
+            preview.setAttribute("aria-label", label.textContent);
+            preview.src = NotificationSystem.adhanSource(key);
+            preview.play().catch(() => {}); // Native controls remain available.
+          };
+          controls.append(select, play);
+          row.append(label, controls);
+          document
+            .getElementById(shared ? "defaultAdhan" : "prayerChoices")
+            .append(row);
+        }
+        const label = select.parentElement.previousElementSibling;
+        label.textContent = t(shared ? "adhan_default" : "prayer_" + key);
+        const play = select.nextElementSibling;
+        play.setAttribute(
+          "aria-label",
+          t("adhan_bar_play") + " · " + label.textContent,
+        );
+        select.disabled = play.disabled = settings.adhan === false;
+        select.replaceChildren();
+        if (!shared) select.add(new Option(t("adhan_inherit"), ""));
+        select.add(new Option(t("adhan_original"), "original"));
+        for (const track of [...catalog.tracks].sort(
+          (a, b) => Number(!!b.local) - Number(!!a.local),
+        )) {
+          if (track.fajrOnly && key !== "fajr") continue;
+          const name = rtl ? track.ar : track.en;
+          const note = track.fajrOnly ? " · " + t("prayer_fajr") : "";
+          select.add(new Option(name + note + " · " + track.duration, track.id));
+        }
+        select.value = choices[key] || "";
+      }
+      if (!settings.adhan && !preview.hidden) stopAdhanPreview();
+    }
+
     function updateUI() {
-      if(typeof NotificationSystem === 'undefined') return;
+      if (typeof NotificationSystem === "undefined") return;
       updateExactAlarmCard();
 
       const s = NotificationSystem.settings || {};
+      document.getElementById("nativeAdhanHint").hidden =
+        !NotificationSystem.isNative ||
+        window.NativeNotifications?.customAdhanAvailable === true;
+      const card = document.getElementById("lockCard");
+      card.hidden = !NotificationSystem.displayPlugin;
+      if (!card.hidden) {
+        for (const input of card.querySelectorAll("input"))
+          input.checked = s[input.id] === true;
+        const display = document.getElementById("lockDisplay");
+        display.disabled = !s.enabled;
+        display.checked = s.enabled && s.lockDisplay === true;
+        document.getElementById("lockOptions").hidden = !display.checked;
+      }
       const state = NotificationSystem.state || {};
       const times = NotificationSystem.prayerTimes || {};
-      
+
       // دالة مساعدة تجلب القيمة وتفترض True إذا لم تكن موجودة لتجنب إغلاق الأزرار
-      const getVal = (key) => s[key] !== undefined ? s[key] : true;
-      
+      const getVal = (key) => (s[key] !== undefined ? s[key] : true);
+
       // Status — browser-level block trumps the in-app toggle: no notification
       // can be shown until the user re-allows it in browser/site settings.
       // Notifications show only once the device allows them. Inside the Google
       // Play app that is the Android app's own permission, which starts out not
       // asked even when Chrome already allows this site — so «active» used to be
       // shown while nothing could appear, and nothing ever asked.
-      const perm = ('Notification' in window) ? Notification.permission : 'denied';
-      const isEnabled = getVal('enabled');
-      const isBlocked = perm === 'denied';
-      const needsPermission = perm === 'default';
+      const perm = "Notification" in window ? Notification.permission : "denied";
+      const isEnabled = getVal("enabled");
+      const isBlocked = perm === "denied";
+      const needsPermission = perm === "default";
       // Until the dictionary has loaded t() returns the key: keep the placeholder text then.
-      const put = (id, key, text) => { if (t(key) !== key) document.getElementById(id).textContent = text; };
-      const statusKey = isBlocked ? NotificationSystem.blockedMessageKey('notif_blocked')
-        : needsPermission ? 'notif_status_needs_permission'
-        : isEnabled ? 'notif_status_active' : 'notif_status_inactive';
-      put('statusText', statusKey, t(statusKey));
-      document.getElementById('permissionPanel').dataset.state = perm === 'granted' ? (isEnabled ? 'active' : 'paused') : 'pending';
-      document.getElementById('testNotifBtn').style.display = perm === 'granted' ? '' : 'none';
-      document.getElementById('masterSwitchRow').hidden = perm !== 'granted';
-      document.getElementById('allowNotifBtn').style.display = needsPermission ? '' : 'none';
-      
+      const put = (id, key, text) => {
+        if (t(key) !== key) document.getElementById(id).textContent = text;
+      };
+      const statusKey = isBlocked
+        ? NotificationSystem.blockedMessageKey("notif_blocked")
+        : needsPermission
+          ? "notif_status_needs_permission"
+          : isEnabled
+            ? "notif_status_active"
+            : "notif_status_inactive";
+      put("statusText", statusKey, t(statusKey));
+      document.getElementById("permissionPanel").dataset.state =
+        perm === "granted" ? (isEnabled ? "active" : "paused") : "pending";
+      document.getElementById("testNotifBtn").style.display =
+        perm === "granted" ? "" : "none";
+      document.getElementById("masterSwitchRow").hidden = perm !== "granted";
+      document.getElementById("allowNotifBtn").style.display = needsPermission
+        ? ""
+        : "none";
+
       // Streak
-      document.getElementById('streakCount').textContent = state.streak || 0;
-      
+      document.getElementById("streakCount").textContent = state.streak || 0;
+
       // Settings toggles (سيتم تفعيلها افتراضياً إذا كانت undefined)
-      document.getElementById('toggleEnabled').checked = isEnabled && perm === 'granted';
-      document.getElementById('toggleMorning').checked = getVal('azkarMorning');
-      document.getElementById('toggleEvening').checked = getVal('azkarEvening');
-      document.getElementById('toggleFriday').checked = getVal('fridayKahf');
-      document.getElementById('togglePreReminders').checked = getVal('preReminders');
-      document.getElementById('toggleAdhan').checked = getVal('adhan');
-      document.getElementById('toggleAutoLocation').checked = getVal('autoLocation');
-      document.getElementById('toggleQuiet').checked = getVal('quietHours');
-      document.getElementById('toggleStreak').checked = getVal('streakReminders');
-      
+      document.getElementById("toggleEnabled").checked =
+        isEnabled && perm === "granted";
+      document.getElementById("toggleMorning").checked = getVal("azkarMorning");
+      document.getElementById("toggleEvening").checked = getVal("azkarEvening");
+      document.getElementById("toggleFriday").checked = getVal("fridayKahf");
+      document.getElementById("togglePreReminders").checked =
+        getVal("preReminders");
+      const minutes = document.getElementById("preReminderMinutes");
+      if (!minutes.options.length) {
+        for (let n = 1; n <= 60; n++) minutes.add(new Option(String(n), String(n)));
+      }
+      minutes.value = s.preReminderMinutes;
+      minutes.disabled = !getVal("preReminders");
+      for (const key of ["fajr", "dhuhr", "asr", "maghrib", "isha"]) {
+        let select = document.getElementById("post-" + key);
+        if (!select) {
+          const label = document.createElement("label");
+          select = document.createElement("select");
+          select.id = "post-" + key;
+          select.setAttribute("aria-describedby", "postHint");
+          select.add(new Option("", "0"));
+          for (let n = 1; n <= 60; n++)
+            select.add(new Option(String(n), String(n)));
+          select.onchange = () =>
+            toggleSetting("postMinutes", {
+              ...NotificationSystem.settings.postMinutes,
+              [key]: Number(select.value),
+            });
+          label.append(document.createElement("span"), select);
+          document.getElementById("postDelays").append(label);
+        }
+        select.previousElementSibling.textContent = t("prayer_" + key);
+        select.options[0].textContent = t("takrar_gap_off");
+        select.value = s.postMinutes?.[key] || 0;
+      }
+      document.getElementById("toggleAdhan").checked = getVal("adhan");
+      renderAdhanChoices(s);
+      const voice = document.getElementById("duaVoice");
+      voice.disabled = !getVal("adhan");
+      voice.value = s.duaVoice || "off";
+      const preview = document.getElementById("duaPreview");
+      preview.onplay = () => {
+        stopAdhanPreview();
+        NotificationSystem.stopAdhan();
+      };
+      const src = NotificationSystem.duaSource();
+      if (src !== (preview.getAttribute("src") || "")) {
+        preview.pause();
+        if (src) preview.src = src;
+        else preview.removeAttribute("src");
+        preview.load();
+      }
+      preview.hidden = !src;
+      document.getElementById("toggleAutoLocation").checked =
+        getVal("autoLocation");
+      document.getElementById("toggleQuiet").checked = getVal("quietHours");
+      document.getElementById("toggleStreak").checked = getVal("streakReminders");
+
       // Location
-      const savedName = localStorage.getItem('current_location_name') || localStorage.getItem('userCity');
-      const country = (!localStorage.getItem('current_location_name') && localStorage.getItem('userCountry'))
-                        ? '، ' + localStorage.getItem('userCountry') : '';
-      if (savedName) document.getElementById('locationInfo').textContent = savedName + country;
-      else put('locationInfo', 'notif_location_unknown', t('notif_location_unknown'));
-      
+      const savedName =
+        localStorage.getItem("current_location_name") ||
+        localStorage.getItem("userCity");
+      const country =
+        !localStorage.getItem("current_location_name") &&
+        localStorage.getItem("userCountry")
+          ? "، " + localStorage.getItem("userCountry")
+          : "";
+      if (savedName)
+        document.getElementById("locationInfo").textContent = savedName + country;
+      else
+        put("locationInfo", "notif_location_unknown", t("notif_location_unknown"));
+
       // Prayer times list
-      const timesList = document.getElementById('timesList');
-      const noLocation = NotificationSystem.hasLocation && !NotificationSystem.hasLocation();
-      document.getElementById('chooseCityLink').hidden = !noLocation;
+      const timesList = document.getElementById("timesList");
+      const noLocation =
+        NotificationSystem.hasLocation && !NotificationSystem.hasLocation();
+      document.getElementById("chooseCityLink").hidden = !noLocation;
       if (noLocation) {
         // No chosen location: the times would only be a Cairo placeholder.
-        timesList.innerHTML = '<div style="text-align:center; color: var(--text-muted); padding: 10px;">' +
-          t('prayer_no_location_desc') +
-          '</div>';
+        timesList.innerHTML =
+          '<div style="text-align:center; color: var(--text-muted); padding: 10px;">' +
+          t("prayer_no_location_desc") +
+          "</div>";
       } else if (times && Object.keys(times).length > 0) {
-        timesList.innerHTML = Object.entries(times).map(([key, prayer]) => `
+        timesList.innerHTML = Object.entries(times)
+          .map(
+            ([key, prayer]) => `
           <div class="info-row">
             <span class="info-label">${prayer.name}</span>
-            <span class="info-value">${String(prayer.hour).padStart(2, '0')}:${String(prayer.minute).padStart(2, '0')}</span>
+            <span class="info-value">${String(prayer.hour).padStart(2, "0")}:${String(prayer.minute).padStart(2, "0")}</span>
           </div>
-        `).join('');
+        `,
+          )
+          .join("");
       } else {
-        timesList.innerHTML = '<div style="text-align:center; color: var(--text-muted); padding: 10px;">' + t('notif_loading_times') + '</div>';
+        timesList.innerHTML =
+          '<div style="text-align:center; color: var(--text-muted); padding: 10px;">' +
+          t("notif_loading_times") +
+          "</div>";
       }
     }
 
     async function toggleSetting(key, value) {
-      if(typeof NotificationSystem === 'undefined') return;
+      if (typeof NotificationSystem === "undefined") return;
 
       // Flipping the master toggle ON is the user's explicit gesture to allow
       // notifications — request permission here (not on page load, see
       // js/notifications.js initLocalMode()).
-      if (key === 'enabled' && value === true && Notification.permission !== 'granted') {
+      if (
+        key === "lockDisplay" &&
+        value &&
+        !(localStorage.getItem("prayer_lat") && localStorage.getItem("prayer_lng"))
+      ) {
+        updateUI();
+        AppDialog.alert(t("prayer_no_location_desc"), { icon: "warn" });
+        return;
+      }
+      if (
+        (key === "enabled" || key === "lockDisplay") &&
+        value === true &&
+        Notification.permission !== "granted"
+      ) {
         const result = await NotificationSystem.enableNotifications();
-        if (result !== 'granted') {
-          wantsNotifications = true; AppDialog.alert(t(NotificationSystem.blockedMessageKey('notif_permission_denied')), { icon: 'warn' });
-          document.getElementById('toggleEnabled').checked = false;
-          NotificationSystem.toggleSetting('enabled', false);
+        if (result !== "granted") {
+          wantsNotifications = true;
+          AppDialog.alert(
+            t(NotificationSystem.blockedMessageKey("notif_permission_denied")),
+            { icon: "warn" },
+          );
+          document.getElementById("toggleEnabled").checked = false;
+          NotificationSystem.toggleSetting("enabled", false);
           updateUI();
           return;
         }

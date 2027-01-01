@@ -690,7 +690,40 @@ export default {
   'notif_toggle_enabled': `Temel Uyarıları Etkinleştir`,
   'notif_toggle_enabled_desc': `Uygulamanın namaz ve zikir bildirimleri göndermesine izin ver`,
   'notif_toggle_preremind': `Namaz Öncesi Hatırlatma`,
-  'notif_toggle_preremind_desc': `Namaz vaktinden 10 dakika önce hazırlanmanız için uyarı`,
+  prayer_adjustments: "Namaz vakitlerini ayarla (dakika)",
+  prayer_calculated: "Hesaplanan vakit",
+  adhan_storage_error: "Kayıtlar güncellenemedi. Tekrar deneyin.",
+  lock_title: "Kilit ekranında namaz vakitleri",
+  lock_hint:
+    "Altı vakti görmek için sessiz bildirimi genişletin. Görünürlüğü Android yönetir. Desteklenen cihazlarda kilit ekranına Namaz Vakitleri widget’ını ekleyin.",
+  lock_display: "Kalıcı bildirim göster",
+  lock_countdown: "Sonraki namaza geri sayım",
+  lock_highlight: "Sonraki namazı vurgula",
+  lock_city: "Bildirimde şehri göster",
+  adhan_import: "Ezan içe aktar",
+  adhan_import_hint:
+    "Telefondan veya SD karttan en fazla 25 MB ve 10 dakikalık bir ses dosyası seçin. Kullanmak için aşağıdan seçin.",
+  adhan_import_error:
+    "Kayıt kaydedilemedi. Biçimi, süreyi ve boş alanı kontrol edin.",
+  adhan_delete:
+    "Kayıt silinsin mi? Bu kaydı kullanan namazlar varsayılan sese döner.",
+  adhan_unavailable: "Bu cihazda ses içe aktarılamıyor.",
+  adhan_native_update:
+    "Bir sonraki uygulama güncellemesine kadar arka planda özgün ezan kullanılır.",
+  prayer_offset_limited: "Vakitlerin çakışmaması için ayarlama uygulanmadı",
+  adhan_default: "Varsayılan ezan",
+  adhan_original: "Orijinal ezan",
+  adhan_each: "Her namaz için ses seçin",
+  adhan_inherit: "Varsayılanı kullan",
+  adhan_fajr_hint:
+    "Mişari el-Afasi’nin sabah ezanı yalnızca sabah namazı için kullanılabilir.",
+  adhan_dua: "Ezan sonrası vesile duası",
+  dua_shaarawi: "Şeyh Muhammed Mütevelli eş-Şa‘râvî",
+  dua_mishary: "Şeyh Mişari Raşid el-Afasi",
+  post_reminders: "Ezan sonrası hatırlatmalar",
+  post_minutes:
+    "Her namaz vaktinden kaç dakika sonra. Sessiz saatler geçerlidir.",
+  notif_toggle_preremind_desc: "Ezandan kaç dakika önce",
   'notif_toggle_autoloc': `Otomatik Konum Algılama`,
   'notif_toggle_autoloc_desc': `Doğru namaz vakitleri için koordinatlarınızı kullanın`,
   'notif_refresh_times': `<img src="../img/SVG/refresh.svg" class="setting-icon" style="width:1em;height:1em;vertical-align:-0.125em;"> Vakitleri Yenile`,
