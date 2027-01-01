@@ -22,6 +22,8 @@ for (const lang of [
   "id",
   "bn",
   "hi",
+  "ml",
+  "fa",
 ]) {
   test(`${lang} keeps the ornament clear and both dialogs within the viewport`, async ({
     page,
@@ -30,7 +32,7 @@ for (const lang of [
     await open(page, lang);
     await expect(page.locator("html")).toHaveAttribute(
       "dir",
-      ["ar", "ckb", "ur"].includes(lang) ? "rtl" : "ltr",
+      ["ar", "ckb", "ur", "fa"].includes(lang) ? "rtl" : "ltr",
     );
     for (const [width, height] of [
       [320, 568],
@@ -135,12 +137,18 @@ test("missing translation is localized and has no English badge", async ({
     delete data.morning[0].english;
     await route.fulfill({ json: data });
   });
+  await page.route("**/assets/azkar-tr/fr.json", async (route) => {
+    const data = await (await route.fetch()).json();
+    delete data.entries["morning:1"];
+    await route.fulfill({ json: data });
+  });
   await open(page, "fr");
   await page.locator("#translationBtn").tap();
   await expect(page.locator("#translationEmpty")).toContainText(
-    "Aucune traduction",
+    "pas encore de traduction française",
   );
   await expect(page.locator("#translationLanguage")).toBeHidden();
+  await expect(page.locator("#translationEnglish")).toBeHidden(); // no English to offer
 });
 
 test("settings persist, support Back and keep the sleeping link conditional", async ({

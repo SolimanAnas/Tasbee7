@@ -82,6 +82,7 @@ const STATIC_ASSETS = [
   "./css/style.css",
   "./css/svg-theme.css",
   "./css/fonts.css",
+  "./css/fonts-fa.css",
   "./css/aurora.css",
   "./css/hadith-book.css",
   "./css/hadith-hero.css",
@@ -108,6 +109,10 @@ const STATIC_ASSETS = [
   "./icons/language/fr-pill.webp",
   "./icons/language/es-badge.webp",
   "./icons/language/es-pill.webp",
+  "./icons/language/ml-badge.webp",
+  "./icons/language/ml-pill.webp",
+  "./icons/language/fa-badge.webp",
+  "./icons/language/fa-pill.webp",
   "./js/safe-area.js",
   "./css/info-pages.css",
   "./js/svg-injector.js",
@@ -138,6 +143,7 @@ const STATIC_ASSETS = [
   "./js/wmm.js",
   "./js/qibla-core.js",
   "./js/share-card.js",
+  "./js/azkar-translations.js",
   "./js/hadith-book.js",
   "./js/thabat.js",
   "./js/khatma.js",
@@ -240,6 +246,8 @@ const STATIC_ASSETS = [
   "./js/i18n/id.js",
   "./js/i18n/fr.js",
   "./js/i18n/es.js",
+  "./js/i18n/ml.js",
+  "./js/i18n/fa.js",
 
   // ===== Extracted Quran modules =====
   "./js/quran/state.js",
@@ -281,6 +289,10 @@ const STATIC_ASSETS = [
   "./fonts/Hind-Devanagari-Bold.woff2",
   "./fonts/HindSiliguri-Bengali-Regular.woff2",
   "./fonts/HindSiliguri-Bengali-Bold.woff2",
+  "./fonts/AnekMalayalam-Regular.woff2",
+  "./fonts/AnekMalayalam-Bold.woff2",
+  "./fonts/Vazirmatn-Arabic-Regular.woff2",
+  "./fonts/Vazirmatn-Arabic-Bold.woff2",
   "./fonts/Scheherazade.ttf",
   "./fonts/uthmani-colored.ttf",
   "./fonts/UthmanicHafs_V20.ttf",
@@ -301,6 +313,18 @@ const STATIC_ASSETS = [
   "./assets/duaa-book.json",
   "./assets/salah.json",
   "./assets/sleeping-zikr.json",
+  // the meaning of the adhkar in each language (js/azkar-translations.js)
+  "./assets/azkar-tr/bn.json",
+  "./assets/azkar-tr/ckb.json",
+  "./assets/azkar-tr/en.json",
+  "./assets/azkar-tr/es.json",
+  "./assets/azkar-tr/fa.json",
+  "./assets/azkar-tr/fr.json",
+  "./assets/azkar-tr/hi.json",
+  "./assets/azkar-tr/id.json",
+  "./assets/azkar-tr/ml.json",
+  "./assets/azkar-tr/tr.json",
+  "./assets/azkar-tr/ur.json",
   "./assets/part1.json",
   "./assets/part2.json",
   "./assets/part3.json",
@@ -361,6 +385,17 @@ const STATIC_ASSETS = [
   "./js/vendor/pdfjs/pdf.min.mjs",
   "./js/vendor/pdfjs/pdf.worker.min.mjs",
   "./data/books/risala.json",
+  "./data/books/risala/en.json",
+  "./data/books/risala/tr.json",
+  "./data/books/risala/ckb.json",
+  "./data/books/risala/ur.json",
+  "./data/books/risala/hi.json",
+  "./data/books/risala/bn.json",
+  "./data/books/risala/id.json",
+  "./data/books/risala/fr.json",
+  "./data/books/risala/es.json",
+  "./data/books/risala/ml.json",
+  "./data/books/risala/fa.json",
   "./images/books/risala-1.webp",
   "./images/books/risala-106.webp",
   "./images/books/risala-107.webp",
@@ -572,6 +607,39 @@ const OPTIONAL_ASSETS = [
   "./assets/hadith/qudsi40-matn.json",
   "./assets/hadith/qudsi40.json",
 
+  // The translations of Hisn al-Muslim and the two Forties (js/hadith-book.js). A reader
+  // needs one language of them: cached when a page asks for it, not at install.
+  "./assets/book-tr/hisn/bn.json",
+  "./assets/book-tr/hisn/ckb.json",
+  "./assets/book-tr/hisn/es.json",
+  "./assets/book-tr/hisn/fa.json",
+  "./assets/book-tr/hisn/fr.json",
+  "./assets/book-tr/hisn/hi.json",
+  "./assets/book-tr/hisn/id.json",
+  "./assets/book-tr/hisn/ml.json",
+  "./assets/book-tr/hisn/tr.json",
+  "./assets/book-tr/hisn/ur.json",
+  "./assets/book-tr/nawawi/bn.json",
+  "./assets/book-tr/nawawi/ckb.json",
+  "./assets/book-tr/nawawi/es.json",
+  "./assets/book-tr/nawawi/fa.json",
+  "./assets/book-tr/nawawi/fr.json",
+  "./assets/book-tr/nawawi/hi.json",
+  "./assets/book-tr/nawawi/id.json",
+  "./assets/book-tr/nawawi/ml.json",
+  "./assets/book-tr/nawawi/tr.json",
+  "./assets/book-tr/nawawi/ur.json",
+  "./assets/book-tr/qudsi/bn.json",
+  "./assets/book-tr/qudsi/ckb.json",
+  "./assets/book-tr/qudsi/es.json",
+  "./assets/book-tr/qudsi/fa.json",
+  "./assets/book-tr/qudsi/fr.json",
+  "./assets/book-tr/qudsi/hi.json",
+  "./assets/book-tr/qudsi/id.json",
+  "./assets/book-tr/qudsi/ml.json",
+  "./assets/book-tr/qudsi/tr.json",
+  "./assets/book-tr/qudsi/ur.json",
+
   // Tafsir books (SQLite, ~60 MB) — opened from the tafsir sheet of the mushaf.
   "./db/tafsir-saadi.db",
   "./db/tafsir-baghawi.db",
@@ -695,6 +763,16 @@ self.addEventListener("install", (event) => {
       // Copy before activation removes old shells. A failed copy must not
       // activate a worker that would discard the sole saved copy.
       const keys = await caches.keys();
+      // The reader's own book translations: fetched again, so that corrections arrive, or
+      // copied when the network fails.
+      for (const key of keys.filter((k) => k.startsWith("zad-muslim-") && k !== CACHE_NAME)) {
+        const oldCache = await caches.open(key);
+        for (const asset of OPTIONAL_ASSETS.filter((a) => a.startsWith("./assets/book-tr/"))) {
+          const saved = await oldCache.match(asset);
+          if (!saved || (await cache.match(asset))) continue;
+          if (!(await precacheOne(cache, asset))) await cache.put(asset, saved);
+        }
+      }
       for (const oldName of ["zad-muslim-v321", "zad-muslim-v320", "zad-muslim-v319", "zad-muslim-v318", "zad-muslim-v317", "zad-muslim-v316", "zad-muslim-v315", "zad-muslim-v314", "zad-muslim-v313", "zad-muslim-v312", "zad-muslim-v311", "zad-muslim-v310", "zad-muslim-v309", "zad-muslim-v308", "zad-muslim-v307", "zad-muslim-v306", "zad-muslim-v305", "zad-muslim-v304", "zad-muslim-v303", "zad-muslim-v302", "zad-muslim-v301", "zad-muslim-v300", "zad-muslim-v299", "zad-muslim-v298", "zad-muslim-v297", "zad-muslim-v296"]) {
         if (!keys.includes(oldName)) continue;
         const oldCache = await caches.open(oldName);

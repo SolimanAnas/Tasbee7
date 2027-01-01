@@ -20,7 +20,7 @@ async function setup(page,lang,theme){
 }
 async function openSettings(page){
   await page.goto('/index.html',{waitUntil:'domcontentloaded'});
-  await page.waitForFunction(()=>window.I18n && document.querySelectorAll('#langSwitcher .lang-btn').length===10);
+  await page.waitForFunction(()=>window.I18n && document.querySelectorAll('#langSwitcher .lang-btn').length===12);
   await page.evaluate(()=>{document.documentElement.style.setProperty('--safe-area-inset-top','36px');openSettingsSheet()});
   await expect(page.locator('#settingsSheet')).toHaveClass(/active/);
   await page.waitForTimeout(450);
@@ -29,6 +29,7 @@ for(const [lang,theme,width,height] of [
   ['ar','dark',360,740],['en','light',360,740],['tr','sepia',360,740],
   ['ur','plain-dark',360,740],['ckb','dark',360,740],
   ['hi','light',360,740],['bn','dark',360,740],['id','sepia',360,740],['fr','plain-dark',320,640],['es','light',320,640],
+  ['ml','dark',320,640],['fa','light',360,740],
   ['ar','sepia',844,390],['en','dark',844,390],
 ]){
   test(`menus fit ${lang} ${theme} ${width}×${height}`,async({page})=>{
@@ -40,7 +41,7 @@ for(const [lang,theme,width,height] of [
     expect(inner.width).toBeLessThanOrEqual(inner.client+1);
     expect(inner.scrollWidth).toBeLessThanOrEqual(inner.scrollClient+1);
     expect(inner.top).toBeGreaterThanOrEqual(35);
-    await expect(sheet.locator('.lang-glyph')).toHaveCount(10);
+    await expect(sheet.locator('.lang-glyph')).toHaveCount(12);
     await expect.poll(()=>sheet.locator('.lang-glyph').evaluateAll(imgs=>imgs.every(i=>i.complete && i.naturalWidth===160 && i.naturalHeight===160))).toBe(true);
     await expect(sheet.locator('.lang-flag')).toHaveCount(0);
     await expect(sheet.locator('.menu-heading')).toHaveCount(4);
@@ -97,7 +98,7 @@ test('shared language picker has neutral glyphs and switches language',async({pa
   await setup(page,'ar','dark');
   await openSettings(page);
   await page.evaluate(()=>{closeAllSheets();I18n.openLangSheet()});
-  await expect(page.locator('.i18n-ls-glyph')).toHaveCount(10);
+  await expect(page.locator('.i18n-ls-glyph')).toHaveCount(12);
   await expect.poll(()=>page.locator('.i18n-ls-glyph').evaluateAll(imgs=>imgs.every(i=>i.complete && i.naturalWidth===360 && i.naturalHeight===144))).toBe(true);
   await expect(page.locator('.i18n-ls-flag')).toHaveCount(0);
   await page.locator('.i18n-ls-row[data-lang=en]').click();
@@ -174,6 +175,8 @@ test('text Mushaf offline modal has the same opt-in, safe sizing and close contr
 });
 
 test('gold first-run tick is decorative, does not intercept a tap, and tracks the chosen language',async({page})=>{
+  // Opens the picker twice for each of the twelve languages.
+  test.setTimeout(60000);
   await page.setViewportSize({width:360,height:740});
   await page.route('**/*',r=>{
     const url=new URL(r.request().url());
@@ -201,7 +204,7 @@ test('gold first-run tick is decorative, does not intercept a tap, and tracks th
   await modal.locator('[data-lang=ar]').click();
   await expect(modal).toHaveCount(0);
   expect(await page.evaluate(()=>localStorage.getItem('zad_lang'))).toBe('ar');
-  for(const lang of ['en','ckb','tr','ur','hi','bn','id','fr','es','ar']){
+  for(const lang of ['en','ckb','tr','ur','hi','bn','id','fr','es','ml','fa','ar']){
     await page.evaluate(()=>I18n.openLangSheet());
     await expect(modal).toBeVisible();
     await modal.locator(`[data-lang=${lang}]`).click();

@@ -111,9 +111,16 @@ fine-tuned from NVIDIA FastConformer Arabic. Used under NPL-1.1 (no-profit use).
   (`ku.asan`; its published text has no translation for 108:3, shown as such) and al-Tafsir
   al-Muyassar (`ar.muyassar`), Muhammad Farooq Khan and Muhammad Ahmed (Hindi, `hi.farooq`), Zohurul
   Hoque (Bengali, `bn.hoque`), the Indonesian Ministry of Religious Affairs (`id.indonesian`), Muhammad
-  Hamidullah (French, `fr.hamidullah`) and Muhammad Isa García (Spanish, `es.garcia`). Tanzil's terms: non-commercial use only (this app is free, with no
+  Hamidullah (French, `fr.hamidullah`), Muhammad Isa García (Spanish, `es.garcia`) and Cheriyamundam Abdul
+  Hameed and Kunhi Mohammed Parappoor (Malayalam, `ml.abdulhameed`). Tanzil's terms: non-commercial use only (this app is free, with no
   ads or payments); apps using more than three of them link back to https://tanzil.net/trans/ —
   the text mushaf's settings do.
+- `data/translations/fa.rowwad.json` — the Persian Quran translation by the Rowwad Translation Center, in
+  cooperation with the Rabwah Dawah Association, the Islamic Content Service Association in Languages and
+  IslamHouse.com, published by [QuranEnc.com](https://quranenc.com/en/browse/persian_ih), version 1.1.3.
+  QuranEnc's terms: the text is not changed, added to or cut; the publisher, the source and the version are
+  named (the reader shows them under the verse); QuranEnc is told of any remark on the translation; the app
+  follows its new versions; and no unsuitable advertising is shown with it.
 
 ## Reading fonts for «تعلم التجويد»
 
@@ -123,13 +130,72 @@ fine-tuned from NVIDIA FastConformer Arabic. Used under NPL-1.1 (no-profit use).
   beside it as `fonts/extra/OFL-<font>.txt`. Declared in `css/tajweed-fonts.css` and served from the
   repo (never from Google Fonts), fetched only when chosen in the page's settings.
 
-## Hindi and Bengali letters
+## Hindi, Bengali, Malayalam and Persian letters
 
 - `fonts/Hind-Devanagari-*.woff2` ([Hind](https://github.com/itfoundry/hind)) and
   `fonts/HindSiliguri-Bengali-*.woff2` ([Hind Siliguri](https://github.com/itfoundry/hind-siliguri)),
   © Indian Type Foundry, regular and bold, cut down to those scripts, under the SIL Open Font License 1.1
   (`fonts/extra/OFL-hind.txt`, `OFL-hind-siliguri.txt`). The danda (।) from Hind is inline in
   `css/fonts.css`. They are declared as part of 'Tajawal' and 'Amiri' and fetched only when needed.
+- `fonts/AnekMalayalam-*.woff2` ([Anek](https://github.com/EkType/Anek), © The Anek Project Authors), regular
+  and bold, cut down to Malayalam, under the same licence (`fonts/extra/OFL-anek-malayalam.txt`).
+- `fonts/Vazirmatn-Arabic-*.woff2` ([Vazirmatn](https://github.com/rastikerdar/vazirmatn), © The Vazirmatn
+  Project Authors), regular and bold, cut down to the Arabic letters, under the same licence
+  (`fonts/extra/OFL-vazirmatn.txt`), for Persian only.
+
+## Meanings of the adhkar and ruqyah (`assets/azkar-tr/`)
+
+Published translations, matched to the Arabic of each dhikr; every entry names its source (`from`). Obvious
+misprints are corrected and explanations in the footnotes are left out. Where an edition skips a word of one
+text that it translates in another (the evening wording of a morning dhikr, «وحده», «خير هذه الليلة», «أبينا»),
+its own words are used in both: in the Turkish, Indonesian, Spanish, Persian and Urdu Hisn al-Muslim. Nothing
+else is changed.
+
+- **Hisn al-Muslim** (حصن المسلم, Sa'id ibn Ali ibn Wahf al-Qahtani), from [IslamHouse.com](https://islamhouse.com):
+  the editions of the Presidency of Religious Affairs at the Two Holy Mosques in Turkish (no. 2846936),
+  Indonesian (2846946), French (2846930), Spanish (2846934), Hindi (2842335), Bengali (2842275), Persian
+  (2846928) and Urdu (2846918; some entries from no. 1584, translated by Farooq Rafi), the earlier Turkish and Spanish
+  editions for some entries (861, translated by İsmail Yaşa; 1081, translated by Muhammad Isa García), and the Malayalam
+  edition translated by Muhyiddeen Faizy Thariyode (1083). The English corrections follow the English
+  edition (2846907). IslamHouse's terms: free to copy and share with the wording unchanged and the source named.
+- **Other books on IslamHouse.com**: al-Qahtani's book of dua and ruqyah (Indonesian 2842520, Spanish 2846339,
+  Persian 2842440) and «الدعاء من الكتاب والسنة» (Turkish 326697, Hindi 2836585, Urdu 2837177, Malayalam 2827425,
+  Kurdish 2837996); in Malayalam, one entry from the authentic supplications of Abdullah al-Furaih (2836756); in French, «الورد اللطيف والرقية الشرعية» (2845405) and a book on sorcery by Al-Qasim (2839239).
+- **[HadeethEnc.com](https://hadeethenc.com)**, the Encyclopedia of Translated Prophetic Hadiths: 29 entries in Kurdish
+  Sorani, 23 in Malayalam and a few in the other languages: the words of the dua, quoted from the translated
+  hadith. Each file gives the version used. Its terms: no changes to the content, the source and version named.
+- **Kurdish Sorani Hisn al-Muslim** from [muslim-data-flutter](https://github.com/my-prayers/muslim-data-flutter),
+  © 2025 Kosrat Dlshad Ahmed, Apache License 2.0 (`docs/licenses/muslim-data-flutter-LICENSE.txt`). The translator is not named there.
+- **[hadith-api](https://github.com/fawazahmed0/hadith-api)**: three to nine ruqyah, morning and evening entries each in
+  Turkish, French, Bengali, Urdu and Indonesian (32 in all), from translations of the six hadith books. The collection is
+  in the public domain, but it does not name the translators, so **the terms of those translations are not verified**.
+  The entries marked `six-books` identify the dataset and note that the translator is not named.
+- The Quran passages in these files are the translations of `data/translations/` (above), word for word.
+
+## Translations of Hisn al-Muslim, the Forty Nawawi and the Forty Qudsi (`assets/book-tr/`)
+
+Published translations, matched to the Arabic of each text; every entry names its source (`from`), and the page
+shows the sources under the translations.
+
+- **The Forty Nawawi and the Forty Qudsi**: [HadeethEnc.com](https://hadeethenc.com), the Encyclopedia of
+  Translated Prophetic Hadiths, in its own words, including what it adds in brackets or quotes in Arabic. Each
+  file gives the version used. Its terms: no changes to the content, the source and version named, its new
+  versions followed. All 42 of an-Nawawi are in every language; 20 to 32 of the 40 Qudsi are. A hadith
+  that HadeethEnc gives from another narration with a slightly different wording is marked `near`. The French
+  text of Nawawi 16 is published without the narrator's name and is shown as published.
+- **Hisn al-Muslim**: the editions named under «Meanings of the adhkar and ruqyah» above, from
+  [IslamHouse.com](https://islamhouse.com) and, in Kurdish Sorani, from
+  [muslim-data-flutter](https://github.com/my-prayers/muslim-data-flutter). Obvious misprints are corrected and
+  the explanations in footnotes are left out. Where an edition skips a phrase that it translates elsewhere in
+  the book, its own words are used in both.
+  - Fourteen texts in Kurdish, thirteen in Malayalam, and one to three in Turkish, Hindi, Bengali, French and Persian, are from
+    HadeethEnc.com, where the edition has only the Arabic, is cut short or says something else. In the Hindi
+    edition, no. 220 loses its negation («do not make my grave a place of festivity»); the French one cuts off no. 147.
+  - In Urdu, 77 to 81 use the translation of Farooq Rafi (1584); in Turkish, 10, 107, 113 and 139 that of İsmail Yaşa
+    (861); in Spanish, 1, 82, 84, 86, 103, 104 and 111 that of Muhammad Isa García (1081); in French, 86 is from
+    «الورد اللطيف والرقية الشرعية» (2845405).
+  - Without a translation: 33 and 209 in Hindi; 80, 89, 134, 191, 208, 218 and 263 in Kurdish.
+- The Quran passages are the translations of `data/translations/` (above), word for word.
 
 ## PDF books (pages/books.html)
 
@@ -147,6 +213,23 @@ fine-tuned from NVIDIA FastConformer Arabic. Used under NPL-1.1 (no-profit use).
   «جمعية خدمة المحتوى الإسلامي باللغات», and «حصن المسلم» of its author. The app is free and
   has no ads. If a rights holder objects, delete the bucket's files and remove the `mirror`
   fields from `risala.json`.
+- `data/books/risala/<lang>.json` — the publisher's own translated editions of those books (141 in eleven
+  languages), read from its site on 2027-01-01. Nothing in them is translated by the app. Each PDF was
+  downloaded once and checked: a valid PDF whose cover shows that book, language and author; pages and size
+  measured. They have **no mirror**: the app opens and downloads them from the publisher's own address.
+  The publisher's terms of use (https://prh.gov.sa, «سياسات الاستخدام») allow links for legitimate purposes
+  that don't suggest its support, keep its copyright, and say nothing about redistributing the files.
+  Translated-edition covers link directly to the publisher’s own image URLs, matched to each PDF
+  on its edition page; the existing Arabic cover is used if the image is unavailable offline.
+  - Titles are as published on the site, or as printed on the cover where the two differ (some were all
+    capitals or had a typing slip). Authors are as printed on the covers, without the prayers beside their
+    names, because the site's author field is empty or wrong for some editions.
+  - Summaries are the site's own. Where it has none, only repeats the title, or shows it in another language
+    (the Bengali edition of «صفة العمرة»), the app shows none.
+  - No edition was found for: «رسالة موجزة عن الإسلام», «صفة الحج والعمرة والزيارة» and «الدعاء من الكتاب والسنة»
+    in any of these languages; «من الأحكام الفقهية» except Bengali; «الدعاء ويليه العلاج بالرقى» except Urdu,
+    Indonesian, Spanish and Persian; «الدروس المهمة» and «التحقيق والإيضاح» in Turkish; four more in Malayalam;
+    all but two in Kurdish. The app shows the Arabic book there.
 
 ## Tajweed mutun (pages/tajweed.html)
 

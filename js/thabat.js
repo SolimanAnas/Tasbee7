@@ -53,11 +53,11 @@
     return minutesLabel(Math.max(1, Math.ceil(ms / 6e4)));
   }
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const loc = () => (lang() === 'ar' ? 'ar-EG-u-nu-latn' : lang() === 'bn' ? 'bn-u-nu-latn' : lang());
+  const loc = () => (lang() === 'ar' ? 'ar-EG-u-nu-latn' : ['bn', 'fa'].includes(lang()) ? lang() + '-u-nu-latn' : lang());
   const fmtDate = ms => new Date(ms).toLocaleDateString(loc(), { year: 'numeric', month: 'long', day: 'numeric' });
   const fmtDT = ms => new Date(ms).toLocaleString(loc(), { year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
   const toLocalInput = ms => { const d = new Date(ms - new Date(ms).getTimezoneOffset() * 6e4); return d.toISOString().slice(0, 16); };
-  const showEn = () => !['ar', 'ckb', 'ur'].includes(lang());
+  const showEn = () => !['ar', 'ckb', 'ur', 'fa'].includes(lang());
 
   // ---- state ----
   let S = { journeys: [], settings: { seconds: false, hideNumbers: false, pin: null } };
@@ -791,7 +791,7 @@
     }
   } catch { /* no URL API */ }
   checkMilestones();
-  function onLang() { document.documentElement.dir = 'rtl'; document.documentElement.classList.toggle('ui-ltr', !['ar', 'ckb', 'ur'].includes(lang())); fillSurahs(); renderAll(); buildKeypad(); }
+  function onLang() { document.documentElement.dir = 'rtl'; document.documentElement.classList.toggle('ui-ltr', !['ar', 'ckb', 'ur', 'fa'].includes(lang())); fillSurahs(); renderAll(); buildKeypad(); }
   window.addEventListener('langchange', onLang);
   if (window.I18n) I18n.init().then(onLang, onLang);
 })();

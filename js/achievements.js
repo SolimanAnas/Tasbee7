@@ -22,8 +22,9 @@
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const lang = () => (window.I18n ? I18n.getLang() : 'ar');
   const num = n => Math.round(n).toLocaleString('en-US');
-  const LOC = { ar: 'ar-u-nu-latn', en: 'en', tr: 'tr', ur: 'ur-u-nu-latn', ckb: 'ckb-u-nu-latn', hi: 'hi', bn: 'bn-u-nu-latn', id: 'id', fr: 'fr', es: 'es' };
-  const fmt = (d, o) => { try { return new Intl.DateTimeFormat(LOC[lang()] || 'ar-u-nu-latn', o).format(d); } catch { return d.toDateString(); } };
+  const LOC = { ar: 'ar-u-nu-latn', en: 'en', tr: 'tr', ur: 'ur-u-nu-latn', ckb: 'ckb-u-nu-latn', hi: 'hi', bn: 'bn-u-nu-latn', id: 'id', fr: 'fr', es: 'es', ml: 'ml', fa: 'fa-u-nu-latn' };
+  // the months charted here are Gregorian, also where the language's own calendar is another (fa)
+  const fmt = (d, o) => { try { return new Intl.DateTimeFormat(LOC[lang()] || 'ar-u-nu-latn', o.month && !o.day ? { ...o, calendar: 'gregory' } : o).format(d); } catch { return d.toDateString(); } };
   const two = n => String(n).padStart(2, '0');
   const keyOf = d => `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
   const ago = n => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - n); return d; };

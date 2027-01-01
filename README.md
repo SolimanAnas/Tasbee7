@@ -30,9 +30,9 @@
 
 An Arabic-first, ad-free Islamic companion for Android and the web. Read and listen to the Quran, keep up with prayer and adhkar, and learn at your own pace.
 
-**Free · No ads · Five languages · Offline downloads**
+**Free · No ads · Twelve languages · Offline downloads**
 
-Quran, recitation, adhkar, hadith, prayer times, learning and an ayah video maker — in **5 languages**: العربية, English, Türkçe, کوردی, اردو.
+Quran, recitation, adhkar, hadith, prayer times, learning and an ayah video maker — in **12 languages**: العربية, English, Türkçe, کوردی, اردو, हिन्दी, বাংলা, Indonesia, Français, Español, മലയാളം, فارسی.
 
 <br>
 
@@ -80,7 +80,7 @@ The GitHub APK and Google Play edition may use different signing identities. If 
 | | Feature | Description |
 |:---:|:---|:---|
 | 🕋 | **المصحف الشريف** | Page-image mushaf in **5 editions** — Madinah (colour, default), Madinah 1441, Madinah 1421, Madinah Green and colour-coded Tajweed — with ayah highlighting, surah / page / juz navigation, bookmarks, search, ayah audio, a gentle exit confirmation and **4 tafsir books kept on the device** (Ibn Kathir, al-Qurtubi, al-Baghawi, al-Sa'di) |
-| 📜 | **المصحف النصي** | Text mushaf in the King Fahd Complex Hafs script, checked letter for letter against the app's verified Quran text. The text, search (diacritics and hamza forms ignored) and translations work offline; translations in all five app languages, with a "translation under each ayah" mode; tafsir (al-Muyassar, al-Jalalayn, al-Qurtubi); recitation by 9 reciters with ayah / page repeat and 0.75–2× speed; a hide-the-text memorisation test; Tasmee; share an ayah as an image or turn it into a video; 4 fonts and pinch to resize |
+| 📜 | **المصحف النصي** | Text mushaf in the King Fahd Complex Hafs script, checked letter for letter against the app's verified Quran text. The text, search (diacritics and hamza forms ignored) and translations work offline; translations in all the app's languages, with a "translation under each ayah" mode; tafsir (al-Muyassar, al-Jalalayn, al-Qurtubi); recitation by 9 reciters with ayah / page repeat and 0.75–2× speed; a hide-the-text memorisation test; Tasmee; share an ayah as an image or turn it into a video; 4 fonts and pinch to resize |
 | 🎧 | **الاستماع للقرآن** | **260 selectable recitations** from mp3quran.net and way2quran.com, starred favourite reciters, background playback with lock-screen controls, sleep timer, shuffle, repeat, speed, favourite surahs, and single-surah or **full-mushaf downloads** for offline listening. A new layout — the reciter's card on top, a surah list with Meccan / Medinan and ayah counts, search, a saved tab, mini and full players — can be switched on in the page settings |
 | 📻 | **إذاعة القرآن** | **170+ live Quran radio stations** from around the world (HLS and Icecast streams) |
 | 🎬 | **تلاوات مرئية** | Rare video recitations — Sheikh al-Minshawi's new mushaf and recordings of Abdul Basit, al-Husary, al-Sudais, Maher al-Muaiqly and Mishary al-Afasy |
@@ -122,7 +122,7 @@ The GitHub APK and Google Play edition may use different signing identities. If 
 | 🎼 | **تعلم التجويد** | **Tuhfat al-Atfal** (61 abyat) and **al-Muqaddima al-Jazariyya** (109 abyat) with a simple sharh for every bayt; the Tuhfa recited bayt by bayt by 15 reciters, with repeat ×3 / ×5 / always for memorising; the Jazariyya by 9 reciters; font and size settings |
 | ✍️ | **تعلم النحو** | **al-Ajurrumiyya**, fully vowelled, with a simple sharh for each of its 95 passages |
 | 🧒 | **تعلم النحو خطوة خطوة** | Grammar for children and beginners — 9 levels, 51 lessons, colour-labelled examples, a guide for parents, a quiz for each lesson and a test for each level; stars and progress stay on the device |
-| 📕 | **مكتبة الحرمين** | 19 PDF books from risala.prh.gov.sa in 7 categories (from a mirror, with the publisher as fallback) — direct home shortcut «ما لا يسع المسلم جهله», download with progress, read inside the app (including offline), search that ignores vowel marks, saved reading position, or save the whole library (~30 MB) |
+| 📕 | **مكتبة الحرمين** | 19 PDF books from risala.prh.gov.sa in 7 categories (from a mirror, with the publisher as fallback), and the publisher's own editions of them in the reader's language (141 in 11 languages, opened from its site) — direct home shortcut «ما لا يسع المسلم جهله», download with progress, read inside the app (including offline), search that ignores vowel marks, saved reading position, or save the whole library (~30 MB) |
 
 ### 🛠️ Tools & Times
 
@@ -325,7 +325,7 @@ Captured from the running **v305** app on 25 December 2026. These are browser-re
 | **Linting** | [ESLint 9](https://eslint.org/) — flat config, correctness rules only |
 | **Audio** | `<audio>` + Media Session API, [HLS.js](https://github.com/video-dev/hls.js) for live radio, Web Audio API and an AudioWorklet for the video maker's voice effects |
 | **Video** | Canvas rendering, MediaRecorder, [WebCodecs](https://developer.mozilla.org/docs/Web/API/WebCodecs_API) + [mp4-muxer](https://github.com/Vanilagy/mp4-muxer) for the fast long-video export, a fast-start MP4 rewriter |
-| **Quran Text** | Tanzil Uthmani text (`data/quran.json`, SHA-256 checked in CI), King Fahd Complex QPC Hafs text and font, Tanzil translations |
+| **Quran Text** | Tanzil Uthmani text (`data/quran.json`, SHA-256 checked in CI), King Fahd Complex QPC Hafs text and font, Tanzil and QuranEnc.com translations |
 | **Tafsir & Coordinates** | SQLite in the browser with [sql.js](https://sql.js.org/) — four tafsir books and the mushaf's ayah coordinates |
 | **Speech Recognition** | [ONNX Runtime Web](https://onnxruntime.ai/) + FastConformer Quran (INT8 ONNX, ≈126 MB), with NVIDIA FastConformer Arabic CTC (uint8, ≈131 MB) as fallback, in a Web Worker |
 | **Prayer Times & Qibla** | [Adhan.js](https://github.com/batoulapps/adhan-js) — 5 calculation methods; the WMM2025 magnetic model for true north |
@@ -375,7 +375,7 @@ Tasbee7/
 │   ├── howto.html, about.html, privacy.html
 │   └── ...                     # Older pages kept for now (see docs/cleanup-candidates.md)
 ├── js/                         # Classic scripts, one module per feature
-│   ├── i18n.js, i18n/          # i18n engine + one dictionary per language (ar, en, tr, ckb, ur, hi, bn, id, fr, es)
+│   ├── i18n.js, i18n/          # i18n engine + one dictionary per language (ar, en, tr, ckb, ur, hi, bn, id, fr, es, ml, fa)
 │   ├── quran/                  # Mushaf reader modules (navigation, highlights, tafsir, Tasmee...)
 │   ├── video-maker*.js         # Video maker: shorts, long video, own recording, recorder, effects
 │   ├── khatira.js              # Word timings and MP3 byte ranges for «خاطرة»
@@ -527,7 +527,7 @@ Cloudflare KV ◄── Cloudflare Worker (cron * * * * *)
 
 ## Internationalization
 
-The app uses a custom i18n engine (`js/i18n.js`) with dynamic locale imports, supporting **10 languages** at full key parity:
+The app uses a custom i18n engine (`js/i18n.js`) with dynamic locale imports, supporting **12 languages** at full key parity:
 
 | Language | Code | Direction | Status |
 |---|---|---|---|
@@ -541,8 +541,10 @@ The app uses a custom i18n engine (`js/i18n.js`) with dynamic locale imports, su
 | Indonesia | `id` | LTR | ✅ 2,200+ keys |
 | Français | `fr` | LTR | ✅ 2,200+ keys |
 | Español | `es` | LTR | ✅ 2,200+ keys |
+| മലയാളം | `ml` | LTR | ✅ 2,200+ keys |
+| فارسی | `fa` | RTL | ✅ 2,200+ keys |
 
-CI checks that all 10 locales have **identical key sets**, that placeholders and markup survive translation, and that no key is defined twice. See [docs/translation.md](docs/translation.md) for what a new language needs. The language choice is saved in `localStorage`, and right-to-left languages switch the page direction. The Quran and the classical mutun stay in Arabic; the interface around them follows the app language.
+CI checks that all 12 locales have **identical key sets**, that placeholders and markup survive translation, and that no key is defined twice. See [docs/translation.md](docs/translation.md) for what a new language needs. The language choice is saved in `localStorage`, and right-to-left languages switch the page direction. The Quran and the classical mutun stay in Arabic; the interface around them follows the app language.
 
 ---
 
@@ -683,7 +685,7 @@ Both use the NVIDIA Arabic FastConformer base. The fallback retains the original
 
 - Uthmani text from [Tanzil](https://tanzil.net) (via [alquran.cloud](https://alquran.cloud)), checksum-verified in CI
 - King Fahd Complex QPC Hafs text from the [Quran.com](https://quran.com) API, verified letter for letter against it
-- Translations from the [Tanzil Project](https://tanzil.net/trans/): Saheeh International, Diyanet İşleri, Muhammad Junagarhi, Burhan Muhammad-Amin and al-Tafsir al-Muyassar
+- Translations from the [Tanzil Project](https://tanzil.net/trans/): Saheeh International, Diyanet İşleri, Muhammad Junagarhi, Burhan Muhammad-Amin and al-Tafsir al-Muyassar; Persian from the Rowwad Translation Center, [QuranEnc.com](https://quranenc.com). The full list is in `ATTRIBUTION.md`
 
 ### Audio Sources
 

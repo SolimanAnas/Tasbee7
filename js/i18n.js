@@ -1,12 +1,13 @@
 /**
  * i18n - Internationalization Engine for Zad Al-Muslim
  * Languages: Arabic (ar), English (en), Kurdish Sorani (ckb), Turkish (tr), Urdu (ur),
- * Hindi (hi), Bengali (bn), Indonesian (id), French (fr), Spanish (es). See docs/translation.md.
+ * Hindi (hi), Bengali (bn), Indonesian (id), French (fr), Spanish (es),
+ * Malayalam (ml), Persian (fa). See docs/translation.md.
  */
 const I18n = (() => {
   const STORAGE_KEY = 'zad_lang';
   const DEFAULT_LANG = 'ar';
-  const RTL_LANGS = ['ar', 'ckb', 'ur'];
+  const RTL_LANGS = ['ar', 'ckb', 'ur', 'fa'];
 
   let currentLang = localStorage.getItem(STORAGE_KEY) || DEFAULT_LANG;
   let translations = {};
@@ -47,7 +48,7 @@ const I18n = (() => {
   }
 
   // Localized content name (surah / reciter / station) from window.I18N_NAMES. A language
-  // without its own form of a name shows the Latin one; ar/ckb/ur fall back to the Arabic
+  // without its own form of a name shows the Latin one; ar/ckb/ur/fa fall back to the Arabic
   // `fallback` supplied by the caller (those languages use Arabic script natively).
   function name(category, key, fallback) {
     const cat = (typeof window !== 'undefined' && window.I18N_NAMES && window.I18N_NAMES[category]) || {};
@@ -60,6 +61,7 @@ const I18n = (() => {
   async function setLang(lang) {
     currentLang = lang;
     localStorage.setItem(STORAGE_KEY, lang);
+    updateFonts();
     // Load the dictionary BEFORE applying — otherwise applyTranslations()
     // reads an empty dict and the UI stays in the previous language.
     await loadLang(lang);
@@ -84,6 +86,20 @@ const I18n = (() => {
 
   function updateDir() {
     document.documentElement.dir = isRTL() ? 'rtl' : 'ltr';
+  }
+
+  // Tajawal has no پ چ ژ گ ی. While the app is in Persian, css/fonts-fa.css gives the Arabic
+  // letters of that family to Vazirmatn; the other languages keep Tajawal and never fetch it.
+  function updateFonts() {
+    const id = 'i18nPersianFonts';
+    const link = document.getElementById(id);
+    if (currentLang !== 'fa') { if (link) link.remove(); return; }
+    if (link) return;
+    const el = document.createElement('link');
+    el.id = id;
+    el.rel = 'stylesheet';
+    el.href = new URL('../../css/fonts-fa.css', _I18N_BASE).href;
+    document.head.appendChild(el);
   }
 
   function applyTranslations() {
@@ -125,6 +141,7 @@ const I18n = (() => {
   }
 
   async function init() {
+    updateFonts();
     await loadLang(currentLang);
     updateDir();
     document.documentElement.lang = currentLang;
@@ -143,6 +160,8 @@ const I18n = (() => {
     { code: 'id',  label: 'Indonesia', en: 'Indonesian' },
     { code: 'fr',  label: 'Français', en: 'French' },
     { code: 'es',  label: 'Español',  en: 'Spanish' },
+    { code: 'ml',  label: 'മലയാളം', en: 'Malayalam' },
+    { code: 'fa',  label: 'فارسی',   en: 'Persian' },
   ];
 
   const languageArt = (code, kind) => new URL("../../icons/language/" + code + "-" + kind + ".webp", _I18N_BASE).href;
@@ -216,6 +235,8 @@ const I18n = (() => {
 .i18n-ls-row[data-lang="id"]{--ls-rim:#a53f6b;}
 .i18n-ls-row[data-lang="fr"]{--ls-rim:#8056a3;}
 .i18n-ls-row[data-lang="es"]{--ls-rim:#a5823a;}
+.i18n-ls-row[data-lang="ml"]{--ls-rim:#2f8a93;}
+.i18n-ls-row[data-lang="fa"]{--ls-rim:#5a6fb0;}
 .i18n-ls-row:not(.active)::after{content:"";position:absolute;inset:4px 6px;border:2.5px solid var(--ls-rim);border-radius:999px;pointer-events:none;opacity:.94;}
 .i18n-ls-row.active .i18n-ls-glyph{filter:drop-shadow(0 0 6px var(--ls-gold-glow));}
 .i18n-ls-row:focus-visible{outline:2px solid var(--ls-gold);outline-offset:3px;}

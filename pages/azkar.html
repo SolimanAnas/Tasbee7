@@ -15,7 +15,7 @@
   try { t = localStorage.getItem('themeMode'); l = localStorage.getItem('zad_lang'); } catch (e) { /* storage blocked */ }
   t = t || 'dark';
   d.setAttribute('data-theme', t);
-  if (l) { d.lang = l; d.dir = ['ar', 'ckb', 'ur'].indexOf(l) < 0 ? 'ltr' : 'rtl'; }
+  if (l) { d.lang = l; d.dir = ['ar', 'ckb', 'ur', 'fa'].indexOf(l) < 0 ? 'ltr' : 'rtl'; }
 })();
 </script>
 <style>html{touch-action:pan-x pan-y}</style>  <!-- no page pinch-zoom on touch screens (iOS ignores user-scalable=no); pinching the dhikr card resizes its text instead. Computers zoom with Ctrl/⌘ + / − as usual. -->
@@ -363,6 +363,7 @@ body::before {
 .zikr-src.open .zs-more{ display:block; }
 .zikr-src.open .zs-text{ display:block; }
 .zikr-src.open .zs-chev{ transform:rotate(180deg); }
+#englishText[dir="rtl"]{ direction:rtl; text-align:right; }
 
 /* small see-through zoom buttons on the card (pinch still works) */
 .zoom-btns{ position:absolute; top:8px; left:10px; direction:rtl; z-index:3; display:flex; gap:6px; }
@@ -672,6 +673,16 @@ body.player-active .controls {
 #englishText {
   white-space:pre-line;
 }
+#translationSource {
+  margin-top:12px; padding-top:10px; border-top:1px solid var(--glass-border);
+  font:500 12px/1.5 system-ui; color:var(--text-primary); opacity:.8; overflow-wrap:anywhere;
+}
+#translationEnglish {
+  min-height:44px; margin-top:14px; padding:0 18px; border-radius:22px; cursor:pointer;
+  border:1px solid var(--accent-main); background:transparent; color:var(--text-primary); font-family:inherit; font-size:1rem; font-weight:700;
+}
+#translationEnglish[hidden] { display:none; }
+#translationEmpty:not([hidden]) ~ #englishText { margin-top:16px; }
 .reader-panel :focus-visible, .switch input:focus-visible + .slider {
   outline:2px solid var(--accent-main); outline-offset:2px;
 }
@@ -1474,8 +1485,10 @@ button.zikr-index-counter::before {   /* 44 px tall tap area, nothing moves */
         </button>
       </header>
       <div class="panel-body" tabindex="0">
-        <div id="englishText" lang="en" dir="ltr" hidden></div>
         <div id="translationEmpty" data-i18n="azkar_empty">لا تتوفر ترجمة لهذا الذكر.</div>
+        <button type="button" class="btn" id="translationEnglish" data-i18n="tr_show_english" onclick="showEnglishMeaning()" hidden>عرضه بالإنجليزية</button>
+        <div id="englishText" lang="en" dir="ltr" hidden></div>
+        <div id="translationSource" dir="auto" hidden></div>
       </div>
     </div>
   </div>
@@ -1595,6 +1608,7 @@ button.zikr-index-counter::before {   /* 44 px tall tap area, nothing moves */
 <script>if (window.I18n) I18n.init();</script>
 <script src="../js/back-close.js"></script>
 <script src="../js/share-card.js"></script>
+<script src="../js/azkar-translations.js"></script>
 <script src="../js/dhikr-stats.js"></script>
 <script>
 let currentIndex = 0;
@@ -1623,6 +1637,7 @@ function loadAzkarData() {
     azkarData = isPoster ? data : data[type];
     loadZikr();
     syncAdhkarLauncher();
+    if (window.AzkarTranslations) AzkarTranslations.attach(azkarData, type, redrawMeaning);
   })
   .catch(err => {
     console.error('Failed to load azkar data:', err);
@@ -1631,6 +1646,14 @@ function loadAzkarData() {
   });
 }
 loadAzkarData();
+
+/* The reader's language arrives after the Arabic is on screen (js/azkar-translations.js) */
+function redrawMeaning() {
+  const z = azkarData[currentIndex];
+  AzkarTranslations.mark(z);
+  renderTranslation(z.english);
+  renderZikrSource(z);
+}
 
 /* --- فضل الذكر of the current zikr (assets/azkar.json: fadl, source) --- */
 function renderZikrSource(z) {
@@ -1861,6 +1884,7 @@ function loadZikr() {
   setTimeout(() => {
     currentCount = Math.min(savedCounts[currentIndex] || 0, azkarData && azkarData[currentIndex] ? azkarData[currentIndex].count : 0);
     if(azkarData && azkarData[currentIndex]){
+        if (window.AzkarTranslations) AzkarTranslations.mark(azkarData[currentIndex]);
         renderZikrArabic(azkarData[currentIndex]);
         renderZikrSource(azkarData[currentIndex]);
         fitZikrText();
@@ -2146,7 +2170,23 @@ function renderTranslation(english) {
   document.getElementById('englishText').textContent = available ? english : '';
   document.getElementById('englishText').hidden = !available;
   document.getElementById('translationLanguage').hidden = !available;
-  document.getElementById('translationEmpty').hidden = available;
+  const empty = document.getElementById('translationEmpty');
+  const missing = available || !window.AzkarTranslations ? null : AzkarTranslations.missing(azkarData[currentIndex]);
+  empty.hidden = available;
+  empty.dataset.i18n = missing ? missing.note : 'azkar_empty';
+  if (window.I18n && !available) empty.textContent = I18n.t(empty.dataset.i18n);
+  if (!available) document.getElementById('translationSource').hidden = true;
+  document.getElementById('translationEnglish').hidden = !missing?.english?.trim();
+}
+
+/* A dhikr without a translation in the reader's language: its English, on request */
+function showEnglishMeaning() {
+  const text = document.getElementById('englishText');
+  const label = document.getElementById('translationLanguage');
+  text.textContent = AzkarTranslations.missing(azkarData[currentIndex]).english;
+  text.hidden = label.hidden = false;
+  document.getElementById('translationEnglish').hidden = true;
+  document.querySelector('#translationModal .panel-body').focus({ preventScroll: true });
 }
 
 function openSettings() {

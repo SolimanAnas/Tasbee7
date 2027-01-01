@@ -119,7 +119,7 @@ test('radio JS and JSON catalogs agree and translations survive reordering', asy
     expect(names[st.name]?.tr).toBeTruthy();
   }
   // the stations that are not one reciter's are named in the newer languages too
-  for (const lang of ['hi', 'bn', 'id', 'fr', 'es']) {
+  for (const lang of ['hi', 'bn', 'id', 'fr', 'es', 'ml', 'fa']) {
     expect(Object.values(names).filter(n => n[lang]), lang).toHaveLength(50);
   }
   expect(names[stationRows[0].name].en).toBe('Holy Quran Radio – Makkah');
@@ -138,9 +138,11 @@ const RADIO_NAMES = {
   id: ["Radio Al-Qur'an Al-Karim – Makkah", 'Makkah', "Radio Al-Qur'an Al-Karim – Kairo (Langsung)", 'Makkah', 'Kairo'],
   fr: ['Radio du Saint Coran – La Mecque', 'La Mecque', 'Radio du Saint Coran – Le Caire (en direct)', 'Mecque', 'Caire'],
   es: ['Radio del Sagrado Corán – La Meca', 'La Meca', 'Radio del Sagrado Corán – El Cairo (en vivo)', 'Meca', 'Cairo'],
+  ml: ['വിശുദ്ധ ഖുർആൻ റേഡിയോ – മക്ക', 'മക്ക', 'വിശുദ്ധ ഖുർആൻ റേഡിയോ – കൈറോ (തത്സമയം)', 'മക്ക', 'കൈറോ'],
+  fa: ['رادیو قرآن کریم – مکه', 'مکه', 'رادیو قرآن کریم – قاهره (زنده)', 'مکه', 'قاهره'],
 };
 const ARABIC = ['إذاعة القرآن الكريم - مكة', 'مكة', 'إذاعة القرآن الكريم - القاهرة (بث مباشر)', 'مكة', 'القاهرة'];
-for (const lang of ['ar', 'en', 'ckb', 'tr', 'ur', 'hi', 'bn', 'id', 'fr', 'es']) {
+for (const lang of ['ar', 'en', 'ckb', 'tr', 'ur', 'hi', 'bn', 'id', 'fr', 'es', 'ml', 'fa']) {
   test(`radio: correct station identities and search in ${lang}`, async ({ page }) => {
     await openRadio(page, 390, 844);
     await page.evaluate(l => I18n.setLang(l), lang);
