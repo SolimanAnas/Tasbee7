@@ -141,7 +141,7 @@ The GitHub APK and Google Play edition may use different signing identities. If 
 | | Feature | Description |
 |:---:|:---|:---|
 | 🎨 | **Themes** | **Light**, **Dark**, **Sepia** and **OLED Black**, with ornamental midnight aurora, warm sepia, light and OLED surfaces, translucent cards and original 3D icons; the home and main pages honor the saved theme |
-| 🌐 | **5 Languages** | Full i18n — العربية, English, Türkçe, کوردی (Sorani), اردو — with 2,100+ keys each at full parity, right to left and left to right |
+| 🌐 | **5 Languages** | Full i18n — العربية, English, Türkçe, کوردی (Sorani), اردو — with 2,200+ keys each at full parity, right to left and left to right |
 | 📱 | **Installable** | Install as an app on supported browsers or get the Capacitor Android edition from Google Play and GitHub Releases |
 | 🧩 | **Android widgets** | Six native home-screen widgets: prayer times, Quran continue-reading, daily adhkar, masbaha, audio player and radio player; available layouts depend on the Android launcher and installed version |
 | 📦 | **Offline-first** | The core app shell is precached; optional recitations, translations and books are downloaded when requested and kept across compatible app updates |
@@ -375,7 +375,7 @@ Tasbee7/
 │   ├── howto.html, about.html, privacy.html
 │   └── ...                     # Older pages kept for now (see docs/cleanup-candidates.md)
 ├── js/                         # Classic scripts, one module per feature
-│   ├── i18n.js, i18n/          # i18n engine + ar, en, tr, ckb, ur dictionaries
+│   ├── i18n.js, i18n/          # i18n engine + one dictionary per language (ar, en, tr, ckb, ur, hi, bn, id, fr, es)
 │   ├── quran/                  # Mushaf reader modules (navigation, highlights, tafsir, Tasmee...)
 │   ├── video-maker*.js         # Video maker: shorts, long video, own recording, recorder, effects
 │   ├── khatira.js              # Word timings and MP3 byte ranges for «خاطرة»
@@ -523,17 +523,22 @@ Cloudflare KV ◄── Cloudflare Worker (cron * * * * *)
 
 ## Internationalization
 
-The app uses a custom i18n engine (`js/i18n.js`) with dynamic locale imports, supporting **5 languages** at full key parity:
+The app uses a custom i18n engine (`js/i18n.js`) with dynamic locale imports, supporting **10 languages** at full key parity:
 
 | Language | Code | Direction | Status |
 |---|---|---|---|
-| العربية | `ar` | RTL | ✅ 2,100+ keys |
-| English | `en` | LTR | ✅ 2,100+ keys |
-| Türkçe | `tr` | LTR | ✅ 2,100+ keys |
-| کوردی (Sorani) | `ckb` | RTL | ✅ 2,100+ keys |
-| اردو | `ur` | RTL | ✅ 2,100+ keys |
+| العربية | `ar` | RTL | ✅ 2,200+ keys |
+| English | `en` | LTR | ✅ 2,200+ keys |
+| Türkçe | `tr` | LTR | ✅ 2,200+ keys |
+| کوردی (Sorani) | `ckb` | RTL | ✅ 2,200+ keys |
+| اردو | `ur` | RTL | ✅ 2,200+ keys |
+| हिन्दी | `hi` | LTR | ✅ 2,200+ keys |
+| বাংলা | `bn` | LTR | ✅ 2,200+ keys |
+| Indonesia | `id` | LTR | ✅ 2,200+ keys |
+| Français | `fr` | LTR | ✅ 2,200+ keys |
+| Español | `es` | LTR | ✅ 2,200+ keys |
 
-CI checks that all 5 locales have **identical key sets** and that no key is defined twice. The language choice is saved in `localStorage`, and right-to-left languages switch the page direction. The Quran and the classical mutun stay in Arabic; the interface around them follows the app language.
+CI checks that all 10 locales have **identical key sets**, that placeholders and markup survive translation, and that no key is defined twice. See [docs/translation.md](docs/translation.md) for what a new language needs. The language choice is saved in `localStorage`, and right-to-left languages switch the page direction. The Quran and the classical mutun stay in Arabic; the interface around them follows the app language.
 
 ---
 

@@ -1277,14 +1277,14 @@ html:not(.big-screen) .layout-btn{display:none}   /* regular phones: no layout b
 
     <!-- ── PLAYBACK ── -->
     <div class="settings-section">
-      <div class="settings-section-label">التشغيل</div>
+      <div class="settings-section-label" data-i18n="takrar_set_playback">التشغيل</div>
       <div class="settings-row" onclick="haptic();toggleAutoPlayUI()">
         <div class="settings-row-icon" style="background:rgba(16,185,129,.12);color:var(--accent-main)">
           <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/><line x1="19" y1="3" x2="19" y2="21"/></svg>
         </div>
         <div class="settings-row-content">
           <div class="settings-row-title" data-i18n="audio_autoplay">التشغيل التلقائي</div>
-          <div class="settings-row-sub">الانتقال تلقائياً للسورة التالية</div>
+          <div class="settings-row-sub" data-i18n="audio_autoplay_desc">الانتقال تلقائياً للسورة التالية</div>
         </div>
         <div class="toggle-switch active" id="autoplayToggle"></div>
       </div>
@@ -1302,7 +1302,7 @@ html:not(.big-screen) .layout-btn{display:none}   /* regular phones: no layout b
 
     <!-- ── TOOLS ── -->
     <div class="settings-section">
-      <div class="settings-section-label">أدوات</div>
+      <div class="settings-section-label" data-i18n="audio_tools">أدوات</div>
       <div class="settings-row" id="offlineRow" onclick="haptic();AudioOffline.openSheet()">
         <div class="settings-row-icon" style="background:rgba(16,185,129,.11);color:#10b981">
           <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
@@ -1319,9 +1319,9 @@ html:not(.big-screen) .layout-btn{display:none}   /* regular phones: no layout b
         </div>
         <div class="settings-row-content">
           <div class="settings-row-title" data-i18n="audio_sleep_timer">مؤقت النوم</div>
-          <div class="settings-row-sub" id="timerStatusText">إيقاف</div>
+          <div class="settings-row-sub" id="timerStatusText" data-i18n="audio_timer_off">إيقاف</div>
         </div>
-        <div class="timer-badge" id="timerBadge">إيقاف</div>
+        <div class="timer-badge" id="timerBadge" data-i18n="radio_sleep_off">إيقاف</div>
         <svg class="settings-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
       </div>
       <div class="settings-row" onclick="haptic();openFavSheet()">
@@ -1330,7 +1330,7 @@ html:not(.big-screen) .layout-btn{display:none}   /* regular phones: no layout b
         </div>
         <div class="settings-row-content">
           <div class="settings-row-title" data-i18n="audio_favorites">المفضلة</div>
-          <div class="settings-row-sub">التلاوات المحفوظة</div>
+          <div class="settings-row-sub" data-i18n="audio_favorites_desc">التلاوات المحفوظة</div>
         </div>
         <svg class="settings-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
       </div>
@@ -1340,7 +1340,7 @@ html:not(.big-screen) .layout-btn{display:none}   /* regular phones: no layout b
         </div>
         <div class="settings-row-content">
           <div class="settings-row-title" data-i18n="audio_about">عن التطبيق</div>
-          <div class="settings-row-sub">الإصدار والمطوّر</div>
+          <div class="settings-row-sub" data-i18n="audio_about_desc">الإصدار والمطوّر</div>
         </div>
         <svg class="settings-chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
       </div>
@@ -1354,7 +1354,7 @@ html:not(.big-screen) .layout-btn{display:none}   /* regular phones: no layout b
         </div>
         <div class="settings-row-content">
           <div class="settings-row-title" data-i18n="audio_clear_cache">مسح الذاكرة المؤقتة</div>
-          <div class="settings-row-sub">حذف التفضيلات وآخر مقطع</div>
+          <div class="settings-row-sub" data-i18n="audio_clear_cache_desc">حذف التفضيلات وآخر مقطع</div>
         </div>
       </div>
     </div>
@@ -1609,7 +1609,7 @@ function startCustomTimer(){
   let totalMins=Math.round(ms/60000);
   const activeTxt=t('audio_timer_active',{n:totalMins});
   document.getElementById('timerStatusText').innerText=activeTxt;
-  const tb=document.getElementById('timerBadge');if(tb){tb.textContent=totalMins+'د';tb.classList.add('timer-on')}
+  const tb=document.getElementById('timerBadge');if(tb){tb.textContent=t('audio_minutes_many',{n:totalMins});tb.classList.add('timer-on')}
   showToast(t('audio_timer_started',{n:totalMins}));
   document.getElementById('rollerPicker').style.display='none';
   document.getElementById('timerGrid').style.display='none';
@@ -1621,7 +1621,7 @@ function cancelSleepTimer(showMsg=true){
   if(sleepCountdownId)clearInterval(sleepCountdownId);
   sleepTimerId=null;sleepCountdownId=null;sleepEndTime=0;
   document.getElementById('timerStatusText').innerText=t('audio_timer_off');
-  const tb2=document.getElementById('timerBadge');if(tb2){tb2.textContent='إيقاف';tb2.classList.remove('timer-on')}
+  const tb2=document.getElementById('timerBadge');if(tb2){tb2.textContent=t('radio_sleep_off');tb2.classList.remove('timer-on')}
   document.getElementById('rollerPicker').style.display='flex';
   document.getElementById('timerGrid').style.display='grid';
   document.getElementById('activeTimerDisplay').style.display='none';
@@ -1930,7 +1930,7 @@ function buildJuzData(){
   updateOfflineRow();
   // Sync strip badge
   const dlsCount=document.getElementById('dlsCount');
-  if(dlsCount)dlsCount.textContent=currentJuzData.length?currentJuzData.length+' ملف':'—';
+  if(dlsCount)dlsCount.textContent=currentJuzData.length?t('audio_n_files',{n:currentJuzData.length}):'—';
 }
 
 // Arabic-insensitive matching: ignores tashkeel, hamza forms, ة/ه, ى/ي,
@@ -2537,14 +2537,14 @@ window.addEventListener('langchange',()=>{
 <script>
 // the language row in the settings sheet shows the language in use
 (function () {
-  var NAMES = { ar: 'العربية', en: 'English', tr: 'Türkçe', ur: 'اردو', ckb: 'کوردی' };
+  var NAMES = { ar: 'العربية', en: 'English', tr: 'Türkçe', ur: 'اردو', ckb: 'کوردی', hi: 'हिन्दी', bn: 'বাংলা', id: 'Indonesia', fr: 'Français', es: 'Español' };
   function paint() {
     var el = document.getElementById('langRowSub'); if (!el) return;
     var l = (window.I18n && I18n.getLang && I18n.getLang()) || document.documentElement.lang || 'ar';
     el.textContent = NAMES[l] || l;
     // always say "Language" too, so someone who does not read the current language can find it
     var t = document.getElementById('langRowTitle');
-    var WORD = { ar: 'اللغة', tr: 'Dil', ur: 'زبان', ckb: 'زمان' };   // nav_language in each locale
+    var WORD = { ar: 'اللغة', tr: 'Dil', ur: 'زبان', ckb: 'زمان', hi: 'भाषा', bn: 'ভাষা', id: 'Bahasa', fr: 'Langue', es: 'Idioma' };   // nav_language in each locale
     if (t) t.textContent = l === 'en' ? 'Language' : (WORD[l] || WORD.ar) + ' (Language)';
   }
   window.addEventListener('langchange', paint);

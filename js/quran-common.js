@@ -171,7 +171,7 @@ function qcT(key, fallback, params) {
   return out;
 }
 const qcName = s => (window.I18n && typeof I18n.name === 'function' ? I18n.name('surahs', s.number, s.name) : s.name);
-const qcNum = n => (window.I18n && typeof I18n.getLang === 'function' && ['en', 'tr'].includes(I18n.getLang()) ? String(n) : n);
+const qcNum = n => (window.I18n && typeof I18n.getLang === 'function' && !['ar', 'ckb', 'ur'].includes(I18n.getLang()) ? String(n) : n);
 
 // Helper functions
 const getCurrentSurah = () => [...SURAH_MAP].reverse().find(s => currentPage >= s.page);

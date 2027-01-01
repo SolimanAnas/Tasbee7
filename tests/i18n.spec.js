@@ -1,11 +1,12 @@
 const { test, expect } = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
+const vm = require('vm');
 
 const BASE_URL = 'http://localhost:8080';
 const I18N_DIR = path.resolve(__dirname, '..', 'js', 'i18n');
 
-const LANGS = ['ar', 'en', 'ckb', 'tr', 'ur'];
+const LANGS = ['ar', 'en', 'ckb', 'tr', 'ur', 'hi', 'bn', 'id', 'fr', 'es'];
 const RTL_LANGS = ['ar', 'ckb', 'ur'];
 
 const SUB_PAGES = [
@@ -71,14 +72,8 @@ test('all translation files have identical key sets', () => {
 for (const lang of LANGS) {
   test(`${lang}.js has no empty translation values`, async () => {
     const content = fs.readFileSync(path.join(I18N_DIR, `${lang}.js`), 'utf8');
-    const matches = content.match(/'([^']+)':\s*'([^']*)'/g) || [];
-    const empty = [];
-    for (const m of matches) {
-      const parts = m.split(/:\s*/);
-      if (parts[1] === "''" || parts[1] === '""') {
-        empty.push(parts[0].replace(/['"]/g, ''));
-      }
-    }
+    const dict = readDict(content);
+    const empty = Object.keys(dict).filter(k => typeof dict[k] !== 'string' || !dict[k].trim());
     expect(empty, `${lang}.js has empty values for: ${empty.join(', ')}`).toEqual([]);
   });
 }
@@ -112,21 +107,21 @@ test('i18n.js has correct RTL_LANGS', async () => {
 });
 
 // =====================================================
-// 6. Language switcher has all 5 languages
+// 6. Language switcher has every language
 // =====================================================
-test('language switcher renders all 5 languages', async ({ page }) => {
+test('language switcher renders every language', async ({ page }) => {
   await page.goto(`${BASE_URL}/`, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => window.I18n && window.I18n.getLang(), { timeout: 5000 });
 
   const buttons = await page.locator('#langSwitcher .lang-btn').all();
-  expect(buttons.length).toBe(5);
+  expect(buttons.length).toBe(LANGS.length);
 
   const codes = [];
   for (const btn of buttons) {
     const code = await btn.getAttribute('data-lang');
     codes.push(code);
   }
-  expect(codes).toEqual(expect.arrayContaining(['ar', 'en', 'ckb', 'tr', 'ur']));
+  expect(codes).toEqual(expect.arrayContaining(LANGS));
 });
 
 // =====================================================
@@ -305,6 +300,30 @@ test('Kurdish translations contain Kurdish text', async ({ page }) => {
 });
 
 // =====================================================
+// 15b. The newer languages: own words, own letters, and the fonts for them from this site
+// =====================================================
+const SECTION_QURAN = { hi: /^[\u0900-\u097F\s&]+$/, bn: /^[\u0980-\u09FF\s&]+$/, id: /Qur/, fr: /Coran/, es: /Cor\u00e1n/ };
+for (const lang of Object.keys(SECTION_QURAN)) {
+  test(`${lang}: the home page speaks it, surah names included`, async ({ page }) => {
+    await page.goto(`${BASE_URL}/`, { waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => window.I18n && window.I18n.getLang(), { timeout: 5000 });
+    await page.evaluate(l => window.I18n.setLang(l), lang);
+    await expect(page.locator('.section-title[data-i18n="section_quran"]')).toHaveText(SECTION_QURAN[lang]);
+    const names = await page.evaluate(() => [1, 36, 114].map(n => I18n.name('surahs', n, '')));
+    for (const n of names) expect(n).not.toMatch(/^$|[\u0600-\u06FF]/);
+    if (lang === 'hi' || lang === 'bn') {
+      const sample = names[0];
+      const files = await page.evaluate(async text => {
+        await document.fonts.load('400 20px Tajawal', text);
+        return performance.getEntriesByType('resource').map(r => r.name).filter(n => /Hind/.test(n)).map(n => n.split('/').pop());
+      }, sample);
+      const own = lang === 'hi' ? /^Hind-Devanagari/ : /^HindSiliguri-Bengali/;
+      expect(files.some(f => own.test(f))).toBe(true);
+    }
+  });
+}
+
+// =====================================================
 // 16. Cross-page language persistence
 // =====================================================
 for (const lang of LANGS) {
@@ -455,10 +474,11 @@ test('ur is detected as RTL', async ({ page }) => {
 // =====================================================
 // Helpers
 // =====================================================
+function readDict(content) {
+  return vm.runInNewContext('(' + content.replace(/^export default /, '').replace(/;\s*$/, '') + ')');
+}
+
+// every key as written, one per line, so a repeated one shows
 function extractKeys(content) {
-  const matches = content.match(/app_name|'([^']+)'\s*:|"[^"]+"\s*:/g) || [];
-  return [...new Set(matches.map(k => {
-    const key = k.split(':')[0].replace(/['"]/g, '').trim();
-    return key;
-  }))];
+  return content.split('\n').map(l => l.match(/^\s*(['"]?)([\w-]+)\1\s*:/)).filter(Boolean).map(m => m[2]);
 }

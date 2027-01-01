@@ -1,6 +1,7 @@
 /**
  * i18n - Internationalization Engine for Zad Al-Muslim
- * Languages: Arabic (ar), English (en), Kurdish Sorani (ckb), Turkish (tr)
+ * Languages: Arabic (ar), English (en), Kurdish Sorani (ckb), Turkish (tr), Urdu (ur),
+ * Hindi (hi), Bengali (bn), Indonesian (id), French (fr), Spanish (es). See docs/translation.md.
  */
 const I18n = (() => {
   const STORAGE_KEY = 'zad_lang';
@@ -45,13 +46,14 @@ const I18n = (() => {
     return str;
   }
 
-  // Localized content name (surah / reciter / station). Only en/tr Latin forms
-  // are stored in window.I18N_NAMES; ar/ckb/ur fall back to the Arabic `fallback`
-  // supplied by the caller (those languages use Arabic script natively).
+  // Localized content name (surah / reciter / station) from window.I18N_NAMES. A language
+  // without its own form of a name shows the Latin one; ar/ckb/ur fall back to the Arabic
+  // `fallback` supplied by the caller (those languages use Arabic script natively).
   function name(category, key, fallback) {
     const cat = (typeof window !== 'undefined' && window.I18N_NAMES && window.I18N_NAMES[category]) || {};
     const e = cat[key];
     if (e && e[currentLang]) return e[currentLang];
+    if (e && e.en && !isRTL()) return e.en;
     return (fallback != null) ? fallback : key;
   }
 
@@ -136,6 +138,11 @@ const I18n = (() => {
     { code: 'ckb', label: 'کوردی',   en: 'Kurdish (Sorani)' },
     { code: 'tr',  label: 'Türkçe',  en: 'Turkish' },
     { code: 'ur',  label: 'اردو',    en: 'Urdu' },
+    { code: 'hi',  label: 'हिन्दी',    en: 'Hindi' },
+    { code: 'bn',  label: 'বাংলা',    en: 'Bengali' },
+    { code: 'id',  label: 'Indonesia', en: 'Indonesian' },
+    { code: 'fr',  label: 'Français', en: 'French' },
+    { code: 'es',  label: 'Español',  en: 'Spanish' },
   ];
 
   const languageArt = (code, kind) => new URL("../../icons/language/" + code + "-" + kind + ".webp", _I18N_BASE).href;
@@ -204,6 +211,11 @@ const I18n = (() => {
 .i18n-ls-row[data-lang="ckb"]{--ls-rim:#7368a5;}
 .i18n-ls-row[data-lang="tr"]{--ls-rim:#a34b52;}
 .i18n-ls-row[data-lang="ur"]{--ls-rim:#4a8062;}
+.i18n-ls-row[data-lang="hi"]{--ls-rim:#b06a34;}
+.i18n-ls-row[data-lang="bn"]{--ls-rim:#5c8539;}
+.i18n-ls-row[data-lang="id"]{--ls-rim:#a53f6b;}
+.i18n-ls-row[data-lang="fr"]{--ls-rim:#8056a3;}
+.i18n-ls-row[data-lang="es"]{--ls-rim:#a5823a;}
 .i18n-ls-row:not(.active)::after{content:"";position:absolute;inset:4px 6px;border:2.5px solid var(--ls-rim);border-radius:999px;pointer-events:none;opacity:.94;}
 .i18n-ls-row.active .i18n-ls-glyph{filter:drop-shadow(0 0 6px var(--ls-gold-glow));}
 .i18n-ls-row:focus-visible{outline:2px solid var(--ls-gold);outline-offset:3px;}

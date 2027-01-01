@@ -27,6 +27,11 @@ const TRANSLATIONS = [
   { id: 'ur.junagarhi', lang: 'ur',  dir: 'rtl', name: 'محمد جوناگڑھی' },
   { id: 'ku.asan',      lang: 'ckb', dir: 'rtl', name: 'بورهان محمد-ئەمین' },
   { id: 'ar.muyassar',  lang: 'ar',  dir: 'rtl', name: 'التفسير الميسر' },
+  { id: 'hi.farooq',     lang: 'hi', dir: 'ltr', name: 'मुहम्मद फ़ारूक़ ख़ान' },
+  { id: 'bn.hoque',      lang: 'bn', dir: 'ltr', name: 'ড. জহুরুল হক' },
+  { id: 'id.indonesian', lang: 'id', dir: 'ltr', name: 'Kementerian Agama RI' },
+  { id: 'fr.hamidullah', lang: 'fr', dir: 'ltr', name: 'Muhammad Hamidullah' },
+  { id: 'es.garcia',     lang: 'es', dir: 'ltr', name: 'Muhammad Isa García' },
 ];
 
 // Ayat a published translation leaves empty, checked against a second copy
