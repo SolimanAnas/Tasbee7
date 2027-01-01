@@ -1,0 +1,45 @@
+name: Language screenshots and tests
+on:
+  push:
+    branches: [tmp/malayalam-checks]
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        lang: [ml, fa]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - run: npm ci && npx playwright install --with-deps chromium
+      - run: |
+          (node tests/server.js & ) ; sleep 2
+          node tmp-ci/shots.cjs ${{ matrix.lang }} ${{ (matrix.lang == 'ml' || matrix.lang == 'fa') && 'light,dark' || 'light' }}
+      - run: bash tmp-ci/save.sh tmp-shots
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - run: npm ci && npx playwright install --with-deps chromium
+      - if: matrix.shard == 1
+        run: |
+          mkdir -p tmp-results
+          (npx tsc --noEmit; echo "tsc $?"; npx eslint . --quiet; echo "eslint $?"; npx vite build > /dev/null 2>&1; echo "vite $?"; node scripts/check-i18n.cjs; echo "i18n $?"; for t in scripts/*.test.cjs tests/unit/*.cjs; do [ -f "$t" ] && { node "$t" >/dev/null 2>&1; echo "$t $?"; }; done; node scripts/build-translations.cjs fa.rowwad; git diff --stat -- data/translations; git diff --quiet -- data/translations; echo "rowwad-same $?"; git checkout -q -- data/translations) > tmp-results/static.txt 2>&1
+          rm -rf dist
+      - run: |
+          mkdir -p tmp-results
+          timeout 420 npx playwright test --shard=${{ matrix.shard }}/6 --reporter=list > /tmp/out.txt 2>&1 || echo "exit $?" >> /tmp/out.txt
+          sed 's/\x1b\[[0-9;]*[A-Za-z]//g' /tmp/out.txt > tmp-results/shard-${{ matrix.shard }}.txt
+      - run: bash tmp-ci/save.sh tmp-results
