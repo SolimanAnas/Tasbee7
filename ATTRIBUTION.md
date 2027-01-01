@@ -186,12 +186,13 @@ shows the sources under the translations.
   [muslim-data-flutter](https://github.com/my-prayers/muslim-data-flutter). Obvious misprints are corrected and
   the explanations in footnotes are left out. Where an edition skips a phrase that it translates elsewhere in
   the book, its own words are used in both.
-  - Twelve texts each in Kurdish and Malayalam, and one or two in Turkish, Hindi, Bengali, French and Persian, are from
+  - Fourteen texts in Kurdish, thirteen in Malayalam, and one to three in Turkish, Hindi, Bengali, French and Persian, are from
     HadeethEnc.com, where the edition has only the Arabic, is cut short or says something else. In the Hindi
     edition, no. 220 loses its negation («do not make my grave a place of festivity»); the French one cuts off no. 147.
-  - In Urdu, 77 to 81 use the translation of Farooq Rafi (1584); in Turkish, 10 and 139 that of İsmail Yaşa
-    (861); in Spanish, 1 that of Muhammad Isa García (1081).
-  - Without a translation: 33 and 209 in Hindi; 134, 191, 218 and 263 in Kurdish.
+  - In Urdu, 77 to 81 use the translation of Farooq Rafi (1584); in Turkish, 10, 107, 113 and 139 that of İsmail Yaşa
+    (861); in Spanish, 1, 82, 84, 86, 103, 104 and 111 that of Muhammad Isa García (1081); in French, 86 is from
+    «الورد اللطيف والرقية الشرعية» (2845405).
+  - Without a translation: 33 and 209 in Hindi; 80, 89, 134, 191, 208, 218 and 263 in Kurdish.
 - The Quran passages are the translations of `data/translations/` (above), word for word.
 
 ## PDF books (pages/books.html)
