@@ -1,0 +1,52 @@
+warm-up: 6/6 pages in 2304 ms
+
+Running 38 tests using 2 workers
+
+  1) tests/book-translations.spec.js:55:3 › book translations › every supplication of a chapter has its own translation or note 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for locator('#tTrans')
+
+
+      18 |   }, lang);
+      19 |   await page.goto(`/pages/${book}.html#${n}`, { waitUntil: "load" });
+    > 20 |   await page.locator("#tTrans").click();
+         |                                 ^
+      21 | }
+      22 | const trans = (page) => page.locator("#rInner .trans");
+      23 |
+        at open (/home/runner/work/Tasbee7/Tasbee7/tests/book-translations.spec.js:20:33)
+        at /home/runner/work/Tasbee7/Tasbee7/tests/book-translations.spec.js:68:7
+
+    Error Context: test-results/book-translations-book-tra-0ada8-its-own-translation-or-note/error-context.md
+
+
+  2) tests/book-translations.spec.js:166:1 › Hisn al-Muslim is translated offline without opening it first 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+    Call Log:
+    - Timeout 60000ms exceeded while waiting on the predicate
+
+      181 |       { timeout: 60000 },
+      182 |     )
+    > 183 |     .toBe(true);
+          |      ^
+      184 |   expect(
+      185 |     await page.evaluate(
+      186 |       async () => !!(await caches.match("./assets/book-tr/hisn/tr.json")),
+        at /home/runner/work/Tasbee7/Tasbee7/tests/book-translations.spec.js:183:6
+
+    Error Context: test-results/book-translations-Hisn-al--5f24a-ne-without-opening-it-first/error-context.md
+
+
+  2 failed
+    tests/book-translations.spec.js:55:3 › book translations › every supplication of a chapter has its own translation or note 
+    tests/book-translations.spec.js:166:1 › Hisn al-Muslim is translated offline without opening it first 
+  36 passed (2.0m)
