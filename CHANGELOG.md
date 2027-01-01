@@ -1,5 +1,9 @@
 # Changelog
 
+## Persistent full-Mushaf audio (next Android wrap)
+
+- Completed recordings use app-private native files excluded from backup. Existing browser and older Android packages retain CacheStorage. Existing saved tracks migrate in bounded chunks, and their cached copies are removed only after verifying exact nonzero range bytes from the native file route. A narrowly scoped Android WebView handler correctly positions and bounds seek requests. Both audio layouts keep the same catalog and favorites. No changes to individual-surah exports or Android package identity.
+
 ## Hindi, Bengali, Indonesian, French and Spanish, 1 January 2027
 
 - The app now speaks ten languages. The five new ones cover every screen, dialog and setting the others do, with their own badge in the language sheet, localized surah, station and Islamic month names, and bundled fonts for Hindi and Bengali that also work offline, on image cards and in videos.

@@ -1825,9 +1825,7 @@ async function loadMultipleJSONs(){
     }
     if(appData.reciters.length>0){
       placeTopReciters();
-      initData();
-      nativeAudio?.ready();
-      if(window.AudioOffline)AudioOffline.init({
+      if(window.AudioOffline)await AudioOffline.init({
         reciters:()=>appData.reciters,
         tracksFor:tracksForReciter,
         nameOf:reciterDisplay,
@@ -1835,6 +1833,8 @@ async function loadMultipleJSONs(){
         onChange:updateOfflineRow,
         openReciter:openSavedReciter
       });
+      initData();
+      nativeAudio?.ready();
       // Opened from the download center (?download=1): straight to the download sheet.
       if(window.AudioOffline&&new URLSearchParams(location.search).get('download')==='1')setTimeout(()=>AudioOffline.openSheet(),400);
     }
@@ -1880,7 +1880,7 @@ function initData(){
   const fj=fi!==-1?currentJuzData.findIndex(j=>j.url===lastTrack):-1;
   if(fj!==-1){
     selectedJuzIndex=fj;setSelTicker('juzSelectBtn',juzDisplay(currentJuzData[fj]));
-    currentTrackUrl=lastTrack;audio.src=lastTrack;
+    currentTrackUrl=lastTrack;audio.src=offlinePlaybackUrl(lastTrack);
     const rd2=reciterDisplay(appData.reciters[selectedReciterIndex]);
     const jd=juzDisplay(currentJuzData[fj]);
     setHeroTicker(jd);
@@ -2091,6 +2091,7 @@ function openJuzSheet(){
   setTimeout(()=>{const a=document.getElementById('selectionList').querySelector('.active');if(a)a.scrollIntoView({behavior:'smooth',block:'center'})},100);
 }
 
+function offlinePlaybackUrl(url,retry=false){return window.AudioOffline?.playbackUrl?AudioOffline.playbackUrl(url,retry):retry?url+(url.includes('?')?'&':'?')+'_r='+Date.now():url}
 function prepareTrack(userInitiated=false,allowAuto=true){
   if(currentJuzData.length===0)return;
   hideTrackError();
@@ -2101,7 +2102,7 @@ function prepareTrack(userInitiated=false,allowAuto=true){
   let reciterDisp=reciterDisplay(appData.reciters[selectedReciterIndex]);
   let juzDisp=juzDisplay(currentJuzData[selectedJuzIndex]);
   if(currentTrackUrl!==url){
-    audio.src=url;currentTrackUrl=url;
+    audio.src=offlinePlaybackUrl(url);currentTrackUrl=url;
     setSelTicker('reciterSelectBtn',reciterShortDisplay(appData.reciters[selectedReciterIndex]));
     setSelTicker('juzSelectBtn',juzDisp);
     setHeroTicker(juzDisp);
@@ -2179,7 +2180,11 @@ document.addEventListener('keydown',e=>{
 function togglePlay(){
   if(!currentTrackUrl)return;errorRetryCount=0;autoAdvancing=false;
   if(audio.error){retryTrack();return}
-  if(audio.paused)audio.play().catch(e=>{if(e&&e.name!=='AbortError')showToast(t('audio_play_error'),2500,false,true)});
+  if(audio.paused){
+    const local=offlinePlaybackUrl(currentTrackUrl);
+    if(local!==currentTrackUrl&&audio.src!==local){const time=audio.currentTime;audio.src=local;audio.addEventListener('loadedmetadata',()=>{audio.currentTime=time},{once:true});}
+    audio.play().catch(e=>{if(e&&e.name!=='AbortError')showToast(t('audio_play_error'),2500,false,true)});
+  }
   else audio.pause();
 }
 
@@ -2187,7 +2192,7 @@ function retryTrack(){
   if(!currentTrackUrl)return;
   hideTrackError();errorRetryCount=0;autoAdvancing=false;
   const url=currentTrackUrl;
-  audio.src=url+(url.includes('?')?'&':'?')+'_r='+Date.now();
+  audio.src=offlinePlaybackUrl(url,true);
   audio.play().catch(()=>{});
 }
 
@@ -2230,7 +2235,7 @@ audio.addEventListener('error',()=>{
   if(currentTrackUrl&&time>0&&resumeUrl!==currentTrackUrl){
     const url=currentTrackUrl,wasPlaying=playIntent;resumeUrl=url;
     // Unique query so the browser's media cache doesn't reuse the stale redirect.
-    audio.src=url+(url.includes('?')?'&':'?')+'_r='+Date.now();
+    audio.src=offlinePlaybackUrl(url,true);
     audio.addEventListener('loadedmetadata',()=>{if(currentTrackUrl!==url)return;audio.currentTime=time;if(wasPlaying)audio.play().catch(()=>{})},{once:true});
     return;
   }
@@ -2392,7 +2397,7 @@ function checkFavStatus(){
 }
 function playFromFav(url,surah,reciter){
   hideTrackError();autoAdvancing=false;
-  audio.src=url;currentTrackUrl=url;
+  audio.src=offlinePlaybackUrl(url);currentTrackUrl=url;
   const rObj=appData.reciters.find(r=>r.name===reciter);
   let reciterDisp=rObj?reciterDisplay(rObj):reciter;let surahDisp=surah;
   let fri=appData.reciters.findIndex(r=>r.name===reciter);
