@@ -13,7 +13,7 @@
 @media (prefers-reduced-motion:reduce) { .theme-btn .ti { transition:opacity .2s; } }
 /* Settings sheet */
 .settings-label { font-size:12.5px; font-weight:800; color:var(--text-secondary); padding:6px 4px 0; }
-.settings-row { display:flex; align-items:center; gap:12px; width:100%; min-height:56px; padding:10px 14px; border-radius:14px; border:1px solid var(--glass-border);
+.settings-row { display:flex; flex:none; align-items:center; gap:12px; width:100%; min-height:56px; padding:10px 14px; border-radius:14px; border:1px solid var(--glass-border);
   background:var(--list-hover); color:var(--text-primary); font:inherit; text-align:start; cursor:pointer; }
 .settings-ic { width:22px; height:22px; flex:none; fill:none; stroke:var(--accent-main); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
 .settings-text { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
@@ -224,6 +224,10 @@
   src: url('../fonts/Tajawal-Bold.ttf') format('truetype');
   font-display: block;
 }
+/* Hindi and Bengali letters for the captions and translations drawn on the canvas, as in css/fonts.css */
+@font-face { font-family: 'VMTajawal'; src: url('../fonts/Hind-Devanagari-Bold.woff2') format('woff2'); font-weight: 400; font-display: block; ascent-override: 94%; descent-override: 34%; unicode-range: U+0900-0963, U+0966-097F, U+1CD0-1CF9, U+20B9, U+A830-A839, U+A8E0-A8FF; }
+@font-face { font-family: 'VMTajawal'; src: url('../fonts/HindSiliguri-Bengali-Bold.woff2') format('woff2'); font-weight: 400; font-display: block; ascent-override: 94%; descent-override: 34%; unicode-range: U+0980-09FF, U+200C-200D, U+25CC; }
+@font-face { font-family: 'VMTajawal'; src: url('data:font/woff2;base64,d09GMgABAAAAAAMQAA4AAAAAB9gAAALAAAIAQgAAAAAAAAAAAAAAAAAAAAAAAAAAGhYbIBwwBmAANBEICjxLATYCJAMMCwgABCAFiXoHIBvsBhGFZBL8TDDPa+S7gvSRHGJRU+q95wjqx/jt3XvfMbGo1vAk1ryJSIMmHsl4yGIJMvMzJpduZVWzc5Wpfbt4sBCDJwBq8N//ulTvpesC566LhDyCrevNnwOJ3RyuraWOZwIUgdKodA9I04B2kIjEvP1b89bXqI/JzEmPky4k0AEQQgoh0GqAQWLh4uPzq1mF/4FcdIJJirvHtu1x3SCXUFQ5DmpOzWcayAu5Hiv8DmODaTGFBMAxALBs9frydatlW8v2OvjvJ3VwDkNA/M4HGKIJiYIeikAP1RBUVdCy/X9atrWbf7seIMT/OoMCGlHQAZ0AFRCy1trW0Ga1Dzev3PTldsi5gUCaf/f0wfrGzjO/Nncun+Hl1Wlr4d20Lt3+Df/7u7m9jhCaJQh+WW2emYr8mNxFGH6k5Be34qMP+cEHgWKvDiAMqzp5qIjagjNESmh2Bhm8ohRjXFOqbl4oDdHPS6VRt2hXmqyNP0qzUblSaTE396Et+Ci2g9IxhuSP/9/JjNrHAlYapZzYjoSsnoN6tdaEXWgQDOGZRiasqQoNnkKWhBadkmpJWr1l88o6DXJbO21OfaNerlZrg91zfRmkK6WeXoTh0bfJBaEhAO3rQ/w1fuBQqWslXi8qd3qDAD0zy1tln2hQd6vcrnmhgSOQOh+VpA4JeTpxrcg3GqVah+y0HJR86Abg1Kp2bFBPdvxTrSFYen2UocOyGmaMSAqbAB8q6Q1/vWcyFBcRAQiSIxzB4HAPqPUKnSjn2QlJCW4E161G4jlF4wNlaoQ7uo7inEk69PmoX6kkU6fKr8eeTkmcl7zbpge1ZILc5LPaJ7oZCtMALJmcHDkmxLs7wkXrww31RxCKwneVaom5AgcK92eulbj7KuKj5puQsCFApdkt6if7wIyETtyOZGNl8d39MuV25bI+Vul3iFcdAA==') format('woff2'); font-weight: 400; font-display: block; ascent-override: 94%; descent-override: 34%; unicode-range: U+0964-0965; }
 :root {
   --bg-image: url('../images/Background-light.webp');
   --bg-surface: rgba(255, 255, 255, 0.45);
@@ -1388,6 +1392,11 @@ body.vm-pseudo-fs .mini-prev { display:none; }
             <button type="button" data-trans="tr.diyanet" aria-pressed="false" lang="tr">Türkçe</button>
             <button type="button" data-trans="ur.junagarhi" aria-pressed="false" lang="ur">اردو</button>
             <button type="button" data-trans="ku.asan" aria-pressed="false" lang="ckb">کوردی</button>
+            <button type="button" data-trans="hi.farooq" aria-pressed="false" lang="hi">हिन्दी</button>
+            <button type="button" data-trans="bn.hoque" aria-pressed="false" lang="bn">বাংলা</button>
+            <button type="button" data-trans="id.indonesian" aria-pressed="false" lang="id">Indonesia</button>
+            <button type="button" data-trans="fr.hamidullah" aria-pressed="false" lang="fr">Français</button>
+            <button type="button" data-trans="es.garcia" aria-pressed="false" lang="es">Español</button>
             <button type="button" data-trans="ar.muyassar" aria-pressed="false" data-i18n="vm_tr_muyassar">التفسير الميسر</button>
           </div>
           <div class="bg-private" data-i18n="vm_tr_note">من مشروع Tanzil، كما في قارئ القرآن. تُحمَّل مرة وتعمل بلا اتصال بعدها.</div>

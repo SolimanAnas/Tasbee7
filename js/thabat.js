@@ -53,11 +53,11 @@
     return minutesLabel(Math.max(1, Math.ceil(ms / 6e4)));
   }
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const loc = () => (lang() === 'ar' ? 'ar-EG-u-nu-latn' : lang());
+  const loc = () => (lang() === 'ar' ? 'ar-EG-u-nu-latn' : lang() === 'bn' ? 'bn-u-nu-latn' : lang());
   const fmtDate = ms => new Date(ms).toLocaleDateString(loc(), { year: 'numeric', month: 'long', day: 'numeric' });
   const fmtDT = ms => new Date(ms).toLocaleString(loc(), { year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
   const toLocalInput = ms => { const d = new Date(ms - new Date(ms).getTimezoneOffset() * 6e4); return d.toISOString().slice(0, 16); };
-  const showEn = () => ['en', 'tr'].includes(lang());
+  const showEn = () => !['ar', 'ckb', 'ur'].includes(lang());
 
   // ---- state ----
   let S = { journeys: [], settings: { seconds: false, hideNumbers: false, pin: null } };
@@ -89,9 +89,11 @@
     ks.forEach(k => { const t = new Date(k + 'T12:00').getTime(); run = prev != null && Math.round((t - prev) / DAY) === 1 ? run + 1 : 1; best = Math.max(best, run); prev = t; });
     return best;
   }
+  const surahName = s => (window.I18n ? I18n.name('surahs', s.number, s.name) : s.name);   // «Al-Mulk» outside the Arabic script
   function surahAt(p) {
     const starts = SURAHS.filter(x => x.page === p);
-    return starts.length ? starts[0] : SURAHS.filter(x => x.page < p).pop() || SURAHS[0] || { name: '' };
+    const s = starts.length ? starts[0] : SURAHS.filter(x => x.page < p).pop() || SURAHS[0];
+    return s ? { page: s.page, name: surahName(s) } : { name: '' };
   }
   // today's amount: the khatma goal's share when there is one (js/wird-core.js), else the set amount
   const dailyOf = j => WirdCore.dailyFor(j);
@@ -502,7 +504,12 @@
   $('fGoalChips').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { fGoal = +b.dataset.d; syncForm(); } });
   $('fGoalN').addEventListener('input', () => { const d = parseInt($('fGoalN').value, 10); fGoal = d >= 1 && d <= 3650 ? d : 0; syncForm(true); });
   $('fPage').addEventListener('input', () => { if (fGoal) syncForm(true); });
-  $('fSurah').innerHTML = SURAHS.map(x => `<option value="${x.page}">${x.number}. ${esc(x.name)}</option>`).join('');
+  const fillSurahs = () => {
+    const at = $('fSurah').value;
+    $('fSurah').innerHTML = SURAHS.map(x => `<option value="${x.page}">${x.number}. ${esc(surahName(x))}</option>`).join('');
+    if (at) $('fSurah').value = at;
+  };
+  fillSurahs();
   $('fSurah').addEventListener('change', () => { $('fPage').value = $('fSurah').value; });
   $('fPage').addEventListener('input', () => { const p = +$('fPage').value; if (p >= 1 && p <= PAGES) $('fSurah').value = String(surahAt(p).page); });
   // how long a khatma takes at this pace
@@ -784,7 +791,7 @@
     }
   } catch { /* no URL API */ }
   checkMilestones();
-  function onLang() { document.documentElement.dir = 'rtl'; document.documentElement.classList.toggle('ui-ltr', ['en', 'tr'].includes(lang())); renderAll(); buildKeypad(); }
+  function onLang() { document.documentElement.dir = 'rtl'; document.documentElement.classList.toggle('ui-ltr', !['ar', 'ckb', 'ur'].includes(lang())); fillSurahs(); renderAll(); buildKeypad(); }
   window.addEventListener('langchange', onLang);
   if (window.I18n) I18n.init().then(onLang, onLang);
 })();

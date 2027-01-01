@@ -798,7 +798,8 @@
     loadPhotos();
     // Draw again once the bundled fonts are ready (first open may predate them).
     if (document.fonts && document.fonts.load) {
-      Promise.all(['40px Amiri', '40px Tajawal', '700 40px Tajawal'].map(f => document.fonts.load(f)))
+      const sample = ['Aأ', item.title, item.source, item.translation, tr('sc_made_with'), tr('sc_repeat')].join(' ');   // the letters to draw
+      Promise.all(['40px Amiri', '40px Tajawal', '700 40px Tajawal'].map(f => document.fonts.load(f, sample)))
         .then(redraw, () => {});
     }
   }

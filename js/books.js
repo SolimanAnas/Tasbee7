@@ -236,7 +236,7 @@
     const left = L.books.filter(b => !saved.has(b.pdf));
     $('bkAll').hidden = !left.length && !allRunning;
     const lang = document.documentElement.lang.split('-')[0];
-    const label = {ar:'تحميل الكل', en:'Save all', tr:'Tümünü kaydet', ur:'سب محفوظ کریں', ckb:'هەمووی پاشەکەوت بکە'};
+    const label = {ar:'تحميل الكل', en:'Save all', tr:'Tümünü kaydet', ur:'سب محفوظ کریں', ckb:'هەمووی پاشەکەوت بکە', hi:'सब सेव करें', bn:'সব সেভ করুন', id:'Simpan semua', fr:'Tout enregistrer', es:'Guardar todo'};
     $('bkAllLabel').textContent = allRunning ? T('bk_all_stop','إيقاف حفظ الكل') : label[lang] || label.ar;
     if (!allRunning) {
       const remaining = document.createElement('small');
