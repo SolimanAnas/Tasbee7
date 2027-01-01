@@ -20,6 +20,8 @@
     id: { loading: 'Memuat…', error: 'Buku tidak dapat dibuka. Simpan filenya untuk dibuka di pembaca PDF.', page: 'Nomor halaman', out: 'Perkecil', in: 'Perbesar', night: 'Halaman gelap', slider: 'Berpindah halaman', resumed: 'Dilanjutkan dari halaman {n}', restart: 'Dari awal' },
     fr: { loading: 'Chargement…', error: 'Impossible d\'ouvrir le livre. Enregistrez le fichier pour l\'ouvrir dans un lecteur PDF.', page: 'Numéro de page', out: 'Zoom arrière', in: 'Zoom avant', night: 'Pages en mode nuit', slider: 'Parcourir les pages', resumed: 'Reprise à la page {n}', restart: 'Depuis le début' },
     es: { loading: 'Cargando…', error: 'No se pudo abrir el libro. Guarda el archivo y ábrelo con un lector de PDF.', page: 'Número de página', out: 'Alejar', in: 'Acercar', night: 'Modo nocturno', slider: 'Moverse entre páginas', resumed: 'Continúas en la página {n}', restart: 'Desde el principio' },
+    ml: { loading: 'ലോഡ് ചെയ്യുന്നു…', error: 'പുസ്തകം തുറക്കാനായില്ല. PDF റീഡറിൽ തുറക്കാൻ ഫയൽ സേവ് ചെയ്യുക.', page: 'പേജ് നമ്പർ', out: 'ചെറുതാക്കുക', in: 'വലുതാക്കുക', night: 'രാത്രി പേജുകൾ', slider: 'പേജുകൾക്കിടയിൽ നീങ്ങുക', resumed: 'പേജ് {n} മുതൽ തുടർന്നു', restart: 'ആദ്യം മുതൽ' },
+    fa: { loading: 'در حال بارگذاری…', error: 'کتاب باز نشد. فایل را ذخیره کنید تا در یک PDF‌خوان باز شود.', page: 'شمارهٔ صفحه', out: 'کوچک‌نمایی', in: 'بزرگ‌نمایی', night: 'صفحه‌های شب', slider: 'جابه‌جایی میان صفحه‌ها', resumed: 'ادامه از صفحهٔ {n}', restart: 'از آغاز' },
   };
   const text = () => TEXT[document.documentElement.lang.split('-')[0]] || TEXT.ar;
 

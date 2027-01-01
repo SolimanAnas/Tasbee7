@@ -37,7 +37,7 @@
     },
   };
   const lang = () => (window.I18n ? I18n.getLang() : 'ar');
-  const isRtl = () => ['ar', 'ckb', 'ur'].includes(lang());
+  const isRtl = () => ['ar', 'ckb', 'ur', 'fa'].includes(lang());
   function tr(k, p) {
     let s = window.t ? window.t(k, p) : k;
     if (s === k) {
@@ -152,7 +152,7 @@
 
   // ---------- card ----------
   function weekdayLabels(days) {
-    const loc = { ar: 'ar', ckb: 'ckb', ur: 'ur', tr: 'tr', en: 'en', hi: 'hi', bn: 'bn', id: 'id', fr: 'fr', es: 'es' }[lang()] || 'ar';
+    const loc = { ar: 'ar', ckb: 'ckb', ur: 'ur', tr: 'tr', en: 'en', hi: 'hi', bn: 'bn', id: 'id', fr: 'fr', es: 'es', ml: 'ml', fa: 'fa' }[lang()] || 'ar';
     let f;
     try { f = new Intl.DateTimeFormat(loc, { weekday: 'short' }); } catch (e) { f = new Intl.DateTimeFormat('ar', { weekday: 'short' }); }
     return days.map((x, i) => (i === days.length - 1 ? tr('ds_today') : f.format(x.date)));

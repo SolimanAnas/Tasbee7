@@ -30,9 +30,9 @@
 
 An Arabic-first, ad-free Islamic companion for Android and the web. Read and listen to the Quran, keep up with prayer and adhkar, and learn at your own pace.
 
-**Free · No ads · Five languages · Offline downloads**
+**Free · No ads · Twelve languages · Offline downloads**
 
-Quran, recitation, adhkar, hadith, prayer times, learning and an ayah video maker — in **5 languages**: العربية, English, Türkçe, کوردی, اردو.
+Quran, recitation, adhkar, hadith, prayer times, learning and an ayah video maker — in **12 languages**: العربية, English, Türkçe, کوردی, اردو, हिन्दी, বাংলা, Indonesia, Français, Español, മലയാളം, فارسی.
 
 <br>
 
@@ -80,7 +80,7 @@ The GitHub APK and Google Play edition may use different signing identities. If 
 | | Feature | Description |
 |:---:|:---|:---|
 | 🕋 | **المصحف الشريف** | Page-image mushaf in **5 editions** — Madinah (colour, default), Madinah 1441, Madinah 1421, Madinah Green and colour-coded Tajweed — with ayah highlighting, surah / page / juz navigation, bookmarks, search, ayah audio, a gentle exit confirmation and **4 tafsir books kept on the device** (Ibn Kathir, al-Qurtubi, al-Baghawi, al-Sa'di) |
-| 📜 | **المصحف النصي** | Text mushaf in the King Fahd Complex Hafs script, checked letter for letter against the app's verified Quran text. The text, search (diacritics and hamza forms ignored) and translations work offline; translations in all five app languages, with a "translation under each ayah" mode; tafsir (al-Muyassar, al-Jalalayn, al-Qurtubi); recitation by 9 reciters with ayah / page repeat and 0.75–2× speed; a hide-the-text memorisation test; Tasmee; share an ayah as an image or turn it into a video; 4 fonts and pinch to resize |
+| 📜 | **المصحف النصي** | Text mushaf in the King Fahd Complex Hafs script, checked letter for letter against the app's verified Quran text. The text, search (diacritics and hamza forms ignored) and translations work offline; translations in all the app's languages, with a "translation under each ayah" mode; tafsir (al-Muyassar, al-Jalalayn, al-Qurtubi); recitation by 9 reciters with ayah / page repeat and 0.75–2× speed; a hide-the-text memorisation test; Tasmee; share an ayah as an image or turn it into a video; 4 fonts and pinch to resize |
 | 🎧 | **الاستماع للقرآن** | **260 selectable recitations** from mp3quran.net and way2quran.com, starred favourite reciters, background playback with lock-screen controls, sleep timer, shuffle, repeat, speed, favourite surahs, and single-surah or **full-mushaf downloads** for offline listening. A new layout — the reciter's card on top, a surah list with Meccan / Medinan and ayah counts, search, a saved tab, mini and full players — can be switched on in the page settings |
 | 📻 | **إذاعة القرآن** | **170+ live Quran radio stations** from around the world (HLS and Icecast streams) |
 | 🎬 | **تلاوات مرئية** | Rare video recitations — Sheikh al-Minshawi's new mushaf and recordings of Abdul Basit, al-Husary, al-Sudais, Maher al-Muaiqly and Mishary al-Afasy |
@@ -375,7 +375,7 @@ Tasbee7/
 │   ├── howto.html, about.html, privacy.html
 │   └── ...                     # Older pages kept for now (see docs/cleanup-candidates.md)
 ├── js/                         # Classic scripts, one module per feature
-│   ├── i18n.js, i18n/          # i18n engine + one dictionary per language (ar, en, tr, ckb, ur, hi, bn, id, fr, es)
+│   ├── i18n.js, i18n/          # i18n engine + one dictionary per language (ar, en, tr, ckb, ur, hi, bn, id, fr, es, ml, fa)
 │   ├── quran/                  # Mushaf reader modules (navigation, highlights, tafsir, Tasmee...)
 │   ├── video-maker*.js         # Video maker: shorts, long video, own recording, recorder, effects
 │   ├── khatira.js              # Word timings and MP3 byte ranges for «خاطرة»
@@ -523,7 +523,7 @@ Cloudflare KV ◄── Cloudflare Worker (cron * * * * *)
 
 ## Internationalization
 
-The app uses a custom i18n engine (`js/i18n.js`) with dynamic locale imports, supporting **10 languages** at full key parity:
+The app uses a custom i18n engine (`js/i18n.js`) with dynamic locale imports, supporting **12 languages** at full key parity:
 
 | Language | Code | Direction | Status |
 |---|---|---|---|
@@ -537,8 +537,10 @@ The app uses a custom i18n engine (`js/i18n.js`) with dynamic locale imports, su
 | Indonesia | `id` | LTR | ✅ 2,200+ keys |
 | Français | `fr` | LTR | ✅ 2,200+ keys |
 | Español | `es` | LTR | ✅ 2,200+ keys |
+| മലയാളം | `ml` | LTR | ✅ 2,200+ keys |
+| فارسی | `fa` | RTL | ✅ 2,200+ keys |
 
-CI checks that all 10 locales have **identical key sets**, that placeholders and markup survive translation, and that no key is defined twice. See [docs/translation.md](docs/translation.md) for what a new language needs. The language choice is saved in `localStorage`, and right-to-left languages switch the page direction. The Quran and the classical mutun stay in Arabic; the interface around them follows the app language.
+CI checks that all 12 locales have **identical key sets**, that placeholders and markup survive translation, and that no key is defined twice. See [docs/translation.md](docs/translation.md) for what a new language needs. The language choice is saved in `localStorage`, and right-to-left languages switch the page direction. The Quran and the classical mutun stay in Arabic; the interface around them follows the app language.
 
 ---
 

@@ -111,7 +111,9 @@ fine-tuned from NVIDIA FastConformer Arabic. Used under NPL-1.1 (no-profit use).
   (`ku.asan`; its published text has no translation for 108:3, shown as such) and al-Tafsir
   al-Muyassar (`ar.muyassar`), Muhammad Farooq Khan and Muhammad Ahmed (Hindi, `hi.farooq`), Zohurul
   Hoque (Bengali, `bn.hoque`), the Indonesian Ministry of Religious Affairs (`id.indonesian`), Muhammad
-  Hamidullah (French, `fr.hamidullah`) and Muhammad Isa García (Spanish, `es.garcia`). Tanzil's terms: non-commercial use only (this app is free, with no
+  Hamidullah (French, `fr.hamidullah`), Muhammad Isa García (Spanish, `es.garcia`), Cheriyamundam Abdul
+  Hameed and Kunhi Mohammed Parappoor (Malayalam, `ml.abdulhameed`) and Mohammad Mahdi Fooladvand
+  (Persian, `fa.fooladvand`). Tanzil's terms: non-commercial use only (this app is free, with no
   ads or payments); apps using more than three of them link back to https://tanzil.net/trans/ —
   the text mushaf's settings do.
 
@@ -123,13 +125,18 @@ fine-tuned from NVIDIA FastConformer Arabic. Used under NPL-1.1 (no-profit use).
   beside it as `fonts/extra/OFL-<font>.txt`. Declared in `css/tajweed-fonts.css` and served from the
   repo (never from Google Fonts), fetched only when chosen in the page's settings.
 
-## Hindi and Bengali letters
+## Hindi, Bengali, Malayalam and Persian letters
 
 - `fonts/Hind-Devanagari-*.woff2` ([Hind](https://github.com/itfoundry/hind)) and
   `fonts/HindSiliguri-Bengali-*.woff2` ([Hind Siliguri](https://github.com/itfoundry/hind-siliguri)),
   © Indian Type Foundry, regular and bold, cut down to those scripts, under the SIL Open Font License 1.1
   (`fonts/extra/OFL-hind.txt`, `OFL-hind-siliguri.txt`). The danda (।) from Hind is inline in
   `css/fonts.css`. They are declared as part of 'Tajawal' and 'Amiri' and fetched only when needed.
+- `fonts/AnekMalayalam-*.woff2` ([Anek](https://github.com/EkType/Anek), © The Anek Project Authors), regular
+  and bold, cut down to Malayalam, under the same licence (`fonts/extra/OFL-anek-malayalam.txt`).
+- `fonts/Vazirmatn-Arabic-*.woff2` ([Vazirmatn](https://github.com/rastikerdar/vazirmatn), © The Vazirmatn
+  Project Authors), regular and bold, cut down to the Arabic letters, under the same licence
+  (`fonts/extra/OFL-vazirmatn.txt`), for Persian only.
 
 ## PDF books (pages/books.html)
 
