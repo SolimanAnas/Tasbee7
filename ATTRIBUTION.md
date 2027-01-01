@@ -186,6 +186,23 @@ else is changed.
   «جمعية خدمة المحتوى الإسلامي باللغات», and «حصن المسلم» of its author. The app is free and
   has no ads. If a rights holder objects, delete the bucket's files and remove the `mirror`
   fields from `risala.json`.
+- `data/books/risala/<lang>.json` — the publisher's own translated editions of those books (141 in eleven
+  languages), read from its site on 2027-01-01. Nothing in them is translated by the app. Each PDF was
+  downloaded once and checked: a valid PDF whose cover shows that book, language and author; pages and size
+  measured. They have **no mirror**: the app opens and downloads them from the publisher's own address.
+  The publisher's terms of use (https://prh.gov.sa, «سياسات الاستخدام») allow links for legitimate purposes
+  that don't suggest its support, keep its copyright, and say nothing about redistributing the files.
+  Translated-edition covers link directly to the publisher’s own image URLs, matched to each PDF
+  on its edition page; the existing Arabic cover is used if the image is unavailable offline.
+  - Titles are as published on the site, or as printed on the cover where the two differ (some were all
+    capitals or had a typing slip). Authors are as printed on the covers, without the prayers beside their
+    names, because the site's author field is empty or wrong for some editions.
+  - Summaries are the site's own. Where it has none, only repeats the title, or shows it in another language
+    (the Bengali edition of «صفة العمرة»), the app shows none.
+  - No edition was found for: «رسالة موجزة عن الإسلام», «صفة الحج والعمرة والزيارة» and «الدعاء من الكتاب والسنة»
+    in any of these languages; «من الأحكام الفقهية» except Bengali; «الدعاء ويليه العلاج بالرقى» except Urdu,
+    Indonesian, Spanish and Persian; «الدروس المهمة» and «التحقيق والإيضاح» in Turkish; four more in Malayalam;
+    all but two in Kurdish. The app shows the Arabic book there.
 
 ## Tajweed mutun (pages/tajweed.html)
 

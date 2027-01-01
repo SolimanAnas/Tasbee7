@@ -138,6 +138,9 @@ of their own.
 10. **Checks** — `LOCALES` in `scripts/check-i18n.cjs`, `LANGS` in `tests/i18n.spec.js`, and the language
     lists in `tests/settings-refresh.spec.js` (which also counts them), `tests/radio-player.spec.js`, `tests/qibla-location.spec.js`, `tests/azkar-dialogs.spec.js`
     and `tests/pwa-seo.spec.js`.
+11. **Books** — `data/books/risala/<code>.json`, the publisher's own editions of the Haramain library (never
+    our translation), their covers in `images/books/editions/`, the category names in
+    `data/books/risala.json`, and `EDITION_LANGS` and `LANG_NAME` in `js/books.js`.
 
 The Android app bundles these files, so its users get a new language with the next release
 (`docs/android-release.md`).

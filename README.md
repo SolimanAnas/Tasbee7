@@ -122,7 +122,7 @@ The GitHub APK and Google Play edition may use different signing identities. If 
 | 🎼 | **تعلم التجويد** | **Tuhfat al-Atfal** (61 abyat) and **al-Muqaddima al-Jazariyya** (109 abyat) with a simple sharh for every bayt; the Tuhfa recited bayt by bayt by 15 reciters, with repeat ×3 / ×5 / always for memorising; the Jazariyya by 9 reciters; font and size settings |
 | ✍️ | **تعلم النحو** | **al-Ajurrumiyya**, fully vowelled, with a simple sharh for each of its 95 passages |
 | 🧒 | **تعلم النحو خطوة خطوة** | Grammar for children and beginners — 9 levels, 51 lessons, colour-labelled examples, a guide for parents, a quiz for each lesson and a test for each level; stars and progress stay on the device |
-| 📕 | **مكتبة الحرمين** | 19 PDF books from risala.prh.gov.sa in 7 categories (from a mirror, with the publisher as fallback) — direct home shortcut «ما لا يسع المسلم جهله», download with progress, read inside the app (including offline), search that ignores vowel marks, saved reading position, or save the whole library (~30 MB) |
+| 📕 | **مكتبة الحرمين** | 19 PDF books from risala.prh.gov.sa in 7 categories (from a mirror, with the publisher as fallback), and the publisher's own editions of them in the reader's language (141 in 11 languages, opened from its site) — direct home shortcut «ما لا يسع المسلم جهله», download with progress, read inside the app (including offline), search that ignores vowel marks, saved reading position, or save the whole library (~30 MB) |
 
 ### 🛠️ Tools & Times
 
