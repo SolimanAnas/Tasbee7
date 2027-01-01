@@ -273,3 +273,11 @@ shows the sources under the translations.
 ## In-app PDF reader (Haramain books)
 
 PDF.js 6.5.438, Mozilla and contributors, Apache License 2.0. The unmodified legacy browser builds are vendored from the npm pdfjs-dist release in `js/vendor/pdfjs/`; licence included there.
+
+### Supplemental IslamHouse book editions
+
+Two Haramain titles are supplemented with publisher-hosted translated editions
+from [IslamHouse](https://islamhouse.com/). The PDFs are linked directly, and
+each supplemental catalog entry credits that edition's publisher page.
+First-page thumbnails are derived from the original downloaded PDFs, without
+changing their artwork. See [edition verification](docs/islamhouse-book-editions.md).

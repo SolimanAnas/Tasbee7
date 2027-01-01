@@ -71,13 +71,24 @@ test("every edition is complete, belongs to a listed book and comes from the pub
         e.id > 0 && e.title && e.author && e.pages > 0 && e.size > 0,
         `${lang} ${id}`,
       ).toBeTruthy();
-      expect(e.pdf).toMatch(
-        /^https:\/\/risala\.prh\.gov\.sa\/storage\/contents\/.+\.pdf$/i,
-      );
       expect(e).not.toHaveProperty("mirror");
-      expect(e.cover).toMatch(
-        /^https:\/\/risala\.prh\.gov\.sa\/storage\/contents\/[^?#]+\.(?:png|jpe?g|webp)$/i,
-      );
+      if (e.source) {
+        expect(["risala-1", "risala-70"]).toContain(id);
+        expect(e.source).toBe(`https://islamhouse.com/ar/books/${e.id}/`);
+        expect(e.pdf).toMatch(
+          /^https:\/\/d1\.islamhouse\.com\/data\/.+\.pdf$/i,
+        );
+        expect(e.cover).toBe(`images/books/islamhouse/${e.id}.webp`);
+        expect(fs.existsSync(path.join(ROOT, e.cover))).toBe(true);
+        expect(e.sha256).toMatch(/^[a-f0-9]{64}$/);
+      } else {
+        expect(e.pdf).toMatch(
+          /^https:\/\/risala\.prh\.gov\.sa\/storage\/contents\/.+\.pdf$/i,
+        );
+        expect(e.cover).toMatch(
+          /^https:\/\/risala\.prh\.gov\.sa\/storage\/contents\/[^?#]+\.(?:png|jpe?g|webp)$/i,
+        );
+      }
       expect(seen.has(e.pdf), `${e.pdf} is listed twice`).toBe(false);
       seen.add(e.pdf);
     }
@@ -221,4 +232,43 @@ test("online cover links to the publisher and preserves the artwork", async ({
   await expect
     .poll(() => img.evaluate((el) => el.complete && el.naturalWidth > 0))
     .toBe(true);
+});
+
+test("IslamHouse editions show their real cover and source while Arabic is retained", async ({
+  page,
+}) => {
+  await open(page, "en");
+  const e = EDITIONS.en["risala-1"];
+  const tile = page.locator(`#risala-${e.id}`);
+  await tile.scrollIntoViewIfNeeded();
+  await expect(tile.locator("img")).toHaveAttribute("src", "../" + e.cover);
+  await expect
+    .poll(() =>
+      tile
+        .locator("img")
+        .evaluate((img) => img.complete && img.naturalWidth > 0),
+    )
+    .toBe(true);
+  await tile.locator('[data-act="info"]').click();
+  const detail = page.getByRole("dialog");
+  await expect(detail.locator('a[href="' + e.source + '"]')).toHaveText(
+    "IslamHouse",
+  );
+  await detail.locator("form button").click();
+  await expect(page.locator("#bkSrc a")).toHaveCount(2);
+  await expect(page.locator("#bkSrc")).toHaveText(
+    "Source: رسالة الحرمين · IslamHouse",
+  );
+  await page.route(e.pdf, (route) =>
+    route.fulfill({
+      contentType: "application/pdf",
+      body: PDF,
+      headers: { "Access-Control-Allow-Origin": "*" },
+    }),
+  );
+  await tile.locator('[data-act="save"]').click();
+  await expect.poll(() => savedKeys(page)).toContain(e.pdf);
+  await page.locator('[data-books-lang="ar"]').click();
+  await expect(page.locator("#risala-1 .title")).toBeAttached();
+  expect(await savedKeys(page)).toContain(e.pdf);
 });
