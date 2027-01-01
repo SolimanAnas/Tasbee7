@@ -1737,6 +1737,11 @@ export default {
   hb_reveal_all: "نمایش همه",
   hb_hide_all: "پنهان کردن همه",
   hb_translation: "ترجمه",
+  tr_none: "ترجمهٔ فارسی منتشرشده‌ای برای این متن نیافتیم.",
+  tr_failed:
+    "ترجمه بارگذاری نشد. اتصال را بررسی کنید و صفحه را دوباره باز کنید.",
+  tr_show_english: "نمایش به انگلیسی",
+  tr_source: "منبع ترجمه",
   hb_memo: "حفظ",
   hb_copy: "کپی",
   hb_image: "تصویر",

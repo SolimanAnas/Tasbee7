@@ -673,6 +673,11 @@ body.player-active .controls {
 #englishText {
   white-space:pre-line;
 }
+#translationEnglish {
+  min-height:44px; margin-top:14px; padding:0 18px; border-radius:22px; cursor:pointer;
+  border:1px solid var(--accent-main); background:transparent; color:var(--text-primary); font-family:inherit; font-size:1rem; font-weight:700;
+}
+#translationEnglish[hidden] { display:none; }
 .reader-panel :focus-visible, .switch input:focus-visible + .slider {
   outline:2px solid var(--accent-main); outline-offset:2px;
 }
@@ -1477,6 +1482,7 @@ button.zikr-index-counter::before {   /* 44 px tall tap area, nothing moves */
       <div class="panel-body" tabindex="0">
         <div id="englishText" lang="en" dir="ltr" hidden></div>
         <div id="translationEmpty" data-i18n="azkar_empty">لا تتوفر ترجمة لهذا الذكر.</div>
+        <button type="button" class="btn" id="translationEnglish" data-i18n="tr_show_english" onclick="showEnglishMeaning()" hidden>عرضه بالإنجليزية</button>
       </div>
     </div>
   </div>
@@ -2158,7 +2164,22 @@ function renderTranslation(english) {
   document.getElementById('englishText').textContent = available ? english : '';
   document.getElementById('englishText').hidden = !available;
   document.getElementById('translationLanguage').hidden = !available;
-  document.getElementById('translationEmpty').hidden = available;
+  const empty = document.getElementById('translationEmpty');
+  const missing = available || !window.AzkarTranslations ? null : AzkarTranslations.missing(azkarData[currentIndex]);
+  empty.hidden = available;
+  empty.dataset.i18n = missing ? missing.note : 'azkar_empty';
+  if (window.I18n && !available) empty.textContent = I18n.t(empty.dataset.i18n);
+  document.getElementById('translationEnglish').hidden = !missing?.english?.trim();
+}
+
+/* A dhikr without a translation in the reader's language: its English, on request */
+function showEnglishMeaning() {
+  const text = document.getElementById('englishText');
+  const label = document.getElementById('translationLanguage');
+  text.textContent = AzkarTranslations.missing(azkarData[currentIndex]).english;
+  text.hidden = label.hidden = false;
+  document.getElementById('translationEnglish').hidden = true;
+  document.querySelector('#translationModal .panel-body').focus({ preventScroll: true });
 }
 
 function openSettings() {

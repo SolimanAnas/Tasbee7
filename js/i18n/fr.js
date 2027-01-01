@@ -1788,6 +1788,12 @@ export default {
   hb_reveal_all: "Tout afficher",
   hb_hide_all: "Tout masquer",
   hb_translation: "Traduction",
+  tr_none:
+    "Nous n’avons trouvé aucune traduction française publiée de ce texte.",
+  tr_failed:
+    "La traduction n’a pas pu être chargée. Vérifiez la connexion, puis rouvrez la page.",
+  tr_show_english: "Afficher en anglais",
+  tr_source: "Source de la traduction",
   hb_memo: "Mémoriser",
   hb_copy: "Copier",
   hb_image: "Image",

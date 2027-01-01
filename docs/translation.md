@@ -19,7 +19,7 @@ How the app speaks its languages, what is and isn't translated, and everything a
 | `ml`  | മലയാളം                 | LTR       | `ml.abdulhameed`, Cheriyamundam Abdul Hameed and Kunhi Mohammed Parappoor |
 | `fa`  | فارسی                  | RTL       | `fa.rowwad`, Rowwad Translation Center (QuranEnc.com)                     |
 
-Every dictionary holds the same 2,278 keys. `node scripts/check-i18n.cjs` prints the current number and
+Every dictionary holds the same 2,282 keys. `node scripts/check-i18n.cjs` prints the current number and
 fails when a language misses a key, loses a `{placeholder}` or a tag, is empty, or has letters of another
 script. CI runs it.
 
@@ -48,12 +48,12 @@ version in `ATTRIBUTION.md` has to follow.
 
 ## What is translated
 
-| Translated                                                                                    | Stays as it is                                                                                                                              |
-| --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| The interface: labels, buttons, headings, toasts, dialogs, settings, guides                   | The Quran text, in Arabic in every language                                                                                                 |
-| Surah names, Islamic months, and the radio stations that are not one reciter's                | The adhkar, duas, hadith and mutun, in Arabic; the morning, evening, sleep, prayer and ruqyah adhkar have a meaning beside them (see below) |
-| The meaning of the Quran, only ever from a published translation (`data/translations/*.json`) | Reciters' names, in Latin letters outside the languages written in Arabic script                                                            |
-|                                                                                               | Notification texts and the page-image mushaf's own controls (`pages/quran.html`), Arabic for every language today                           |
+| Translated                                                                                    | Stays as it is                                                                                                                                           |
+| --------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The interface: labels, buttons, headings, toasts, dialogs, settings, guides                   | The Quran text, in Arabic in every language                                                                                                              |
+| Surah names, Islamic months, and the radio stations that are not one reciter's                | The adhkar, duas, hadith and mutun, in Arabic; the adhkar of the azkar page, Hisn al-Muslim and the two Forties have a published translation (see below) |
+| The meaning of the Quran, only ever from a published translation (`data/translations/*.json`) | Reciters' names, in Latin letters outside the languages written in Arabic script                                                                         |
+|                                                                                               | Notification texts and the page-image mushaf's own controls (`pages/quran.html`), Arabic for every language today                                        |
 
 Never translate a verse or a hadith yourself, in any file. A label that alludes to one is written in the
 app's own voice, without quotation marks.
@@ -72,10 +72,32 @@ in `assets/azkar.json`, `assets/salah.json` and `assets/sleeping-zikr.json`; eve
 | `narrated` | the Arabic narrator lines («رواه مسلم»), as a source line in that language                            |
 
 Each text is a published translation (`ATTRIBUTION.md`), and the Quran passages are the ones in
-`data/translations/`. An entry that is left out stays in English, which is right when no published
-translation of that wording was found. The virtues (`fadl`) are Arabic in every language. For a new
-language, add its file; `node scripts/check-azkar-translations.cjs` checks it and lists what stays in
-English.
+`data/translations/`. An entry that is left out shows a note in the reader's language (`tr_none`) and a
+button for the English, which is right when no published translation of that wording was found. Arabic and
+English readers get the English as before. The virtues (`fadl`) are Arabic in every language. For a new
+language, add its file; `node scripts/check-azkar-translations.cjs` checks it and lists what has none.
+
+### Hisn al-Muslim, the Forty Nawawi and the Forty Qudsi
+
+`pages/hisn.html`, `pages/nawawi.html` and `pages/qudsi.html` share one reader, `js/hadith-book.js`. The
+Arabic and the English are in `assets/hisn-matn.json` and `assets/hadith/*40-matn.json`; every other language
+has `assets/book-tr/<book>/<code>.json`, which the reader loads for the language in use only.
+
+| Field     | Holds                                                                                              |
+| --------- | -------------------------------------------------------------------------------------------------- |
+| `entries` | number of the text → `text`, `from` (keys of `sources`) and `near` when it renders a close wording |
+| `sources` | the published work behind each key, shown under the translations of the page                       |
+| `near`    | the note shown after a text marked `near`                                                          |
+
+- In Hisn al-Muslim the number is that of the supplication (1 to 267), not of the chapter.
+- The same rules hold as for the adhkar: published translations only, compared with the Arabic phrase by
+  phrase, and a note with the English on request where none was found. Some Qudsi hadith have none in any
+  language.
+- The Latin transliteration in Hisn al-Muslim is not shown above a translation written in Arabic script.
+- Offline: these files are in `OPTIONAL_ASSETS` in `sw.js`, so a reader stores one language and not ten. The
+  home page stores the reader's Hisn al-Muslim file, because that book opens offline before it was visited.
+- For a new language, add its three files and its code in `scripts/check-book-translations.cjs`, which checks
+  the sources and the Quran passages and prints how many texts each language has.
 
 Pages without the i18n engine, Arabic only: `quran.html`, `hadith-viewer.html`, `tasmee-review.html`,
 `sleeping.html`, `salah.html`, `transfer.html` (which has its own text for every language, see below) and
@@ -149,6 +171,7 @@ The Android app bundles these files, so its users get a new language with the ne
 ```bash
 node scripts/check-i18n.cjs
 node scripts/check-azkar-translations.cjs
+node scripts/check-book-translations.cjs
 node scripts/build-translations.cjs --check
 node scripts/verify-precache.cjs
 npx playwright test tests/i18n.spec.js tests/settings-refresh.spec.js

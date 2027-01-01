@@ -7,6 +7,8 @@
            {head: {n, repeat, audio, short}} starts one supplication in a chapter-style
            book (حصن المسلم): number, repeat counter and its own share button,
            {tr: 'translation', tl: 'transliteration'} that supplication's translation.
+   `en` and {tr} are English. CFG.translations is the folder with the other languages, one
+   file each: { lang, dir, near, sources, entries: {n: {text, from, near?}} } (docs/translation.md).
    Optional labels (CFG.labels) rename «الحديث» etc. for books that are not hadith lists. */
 (function () {
   'use strict';
@@ -61,6 +63,51 @@
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } }
   const has = (k, n) => S[k].includes(n);
 
+  // ---- translations ----
+  // Arabic and English readers get the English of the data file. Every other language has
+  // its own file of published translations, loaded for the reader's language only. A text
+  // without one shows a note, and its English when the reader asks for it.
+  const trFiles = {};                 // language -> promise of its file, null when it can't be loaded
+  let trFile = null, trState = '';    // '' (English) | 'loading' | 'ready' | 'failed'
+  async function loadTranslation() {
+    const l = lang();
+    trFile = null;
+    trState = CFG.translations && l !== 'ar' && l !== 'en' ? 'loading' : '';
+    if (!trState) return;
+    trFiles[l] = trFiles[l] || fetch(CFG.translations + l + '.json')
+      .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .catch(() => { delete trFiles[l]; return null; });       // offline: try again next time
+    const file = await trFiles[l];
+    if (lang() !== l) return;
+    trFile = file; trState = file ? 'ready' : 'failed';
+    if (H.length && cur >= 0) redrawReader();
+  }
+  const trEntry = n => trFile && trFile.entries[n];
+  const trText = e => e.text + (e.near ? '\n' + trFile.near : '');
+  const br = s => esc(s).replace(/\n+/g, '<br>');
+  // The translation of text n; `en` is its English { lead, text } when the data has one. The
+  // lead of a supplication (cls) is its transliteration, kept for readers of left-to-right scripts.
+  function transHtml(n, en, cls) {
+    const box = (l, dir, body) => `<div class="trans${cls || ''}" lang="${l}" dir="${dir}"${S.trans ? '' : ' hidden'}>${body}</div>`;
+    const lead = en && en.lead ? `<span class="nar">${esc(en.lead)}</span>` : '';
+    const english = en && (en.lead || en.text) ? lead + br(en.text || '') : '';
+    if (!trState) return english && box('en', 'ltr', english);
+    if (trState === 'loading') return '';
+    const e = trEntry(n);
+    if (e) return box(trFile.lang, trFile.dir, (cls && trFile.dir === 'ltr' ? lead : '') + br(e.text) + (e.near ? `<small class="near">${esc(trFile.near)}</small>` : ''));
+    const note = trState === 'failed' ? T('tr_failed', 'تعذّر تحميل الترجمة.') : T('tr_none', 'لم نجد ترجمة منشورة لهذا النص بلغتك.');
+    return box(lang(), ['ckb', 'ur', 'fa'].includes(lang()) ? 'rtl' : 'ltr', `<span class="tr-note">${esc(note)}</span>`
+      + (english ? `<button type="button" class="tr-show">${esc(T('tr_show_english', 'عرضه بالإنجليزية'))}</button><div class="tr-en" lang="en" dir="ltr" tabindex="-1" hidden>${english}</div>` : ''));
+  }
+  // The published works the translations on screen come from.
+  function creditHtml(h) {
+    const ns = h.count ? h.blocks.filter(b => b.head).map(b => b.head.n) : [h.n];
+    const from = new Set(ns.flatMap(n => (trEntry(n) || { from: [] }).from));
+    return from.size ? `<div class="tr-credit"${S.trans ? '' : ' hidden'}>${esc(T('tr_source', 'مصدر الترجمة'))}: <bdi lang="en" dir="ltr">${[...from].map(k => esc(trFile.sources[k])).join('; ')}</bdi></div>` : '';
+  }
+  // For the image card: what the reader sees, never English in its place.
+  const shareTrans = (n, english) => !trState ? english : trEntry(n) ? trText(trEntry(n)) : '';
+
   // ---- theme ----
   window.addEventListener('themechange', e => {
     const t = e.detail.theme;
@@ -87,12 +134,13 @@
       </div>`;
   }
   function blocksHtml(blocks) {
-    let i = 0;
+    let i = 0, n = 0, shown = true;      // n: the supplication being drawn, shown: its translation is out
     const words = t => t.split(/(\s+)/).map(w => /^\s+$/.test(w) || !w ? w : `<span class="mw" data-w="${i++}">${decorate(w)}</span>`).join('');
-    return blocks.map((b, k) => b.head ? headHtml(b, k)
-      : b.tr != null ? `<div class="trans dtr"${S.trans ? '' : ' hidden'}>${b.tl ? `<span class="nar">${esc(b.tl)}</span>` : ''}${esc(b.tr)}</div>`
+    const late = () => { if (shown || !trState) return ''; shown = true; return transHtml(n, null, ' dtr'); };   // no English in the data
+    return blocks.map((b, k) => b.head ? (n = b.head.n, shown = false, headHtml(b, k))
+      : b.tr != null ? (shown = true, transHtml(n, { lead: b.tl, text: b.tr }, ' dtr'))
       : b.src != null
-      ? `<div class="src"><b>${esc(T('hb_takhreej', 'التخريج'))}</b>${esc(b.src).replace(/\n/g, '<br>')}</div>`
+      ? late() + `<div class="src"><b>${esc(T('hb_takhreej', 'التخريج'))}</b>${esc(b.src).replace(/\n/g, '<br>')}</div>`
       : '<p>' + b.p.map(([t, m]) => {
           if (!m) return words(t);
           const lead = t.match(/^\s*/)[0], tail = t.match(/\s*$/)[0];
@@ -268,7 +316,7 @@
     document.documentElement.style.setProperty('--fs', S.fs);
     $('rPos').innerHTML = `${esc(T('hb_pos', '{u} {n} من {t}', { u: L.unit, n: ar(h.n), t: ar(H.length) }))}<small>${esc(CATS[h.cat] || '')}</small>`;
     $('rBar').style.width = (h.n / H.length * 100) + '%';
-    const trans = h.en && (h.en.text || h.en.nar);
+    const trans = h.en ? transHtml(h.n, { lead: h.en.nar, text: h.en.text }) : '';
     const hasTr = trans || h.blocks.some(b => b.tr);
     $('rInner').innerHTML = `
       <div class="r-head">
@@ -292,7 +340,8 @@
           <button class="tool" onclick="revealAll(true)">${esc(T('hb_reveal_all', 'إظهار الكل'))}</button>
           <button class="tool" onclick="revealAll(false)">${esc(T('hb_hide_all', 'إخفاء الكل'))}</button>
         </div>
-        ${trans ? `<div class="trans" id="trans"${S.trans ? '' : ' hidden'}>${h.en.nar ? `<span class="nar">${esc(h.en.nar)}</span>` : ''}${esc(h.en.text).replace(/\n+/g, '<br>')}</div>` : ''}
+        ${trans}
+        ${creditHtml(h)}
       </article>
       ${gradeNote(h)}
       <div class="tools">
@@ -334,7 +383,7 @@
   };
   window.toggleTrans = function () {
     S.trans = !S.trans; save();
-    document.querySelectorAll('#rInner .trans').forEach(t => { t.hidden = !S.trans; });
+    document.querySelectorAll('#rInner .trans, #rInner .tr-credit').forEach(t => { t.hidden = !S.trans; });
     $('tTrans').classList.toggle('on', S.trans);
   };
   window.fontStep = function (d) {
@@ -368,6 +417,8 @@
       if (left === 0 && navigator.vibrate) navigator.vibrate(30);
       return;
     }
+    const en = e.target.closest('.tr-show');
+    if (en) { const t = en.nextElementSibling; en.remove(); t.hidden = false; t.focus({ preventScroll: true }); return; }
     const sh = e.target.closest('.dua-share');
     if (sh) { shareDua(cur, +sh.dataset.k); return; }
     if (!memo) return;
@@ -563,7 +614,7 @@
     const h = H[i]; if (!h || !window.ShareCard) return;
     ShareCard.open({
       text: h.text,
-      translation: h.en ? [h.en.nar, h.en.text].filter(Boolean).join(' ') : '',
+      translation: h.en ? shareTrans(h.n, [h.en.nar, h.en.text].filter(Boolean).join(' ')) : '',
       title: `${BOOK} • ${L.unit} ${ar(h.n)}`,
       source: h.source ? `${h.title} — ${srcLabel(h)}` : h.title,
       audio: h.audio
@@ -578,7 +629,7 @@
     const tr = part.find(b => b.tr != null);
     ShareCard.open({
       text: plainOf(part.filter(b => b.p), false),
-      translation: tr ? tr.tr : '',
+      translation: shareTrans(head.n, tr ? tr.tr : ''),
       title: `${BOOK} • ${h.title}`,
       source: head.short || '',
       repeat: +head.repeat || 1,
@@ -633,10 +684,12 @@
     document.documentElement.dir = 'rtl';          // Arabic book text: keep the RTL layout
     document.documentElement.classList.toggle('ui-ltr', !['ar', 'ckb', 'ur', 'fa'].includes(lang()));
     relabel();
+    loadTranslation();
     if (!H.length) return;
     renderAll();
-    if (cur >= 0) { const top = $('rScroll').scrollTop; renderReader(); $('rScroll').scrollTop = top; }
+    if (cur >= 0) redrawReader();
   }
+  function redrawReader() { const top = $('rScroll').scrollTop; renderReader(); $('rScroll').scrollTop = top; }
   window.addEventListener('langchange', onLang);
   if (window.I18n) I18n.init().then(onLang, onLang);
 
