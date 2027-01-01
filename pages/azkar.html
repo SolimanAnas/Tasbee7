@@ -712,6 +712,112 @@ body.player-active .controls {
 .theme-choices [data-mode=light]::before { background:#fff; color:#1a1d20; }
 .settings-hint { margin:0; font-size:13px; opacity:.85; line-height:1.5; }
 .settings-row .btn { width:100%; margin-top:6px; }
+
+/* Liquid Glass-inspired settings surface. Only the animated decorative
+   surface is tinted; the text and hit targets stay at their final sizes.
+   Keep the panel largely opaque for legibility and avoid a full-screen
+   backdrop filter while the shared-element transition is running. */
+#settingsModal {
+  --lg-panel: #142638;
+  --lg-highlight: rgba(186, 232, 252, .23);
+  --lg-tint: rgba(30, 157, 170, .14);
+  --lg-edge: rgba(174, 221, 239, .34);
+  --lg-rim: rgba(232, 250, 255, .49);
+  --lg-shadow: rgba(4, 14, 29, .42);
+  --lg-track: rgba(8, 20, 34, .44);
+  --lg-control: rgba(117, 166, 192, .15);
+  --lg-heading: #7dd9fb;
+  --lg-secondary: #b2c3d3;
+}
+[data-theme="light"] #settingsModal {
+  --lg-panel: #f6fbfc;
+  --lg-highlight: rgba(255, 255, 255, .95);
+  --lg-tint: rgba(35, 146, 167, .12);
+  --lg-edge: rgba(70, 132, 149, .31);
+  --lg-rim: rgba(255, 255, 255, .96);
+  --lg-shadow: rgba(28, 66, 81, .20);
+  --lg-track: rgba(53, 113, 135, .09);
+  --lg-control: rgba(171, 214, 225, .29);
+  --lg-heading: #125e73;
+  --lg-secondary: #455a63;
+}
+[data-theme="warm"] #settingsModal {
+  --lg-panel: #fcf5e7;
+  --lg-highlight: rgba(255, 255, 249, .94);
+  --lg-tint: rgba(161, 132, 83, .14);
+  --lg-edge: rgba(133, 108, 72, .33);
+  --lg-rim: rgba(255, 253, 245, .91);
+  --lg-shadow: rgba(78, 60, 38, .21);
+  --lg-track: rgba(123, 100, 65, .10);
+  --lg-control: rgba(220, 195, 149, .29);
+  --lg-heading: #70532e;
+  --lg-secondary: #655548;
+}
+#settingsModal .panel-surface {
+  border-radius: 28px;
+  background-color: var(--lg-panel);
+  background-image:
+    radial-gradient(ellipse at 0% 0%, var(--lg-highlight), transparent 40%),
+    radial-gradient(ellipse at 100% 100%, var(--lg-tint), transparent 56%);
+  border-color: var(--lg-edge);
+  box-shadow: inset 0 1px 2px var(--lg-rim),
+              inset 1px 0 1px var(--lg-highlight),
+              inset -1px -2px 3px var(--lg-shadow),
+              0 20px 56px var(--lg-shadow);
+}
+#settingsModal .panel-header {
+  border-color: var(--lg-edge);
+}
+#settingsModal .settings-row + .settings-row {
+  border-color: color-mix(in srgb, var(--lg-edge) 55%, transparent);
+}
+#settingsModal .settings-row h3 { color: var(--lg-heading); }
+#settingsModal .settings-hint {
+  color: var(--lg-secondary);
+  opacity: 1;
+}
+#settingsModal .choices {
+  background: var(--lg-track);
+  border-radius: 16px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lg-edge) 58%, transparent);
+}
+#settingsModal .panel-close {
+  border-radius: 50%;
+  background: linear-gradient(145deg, var(--lg-highlight), transparent 65%), var(--lg-control);
+  border: 1px solid var(--lg-edge);
+  box-shadow: inset 0 1px 1px var(--lg-rim), inset 0 -1px 2px var(--lg-shadow);
+}
+#settingsModal .theme-indicator,
+#settingsModal .audio-choices [aria-pressed="true"] {
+  background: radial-gradient(ellipse at 8% 0%, var(--lg-highlight), transparent 64%),
+              radial-gradient(ellipse at 100% 100%, var(--lg-tint), transparent 64%),
+              var(--lg-control);
+  box-shadow: inset 0 1px 2px var(--lg-rim),
+              inset 0 0 0 1px var(--lg-edge),
+              inset 0 -1px 2px var(--lg-shadow);
+  border-radius: 15px;
+}
+#settingsModal .choices [aria-pressed="true"] {
+  color: var(--lg-heading);
+  font-weight: 800;
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  #settingsModal .panel-surface {
+    background: var(--bg-surface);
+    border-color: var(--text-secondary);
+    box-shadow: none;
+  }
+  #settingsModal .theme-indicator,
+  #settingsModal .audio-choices [aria-pressed="true"] {
+    background: var(--bg-main);
+    box-shadow: inset 0 0 0 2px var(--accent-main);
+  }
+  #settingsModal .panel-close {
+    background: var(--bg-main);
+    box-shadow: none;
+  }
+}
+
 @media (prefers-reduced-motion:reduce) {
   .reader-panel *, .reader-panel *::before { transition:none !important; }
 }

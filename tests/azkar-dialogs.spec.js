@@ -126,3 +126,24 @@ test('both surfaces start at their trigger and can reverse during entry', async 
     await expect.poll(() => page.evaluate(() => BackClose.busy())).toBe(false);
   }
 });
+
+test('Settings uses a theme-aware glass surface without changing the translation dialog', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page, 'ar');
+  await page.locator('#settingsBtn').tap();
+  const surface = page.locator('#settingsModal .panel-surface');
+  const colors = [];
+  for (const mode of ['dark','light','warm']) {
+    await page.locator('[data-mode=' + mode + ']').tap();
+    colors.push(await surface.evaluate(el => getComputedStyle(el).backgroundColor));
+    await expect(surface).toHaveCSS('border-radius', '28px');
+    expect(await surface.evaluate(el => getComputedStyle(el).backgroundImage)).toContain('radial-gradient');
+    await expect(page.locator('[data-mode=' + mode + ']')).toHaveAttribute('aria-pressed', 'true');
+  }
+  expect(new Set(colors).size).toBe(3);
+  await page.locator('#settingsModal .panel-close').tap();
+  await page.locator('#translationBtn').tap();
+  await expect(page.locator('#translationModal .panel-surface')).toHaveCSS('border-radius', '24px');
+  await page.locator('#translationModal .panel-close').tap();
+  await expect(page.locator('#translationBtn')).toBeFocused();
+});
