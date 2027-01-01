@@ -138,6 +138,7 @@ body{
 
 /* Allow selecting/copying the translation text inside the modal */
 #englishText, #englishText * {
+  -webkit-touch-callout: default;
   -webkit-user-select: text;
   user-select: text;
 }
@@ -365,10 +366,10 @@ body::before {
 #englishText[dir="rtl"]{ direction:rtl; text-align:right; }
 
 /* small see-through zoom buttons on the card (pinch still works) */
-.zoom-btns{ position:absolute; top:8px; inset-inline-end:10px; z-index:3; display:flex; gap:6px; }
+.zoom-btns{ position:absolute; top:8px; left:10px; direction:rtl; z-index:3; display:flex; gap:6px; }
 .zoom-btns button{ width:30px; height:30px; border-radius:50%; border:1px solid var(--glass-border);
   background:color-mix(in srgb, var(--glass) 55%, transparent); color:var(--text-secondary);
-  font:700 13px/1 'Tajawal',sans-serif; cursor:pointer; opacity:.6; padding:0; }
+  font:700 13px/1 'Tajawal',sans-serif; cursor:pointer; opacity:1; padding:0; }
 .zoom-btns button:active{ transform:scale(.9); opacity:1; }
 .zoom-btns button svg{ width:17px; height:17px; display:block; margin:auto; fill:none; stroke:currentColor;
   stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
@@ -598,13 +599,6 @@ body.player-active .controls {
   transform:translateY(0);
 }
 
-#englishText {
-  text-align: left;
-  direction: ltr;
-  font-family: 'Tajawal', sans-serif;
-  line-height: 1.8;
-}
-
 .close{
   display:flex;
   align-items:center;
@@ -625,53 +619,218 @@ body.player-active .controls {
   transform: rotate(90deg);
 }
 
-.settings-row {
-  margin-bottom: 28px;
-  padding-bottom: 24px;
-  border-bottom: 1px solid var(--glass-border);
+/* Physical card edges are fixed even when the interface changes direction. */
+#settingsBtn { padding:0; color:inherit; }
+#translationBtn {
+  position:absolute; right:8px; top:7px; z-index:3;
+  display:flex; gap:5px; align-items:center; justify-content:center;
+  max-width:calc(50% - 26px); min-height:32px; padding:3px 9px;
+  border:1px solid color-mix(in srgb,var(--accent-main) 48%,var(--glass-border));
+  border-radius:24px; background:var(--glass); color:var(--text-primary);
+  font-size:13px; font-weight:600; line-height:1.3; font-family:inherit; cursor:pointer;
 }
-.settings-row:last-child {
-  margin-bottom: 0;
-  padding-bottom: 0;
-  border-bottom: none;
+#translationBtn::after { content:""; position:absolute; inset:-7px 0; }
+.translation-icon {
+  display:block; flex:none; width:1.3em; height:1.3em; background:currentColor;
+  -webkit-mask:url('../img/translate.svg') center/contain no-repeat;
+  mask:url('../img/translate.svg') center/contain no-repeat;
 }
-.settings-row h3 {
-  color: var(--text-primary);
-  margin: 0 0 14px 0;
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  opacity: 0.7;
+.reader-panel {
+  position:fixed; inset:0; margin:0; box-sizing:border-box;
+  width:100%; height:100%; max-width:none; max-height:none;
+  padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right))
+          max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+  border:0; background:transparent; color:var(--text-primary); overflow:hidden;
+  font:inherit; text-align:start; overflow-wrap:anywhere;
 }
-.theme-buttons {
-  display: flex;
-  gap: 10px;
+.reader-panel[open] { display:flex; align-items:center; justify-content:center; }
+.reader-panel::backdrop { background:transparent; }
+.panel-shade { position:absolute; inset:0; background:rgba(4,12,24,.42); }
+.panel-frame { position:relative; width:min(100%,480px); max-height:100%; display:flex; }
+.panel-surface {
+  position:absolute; inset:0; border-radius:24px; transform-origin:0 0;
+  background:linear-gradient(140deg,var(--ambient),transparent 42%),var(--bg-surface);
+  border:1px solid var(--glass-border); box-shadow:0 18px 56px rgba(0,0,0,.22);
 }
-.theme-buttons .btn {
-  flex: 1;
-  text-align: center;
-  padding: 14px 12px;
-  border-radius: 14px;
-  font-weight: 500;
-  transition: all 0.2s ease;
+.panel-content { position:relative; width:100%; display:flex; flex-direction:column; min-width:0; }
+.panel-header {
+  display:flex; align-items:center; gap:10px; padding:10px 16px;
+  border-bottom:1px solid var(--glass-border);
 }
-.theme-buttons .btn:hover {
-  transform: translateY(-1px);
+.panel-header h2 { margin:0; font-size:19px; line-height:1.3; }
+.panel-header .translation-icon { color:var(--accent-main); }
+#translationLanguage { font:600 13px/1.4 system-ui; color:var(--text-primary); opacity:.8; }
+.panel-close {
+  margin-inline-start:auto; border:none; background:transparent; color:inherit;
+  width:44px; height:44px; flex:none; cursor:pointer; display:grid; place-items:center;
 }
-.theme-buttons .btn:active {
-  transform: translateY(0);
+.panel-close:hover { background:var(--ambient); border-radius:50%; }
+.panel-close .close-icon { width:18px; height:18px; }
+.panel-body { overflow:auto; overscroll-behavior:contain; padding:0 20px 16px; }
+#translationModal .panel-body {
+  padding:20px 24px 26px; font:1.1rem/1.8 system-ui,sans-serif;
+}
+#englishText {
+  white-space:pre-line;
+}
+.reader-panel :focus-visible, .switch input:focus-visible + .slider {
+  outline:2px solid var(--accent-main); outline-offset:2px;
+}
+.reader-panel .panel-body:focus-visible { outline-offset:-4px; }
+.settings-row { padding:14px 0; }
+.settings-row + .settings-row { border-top:1px solid var(--glass-border); }
+.settings-row h3 { margin:0 0 6px; font-size:16px; }
+.font-label { display:flex; justify-content:space-between; font-size:14px; }
+#fontValue { font-variant-numeric:tabular-nums; font-weight:bold; }
+#fontSizeSlider {
+  display:block; margin:0; height:40px;
+  background:linear-gradient(var(--accent-muted),var(--accent-muted)) center/100% 5px no-repeat;
+}
+.choices {
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
+  position:relative; background:var(--bg-main); border-radius:14px;
+}
+.choices button, .settings-row .btn {
+  display:flex; align-items:center; justify-content:center; gap:5px;
+  min-height:44px; padding:6px 4px; background:transparent; border:0; cursor:pointer;
+  font:inherit; font-size:14px; color:inherit; white-space:normal; border-radius:12px;
+}
+.choices button { position:relative; flex-direction:column; }
+.choices [aria-pressed=true] { font-weight:700; }
+.theme-indicator, .audio-choices [aria-pressed=true] {
+  background:var(--ambient); box-shadow:inset 0 0 0 2px var(--accent-main); border-radius:13px;
+}
+.theme-indicator {
+  position:absolute; inset-block:0; left:0; width:33.3333%;
+  transform:translateX(var(--theme-x)); transition:transform .2s ease-out;
+}
+.theme-choices { direction:ltr; }
+.theme-choices button::before {
+  content:"Aa" / ""; font:600 15px/24px Georgia,serif; width:44px; border-radius:7px;
+  box-shadow:0 1px 4px rgba(0,0,0,.15); background:#0F172A; color:#f8fafc;
+}
+.theme-choices [data-mode=warm]::before { background:#f4ecd8; color:#51422f; }
+.theme-choices [data-mode=light]::before { background:#fff; color:#1a1d20; }
+.settings-hint { margin:0; font-size:13px; opacity:.85; line-height:1.5; }
+.settings-row .btn { width:100%; margin-top:6px; }
+
+/* Liquid Glass-inspired Azkar surfaces. Only the animated decorative
+   surface is tinted; the text and hit targets stay at their final sizes.
+   Keep the panel largely opaque for legibility and avoid a full-screen
+   backdrop filter while the shared-element transition is running. */
+:root {
+  --lg-panel: #142638;
+  --lg-highlight: rgba(186, 232, 252, .23);
+  --lg-tint: rgba(30, 157, 170, .14);
+  --lg-edge: rgba(174, 221, 239, .34);
+  --lg-rim: rgba(232, 250, 255, .49);
+  --lg-shadow: rgba(4, 14, 29, .42);
+  --lg-track: rgba(8, 20, 34, .44);
+  --lg-control: rgba(117, 166, 192, .15);
+  --lg-heading: #7dd9fb;
+  --lg-secondary: #b2c3d3;
+}
+[data-theme="light"] {
+  --lg-panel: #f6fbfc;
+  --lg-highlight: rgba(255, 255, 255, .95);
+  --lg-tint: rgba(35, 146, 167, .12);
+  --lg-edge: rgba(70, 132, 149, .31);
+  --lg-rim: rgba(255, 255, 255, .96);
+  --lg-shadow: rgba(28, 66, 81, .20);
+  --lg-track: rgba(53, 113, 135, .09);
+  --lg-control: rgba(171, 214, 225, .29);
+  --lg-heading: #125e73;
+  --lg-secondary: #455a63;
+}
+[data-theme="warm"] {
+  --lg-panel: #fcf5e7;
+  --lg-highlight: rgba(255, 255, 249, .94);
+  --lg-tint: rgba(161, 132, 83, .14);
+  --lg-edge: rgba(133, 108, 72, .33);
+  --lg-rim: rgba(255, 253, 245, .91);
+  --lg-shadow: rgba(78, 60, 38, .21);
+  --lg-track: rgba(123, 100, 65, .10);
+  --lg-control: rgba(220, 195, 149, .29);
+  --lg-heading: #70532e;
+  --lg-secondary: #655548;
+}
+#settingsModal .panel-surface,
+#translationModal .panel-surface,
+#jumpModal .modal-content,
+#soundOptions .sound-options-content {
+  border-radius: 28px;
+  background-color: var(--lg-panel);
+  background-image:
+    radial-gradient(ellipse at 0% 0%, var(--lg-highlight), transparent 40%),
+    radial-gradient(ellipse at 100% 100%, var(--lg-tint), transparent 56%);
+  border-color: var(--lg-edge);
+  box-shadow: inset 0 1px 2px var(--lg-rim),
+              inset 1px 0 1px var(--lg-highlight),
+              inset -1px -2px 3px var(--lg-shadow),
+              0 20px 56px var(--lg-shadow);
+}
+#settingsModal .panel-header {
+  border-color: var(--lg-edge);
+}
+#settingsModal .settings-row + .settings-row {
+  border-color: color-mix(in srgb, var(--lg-edge) 55%, transparent);
+}
+#settingsModal .settings-row h3 { color: var(--lg-heading); }
+#settingsModal .settings-hint {
+  color: var(--lg-secondary);
+  opacity: 1;
+}
+#settingsModal .choices {
+  background: var(--lg-track);
+  border-radius: 16px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lg-edge) 58%, transparent);
+}
+#settingsModal .panel-close,
+#translationModal .panel-close,
+#jumpModal .close {
+  border-radius: 50%;
+  background: linear-gradient(145deg, var(--lg-highlight), transparent 65%), var(--lg-control);
+  border: 1px solid var(--lg-edge);
+  box-shadow: inset 0 1px 1px var(--lg-rim), inset 0 -1px 2px var(--lg-shadow);
+}
+#settingsModal .theme-indicator,
+#settingsModal .audio-choices [aria-pressed="true"] {
+  background: radial-gradient(ellipse at 8% 0%, var(--lg-highlight), transparent 64%),
+              radial-gradient(ellipse at 100% 100%, var(--lg-tint), transparent 64%),
+              var(--lg-control);
+  box-shadow: inset 0 1px 2px var(--lg-rim),
+              inset 0 0 0 1px var(--lg-edge),
+              inset 0 -1px 2px var(--lg-shadow);
+  border-radius: 15px;
+}
+#settingsModal .choices [aria-pressed="true"] {
+  color: var(--lg-heading);
+  font-weight: 800;
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  #settingsModal .panel-surface,
+  #translationModal .panel-surface,
+  #jumpModal .modal-content,
+  #soundOptions .sound-options-content {
+    background: var(--bg-surface);
+    border-color: var(--text-secondary);
+    box-shadow: none;
+  }
+  #settingsModal .theme-indicator,
+  #settingsModal .audio-choices [aria-pressed="true"] {
+    background: var(--bg-main);
+    box-shadow: inset 0 0 0 2px var(--accent-main);
+  }
+  #settingsModal .panel-close,
+  #translationModal .panel-close,
+  #jumpModal .close {
+    background: var(--bg-main);
+    box-shadow: none;
+  }
 }
 
-.settings-hint {
-  font-size: 12px;
-  color: var(--text-secondary);
-  margin: 10px 0 0;
-  line-height: 1.6;
-  padding: 10px 14px;
-  background: rgba(255,255,255,0.03);
-  border-radius: 10px;
-  border-right: 2px solid var(--accent-main);
+@media (prefers-reduced-motion:reduce) {
+  .reader-panel *, .reader-panel *::before { transition:none !important; }
 }
 
 /* --- Range slider --- */
@@ -719,13 +878,7 @@ input[type="range"]::-moz-range-thumb {
   font-size: 14px;
   color: var(--text-primary);
   cursor: pointer;
-  padding: 14px 16px;
-  background: rgba(255,255,255,0.03);
-  border-radius: 14px;
-  transition: background 0.2s ease;
-}
-.toggle-row:hover {
-  background: rgba(255,255,255,0.05);
+  min-height:44px;
 }
 
 .switch {
@@ -1140,6 +1293,64 @@ button.zikr-index-counter::before {   /* 44 px tall tap area, nothing moves */
 .jr-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .jump-row, button.zikr-index-counter { transition: none; } }
 
+
+/* Optical highlights on interactive chrome only. Do not modify the
+   recitation card, Arabic text, poster modal or their geometry. */
+.icon-btn:not(:active),
+.zikr-index-counter:not(:active),
+#translationBtn:not(:active),
+.zoom-btns button:not(.on):not(:active),
+.controls .btn:not(.primary):not(:active),
+.mini-player.active {
+  background-image:
+    radial-gradient(ellipse at 10% 0%, var(--lg-highlight), transparent 62%),
+    radial-gradient(ellipse at 100% 100%, var(--lg-tint), transparent 65%);
+  background-color: color-mix(in srgb, var(--lg-panel) 72%, transparent);
+  border-color: var(--lg-edge);
+  box-shadow: inset 0 1px 1px var(--lg-rim),
+              inset 0 -1px 2px var(--lg-shadow),
+              0 6px 16px -9px var(--lg-shadow);
+}
+#translationBtn .translation-icon { color: var(--lg-heading); }
+.controls .btn { border-radius: 999px; }
+#translationModal .panel-header { border-color: var(--lg-edge); }
+#soundOptions .sound-option-btn,
+#jumpModal .jump-row {
+  background: transparent;
+}
+#soundOptions .sound-option-btn.active-source,
+#jumpModal .jump-row.is-current {
+  background: radial-gradient(ellipse at 8% 0%, var(--lg-highlight), transparent 64%),
+              radial-gradient(ellipse at 100% 100%, var(--lg-tint), transparent 64%),
+              var(--lg-track);
+  border-color: var(--lg-edge);
+  box-shadow: inset 0 1px 1px var(--lg-rim), inset 0 -1px 2px var(--lg-shadow);
+}
+#soundOptions .sound-option-btn.active-source,
+#soundOptions .sound-option-btn.active-source .check { color: var(--lg-heading); }
+.progress-wrapper::before {
+  content: ""; position: absolute; inset: 8%; border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 28% 4%, var(--lg-highlight), transparent 52%),
+              radial-gradient(ellipse at 76% 100%, var(--lg-tint), transparent 58%);
+  box-shadow: inset 0 1px 2px var(--lg-rim), inset 0 -1px 2px var(--lg-shadow);
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .icon-btn:not(:active), .zikr-index-counter:not(:active), #translationBtn:not(:active),
+  .zoom-btns button:not(.on):not(:active), .controls .btn:not(.primary):not(:active),
+  .mini-player.active {
+    background: var(--bg-surface);
+    border-color: var(--text-secondary);
+    box-shadow: none;
+  }
+  #soundOptions .sound-option-btn.active-source, #jumpModal .jump-row.is-current {
+    background: var(--bg-main);
+    border-color: var(--accent-main);
+    box-shadow: inset 0 0 0 1px var(--accent-main);
+  }
+  .progress-wrapper::before { display: none; }
+}
+
 </style>
 <link rel="stylesheet" href="../css/a11y.css">
 <link rel="stylesheet" href="../css/status-bar.css">
@@ -1161,7 +1372,7 @@ button.zikr-index-counter::before {   /* 44 px tall tap area, nothing moves */
 
   <div class="top-bar-group end">
     <div class="icon-btn" onclick="shareZikrCard()" title="مشاركة كصورة" data-i18n-title="sc_title"><img src="../img/SVG/share.svg" class="action-icon" style="width:1em;height:1em;vertical-align:-0.125em;"></div>
-    <div class="icon-btn" onclick="openSettings()" title="الإعدادات" data-i18n-title="settings"><img src="../img/SVG/settings.svg" class="action-icon" style="width:1em;height:1em;vertical-align:-0.125em;"></div>
+    <button id="settingsBtn" aria-haspopup="dialog" aria-controls="settingsModal" aria-expanded="false" data-i18n-aria="settings" class="icon-btn" onclick="openSettings()" title="الإعدادات" data-i18n-title="settings"><img src="../img/SVG/settings.svg" alt="" class="action-icon" style="width:1em;height:1em;vertical-align:-0.125em;"></button>
   </div>
 </div>
 
@@ -1190,6 +1401,11 @@ button.zikr-index-counter::before {   /* 44 px tall tap area, nothing moves */
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V5h4M16 4h4v4M20 15v4h-4M8 20H4v-4"/><path d="M9.5 15.5 12 8.5l2.5 7M10.3 13.3h3.4"/></svg>
       </button>
     </div>
+    <button type="button" id="translationBtn" aria-haspopup="dialog" aria-controls="translationModal"
+            aria-expanded="false" onclick="event.stopPropagation(); openPanel('translationModal', this.id)">
+      <span class="translation-icon" aria-hidden="true"></span>
+      <span data-i18n="azkar_translate">ترجمة</span>
+    </button>
     <div class="zikr-scroll-area">
       <div class="zikr-text" id="arabicText"></div>
       <!-- فضل الذكر; tapping it expands the text (and must not count) -->
@@ -1245,12 +1461,26 @@ button.zikr-index-counter::before {   /* 44 px tall tap area, nothing moves */
   </div>
 </div>
 
-<div class="modal" id="translationModal" onclick="if(event.target===this) closeTranslation()">
-  <div class="modal-content">
-    <div class="close" onclick="closeTranslation()"><img src="../img/SVG/close.svg" class="close-icon" style="width:1em;height:1em;vertical-align:-0.125em;"></div>
-    <div id="englishText"></div>
+<dialog class="reader-panel" id="translationModal" aria-labelledby="translationTitle">
+  <div class="panel-shade" aria-hidden="true"></div>
+  <div class="panel-frame">
+    <div class="panel-surface" aria-hidden="true"></div>
+    <div class="panel-content">
+      <header class="panel-header">
+        <span class="translation-icon" aria-hidden="true"></span>
+        <h2 id="translationTitle" data-i18n="azkar_translation">الترجمة</h2>
+        <span id="translationLanguage" lang="en" dir="ltr" hidden>English</span>
+        <button type="button" autofocus class="panel-close" onclick="closePanel()" aria-label="إغلاق" data-i18n-aria="azkar_close">
+          <img src="../img/SVG/close.svg" class="close-icon" alt="">
+        </button>
+      </header>
+      <div class="panel-body" tabindex="0">
+        <div id="englishText" lang="en" dir="ltr" hidden></div>
+        <div id="translationEmpty" data-i18n="azkar_empty">لا تتوفر ترجمة لهذا الذكر.</div>
+      </div>
+    </div>
   </div>
-</div>
+</dialog>
 
 <!-- Dhikr picker: opened from the «1 من 31» badge -->
 <div class="modal" id="jumpModal" onclick="if(event.target===this) closeJump()">
@@ -1267,78 +1497,81 @@ button.zikr-index-counter::before {   /* 44 px tall tap area, nothing moves */
   </div>
 </div>
 
-<div class="modal" id="settingsModal" onclick="if(event.target===this) closeSettings()">
-  <div class="modal-content">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-      <h2 style="margin:0;font-size:20px;font-weight:700;color:var(--text-primary);" data-i18n="settings">الإعدادات</h2>
-      <div class="close" style="margin:0" onclick="closeSettings()"><img src="../img/SVG/close.svg" class="close-icon" style="width:1em;height:1em;vertical-align:-0.125em;"></div>
-    </div>
+<dialog class="reader-panel" id="settingsModal" aria-labelledby="settingsTitle">
+  <div class="panel-shade" aria-hidden="true"></div>
+  <div class="panel-frame">
+    <div class="panel-surface" aria-hidden="true"></div>
+    <div class="panel-content">
+      <header class="panel-header">
+        <img src="../img/SVG/settings.svg" class="action-icon" alt="" width="22" height="22">
+        <h2 id="settingsTitle" data-i18n="settings">الإعدادات</h2>
+        <button type="button" autofocus class="panel-close" onclick="closePanel()" aria-label="إغلاق" data-i18n-aria="azkar_close">
+          <img src="../img/SVG/close.svg" class="close-icon" alt="">
+        </button>
+      </header>
+      <div class="panel-body">
+        <div class="settings-row">
+          <h3 data-i18n="azkar_reading">القراءة</h3>
+          <label class="font-label" for="fontSizeSlider">
+            <span data-i18n="azkar_font_size">حجم الخط</span>
+            <output id="fontValue" for="fontSizeSlider" dir="ltr">28 px</output>
+          </label>
+          <input type="range" min="16" max="40" value="28" id="fontSizeSlider" aria-label="حجم الخط" data-i18n-aria="a11y_font_size"
+                 oninput="changeFontSize(this.value)">
+          <label class="toggle-row">
+            <span data-i18n="azkar_autofit">ملاءمة الخط تلقائياً</span>
+            <span class="switch">
+              <input type="checkbox" id="autoFitToggle" onchange="setAutoFit(this.checked, true)">
+              <span class="slider"></span>
+            </span>
+          </label>
+        </div>
 
-    <div class="settings-row">
-      <h3 data-i18n="azkar_translation">الترجمة</h3>
-      <button type="button" class="btn" id="translationBtn" style="width:100%;display:flex;align-items:center;justify-content:center;gap:10px;" onclick="openTranslationFromSettings()">
-        <span aria-hidden="true" style="width:22px;height:22px;flex:0 0 auto;background:currentColor;-webkit-mask:url('../img/translate.svg') no-repeat center/contain;mask:url('../img/translate.svg') no-repeat center/contain;"></span>
-        <span data-i18n="azkar_translation_show">عرض ترجمة الذكر</span>
-      </button>
-    </div>
+        <div class="settings-row">
+          <h3 data-i18n="azkar_theme">المظهر</h3>
+          <div class="choices theme-choices">
+            <span class="theme-indicator" aria-hidden="true"></span>
+            <button data-mode="dark" onclick="setTheme('dark')"><span data-i18n="azkar_dark">داكن</span></button>
+            <button data-mode="warm" onclick="setTheme('warm')"><span data-i18n="azkar_warm">دافئ</span></button>
+            <button data-mode="light" onclick="setTheme('light')"><span data-i18n="azkar_light">فاتح</span></button>
+          </div>
+        </div>
 
-    <div class="settings-row">
-      <h3 data-i18n="azkar_font_size">حجم الخط</h3>
-      <input type="range" min="16" max="40" value="28" id="fontSizeSlider" aria-label="حجم الخط" data-i18n-aria="a11y_font_size"
-             oninput="changeFontSize(this.value)">
-      <label class="toggle-row" style="margin-top:14px;">
-        <span data-i18n="azkar_autofit_label">ملاءمة حجم الخط تلقائياً ليظهر الذكر كاملاً في البطاقة</span>
-        <span class="switch">
-          <input type="checkbox" id="autoFitToggle" onchange="setAutoFit(this.checked, true)">
-          <span class="slider"></span>
-        </span>
-      </label>
-      <p class="settings-hint" data-i18n="azkar_autofit_hint">تغيير الحجم يدوياً (⁦A- / A+⁩ أو الشريط أو التكبير بإصبعين) يوقف الملاءمة التلقائية.</p>
-    </div>
+        <div class="settings-row">
+          <h3 data-i18n="azkar_navigation">التنقل بين الأذكار</h3>
+          <label class="toggle-row">
+            <span data-i18n="azkar_swipe_nav">السحب للتنقل</span>
+            <span class="switch">
+              <input type="checkbox" id="swipeNavToggle" onchange="toggleSwipeNav(this.checked)">
+              <span class="slider"></span>
+            </span>
+          </label>
+          <p class="settings-hint" data-i18n="azkar_swipe_hint">اسحب يمينًا أو يسارًا على البطاقة لتغيير الذكر.</p>
+        </div>
 
-    <div class="settings-row">
-      <h3 data-i18n="azkar_theme">المظهر</h3>
-      <div class="theme-buttons">
-        <button class="btn" onclick="setTheme('dark')"><span data-i18n="azkar_dark">داكن</span></button>
-        <button class="btn" onclick="setTheme('warm')"><span data-i18n="azkar_warm">دافئ</span></button>
-        <button class="btn" onclick="setTheme('light')"><span data-i18n="azkar_light">فاتح</span></button>
+        <div class="settings-row">
+          <h3 data-i18n="azkar_sound">الصوت</h3>
+          <div class="choices audio-choices">
+            <button id="settMorning" onclick="setAudioSource('morning')"><img src="../img/SVG/sun.svg" class="setting-icon" style="width:1em;height:1em;vertical-align:-0.125em;"> <span data-i18n="azkar_morning">الصباح</span></button>
+            <button id="settNight" onclick="setAudioSource('night')"><img src="../img/SVG/moon.svg" class="option-icon" style="width:1em;height:1em;vertical-align:-0.125em;"> <span data-i18n="azkar_evening">المساء</span></button>
+            <button id="settRuqia" onclick="setAudioSource('ruqia')"><img src="../img/SVG/azkar.svg" class="setting-icon" style="width:1em;height:1em;vertical-align:-0.125em;"> <span data-i18n="azkar_ruqyah">الرقية</span></button>
+          </div>
+          <button class="btn" onclick="hidePlayerFromOptions(); closeSettings();">
+            <span data-i18n-html="azkar_hide_player">إخفاء المشغل (يستمر التشغيل)</span>
+          </button>
+        </div>
+
+        <div class="settings-row" id="sleepingLinkRow" style="display:none;">
+          <h3 data-i18n="azkar_sleeping">أذكار النوم</h3>
+          <button class="btn" onclick="window.location.href='sleeping.html'">
+            <span><img src="../img/SVG/moon.svg" class="option-icon" style="width:1em;height:1em;vertical-align:-0.125em;"></span>
+            <span data-i18n="azkar_open_sleeping">فتح أذكار النوم</span>
+          </button>
+        </div>
       </div>
-    </div>
-
-    <div class="settings-row">
-      <h3 data-i18n="azkar_navigation">التنقل بين الأذكار</h3>
-      <label class="toggle-row">
-        <span data-i18n="azkar_swipe_nav">السحب يميناً/يساراً على البطاقة للتنقل</span>
-        <span class="switch">
-          <input type="checkbox" id="swipeNavToggle" onchange="toggleSwipeNav(this.checked)">
-          <span class="slider"></span>
-        </span>
-      </label>
-      <p class="settings-hint" data-i18n="azkar_swipe_hint">معطّل افتراضياً لتجنّب تغيير الذِّكر بالخطأ أثناء تكبير النص. أزرار «التالي / السابق» في الأسفل تعمل دائماً.</p>
-    </div>
-
-    <div class="settings-row">
-      <h3 data-i18n="azkar_sound">الصوت</h3>
-      <div class="theme-buttons">
-        <button class="btn" id="settMorning" onclick="setAudioSource('morning')"><img src="../img/SVG/sun.svg" class="setting-icon" style="width:1em;height:1em;vertical-align:-0.125em;"> <span data-i18n="azkar_morning">الصباح</span></button>
-        <button class="btn" id="settNight" onclick="setAudioSource('night')"><img src="../img/SVG/moon.svg" class="option-icon" style="width:1em;height:1em;vertical-align:-0.125em;"> <span data-i18n="azkar_evening">المساء</span></button>
-        <button class="btn" id="settRuqia" onclick="setAudioSource('ruqia')"><img src="../img/SVG/azkar.svg" class="setting-icon" style="width:1em;height:1em;vertical-align:-0.125em;"> <span data-i18n="azkar_ruqyah">الرقية</span></button>
-      </div>
-      <button class="btn" style="width:100%;margin-top:12px;display:flex;align-items:center;justify-content:center;gap:8px;" onclick="hidePlayerFromOptions(); closeSettings();">
-        <span></span>
-        <span data-i18n-html="azkar_hide_player">إخفاء المشغل (يستمر التشغيل)</span>
-      </button>
-    </div>
-
-    <div class="settings-row" id="sleepingLinkRow" style="display:none;">
-      <h3 data-i18n="azkar_sleeping">أذكار النوم</h3>
-      <button class="btn" style="width:100%;display:flex;align-items:center;justify-content:center;gap:8px;" onclick="window.location.href='sleeping.html'">
-        <span><img src="../img/SVG/moon.svg" class="option-icon" style="width:1em;height:1em;vertical-align:-0.125em;"></span>
-        <span data-i18n="azkar_open_sleeping">فتح أذكار النوم</span>
-      </button>
     </div>
   </div>
-</div>
+</dialog>
 
 <!-- Sound Options Popup -->
 <div class="sound-options" id="soundOptions" onclick="if(event.target===this) closeSoundOptions()">
@@ -1406,7 +1639,7 @@ loadAzkarData();
 function redrawMeaning() {
   const z = azkarData[currentIndex];
   AzkarTranslations.mark(z);
-  document.getElementById('englishText').innerText = z.english;
+  renderTranslation(z.english);
   renderZikrSource(z);
 }
 
@@ -1475,8 +1708,6 @@ function zoomStep(d) {
   const cur = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--zikr-size')) || 28;
   const size = Math.max(FONT_MIN, Math.min(FONT_MAX, cur + d));
   changeFontSize(size);
-  const slider = document.getElementById('fontSizeSlider');
-  if (slider) slider.value = size;
 }
 
 /* --- Share the current zikr as an image card --- */
@@ -1514,6 +1745,10 @@ function checkDailyResetAzkar() {
 
 /* Swipe + Pinch-to-zoom on zikr card */
 const swipeArea = document.querySelector(".zikr-container");
+// Keep gestures that start on the shortcut out of the swipe and pinch handlers.
+for (const type of ['touchstart', 'touchmove', 'touchend', 'touchcancel']) {
+  document.getElementById('translationBtn').addEventListener(type, event => event.stopPropagation(), { passive:true });
+}
 let pinchInitialDistance = 0;
 let pinchInitialSize = 28;
 let isPinching = false;
@@ -1641,7 +1876,7 @@ function loadZikr() {
         renderZikrArabic(azkarData[currentIndex]);
         renderZikrSource(azkarData[currentIndex]);
         fitZikrText();
-        document.getElementById("englishText").innerText = azkarData[currentIndex].english;
+        renderTranslation(azkarData[currentIndex].english);
 
         const currentNum = currentIndex + 1;
         const totalNum = azkarData.length;
@@ -1825,30 +2060,119 @@ function autoLoop() {
   setTimeout(autoLoop, 3000);
 }
 
-/* Translation Modal */
-// From Settings: the translation takes over its back-button entry (closed()+opened()
-// in one tick would strip the page's own history entry).
-function openTranslationFromSettings() {
-  document.getElementById("settingsModal").classList.remove("active");
-  document.getElementById("translationModal").classList.add("active");
-  if (window.BackClose) BackClose.swap(closeTranslation);
+/* The native dialog owns focus and keeps the card inert through the exit.
+   Only the empty surface scales. Text fades at its final size. */
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let activePanel = null;
+
+function animatePanel(state, opening) {
+  const { dialog, trigger } = state;
+  const surface = dialog.querySelector('.panel-surface');
+  const content = dialog.querySelector('.panel-content');
+  const shade = dialog.querySelector('.panel-shade');
+  const from = trigger.getBoundingClientRect();
+  const to = content.getBoundingClientRect();
+  const origin = `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width}, ${from.height / to.height})`;
+  const duration = opening ? 280 : 210;
+
+  function tween(element, start, end, timing = {}) {
+    // Snapshot the current frame before cancelling an interrupted opening.
+    const frame = {};
+    if (!opening) {
+      const style = getComputedStyle(element);
+      for (const key in start) frame[key] = style[key];
+    }
+    element.getAnimations().forEach(animation => animation.cancel());
+    return element.animate(opening ? [start, end] : [frame, start], {
+      duration, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'both', ...timing
+    });
+  }
+
+  tween(shade, { opacity: 0 }, { opacity: 1 });
+  tween(content, { opacity: 0 }, { opacity: 1 }, opening
+    ? { delay: 100, duration: 180 } : { duration: 80 });
+  tween(surface, { transform: origin, opacity: .45 }, { transform: 'none', opacity: 1 })
+    .onfinish = () => settlePanel(state, opening);
 }
 
-function closeTranslation() {
-  if (window.BackClose) BackClose.closed();
-  document.getElementById("translationModal").classList.remove("active");
+function settlePanel(state, opening) {
+  if (activePanel !== state) return;
+  if (opening && state.closing) return; // Ignore a queued opening callback during exit.
+  state.dialog.querySelectorAll('.panel-content, .panel-surface, .panel-shade').forEach(el => {
+    el.getAnimations().forEach(animation => animation.cancel());
+  });
+  if (state.closing) {
+    state.dialog.close();
+    activePanel = null;
+    state.trigger.focus({ preventScroll: true });
+  }
 }
 
-/* Settings Modal */
+function openPanel(id, triggerId) {
+  if (activePanel || window.BackClose?.busy()) return;
+  const dialog = document.getElementById(id);
+  const trigger = document.getElementById(triggerId);
+  activePanel = { dialog, trigger, closing: false };
+  dialog.showModal();
+  dialog.querySelector('.panel-body').scrollTop = 0;
+  trigger.setAttribute('aria-expanded', 'true');
+  window.BackClose?.opened(closePanel);
+  if (!reducedMotion.matches && dialog.animate) animatePanel(activePanel, true);
+}
+
+function closePanel() {
+  if (!activePanel || activePanel.closing) return;
+  activePanel.closing = true;
+  activePanel.trigger.setAttribute('aria-expanded', 'false');
+  window.BackClose?.closed();
+  if (reducedMotion.matches || !activePanel.dialog.animate) settlePanel(activePanel, false);
+  else animatePanel(activePanel, false);
+}
+
+function finishMotion() {
+  if (activePanel) settlePanel(activePanel, !activePanel.closing);
+}
+window.addEventListener('resize', finishMotion);
+reducedMotion.addEventListener?.('change', finishMotion);
+
+document.querySelectorAll('.reader-panel').forEach(dialog => {
+  dialog.querySelector('.panel-shade').addEventListener('click', closePanel);
+  dialog.addEventListener('cancel', event => {
+    event.preventDefault();
+    closePanel();
+  });
+  dialog.addEventListener('keydown', event => {
+    if (event.key !== 'Tab') return;
+    const items = [...dialog.querySelectorAll('button, input, [tabindex="0"]')]
+      .filter(el => el.getClientRects().length && !el.disabled);
+    const first = items[0], last = items[items.length - 1];
+    if (document.activeElement === (event.shiftKey ? first : last)) {
+      event.preventDefault();
+      (event.shiftKey ? last : first).focus();
+    }
+  });
+});
+
+function renderTranslation(english) {
+  const available = !!english?.trim();
+  document.getElementById('englishText').textContent = available ? english : '';
+  document.getElementById('englishText').hidden = !available;
+  document.getElementById('translationLanguage').hidden = !available;
+  document.getElementById('translationEmpty').hidden = available;
+}
+
 function openSettings() {
-  document.getElementById("settingsModal").classList.add("active");
-  if (window.BackClose) BackClose.opened(closeSettings);
-  const savedSize = localStorage.getItem("zikrFontSize") || 28;
-  document.getElementById("fontSizeSlider").value = savedSize;
   document.getElementById("swipeNavToggle").checked = swipeNavEnabled;
   syncAutoFitUi();
-  if (autoFit) document.getElementById("fontSizeSlider").value = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--zikr-size'), 10) || savedSize;
+  syncFontValue(parseInt(getComputedStyle(document.documentElement).getPropertyValue('--zikr-size'), 10) || 28);
   updateAudioSourceUI();
+  openPanel('settingsModal', 'settingsBtn');
+}
+
+function syncFontValue(size) {
+  const slider = document.getElementById('fontSizeSlider');
+  slider.value = size;
+  document.getElementById('fontValue').value = slider.value + ' px';
 }
 
 function updateAudioSourceUI() {
@@ -1860,23 +2184,20 @@ function updateAudioSourceUI() {
   if (optN) optN.classList.toggle('active-source', audioSource === 'night');
   if (optR) optR.classList.toggle('active-source', audioSource === 'ruqia');
   // Settings modal
-  const settM = document.getElementById('settMorning');
-  const settN = document.getElementById('settNight');
-  const settR = document.getElementById('settRuqia');
-  if (settM) settM.classList.toggle('primary', audioSource === 'morning');
-  if (settN) settN.classList.toggle('primary', audioSource === 'night');
-  if (settR) settR.classList.toggle('primary', audioSource === 'ruqia');
+  for (const button of document.querySelectorAll('.audio-choices button')) {
+    button.setAttribute('aria-pressed', button.id.toLowerCase() === 'sett' + audioSource);
+  }
 }
 
 function closeSettings() {
-  if (window.BackClose) BackClose.closed();
-  document.getElementById("settingsModal").classList.remove("active");
+  if (activePanel?.dialog.id === 'settingsModal') closePanel();
 }
 
 function changeFontSize(size) {
   if (autoFit) setAutoFit(false, false);   // sized by hand: auto-fit off, keep going from here
   document.documentElement.style.setProperty('--zikr-size', size + 'px');
   localStorage.setItem("zikrFontSize", size);
+  syncFontValue(size);
 }
 
 /* --- Auto-fit: the largest text size at which the whole dhikr (and its
@@ -1902,8 +2223,7 @@ function setAutoFit(on, restore) {
     let size = 28;
     try { size = parseInt(localStorage.getItem('zikrFontSize'), 10) || 28; } catch (e) { /* ignore */ }
     document.documentElement.style.setProperty('--zikr-size', size + 'px');
-    const slider = document.getElementById('fontSizeSlider');
-    if (slider) slider.value = size;
+    syncFontValue(size);
   }
 }
 function fitZikrText() {
@@ -1934,8 +2254,7 @@ function fitZikrText() {
   }
   root.style.setProperty('--zikr-size', best + 'px');
   if (wasOpen) src.classList.add('open');
-  const slider = document.getElementById('fontSizeSlider');
-  if (slider) slider.value = best;
+  syncFontValue(best);
   lastFitBox = area.clientWidth + 'x' + area.clientHeight;
 }
 // refit when the card changes size (rotation, the audio player opening) and once Amiri has loaded
@@ -1956,6 +2275,11 @@ function fitZikrText() {
 function setTheme(mode) {
   document.documentElement.setAttribute('data-theme', mode);
   localStorage.setItem("themeMode", mode);
+  document.querySelectorAll('[data-mode]').forEach((button, index) => {
+    const selected = button.dataset.mode === mode;
+    button.setAttribute('aria-pressed', selected);
+    if (selected) button.parentElement.style.setProperty('--theme-x', index * 100 + '%');
+  });
 
   const metaThemeColor = document.querySelector("meta[name=theme-color]");
   if(mode === 'light') metaThemeColor.setAttribute("content", "#F4F6F8");
