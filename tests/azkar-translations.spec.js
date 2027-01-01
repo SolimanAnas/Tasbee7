@@ -53,26 +53,42 @@ test.describe("adhkar meanings", () => {
     });
   }
 
-  test("an entry without a published translation stays in English", async ({
+  test("an entry without a published translation says so, with the English on request", async ({
     page,
   }) => {
     await open(page, "ur");
     await expect(meaning(page)).toHaveAttribute("lang", "ur");
     await show(page, 28);
+    await page.locator("#translationBtn").click();
+    await expect(page.locator("#translationEmpty")).toContainText("اردو ترجمہ");
+    await expect(meaning(page)).toBeHidden();
+    await expect(page.locator("#translationLanguage")).toBeHidden();
+    await page.locator("#translationEnglish").click();
+    await expect(meaning(page)).toBeVisible();
     await expect(meaning(page)).toHaveAttribute("lang", "en");
     await expect(meaning(page)).toHaveAttribute("dir", "ltr");
     await expectMeaning(page, azkar.morning.find((z) => z.id === 28).english);
+    await expect(page.locator("#translationLanguage")).toHaveText("English");
+    await expect(page.locator("#translationEnglish")).toBeHidden();
+    // the next dhikr has its translation again
+    await show(page, 1);
+    await expect(meaning(page)).toHaveAttribute("lang", "ur");
+    await expect(page.locator("#translationEmpty")).toBeHidden();
+    await expect(page.locator("#translationEnglish")).toBeHidden();
   });
 
-  test("unverified Turkish translation uses the existing English meaning", async ({
+  test("a translation from the hadith books says its translator is not named", async ({
     page,
   }) => {
+    const file = read("azkar-tr/tr.json");
     await open(page, "tr");
     await expect(meaning(page)).toHaveAttribute("lang", "tr");
     await show(page, 26);
-    await expect(meaning(page)).toHaveAttribute("lang", "en");
-    await expect(page.locator("#translationSource")).toBeHidden();
-    await expectMeaning(page, azkar.morning.find((z) => z.id === 26).english);
+    await expect(meaning(page)).toHaveAttribute("lang", "tr");
+    await expectMeaning(page, file.entries["morning:26"].text);
+    await expect(page.locator("#translationSource")).toContainText(
+      "translator not named",
+    );
   });
 
   test("a text that renders a close wording says so", async ({ page }) => {
@@ -106,12 +122,15 @@ test.describe("adhkar meanings", () => {
     await expect(meaning(page)).toContainText("There is no deity except Him");
   });
 
-  test("when the file cannot be loaded, the Arabic and the English still show", async ({
+  test("when the file cannot be loaded, the page says so and offers the English", async ({
     page,
   }) => {
     await page.route("**/azkar-tr/*.json", (route) => route.abort());
     await open(page, "hi");
     await expect(page.locator("#arabicText")).toContainText("آية الكرسي");
+    await page.locator("#translationBtn").click();
+    await expect(page.locator("#translationEmpty")).toContainText("लोड नहीं");
+    await page.locator("#translationEnglish").click();
     await expect(meaning(page)).toHaveAttribute("lang", "en");
     await expect(meaning(page)).toContainText("There is no deity except Him");
   });

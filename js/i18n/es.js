@@ -1766,6 +1766,12 @@ export default {
   hb_reveal_all: "Mostrar todo",
   hb_hide_all: "Ocultar todo",
   hb_translation: "Traducción",
+  tr_none:
+    "Todavía no tenemos una traducción al español publicada de este texto.",
+  tr_failed:
+    "No se pudo cargar la traducción. Comprueba la conexión y vuelve a abrir la página.",
+  tr_show_english: "Ver en inglés",
+  tr_source: "Fuente de la traducción",
   hb_memo: "Memorizar",
   hb_copy: "Copiar",
   hb_image: "Imagen",
