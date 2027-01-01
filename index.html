@@ -1674,6 +1674,7 @@ html:is([data-theme="dark"], [data-theme="sepia"]) body {
 
 </style>
 <link rel="stylesheet" href="css/settings-menu.css">
+<link rel="stylesheet" href="css/settings-language.css">
 <link rel="stylesheet" href="css/status-bar.css">
 <script defer src="js/safe-area.js"></script>
 </head>
@@ -1933,13 +1934,69 @@ try { if (localStorage.getItem('homeGridView') !== 'list') document.body.classLi
   </div>
   <div class="sheet-content">
     <section class="menu-section"><h2 class="menu-heading" data-i18n="howto_themes_title">المظهر واللغة</h2>
-      <div class="theme-selector">
-      <button class="theme-btn" id="t-light" onclick="setTheme('light')" data-i18n="theme_light">فاتح</button>
-      <button class="theme-btn active" id="t-dark" onclick="setTheme('dark')" data-i18n="theme_dark">داكن</button>
-      <button class="theme-btn" id="t-sepia" onclick="setTheme('sepia')" data-i18n="theme_sepia">عسلي</button>
-      <button class="theme-btn" id="t-plain" onclick="setTheme('plain-dark')" data-i18n="theme_oled">أسود OLED</button>
-    </div>
-      <div id="langSwitcher"></div>
+      <button
+        type="button"
+        id="settingsLanguage"
+        aria-haspopup="dialog"
+        aria-controls="settingsLanguageDialog"
+        aria-expanded="false"
+        aria-labelledby="settingsLanguageLabel settingsLanguageCurrent"
+      >
+        <span class="setting-info">
+          <span class="s-icon" aria-hidden="true"
+            ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+              <circle cx="12" cy="12" r="9" />
+              <path
+                d="M3 12h18M12 3c3 3 4 6 4 9s-1 6-4 9c-3-3-4-6-4-9s1-6 4-9Z"
+              /></svg
+          ></span>
+          <span class="language-label"
+            ><strong id="settingsLanguageLabel" dir="ltr"
+              ><span lang="en">Language</span> · <span lang="ar">اللغة</span></strong
+            ><small data-i18n="nav_language">اللغة</small></span
+          >
+        </span>
+        <span class="active-lang" id="settingsLanguageCurrent"></span>
+        <svg class="menu-chevron" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m9 6 6 6-6 6" />
+        </svg>
+      </button>
+      <div class="menu-group theme-wrap">
+        <div class="theme-selector">
+          <button
+            class="theme-btn"
+            id="t-light"
+            onclick="setTheme('light')"
+            data-i18n="theme_light"
+          >
+            فاتح
+          </button>
+          <button
+            class="theme-btn active"
+            id="t-dark"
+            onclick="setTheme('dark')"
+            data-i18n="theme_dark"
+          >
+            داكن
+          </button>
+          <button
+            class="theme-btn"
+            id="t-sepia"
+            onclick="setTheme('sepia')"
+            data-i18n="theme_sepia"
+          >
+            عسلي
+          </button>
+          <button
+            class="theme-btn"
+            id="t-plain"
+            onclick="setTheme('plain-dark')"
+            data-i18n="theme_oled"
+          >
+            أسود OLED
+          </button>
+        </div>
+      </div>
     </section>
     <section class="menu-section"><h2 class="menu-heading" data-i18n="section_quran">القرآن والتلاوة</h2>
       <div class="menu-group">
@@ -2082,10 +2139,50 @@ try { if (localStorage.getItem('homeGridView') !== 'list') document.body.classLi
         <span data-i18n="sw_check_update">التحقق من التحديثات</span>
       </button>
       <small id="settingsUpdateStatus" class="settings-update-status" role="status" aria-live="polite"></small>
+      <div id="settingsUpdateBannerHost"></div>
     </div>
   </div>
 </div>
 
+<dialog
+  id="settingsLanguageDialog"
+  dir="ltr"
+  aria-labelledby="settingsLanguageDialogTitle"
+>
+  <header class="language-head">
+    <span class="language-globe" aria-hidden="true"
+      ><svg viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path
+          d="M3 12h18M12 3c3 3 4 6 4 9s-1 6-4 9c-3-3-4-6-4-9s1-6 4-9Z"
+        /></svg
+    ></span>
+    <div class="language-heading">
+      <h2 id="settingsLanguageDialogTitle">
+        <span lang="en">Language</span> · <span lang="ar">اللغة</span>
+      </h2>
+      <p data-i18n="nav_language">اللغة</p>
+    </div>
+    <button type="button" class="language-close" aria-label="Close / إغلاق">
+      ×
+    </button>
+  </header>
+  <div
+    id="langSwitcher"
+    role="group"
+    aria-labelledby="settingsLanguageDialogTitle"
+  ></div>
+  <div class="language-footer">
+    <p class="language-status" role="status" aria-live="polite"></p>
+    <div class="language-actions">
+      <button class="language-cancel" type="button">
+        <span aria-hidden="true">×</span> <span lang="en">Cancel</span> ·
+        <span lang="ar">إلغاء</span>
+      </button>
+      <button class="language-apply" type="button" disabled>✓</button>
+    </div>
+  </div>
+</dialog>
 <div id="statsSheet" class="bottom-sheet glass-panel">
   <div class="drag-handle-wrap"><div class="drag-handle"></div></div>
   <div class="sheet-header"><div class="sheet-title" data-i18n="nav_achievements">إنجازاتي</div></div>
@@ -2324,6 +2421,8 @@ try { if (localStorage.getItem('homeGridView') !== 'list') document.body.classLi
 
 <!-- Capacitor plugin loader (must come before notifications.js) -->
 <script src="js/i18n.js"></script>
+<script src="js/settings-language.js"></script>
+<script>I18n.createSwitcher('langSwitcher');</script>
 <script src="js/i18n/names.js"></script>
 <script src="js/app-dialog.js"></script>
 <script src="js/share-card.js"></script>
@@ -3087,7 +3186,7 @@ function attachSheetDrag(id) {
   let sy=0, cy=0;
   const ts = e => { const c = sheet.querySelector('.sheet-content'); if(c && c.contains(e.target) && c.scrollTop>0) return; sy = e.touches[0].clientY; sheet.style.transition='none'; };
   const tm = e => { if(!sy) return; cy=e.touches[0].clientY; const d=cy-sy; if(d>0){ e.preventDefault(); sheet.style.transform=`translateY(${d}px)`; } };
-  const te = () => { if(!sy) return; sheet.style.transition='transform var(--ease-spring)'; if(cy && (cy-sy>80)) closeAllSheets(); else sheet.style.transform='translateY(0)'; sy=0; cy=0; };
+  const te = () => { if(!sy) return; sheet.style.transition=id==='settingsSheet'?'transform .28s cubic-bezier(.22,1,.36,1)':'transform var(--ease-spring)'; if(cy && (cy-sy>80)) closeAllSheets(); else sheet.style.transform='translateY(0)'; sy=0; cy=0; };
   sheet.addEventListener('touchstart', ts, {passive:false});
   sheet.addEventListener('touchmove', tm, {passive:false});
   sheet.addEventListener('touchend', te);
@@ -3095,6 +3194,8 @@ function attachSheetDrag(id) {
 function openSettingsSheet() { document.getElementById('sheetOverlay').classList.add('active'); document.getElementById('settingsSheet').classList.add('active'); attachSheetDrag('settingsSheet'); }
 function openStatsSheet() { updateStats(); if (window.Achievements) Achievements.render(); document.getElementById('sheetOverlay').classList.add('active'); document.getElementById('statsSheet').classList.add('active'); attachSheetDrag('statsSheet'); }
 function closeAllSheets() {
+  const language = document.getElementById('settingsLanguageDialog');
+  if (language?.open) language.close();
   document.getElementById('sheetOverlay').classList.remove('active');
   document.querySelectorAll('.bottom-sheet').forEach(s=>{ s.style.transform=''; s.classList.remove('active'); });
   document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('active'));
@@ -3259,7 +3360,6 @@ window.addEventListener('load', async () => {
     await I18n.init();
     keepHisnTranslation();
     updateQuranPrefDesc();   // drawn before the dictionary was there
-    I18n.createSwitcher('langSwitcher');
     // First visit: choose a language, then (once) set a location for prayer times.
     // In the Android app, readers updating from the first version are offered their data before that.
     const firstRun = () => I18n.maybeFirstRun(() => setTimeout(maybeAskLocation, 250));
@@ -3375,6 +3475,8 @@ const isFramed = (() => { try { return window.top !== window && !!window.top.Zad
 if (!isFramed) history.pushState({ exit: true }, '');
 if (!isFramed) window.addEventListener('popstate', (e) => {
   if (!exitTrapArmed) return;   // exiting: let history unwind untouched
+  const language = document.getElementById('settingsLanguageDialog');
+  if (language?.open) { language.close(); history.pushState({ exit: true }, ''); return; }
   // If a modal/sheet is open, let back close it instead of prompting exit
   const anyOpen = document.querySelector('.modal-overlay.active, .bottom-sheet.active');
   if (anyOpen) { closeAllSheets(); history.pushState({ exit: true }, ''); return; }

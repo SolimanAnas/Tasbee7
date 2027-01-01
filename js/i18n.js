@@ -15,7 +15,8 @@ const I18n = (() => {
   // Resolve the i18n folder relative to THIS script so it works from the root
   // (index.html) and from sub-pages (pages/*.html) and any deploy base.
   const _SCRIPT_SRC = (() => {
-    if (document.currentScript && document.currentScript.src) return document.currentScript.src;
+    if (document.currentScript && document.currentScript.src)
+      return document.currentScript.src;
     // Fallback: find the script tag by its src attribute (covers dev servers
     // that break document.currentScript)
     const s = document.querySelector('script[src*="i18n.js"]');
@@ -41,7 +42,7 @@ const I18n = (() => {
   function t(key, params = {}) {
     const dict = translations[currentLang] || translations[DEFAULT_LANG] || {};
     let str = dict[key] || translations[DEFAULT_LANG]?.[key] || key;
-    Object.keys(params).forEach(k => {
+    Object.keys(params).forEach((k) => {
       str = str.replace(new RegExp(`\\{${k}\\}`, 'g'), params[k]);
     });
     return str;
@@ -51,11 +52,15 @@ const I18n = (() => {
   // without its own form of a name shows the Latin one; ar/ckb/ur/fa fall back to the Arabic
   // `fallback` supplied by the caller (those languages use Arabic script natively).
   function name(category, key, fallback) {
-    const cat = (typeof window !== 'undefined' && window.I18N_NAMES && window.I18N_NAMES[category]) || {};
+    const cat =
+      (typeof window !== 'undefined' &&
+        window.I18N_NAMES &&
+        window.I18N_NAMES[category]) ||
+      {};
     const e = cat[key];
     if (e && e[currentLang]) return e[currentLang];
     if (e && e.en && !isRTL()) return e.en;
-    return (fallback != null) ? fallback : key;
+    return fallback != null ? fallback : key;
   }
 
   async function setLang(lang) {
@@ -68,7 +73,7 @@ const I18n = (() => {
     applyTranslations();
     updateDir();
     document.documentElement.lang = lang;
-    document.querySelectorAll('.lang-btn[data-lang]').forEach(btn => {
+    document.querySelectorAll('.lang-btn[data-lang]').forEach((btn) => {
       const active = btn.dataset.lang === lang;
       btn.classList.toggle('active', active);
       btn.setAttribute('aria-pressed', String(active));
@@ -93,7 +98,10 @@ const I18n = (() => {
   function updateFonts() {
     const id = 'i18nPersianFonts';
     const link = document.getElementById(id);
-    if (currentLang !== 'fa') { if (link) link.remove(); return; }
+    if (currentLang !== 'fa') {
+      if (link) link.remove();
+      return;
+    }
     if (link) return;
     const el = document.createElement('link');
     el.id = id;
@@ -106,31 +114,31 @@ const I18n = (() => {
     const dict = translations[currentLang] || {};
 
     // Text content
-    document.querySelectorAll('[data-i18n]').forEach(el => {
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
       const key = el.getAttribute('data-i18n');
       if (key && dict[key]) el.innerHTML = dict[key];
     });
 
     // innerHTML (for elements with mixed content)
-    document.querySelectorAll('[data-i18n-html]').forEach(el => {
+    document.querySelectorAll('[data-i18n-html]').forEach((el) => {
       const key = el.getAttribute('data-i18n-html');
       if (key && dict[key]) el.innerHTML = dict[key];
     });
 
     // Placeholders
-    document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+    document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
       const key = el.getAttribute('data-i18n-placeholder');
       if (key && dict[key]) el.placeholder = dict[key];
     });
 
     // Title attributes
-    document.querySelectorAll('[data-i18n-title]').forEach(el => {
+    document.querySelectorAll('[data-i18n-title]').forEach((el) => {
       const key = el.getAttribute('data-i18n-title');
       if (key && dict[key]) el.title = dict[key];
     });
 
     // Aria-label
-    document.querySelectorAll('[data-i18n-aria]').forEach(el => {
+    document.querySelectorAll('[data-i18n-aria]').forEach((el) => {
       const key = el.getAttribute('data-i18n-aria');
       if (key && dict[key]) el.setAttribute('aria-label', dict[key]);
     });
@@ -150,39 +158,62 @@ const I18n = (() => {
 
   // Shared language metadata: native labels and English names, independent of nationality.
   const LANGS = [
-    { code: 'ar',  label: 'العربية', en: 'Arabic' },
-    { code: 'en',  label: 'English', en: 'English' },
-    { code: 'ckb', label: 'کوردی',   en: 'Kurdish (Sorani)' },
-    { code: 'tr',  label: 'Türkçe',  en: 'Turkish' },
-    { code: 'ur',  label: 'اردو',    en: 'Urdu' },
-    { code: 'hi',  label: 'हिन्दी',    en: 'Hindi' },
-    { code: 'bn',  label: 'বাংলা',    en: 'Bengali' },
-    { code: 'id',  label: 'Indonesia', en: 'Indonesian' },
-    { code: 'fr',  label: 'Français', en: 'French' },
-    { code: 'es',  label: 'Español',  en: 'Spanish' },
-    { code: 'ml',  label: 'മലയാളം', en: 'Malayalam' },
-    { code: 'fa',  label: 'فارسی',   en: 'Persian' },
+    { code: 'ar', label: 'العربية', en: 'Arabic' },
+    { code: 'en', label: 'English', en: 'English' },
+    { code: 'ckb', label: 'کوردی', en: 'Kurdish (Sorani)' },
+    { code: 'tr', label: 'Türkçe', en: 'Turkish' },
+    { code: 'ur', label: 'اردو', en: 'Urdu' },
+    { code: 'hi', label: 'हिन्दी', en: 'Hindi' },
+    { code: 'bn', label: 'বাংলা', en: 'Bengali' },
+    { code: 'id', label: 'Indonesia', en: 'Indonesian' },
+    { code: 'fr', label: 'Français', en: 'French' },
+    { code: 'es', label: 'Español', en: 'Spanish' },
+    { code: 'ml', label: 'മലയാളം', en: 'Malayalam' },
+    { code: 'fa', label: 'فارسی', en: 'Persian' },
   ];
 
-  const languageArt = (code, kind) => new URL("../../icons/language/" + code + "-" + kind + ".webp", _I18N_BASE).href;
+  const languageArt = (code, kind) =>
+    new URL('../../icons/language/' + code + '-' + kind + '.webp', _I18N_BASE)
+      .href;
 
-  const GLOBE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.2"/><path d="M2.8 12h18.4"/><path d="M12 2.8c2.6 2.85 4.1 6.1 4.1 9.2S14.6 18.35 12 21.2C9.4 18.35 7.9 15.1 7.9 12S9.4 5.65 12 2.8z"/></svg>';
+  const GLOBE_SVG =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.2"/><path d="M2.8 12h18.4"/><path d="M12 2.8c2.6 2.85 4.1 6.1 4.1 9.2S14.6 18.35 12 21.2C9.4 18.35 7.9 15.1 7.9 12S9.4 5.65 12 2.8z"/></svg>';
 
   // Language switcher widget (inline button row — used in index settings)
   function createSwitcher(containerId) {
     const container = document.getElementById(containerId);
     if (!container) return;
-    container.innerHTML = LANGS.map(l => `
+    if (
+      container.closest('#settingsLanguageDialog') &&
+      window.ZadSettingsLanguage
+    ) {
+      window.ZadSettingsLanguage.mount(
+        container,
+        LANGS,
+        languageArt,
+        async (lang) => {
+          await loadLang(lang);
+          return Boolean(translations[lang]);
+        },
+      );
+      return;
+    }
+    container.innerHTML = LANGS.map(
+      (l) => `
       <button type="button" class="lang-btn ${l.code === currentLang ? 'active' : ''}"
               data-lang="${l.code}" title="${l.label}" aria-pressed="${l.code === currentLang}">
         <img class="lang-glyph" src="${languageArt(l.code, 'badge')}" alt="" width="32" height="32">
         <span class="lang-name" lang="${l.code}" dir="auto">${l.label}</span>
       </button>
-    `).join('');
-    container.addEventListener('click', e => {
+    `,
+    ).join('');
+    container.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-lang]');
       if (!btn) return;
-      container.querySelectorAll('.lang-btn').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-pressed', 'false'); });
+      container.querySelectorAll('.lang-btn').forEach((b) => {
+        b.classList.remove('active');
+        b.setAttribute('aria-pressed', 'false');
+      });
       btn.classList.add('active');
       btn.setAttribute('aria-pressed', 'true');
       setLang(btn.dataset.lang);
@@ -263,11 +294,13 @@ const I18n = (() => {
     wrap.id = 'i18nLangSheetWrap';
     wrap.className = 'i18n-ls-backdrop';
     wrap.dir = isRTL() ? 'rtl' : 'ltr';
-    const rows = LANGS.map((l, i) => `
+    const rows = LANGS.map(
+      (l, i) => `
       <button type="button" class="i18n-ls-row${l.code === currentLang ? ' active' : ''}" data-lang="${l.code}" aria-label="${l.label} (${l.en})" aria-pressed="${l.code === currentLang}" style="animation-delay:${(0.06 + i * 0.05).toFixed(2)}s">
         <img class="i18n-ls-glyph" src="${languageArt(l.code, 'pill')}" alt="" width="360" height="144">
         <span class="i18n-ls-check" aria-hidden="true">✓</span>
-      </button>`).join('');
+      </button>`,
+    ).join('');
     wrap.innerHTML = `
       <div class="i18n-ls-sheet" role="dialog" aria-modal="true" aria-label="Choose language">
         <div class="i18n-ls-handle"></div>
@@ -286,15 +319,22 @@ const I18n = (() => {
     let chosen = false;
     const close = (persistDefault) => {
       if (opts.firstRun && persistDefault && !chosen) {
-        try { localStorage.setItem(STORAGE_KEY, currentLang); } catch (e) {}
+        try {
+          localStorage.setItem(STORAGE_KEY, currentLang);
+        } catch (e) {}
       }
       wrap.classList.remove('open');
       setTimeout(() => wrap.remove(), 320);
       if (typeof opts.onClose === 'function') setTimeout(opts.onClose, 340);
     };
-    wrap.addEventListener('click', e => {
+    wrap.addEventListener('click', (e) => {
       const row = e.target.closest('[data-lang]');
-      if (row) { chosen = true; setLang(row.dataset.lang); close(); return; }
+      if (row) {
+        chosen = true;
+        setLang(row.dataset.lang);
+        close();
+        return;
+      }
       if (e.target === wrap) close(true); // tap backdrop to dismiss
     });
   }
@@ -304,12 +344,27 @@ const I18n = (() => {
   // the page can continue its first-run steps. Returns true when it was shown.
   function maybeFirstRun(onDone) {
     try {
-      if (!localStorage.getItem(STORAGE_KEY)) { openLangSheet({ firstRun: true, onClose: onDone }); return true; }
+      if (!localStorage.getItem(STORAGE_KEY)) {
+        openLangSheet({ firstRun: true, onClose: onDone });
+        return true;
+      }
     } catch (e) {}
     return false;
   }
 
-  return { t, name, init, setLang, getLang, isRTL, applyTranslations, loadLang, createSwitcher, openLangSheet, maybeFirstRun };
+  return {
+    t,
+    name,
+    init,
+    setLang,
+    getLang,
+    isRTL,
+    applyTranslations,
+    loadLang,
+    createSwitcher,
+    openLangSheet,
+    maybeFirstRun,
+  };
 })();
 
 // Global shorthand
