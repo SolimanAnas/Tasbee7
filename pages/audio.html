@@ -19,7 +19,7 @@
   try { t = localStorage.getItem('themeMode'); l = localStorage.getItem('zad_lang'); } catch (e) { /* storage blocked */ }
   t = t || 'light';
   d.setAttribute('data-theme', t);
-  if (l) { d.lang = l; d.dir = ['ar', 'ckb', 'ur'].indexOf(l) < 0 ? 'ltr' : 'rtl'; }
+  if (l) { d.lang = l; d.dir = ['ar', 'ckb', 'ur', 'fa'].indexOf(l) < 0 ? 'ltr' : 'rtl'; }
 })();
 </script>
 <script>
@@ -2542,14 +2542,14 @@ window.addEventListener('langchange',()=>{
 <script>
 // the language row in the settings sheet shows the language in use
 (function () {
-  var NAMES = { ar: 'العربية', en: 'English', tr: 'Türkçe', ur: 'اردو', ckb: 'کوردی', hi: 'हिन्दी', bn: 'বাংলা', id: 'Indonesia', fr: 'Français', es: 'Español' };
+  var NAMES = { ar: 'العربية', en: 'English', tr: 'Türkçe', ur: 'اردو', ckb: 'کوردی', hi: 'हिन्दी', bn: 'বাংলা', id: 'Indonesia', fr: 'Français', es: 'Español', ml: 'മലയാളം', fa: 'فارسی' };
   function paint() {
     var el = document.getElementById('langRowSub'); if (!el) return;
     var l = (window.I18n && I18n.getLang && I18n.getLang()) || document.documentElement.lang || 'ar';
     el.textContent = NAMES[l] || l;
     // always say "Language" too, so someone who does not read the current language can find it
     var t = document.getElementById('langRowTitle');
-    var WORD = { ar: 'اللغة', tr: 'Dil', ur: 'زبان', ckb: 'زمان', hi: 'भाषा', bn: 'ভাষা', id: 'Bahasa', fr: 'Langue', es: 'Idioma' };   // nav_language in each locale
+    var WORD = { ar: 'اللغة', tr: 'Dil', ur: 'زبان', ckb: 'زمان', hi: 'भाषा', bn: 'ভাষা', id: 'Bahasa', fr: 'Langue', es: 'Idioma', ml: 'ഭാഷ', fa: 'زبان' };   // nav_language in each locale
     if (t) t.textContent = l === 'en' ? 'Language' : (WORD[l] || WORD.ar) + ' (Language)';
   }
   window.addEventListener('langchange', paint);

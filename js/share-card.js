@@ -88,7 +88,7 @@
   };
 
   const lang = () => (window.I18n ? I18n.getLang() : 'ar');
-  const isRtlUi = () => ['ar', 'ckb', 'ur'].includes(lang());
+  const isRtlUi = () => ['ar', 'ckb', 'ur', 'fa'].includes(lang());
   const hasArabic = s => /[؀-ۿ]/.test(s || '');
   const clamp01 = x => Math.max(0, Math.min(1, x));
   function tr(k, p) {

@@ -46,6 +46,20 @@ const ReaderSavedAyahs = (() => {
       error: "No se pudo guardar el cambio",
       unavailable: "No se pudo abrir la aleya",
     },
+    ml: {
+      save: "ആയത്ത് സേവ് ചെയ്യുക",
+      remove: "സേവ് ചെയ്ത ആയത്ത് നീക്കുക",
+      empty: "സേവ് ചെയ്ത ആയത്തുകളില്ല. സേവ് ചെയ്യാൻ ആയത്തിൽ അമർത്തിപ്പിടിക്കുക.",
+      error: "മാറ്റം സേവ് ചെയ്യാനായില്ല",
+      unavailable: "ആയത്ത് തുറക്കാനായില്ല",
+    },
+    fa: {
+      save: "ذخیرهٔ آیه",
+      remove: "برداشتن آیهٔ ذخیره‌شده",
+      empty: "آیهٔ ذخیره‌شده‌ای نیست. برای ذخیره، آیه را لمس کنید و نگه دارید.",
+      error: "تغییر ذخیره نشد",
+      unavailable: "آیه باز نشد",
+    },
   };
 
   function label(name) {
@@ -120,7 +134,7 @@ const ReaderSavedAyahs = (() => {
         open.className = "saved-ayah-open";
         const surah = SURAH_MAP.find((entry) => entry.number === ref.surah);
         const name = window.I18n?.name?.("surahs", ref.surah, surah?.name) || surah?.name || String(ref.surah);
-        const n = new Intl.NumberFormat(document.documentElement.lang === "bn" ? "bn-u-nu-latn" : document.documentElement.lang || "ar").format(ref.ayah);
+        const n = new Intl.NumberFormat(/^(bn|fa)$/.test(document.documentElement.lang) ? document.documentElement.lang + "-u-nu-latn" : document.documentElement.lang || "ar").format(ref.ayah);
         open.textContent = window.I18n
           ? I18n.t("qt_surah_ayah", { name, n })
           : `سورة ${name} · الآية ${n}`;

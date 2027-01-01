@@ -137,7 +137,7 @@ test('pwa-install.js file exists and has expected content', () => {
 // ========== 6. i18n files have PWA install keys ==========
 test('i18n files have PWA install translation keys', () => {
   const i18nDir = path.resolve(__dirname, '..', 'js', 'i18n');
-  const files = ['ar.js', 'en.js', 'ckb.js', 'tr.js', 'ur.js', 'hi.js', 'bn.js', 'id.js', 'fr.js', 'es.js'];
+  const files = ['ar.js', 'en.js', 'ckb.js', 'tr.js', 'ur.js', 'hi.js', 'bn.js', 'id.js', 'fr.js', 'es.js', 'ml.js', 'fa.js'];
   for (const file of files) {
     const content = fs.readFileSync(path.join(i18nDir, file), 'utf-8');
     expect(content).toContain('pwa_install_desc');

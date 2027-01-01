@@ -37,7 +37,7 @@
     }
     return {
       zone: timezone,
-      rtl: ['ar', 'ckb', 'ur'].includes(lang),
+      rtl: ['ar', 'ckb', 'ur', 'fa'].includes(lang),
       city: days.length ? String(city || '').slice(0, 100) : '',
       labels,
       upcoming,

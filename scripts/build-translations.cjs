@@ -7,11 +7,14 @@
 // with no ads or payments); an app using more than three of them links back to
 // https://tanzil.net/trans/ (the text mushaf's settings and each translation's
 // credit line do). The text is stored exactly as published, not modified.
+// Persian comes from QuranEnc.com, whose terms also ask for the version to be
+// shown and kept current (ATTRIBUTION.md).
 //
 // Checked for every translation: 114 surahs, the ayah count of each surah as
 // in data/quran.json, every ayah present exactly once, non-empty, no markup.
 //
 //   node scripts/build-translations.cjs           download, check, write
+//   node scripts/build-translations.cjs fa.rowwad  only the named ones
 //   node scripts/build-translations.cjs --check   check the existing files only
 'use strict';
 const fs = require('fs');
@@ -32,6 +35,8 @@ const TRANSLATIONS = [
   { id: 'id.indonesian', lang: 'id', dir: 'ltr', name: 'Kementerian Agama RI' },
   { id: 'fr.hamidullah', lang: 'fr', dir: 'ltr', name: 'Muhammad Hamidullah' },
   { id: 'es.garcia',     lang: 'es', dir: 'ltr', name: 'Muhammad Isa García' },
+  { id: 'ml.abdulhameed', lang: 'ml', dir: 'ltr', name: 'അബ്ദുൽ ഹമീദ് & പറപ്പൂർ' },
+  { id: 'fa.rowwad', lang: 'fa', dir: 'rtl', name: 'مرکز ترجمهٔ رواد', translator: 'Rowwad Translation Center', quranenc: 'persian_ih' },
 ];
 
 // Ayat a published translation leaves empty, checked against a second copy
@@ -60,20 +65,44 @@ function check(t) {
   return errors;
 }
 
-async function download(spec) {
-  const url = 'https://tanzil.net/trans/?transID=' + encodeURIComponent(spec.id) + '&type=txt-2';
-  let text;
+async function getText(spec, url) {
   for (let attempt = 1; ; attempt++) {
     try {
       const r = await fetch(url);
       if (!r.ok) throw new Error('HTTP ' + r.status);
-      text = await r.text();
-      break;
+      return await r.text();
     } catch (e) {
       if (attempt >= 4) throw new Error(spec.id + ': ' + e.message);
       await new Promise(res => setTimeout(res, 1500 * attempt));
     }
   }
+}
+
+async function downloadQuranEnc(spec) {
+  const api = 'https://quranenc.com/api/v1/';
+  const list = JSON.parse(await getText(spec, api + 'translations/list/' + spec.lang + '/?localization=en')).translations;
+  const info = list.find(t => t.key === spec.quranenc);
+  if (!info) throw new Error(spec.id + ': ' + spec.quranenc + ' is not in the list of QuranEnc.com');
+  const surahs = [];
+  for (let s = 1; s <= 114; s++) {
+    const ayat = JSON.parse(await getText(spec, api + 'translation/sura/' + spec.quranenc + '/' + s)).result;
+    surahs.push(ayat.map((a, i) => {
+      if (+a.sura !== s || +a.aya !== i + 1) throw new Error(spec.id + ': unexpected ayah ' + a.sura + ':' + a.aya);
+      // The reader has no place for footnotes, and the text may not be cut.
+      if (a.footnotes) throw new Error(spec.id + ': ' + s + ':' + a.aya + ' has a footnote');
+      return a.translation;
+    }));
+  }
+  return {
+    v: 1, id: spec.id, lang: spec.lang, dir: spec.dir, name: spec.name,
+    translator: spec.translator, updated: new Date(info.last_update * 1000).toISOString().slice(0, 10), version: info.version,
+    source: 'QuranEnc.com — https://quranenc.com/en/browse/' + spec.quranenc, surahs,
+  };
+}
+
+async function download(spec) {
+  if (spec.quranenc) return downloadQuranEnc(spec);
+  const text = await getText(spec, 'https://tanzil.net/trans/?transID=' + encodeURIComponent(spec.id) + '&type=txt-2');
   const surahs = ayahCounts.map(n => new Array(n).fill(null));
   const meta = {};
   for (const line of text.split(/\r?\n/)) {
@@ -99,8 +128,12 @@ async function download(spec) {
 (async () => {
   const onlyCheck = process.argv.includes('--check');
   if (!onlyCheck) fs.mkdirSync(OUT_DIR, { recursive: true });
+  const only = process.argv.slice(2).filter(a => !a.startsWith('--'));
+  const unknown = only.filter(id => !TRANSLATIONS.some(t => t.id === id));
+  if (unknown.length) throw new Error('unknown translation: ' + unknown.join(', '));
   let failed = false;
   for (const spec of TRANSLATIONS) {
+    if (only.length && !only.includes(spec.id)) continue;
     const file = path.join(OUT_DIR, spec.id + '.json');
     const t = onlyCheck ? JSON.parse(fs.readFileSync(file, 'utf8')) : await download(spec);
     const errors = check(t);

@@ -28,6 +28,8 @@
     id: { ok: 'Oke', cancel: 'Batal', delete: 'Hapus' },
     fr: { ok: 'OK', cancel: 'Annuler', delete: 'Supprimer' },
     es: { ok: 'Aceptar', cancel: 'Cancelar', delete: 'Eliminar' },
+    ml: { ok: 'ശരി', cancel: 'റദ്ദാക്കുക', delete: 'ഡിലീറ്റ് ചെയ്യുക' },
+    fa: { ok: 'تأیید', cancel: 'لغو', delete: 'حذف' },
   };
   function lang() {
     let l = '';
