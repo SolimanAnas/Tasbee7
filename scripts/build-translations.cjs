@@ -32,6 +32,8 @@ const TRANSLATIONS = [
   { id: 'id.indonesian', lang: 'id', dir: 'ltr', name: 'Kementerian Agama RI' },
   { id: 'fr.hamidullah', lang: 'fr', dir: 'ltr', name: 'Muhammad Hamidullah' },
   { id: 'es.garcia',     lang: 'es', dir: 'ltr', name: 'Muhammad Isa García' },
+  { id: 'ml.abdulhameed', lang: 'ml', dir: 'ltr', name: 'അബ്ദുൽ ഹമീദ് & പറപ്പൂർ' },
+  { id: 'fa.fooladvand', lang: 'fa', dir: 'rtl', name: 'محمدمهدی فولادوند' },
 ];
 
 // Ayat a published translation leaves empty, checked against a second copy

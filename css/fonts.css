@@ -44,10 +44,23 @@
 @font-face { font-family: 'Amiri'; src: url('../fonts/HindSiliguri-Bengali-Bold.woff2') format('woff2'); font-weight: 600 900; font-display: swap; ascent-override: 94%; descent-override: 34%; unicode-range: U+0980-09FF, U+200C-200D, U+25CC; }
 @font-face { font-family: 'Amiri'; src: url('data:font/woff2;base64,d09GMgABAAAAAAMQAA4AAAAAB9gAAALAAAIAQgAAAAAAAAAAAAAAAAAAAAAAAAAAGhYbIBwwBmAANBEICjxLATYCJAMMCwgABCAFiXoHIBvsBhGFZBL8TDDPa+S7gvSRHGJRU+q95wjqx/jt3XvfMbGo1vAk1ryJSIMmHsl4yGIJMvMzJpduZVWzc5Wpfbt4sBCDJwBq8N//ulTvpesC566LhDyCrevNnwOJ3RyuraWOZwIUgdKodA9I04B2kIjEvP1b89bXqI/JzEmPky4k0AEQQgoh0GqAQWLh4uPzq1mF/4FcdIJJirvHtu1x3SCXUFQ5DmpOzWcayAu5Hiv8DmODaTGFBMAxALBs9frydatlW8v2OvjvJ3VwDkNA/M4HGKIJiYIeikAP1RBUVdCy/X9atrWbf7seIMT/OoMCGlHQAZ0AFRCy1trW0Ga1Dzev3PTldsi5gUCaf/f0wfrGzjO/Nncun+Hl1Wlr4d20Lt3+Df/7u7m9jhCaJQh+WW2emYr8mNxFGH6k5Be34qMP+cEHgWKvDiAMqzp5qIjagjNESmh2Bhm8ohRjXFOqbl4oDdHPS6VRt2hXmqyNP0qzUblSaTE396Et+Ci2g9IxhuSP/9/JjNrHAlYapZzYjoSsnoN6tdaEXWgQDOGZRiasqQoNnkKWhBadkmpJWr1l88o6DXJbO21OfaNerlZrg91zfRmkK6WeXoTh0bfJBaEhAO3rQ/w1fuBQqWslXi8qd3qDAD0zy1tln2hQd6vcrnmhgSOQOh+VpA4JeTpxrcg3GqVah+y0HJR86Abg1Kp2bFBPdvxTrSFYen2UocOyGmaMSAqbAB8q6Q1/vWcyFBcRAQiSIxzB4HAPqPUKnSjn2QlJCW4E161G4jlF4wNlaoQ7uo7inEk69PmoX6kkU6fKr8eeTkmcl7zbpge1ZILc5LPaJ7oZCtMALJmcHDkmxLs7wkXrww31RxCKwneVaom5AgcK92eulbj7KuKj5puQsCFApdkt6if7wIyETtyOZGNl8d39MuV25bI+Vul3iFcdAA==') format('woff2'); font-weight: 600 900; font-display: swap; ascent-override: 94%; descent-override: 34%; unicode-range: U+0964-0965; }
 
-/* Their vowel marks rise well above the letters. Single lines that cut what does not fit need
+/* Malayalam letters, the same way: Anek Malayalam (Ek Type, SIL OFL 1.1, fonts/extra/OFL-anek-malayalam.txt). */
+@font-face { font-family: 'Tajawal'; src: url('../fonts/AnekMalayalam-Regular.woff2') format('woff2'); font-weight: 100 500; font-display: swap; ascent-override: 90%; descent-override: 30%; unicode-range: U+0D00-0D7F, U+200C-200D, U+25CC; }
+@font-face { font-family: 'Tajawal'; src: url('../fonts/AnekMalayalam-Bold.woff2') format('woff2'); font-weight: 600 900; font-display: swap; ascent-override: 90%; descent-override: 30%; unicode-range: U+0D00-0D7F, U+200C-200D, U+25CC; }
+@font-face { font-family: 'Amiri'; src: url('../fonts/AnekMalayalam-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; ascent-override: 90%; descent-override: 30%; unicode-range: U+0D00-0D7F, U+200C-200D, U+25CC; }
+@font-face { font-family: 'Amiri'; src: url('../fonts/AnekMalayalam-Bold.woff2') format('woff2'); font-weight: 600 900; font-display: swap; ascent-override: 90%; descent-override: 30%; unicode-range: U+0D00-0D7F, U+200C-200D, U+25CC; }
+
+/* Persian: Tajawal has no پ چ ژ گ ی. In Persian js/i18n.js adds css/fonts-fa.css, which gives the
+   Arabic letters of 'Tajawal' to Vazirmatn (SIL OFL 1.1, fonts/extra/OFL-vazirmatn.txt). In the other
+   languages a piece of Persian, such as the Persian translation of the Quran, asks for it by name. */
+@font-face { font-family: 'Vazirmatn'; src: url('../fonts/Vazirmatn-Arabic-Regular.woff2') format('woff2'); font-weight: 100 500; font-display: swap; ascent-override: 84%; descent-override: 36%; unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FBFF, U+FE70-FEFC, U+200C-200F, U+00AB, U+00BB, U+2026; }
+@font-face { font-family: 'Vazirmatn'; src: url('../fonts/Vazirmatn-Arabic-Bold.woff2') format('woff2'); font-weight: 600 900; font-display: swap; ascent-override: 84%; descent-override: 36%; unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FBFF, U+FE70-FEFC, U+200C-200F, U+00AB, U+00BB, U+2026; }
+html:not(:lang(fa)) [lang="fa"] { font-family: 'Vazirmatn', 'Tajawal', system-ui, sans-serif; }
+
+/* Their vowel marks (and the madda of Persian آ) rise well above the letters. Single lines that cut what does not fit need
    room for them on top: padding gives it and the margin takes it back, so nothing moves
    (pages/audio-new.html has its own rule). */
-:is(:lang(hi), :lang(bn)) :is(.nav-label, .quran-hero-title, .settings-row-sub, .settings-row-title, .header-title,
+:is(:lang(hi), :lang(bn), :lang(ml), :lang(fa)) :is(.nav-label, .quran-hero-title, .settings-row-sub, .settings-row-title, .header-title,
     .htitle, .mini-t, .mini-surah, #nowSurah, .st-title, #statusText, .dock-sub, .rc-placeholder, .rc-name,
     .custom-select-btn span, .tp-info, .picker-name, .sec-tabs button span, .sf-nav button span, .own-file b) {
   padding-top: .4em; margin-top: -.4em;

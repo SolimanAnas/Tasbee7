@@ -6,8 +6,8 @@ const vm = require('vm');
 const BASE_URL = 'http://localhost:8080';
 const I18N_DIR = path.resolve(__dirname, '..', 'js', 'i18n');
 
-const LANGS = ['ar', 'en', 'ckb', 'tr', 'ur', 'hi', 'bn', 'id', 'fr', 'es'];
-const RTL_LANGS = ['ar', 'ckb', 'ur'];
+const LANGS = ['ar', 'en', 'ckb', 'tr', 'ur', 'hi', 'bn', 'id', 'fr', 'es', 'ml', 'fa'];
+const RTL_LANGS = ['ar', 'ckb', 'ur', 'fa'];
 
 const SUB_PAGES = [
   { path: '/pages/audio.html', titleKey: 'audio_title', checkElement: '[data-i18n="audio_choose_reciter"]' },
@@ -103,7 +103,7 @@ test('i18n.js has correct RTL_LANGS', async () => {
     path.resolve(__dirname, '..', 'js', 'i18n.js'),
     'utf8'
   );
-  expect(i18nContent).toContain("RTL_LANGS = ['ar', 'ckb', 'ur']");
+  expect(i18nContent).toContain("RTL_LANGS = ['ar', 'ckb', 'ur', 'fa']");
 });
 
 // =====================================================
@@ -302,7 +302,7 @@ test('Kurdish translations contain Kurdish text', async ({ page }) => {
 // =====================================================
 // 15b. The newer languages: own words, own letters, and the fonts for them from this site
 // =====================================================
-const SECTION_QURAN = { hi: /^[\u0900-\u097F\s&]+$/, bn: /^[\u0980-\u09FF\s&]+$/, id: /Qur/, fr: /Coran/, es: /Cor\u00e1n/ };
+const SECTION_QURAN = { hi: /^[\u0900-\u097F\s&]+$/, bn: /^[\u0980-\u09FF\s&]+$/, id: /Qur/, fr: /Coran/, es: /Cor\u00e1n/, ml: /^[\u0D00-\u0D7F\s&]+$/, fa: /^[\u0600-\u06FF\u200C\s&]+$/ };
 for (const lang of Object.keys(SECTION_QURAN)) {
   test(`${lang}: the home page speaks it, surah names included`, async ({ page }) => {
     await page.goto(`${BASE_URL}/`, { waitUntil: 'domcontentloaded' });
@@ -310,18 +310,31 @@ for (const lang of Object.keys(SECTION_QURAN)) {
     await page.evaluate(l => window.I18n.setLang(l), lang);
     await expect(page.locator('.section-title[data-i18n="section_quran"]')).toHaveText(SECTION_QURAN[lang]);
     const names = await page.evaluate(() => [1, 36, 114].map(n => I18n.name('surahs', n, '')));
-    for (const n of names) expect(n).not.toMatch(/^$|[\u0600-\u06FF]/);
-    if (lang === 'hi' || lang === 'bn') {
+    if (lang === 'fa') expect(names).toEqual(['فاتحه', 'یس', 'ناس']);
+    else for (const n of names) expect(n).not.toMatch(/^$|[\u0600-\u06FF]/);
+    const own = { hi: /^Hind-Devanagari/, bn: /^HindSiliguri-Bengali/, ml: /^AnekMalayalam/, fa: /^Vazirmatn-Arabic/ }[lang];
+    if (own) {
       const sample = names[0];
       const files = await page.evaluate(async text => {
         await document.fonts.load('400 20px Tajawal', text);
-        return performance.getEntriesByType('resource').map(r => r.name).filter(n => /Hind/.test(n)).map(n => n.split('/').pop());
+        return performance.getEntriesByType('resource').map(r => r.name).filter(n => /\/fonts\//.test(n)).map(n => n.split('/').pop());
       }, sample);
-      const own = lang === 'hi' ? /^Hind-Devanagari/ : /^HindSiliguri-Bengali/;
       expect(files.some(f => own.test(f))).toBe(true);
     }
   });
 }
+
+test('Persian letters come from their own font only while the app is in Persian', async ({ page }) => {
+  await page.goto(`${BASE_URL}/`, { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => window.I18n && window.I18n.getLang(), { timeout: 5000 });
+  const link = page.locator('link#i18nPersianFonts');
+  await expect(link).toHaveCount(0);
+  await page.evaluate(() => I18n.setLang('fa'));
+  await expect(link).toHaveAttribute('href', /\/css\/fonts-fa\.css$/);
+  expect(await page.evaluate(() => document.documentElement.dir)).toBe('rtl');
+  await page.evaluate(() => I18n.setLang('ur'));
+  await expect(link).toHaveCount(0);
+});
 
 // =====================================================
 // 16. Cross-page language persistence

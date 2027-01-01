@@ -88,7 +88,7 @@
   };
 
   const lang = () => (window.I18n ? I18n.getLang() : 'ar');
-  const isRtlUi = () => ['ar', 'ckb', 'ur'].includes(lang());
+  const isRtlUi = () => ['ar', 'ckb', 'ur', 'fa'].includes(lang());
   const hasArabic = s => /[؀-ۿ]/.test(s || '');
   // By the first letter: a Latin or Hindi text may hold ﷺ or an Arabic name further on.
   const startsArabic = s => hasArabic((/\p{L}/u.exec(s || '') || [''])[0]);

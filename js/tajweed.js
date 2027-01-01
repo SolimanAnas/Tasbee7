@@ -524,7 +524,7 @@
     ['Tajawal', 'تجوال'], ['Cairo', 'القاهرة'], ['Almarai', 'المراعي'], ['IBM Plex Sans Arabic', 'بلكس'],
     ['El Messiri', 'المسيري'], ['Noto Naskh Arabic', 'نوتو نسخ'], ['Amiri', 'أميري'],
   ];
-  const fontName = f => (['ar', 'ur', 'ckb'].includes(window.I18n ? I18n.getLang() : 'ar') ? f[1] : f[0].replace(' Arabic', '').replace(' New', '').replace(' Text', ''));
+  const fontName = f => (['ar', 'ur', 'ckb', 'fa'].includes(window.I18n ? I18n.getLang() : 'ar') ? f[1] : f[0].replace(' Arabic', '').replace(' New', '').replace(' Text', ''));
   const DEF = { matn: 'Amiri', sharh: 'Tajawal', matnSize: 100, sharhSize: 100, dabbaOpen: false, follow: true };
   function applySettings() {
     if (!MATN_FONTS.some(f => f[0] === SET.matn)) SET.matn = DEF.matn;      // a font no longer offered

@@ -53,7 +53,7 @@
   }
   const pages = n => counted(n, 'page');
   const days = n => counted(n, 'day');
-  const LOC = { ar: 'ar-u-nu-latn', en: 'en', tr: 'tr', ur: 'ur-u-nu-latn', ckb: 'ckb-u-nu-latn', hi: 'hi', bn: 'bn-u-nu-latn', id: 'id', fr: 'fr', es: 'es' };
+  const LOC = { ar: 'ar-u-nu-latn', en: 'en', tr: 'tr', ur: 'ur-u-nu-latn', ckb: 'ckb-u-nu-latn', hi: 'hi', bn: 'bn-u-nu-latn', id: 'id', fr: 'fr', es: 'es', ml: 'ml', fa: 'fa-u-nu-latn' };
   function fmtDate(k, opts) {
     try { return new Intl.DateTimeFormat(LOC[lang()] || 'ar-u-nu-latn', opts || { day: 'numeric', month: 'long' }).format(new Date(k + 'T12:00')); } catch { return k; }
   }

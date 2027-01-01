@@ -216,6 +216,10 @@
     #surahName { font-size: 1.05rem; font-weight: 700; color: var(--accent, #10b981); margin-bottom: 0px; font-family: 'Tajawal', sans-serif !important; }
     .meta-row { display: flex; justify-content: center; align-items: center; gap: 4px; width: 100%; font-size: 0.75rem; color: var(--text-secondary); opacity: 0.9; }
     .divider { opacity: 0.4; margin: 0 2px; }
+    /* Malayalam words are wide: this keeps the juz and page numbers in view */
+    :lang(ml) #surahName { font-size: 0.88rem; }
+    :lang(ml) .meta-row { font-size: 0.68rem; gap: 0; }
+    :lang(ml) .meta-row .nav-item { padding-inline: 2px; flex-shrink: 0; }
     
     .icon-btn { background: none; border: none; color: inherit; cursor: pointer; width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1rem; transition: background 0.2s; flex-shrink: 0; }
     .icon-btn:active { background: rgba(128, 128, 128,0.15); transform: scale(0.95); }
@@ -1514,6 +1518,8 @@
       { id: 'id.indonesian', lang: 'id',  dir: 'ltr', name: 'Indonesia — Kementerian Agama RI' },
       { id: 'fr.hamidullah', lang: 'fr',  dir: 'ltr', name: 'Français — Muhammad Hamidullah' },
       { id: 'es.garcia',     lang: 'es',  dir: 'ltr', name: 'Español — Muhammad Isa García' },
+      { id: 'ml.abdulhameed', lang: 'ml',  dir: 'ltr', name: 'മലയാളം — അബ്ദുൽ ഹമീദ് & പറപ്പൂർ' },
+      { id: 'fa.fooladvand',  lang: 'fa',  dir: 'rtl', name: 'فارسی — محمدمهدی فولادوند' },
     ];
     const TRANS_CACHE = 'quran-offline-translations-v1';   // "quran-offline" caches survive SW updates
     const transLoaded = {};
@@ -1559,7 +1565,7 @@
             head.textContent = spec.name + ':';
             const body = document.createElement('div');
             body.style.whiteSpace = 'pre-line'; body.style.marginTop = '10px';
-            body.dir = spec.dir; body.style.textAlign = 'start';
+            body.dir = spec.dir; body.lang = spec.lang; body.style.textAlign = 'start';
             if (spec.dir === 'ltr') body.style.fontFamily = 'Tajawal, system-ui, sans-serif';
             body.textContent = text || T('qt_trans_missing');
             const src = document.createElement('div');
