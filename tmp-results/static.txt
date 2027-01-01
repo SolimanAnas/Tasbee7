@@ -1,0 +1,171 @@
+tsc 0
+eslint 0
+vite 0
+
+> tasbee7@1.0.0 verify
+> node scripts/verify-precache.cjs && node scripts/audit-refs.cjs && node scripts/check-i18n.cjs && node scripts/check-azkar-translations.cjs && node scripts/verify-quran.cjs && node scripts/build-quran-qpc.cjs --check && node scripts/build-translations.cjs --check && node scripts/build-tajweed.cjs --check && node scripts/build-nahw.cjs --check && node scripts/build-nahw-kids.cjs --check
+
+Precache entries checked: 513
+✓ All precache assets resolve.
+Pages scanned: 40
+Broken local references: 0
+(node:3227) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///home/runner/work/Tasbee7/Tasbee7/js/i18n/ar.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /home/runner/work/Tasbee7/Tasbee7/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Locales checked: ar, en, tr, ckb, ur, hi, bn, id, fr, es, ml, fa — 2278 keys in union.
+✓ All locales have identical key sets, placeholders and markup.
+bn: 113/121, in English: morning:28, night:60, ruqia:79, ruqia:86, ruqia:91, ruqia:92, ruqia:93, ruqia:94
+ckb: 106/121, in English: morning:8, morning:19, morning:26, morning:28, night:40, night:51, night:58, night:60, ruqia:78, ruqia:79, ruqia:86, ruqia:91, ruqia:92, ruqia:93, ruqia:94
+es: 111/121, in English: morning:26, morning:28, night:58, night:60, ruqia:78, ruqia:79, ruqia:86, ruqia:91, ruqia:92, ruqia:94
+fa: 111/121, in English: morning:26, morning:28, night:58, night:60, ruqia:78, ruqia:79, ruqia:86, ruqia:91, ruqia:92, ruqia:94
+fr: 115/121, in English: morning:28, night:60, ruqia:79, ruqia:80, ruqia:91, ruqia:94
+hi: 110/121, in English: morning:26, morning:28, night:58, night:60, ruqia:78, ruqia:79, ruqia:86, ruqia:91, ruqia:92, ruqia:93, ruqia:94
+id: 114/121, in English: morning:28, night:60, ruqia:79, ruqia:86, ruqia:91, ruqia:92, ruqia:94
+ml: 106/121, in English: morning:26, morning:28, night:40, night:51, night:58, night:60, ruqia:71, ruqia:78, ruqia:79, ruqia:86, ruqia:87, ruqia:91, ruqia:92, ruqia:93, ruqia:94
+tr: 117/121, in English: morning:28, night:60, ruqia:79, ruqia:94
+ur: 116/121, in English: morning:28, night:60, ruqia:79, ruqia:92, ruqia:94
+✓ Adhkar translations are complete and sourced.
+✓ Quran text: 6236 ayahs, 114 surahs, order and checksum verified.
+✓ data/quran-qpc.json: 6236 ayat match data/quran.json letter for letter (sha256 da29f6d2a6cbabad9ea42320223eedc0e3ee506ab51f5cae7f005f7cb72e4e55)
+✓ data/translations/en.sahih.json: 114 surahs, 6236 ayat (0.84 MB)
+✓ data/translations/tr.diyanet.json: 114 surahs, 6236 ayat (0.95 MB)
+✓ data/translations/ur.junagarhi.json: 114 surahs, 6236 ayat (1.36 MB)
+✓ data/translations/ku.asan.json: 114 surahs, 6236 ayat, known gap 108:3 (2.42 MB)
+✓ data/translations/ar.muyassar.json: 114 surahs, 6236 ayat (2.40 MB)
+✓ data/translations/hi.farooq.json: 114 surahs, 6236 ayat (2.06 MB)
+✓ data/translations/bn.hoque.json: 114 surahs, 6236 ayat (2.22 MB)
+✓ data/translations/id.indonesian.json: 114 surahs, 6236 ayat (1.09 MB)
+✓ data/translations/fr.hamidullah.json: 114 surahs, 6236 ayat (0.88 MB)
+✓ data/translations/es.garcia.json: 114 surahs, 6236 ayat (0.86 MB)
+✓ data/translations/ml.abdulhameed.json: 114 surahs, 6236 ayat (3.06 MB)
+✓ data/translations/fa.rowwad.json: 114 surahs, 6236 ayat (1.51 MB)
+✓ data/tajweed/tuhfa.json: 61 abyat, 10 chapters, sharh for each, 15 recordings timed bayt by bayt
+✓ data/tajweed/jazariyya.json: 109 abyat, 18 chapters, sharh for each, 9 recordings
+✓ data/nahw/ajurrumiyya.json: 95 units, 26 chapters, sharh for each, letters equal to the reference (4 documented differences)
+✓ data/nahw/kids.json: 9 levels, 51 lessons, 204 examples, 238 questions (all checked)
+verify 0
+
+> tasbee7@1.0.0 test:unit
+> node tests/node/tasmee-matcher.test.cjs && node tests/node/tasmee-align.test.cjs && node tests/node/quran-text-source.test.cjs && node tests/node/wird-core.test.cjs && node tests/node/qibla-core.test.cjs && node tests/node/own-recitation.test.cjs && node tests/node/khatira.test.cjs && node tests/node/video-script.test.cjs && node tests/node/native-prayer-widget.test.cjs
+
+✓ skipped word flagged missed; pointer lands after للمتقين (spec parity)
+✓ overlapping sliding-window transcript advances without double-counting (spec parity)
+✓ feeding the identical window twice is idempotent
+✓ iqlab variant: ن before ب accepted as م (منۢ بعد → مم بعد)
+✓ idgham fusion: two words recited as one (من ربهم → مربهم)
+✓ inserted word recorded as extra, not silently dropped
+✓ setTokens path (how tasmee-pro-v3 builds from rect-words) behaves identically
+✓ window slice re-sync (manual nav pattern): fresh matcher over a slice starts clean
+
+8 tests passed
+✓ normalisation strips diacritics and keeps every letter
+✓ dagger alef gives a second spelling the recogniser can match
+✓ a clean recitation of al-Fatiha 2-4 advances word by word
+✓ an overlapping window does not double-count words already matched
+✓ a skipped word is reported as missed
+✓ short words never trigger a skip
+✓ noise and unrelated words leave the pointer in place
+✓ fused and split words from the recogniser still match
+✓ one wrong letter on a long word is tolerated, on a short word it is not
+✓ the pointer stops at the end of the page
+✓ the live window drops words already matched before aligning
+✓ a window with nothing recited yet is kept whole
+✓ a repeated phrase is trimmed at its last copy in the window
+✓ an unconfirmed skip at the end of the live window waits
+✓ an unconfirmed lookahead hit is treated as noise
+✓ the reciter is found mid-page from a few words
+✓ noise before the recitation does not stop it being found
+✓ too few words to be sure find nothing
+✓ a phrase repeated on the page is ambiguous until it is unique
+✓ follow: a clean recitation moves word by word
+✓ follow: overlapping windows only move on
+✓ follow: a misheard word does not stop it
+✓ follow: a word the recogniser dropped once is not a mistake
+✓ follow: a skipped word is a mistake once two windows agree
+✓ follow: words that slid out of the window are not mistakes
+✓ follow: starting mid-page is found and nothing before it is a mistake
+✓ follow: one misheard word cannot move the place
+✓ follow: a refrain heard alone does not jump to another copy
+✓ follow: the last words of the page are shown
+✓ Al-Fatiha windows cannot start Tasmee on Al-Imran page 50
+✓ similar openings and phrases from other pages do not advance Tasmee
+
+31 tests passed
+13 tests passed
+8 tests passed
+ok  - the Qibla bearing matches an independent vector computation everywhere
+ok  - the Qibla bearing of well-known cities is the published one
+ok  - places on the equator or the prime meridian are places (0 is a valid coordinate)
+ok  - distance to the Kaaba
+ok  - a phone lying flat reads the direction of its top edge
+ok  - the camera view reads where the back camera looks, at any tilt from 30° to past upright
+ok  - upright, the camera heading does not depend on how alpha and gamma share the turn
+ok  - the 2D compass follows a screen turned to landscape
+ok  - Android: north-referenced events give a heading, relative ones none
+ok  - iOS: the compass anchors the gyroscope, so the camera view stays right when upright
+ok  - iOS: a poor compass reading does not move the anchor
+ok  - iOS: until held flat once, the compass reading itself is used
+ok  - relative angle is the short way round
+ok  - an approximate position is uncertain only close to the Kaaba
+
+14 tests passed
+ok  - clean pauses: finds every ayah start, with high confidence
+ok  - breaths inside an ayah (shorter pauses) are not taken as boundaries
+ok  - pauses of similar length everywhere: low confidence
+ok  - fewer pauses than ayat: the pauses found are kept, the rest placed by text and marked unsure
+ok  - text lengths decide between a long breath and a shorter pause between ayat
+ok  - each boundary says whether it is sure
+ok  - pace check: a pause too short to hear is found from the ayah that runs too long
+ok  - snap points: one per pause, just before the next voice
+ok  - one ayah: starts a little before the voice, ends a little after it
+ok  - silence or flat noise: nothing to split
+ok  - a click in the silence is not a boundary
+ok  - stereo: the mono mix is used
+ok  - proportional split follows the text lengths
+ok  - normalizeMarkers keeps them ascending, spaced and inside the recording
+ok  - outline is in 0..1 and has the requested number of bars
+ok  - recorder taps snap to the pause nearest each tap
+ok  - a breath near the tap does not win over the real pause
+ok  - no pause near a tap: the marker sits just before the tap
+ok  - fewer taps than ayat: only the tapped markers come back
+ok  - snapOne: a late tap snaps to the pause before it, after the previous marker
+ok  - snapOne: no pause near the tap: just before the tap
+ok  - resplit: after a fixed ayah the next ones follow the real pauses, not a breath
+ok  - resplit: a pause just before the fixed marker is not taken as the next boundary
+ok  - resplit: too few pauses: shared by text length
+
+24 tests passed
+ok  - the API answer: verse timings per ayah, malformed entries dropped
+ok  - words: the tokens with letters (a standing ۞ is not a word)
+ok  - word times: from the timings, one per word
+ok  - word times: a word the timings skip gets its share of the gap
+ok  - word times: when the timings count the words differently, the spoken time is shared by letters
+ok  - MP3 header: constant bitrate with an Info frame, without one, and variable bitrate
+ok  - a byte range from the middle of a constant-bitrate file: its first frame and the second it starts at
+ok  - the reciters all have names and a known style
+ok  - each bundled face: its file reads, and its list of missing marks is exactly what the file lacks
+ok  - a word for a face without the Uthmani marks reads as in common print
+ok  - an ayah in phrases at its stopping marks (an-Nur 35), timed from where each phrase starts
+ok  - the Shorts reciters with word timings on quran.com
+
+12 tests passed
+ok  - settings, lines with times, per-line font and size, sticker placeholders
+ok  - sticker ids, whole-video stickers, Arabic tags and digits, sticker-only rows
+ok  - subtitle files (SRT, WebVTT) read as scripts
+ok  - text that only looks like a time stays text; bad values warn and are kept in range
+ok  - @quran: a recitation under the text
+ok  - @spacing: the space between lines, kept in range
+ok  - sticker tags: until the next sticker, or to the end
+ok  - @position: where the text sits
+ok  - @look: the background colours
+ok  - limits: lines, length, stickers
+ok  - a script written out reads back the same
+ok  - the template: instructions, every font, the size range, every sticker with what it shows, and an example that reads
+ok  - the ZIP of the sticker pack: a valid archive with UTF-8 names
+
+13 tests passed
+Widget schedule, date rollover, no-location fallback, RTL and native bridge passed.
+unit 0
+Widget controls and complete Arabic texts with repetition targets match the bundled lists.
+widgets 0
