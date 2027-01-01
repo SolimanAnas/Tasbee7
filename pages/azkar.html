@@ -713,11 +713,11 @@ body.player-active .controls {
 .settings-hint { margin:0; font-size:13px; opacity:.85; line-height:1.5; }
 .settings-row .btn { width:100%; margin-top:6px; }
 
-/* Liquid Glass-inspired settings surface. Only the animated decorative
+/* Liquid Glass-inspired Azkar surfaces. Only the animated decorative
    surface is tinted; the text and hit targets stay at their final sizes.
    Keep the panel largely opaque for legibility and avoid a full-screen
    backdrop filter while the shared-element transition is running. */
-#settingsModal {
+:root {
   --lg-panel: #142638;
   --lg-highlight: rgba(186, 232, 252, .23);
   --lg-tint: rgba(30, 157, 170, .14);
@@ -729,7 +729,7 @@ body.player-active .controls {
   --lg-heading: #7dd9fb;
   --lg-secondary: #b2c3d3;
 }
-[data-theme="light"] #settingsModal {
+[data-theme="light"] {
   --lg-panel: #f6fbfc;
   --lg-highlight: rgba(255, 255, 255, .95);
   --lg-tint: rgba(35, 146, 167, .12);
@@ -741,7 +741,7 @@ body.player-active .controls {
   --lg-heading: #125e73;
   --lg-secondary: #455a63;
 }
-[data-theme="warm"] #settingsModal {
+[data-theme="warm"] {
   --lg-panel: #fcf5e7;
   --lg-highlight: rgba(255, 255, 249, .94);
   --lg-tint: rgba(161, 132, 83, .14);
@@ -753,7 +753,10 @@ body.player-active .controls {
   --lg-heading: #70532e;
   --lg-secondary: #655548;
 }
-#settingsModal .panel-surface {
+#settingsModal .panel-surface,
+#translationModal .panel-surface,
+#jumpModal .modal-content,
+#soundOptions .sound-options-content {
   border-radius: 28px;
   background-color: var(--lg-panel);
   background-image:
@@ -781,7 +784,9 @@ body.player-active .controls {
   border-radius: 16px;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lg-edge) 58%, transparent);
 }
-#settingsModal .panel-close {
+#settingsModal .panel-close,
+#translationModal .panel-close,
+#jumpModal .close {
   border-radius: 50%;
   background: linear-gradient(145deg, var(--lg-highlight), transparent 65%), var(--lg-control);
   border: 1px solid var(--lg-edge);
@@ -802,7 +807,10 @@ body.player-active .controls {
   font-weight: 800;
 }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  #settingsModal .panel-surface {
+  #settingsModal .panel-surface,
+  #translationModal .panel-surface,
+  #jumpModal .modal-content,
+  #soundOptions .sound-options-content {
     background: var(--bg-surface);
     border-color: var(--text-secondary);
     box-shadow: none;
@@ -812,7 +820,9 @@ body.player-active .controls {
     background: var(--bg-main);
     box-shadow: inset 0 0 0 2px var(--accent-main);
   }
-  #settingsModal .panel-close {
+  #settingsModal .panel-close,
+  #translationModal .panel-close,
+  #jumpModal .close {
     background: var(--bg-main);
     box-shadow: none;
   }
@@ -1281,6 +1291,64 @@ button.zikr-index-counter::before {   /* 44 px tall tap area, nothing moves */
 .jr-count.partial { color: var(--gold); background: color-mix(in srgb, var(--gold) 14%, transparent); }
 .jr-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .jump-row, button.zikr-index-counter { transition: none; } }
+
+
+/* Optical highlights on interactive chrome only. Do not modify the
+   recitation card, Arabic text, poster modal or their geometry. */
+.icon-btn:not(:active),
+.zikr-index-counter:not(:active),
+#translationBtn:not(:active),
+.zoom-btns button:not(.on):not(:active),
+.controls .btn:not(.primary):not(:active),
+.mini-player.active {
+  background-image:
+    radial-gradient(ellipse at 10% 0%, var(--lg-highlight), transparent 62%),
+    radial-gradient(ellipse at 100% 100%, var(--lg-tint), transparent 65%);
+  background-color: color-mix(in srgb, var(--lg-panel) 72%, transparent);
+  border-color: var(--lg-edge);
+  box-shadow: inset 0 1px 1px var(--lg-rim),
+              inset 0 -1px 2px var(--lg-shadow),
+              0 6px 16px -9px var(--lg-shadow);
+}
+#translationBtn .translation-icon { color: var(--lg-heading); }
+.controls .btn { border-radius: 999px; }
+#translationModal .panel-header { border-color: var(--lg-edge); }
+#soundOptions .sound-option-btn,
+#jumpModal .jump-row {
+  background: transparent;
+}
+#soundOptions .sound-option-btn.active-source,
+#jumpModal .jump-row.is-current {
+  background: radial-gradient(ellipse at 8% 0%, var(--lg-highlight), transparent 64%),
+              radial-gradient(ellipse at 100% 100%, var(--lg-tint), transparent 64%),
+              var(--lg-track);
+  border-color: var(--lg-edge);
+  box-shadow: inset 0 1px 1px var(--lg-rim), inset 0 -1px 2px var(--lg-shadow);
+}
+#soundOptions .sound-option-btn.active-source,
+#soundOptions .sound-option-btn.active-source .check { color: var(--lg-heading); }
+.progress-wrapper::before {
+  content: ""; position: absolute; inset: 8%; border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 28% 4%, var(--lg-highlight), transparent 52%),
+              radial-gradient(ellipse at 76% 100%, var(--lg-tint), transparent 58%);
+  box-shadow: inset 0 1px 2px var(--lg-rim), inset 0 -1px 2px var(--lg-shadow);
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .icon-btn:not(:active), .zikr-index-counter:not(:active), #translationBtn:not(:active),
+  .zoom-btns button:not(.on):not(:active), .controls .btn:not(.primary):not(:active),
+  .mini-player.active {
+    background: var(--bg-surface);
+    border-color: var(--text-secondary);
+    box-shadow: none;
+  }
+  #soundOptions .sound-option-btn.active-source, #jumpModal .jump-row.is-current {
+    background: var(--bg-main);
+    border-color: var(--accent-main);
+    box-shadow: inset 0 0 0 1px var(--accent-main);
+  }
+  .progress-wrapper::before { display: none; }
+}
 
 </style>
 <link rel="stylesheet" href="../css/a11y.css">

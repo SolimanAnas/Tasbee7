@@ -203,7 +203,7 @@ test("both surfaces start at their trigger and can reverse during entry", async 
   }
 });
 
-test("Settings uses a theme-aware glass surface without changing the translation dialog", async ({
+test("Azkar dialogs and menus use theme-aware glass without changing the reading surface", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -228,10 +228,35 @@ test("Settings uses a theme-aware glass surface without changing the translation
   expect(new Set(colors).size).toBe(3);
   await page.locator("#settingsModal .panel-close").tap();
   await page.locator("#translationBtn").tap();
-  await expect(page.locator("#translationModal .panel-surface")).toHaveCSS(
-    "border-radius",
-    "24px",
-  );
+  const translation = page.locator("#translationModal .panel-surface");
+  await expect(translation).toHaveCSS("border-radius", "28px");
+  await expect(translation).toHaveCSS("background-color", colors[2]);
+  expect(
+    await translation.evaluate((el) => getComputedStyle(el).backgroundImage),
+  ).toContain("radial-gradient");
   await page.locator("#translationModal .panel-close").tap();
   await expect(page.locator("#translationBtn")).toBeFocused();
+  await page.locator("#zikrIndexBtn").tap();
+  await expect(page.locator("#jumpModal .modal-content")).toHaveCSS(
+    "background-color",
+    colors[2],
+  );
+  await page.locator("#jumpModal .close").tap();
+  await expect(page.locator("#jumpModal")).not.toHaveClass(/\bactive\b/);
+  await expect.poll(() => page.evaluate(() => BackClose.busy())).toBe(false);
+  await page.evaluate(() => openSoundOptions());
+  await expect(page.locator("#soundOptions .sound-options-content")).toHaveCSS(
+    "background-color",
+    colors[2],
+  );
+  await page.evaluate(() => closeSoundOptions());
+  await expect(page.locator("#soundOptions")).not.toHaveClass(/\bactive\b/);
+  await expect.poll(() => page.evaluate(() => BackClose.busy())).toBe(false);
+  const card = page.locator(".zikr-container");
+  expect(
+    await card.evaluate((el) => getComputedStyle(el).backgroundImage),
+  ).not.toContain("radial-gradient");
+  expect(await page.evaluate(() => [currentIndex, currentCount])).toEqual([
+    0, 0,
+  ]);
 });
