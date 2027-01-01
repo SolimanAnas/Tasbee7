@@ -257,15 +257,16 @@ test('active language button is highlighted', async ({ page }) => {
   await page.waitForFunction(() => window.I18n && window.I18n.getLang(), { timeout: 5000 });
 
   for (const lang of LANGS) {
-    await page.evaluate((l) => {
-      window.I18n.setLang(l);
+    // setLang loads the dictionary asynchronously before refreshing the active state.
+    await page.evaluate(async (l) => {
+      await window.I18n.setLang(l);
       window.I18n.createSwitcher('langSwitcher');
     }, lang);
-    await page.waitForTimeout(200);
 
-    const activeBtn = page.locator(`#langSwitcher .lang-btn.active`);
-    const activeCode = await activeBtn.getAttribute('data-lang');
-    expect(activeCode).toBe(lang);
+    const activeBtn = page.locator('#langSwitcher .lang-btn.active');
+    await expect(activeBtn).toHaveCount(1);
+    await expect(activeBtn).toHaveAttribute('data-lang', lang);
+    await expect(activeBtn).toHaveAttribute('aria-pressed', 'true');
   }
 });
 
