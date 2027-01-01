@@ -93,7 +93,8 @@ has `assets/book-tr/<book>/<code>.json`, which the reader loads for the language
 - The same rules hold as for the adhkar: published translations only, compared with the Arabic phrase by
   phrase, and a note with the English on request where none was found. Some Qudsi hadith have none in any
   language.
-- The Latin transliteration in Hisn al-Muslim is not shown above a translation written in Arabic script.
+- The transliteration in Hisn al-Muslim belongs to the English edition. Other languages show it only where
+  it has no English words in it, and never above a translation written in Arabic script.
 - Offline: these files are in `OPTIONAL_ASSETS` in `sw.js`, so a reader stores one language and not ten. The
   home page stores the reader's Hisn al-Muslim file, because that book opens offline before it was visited.
 - For a new language, add its three files and its code in `scripts/check-book-translations.cjs`, which checks

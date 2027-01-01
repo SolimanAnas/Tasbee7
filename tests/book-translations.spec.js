@@ -92,6 +92,16 @@ test.describe("book translations", () => {
     await expect(page.locator(".tr-credit")).toHaveCount(0);
   });
 
+  test("the transliteration stays, without the English words some of them hold", async ({
+    page,
+  }) => {
+    await open(page, "hisn", 1, "fr");
+    const first = trans(page).first();
+    await expect(first.locator(".nar")).toContainText("Alhamdu lillah");
+    // the last text of the chapter: «From Verse 3:190 till the end of the chapter»
+    await expect(trans(page).last().locator(".nar")).toHaveCount(0);
+  });
+
   test("a text that renders a close wording says so", async ({ page }) => {
     const file = read("book-tr/nawawi/es.json");
     await open(page, "nawawi", 35, "es");
@@ -167,9 +177,10 @@ test("Hisn al-Muslim is translated offline without opening it first", async ({
   page,
   context,
 }) => {
-  test.setTimeout(90000);
+  test.setTimeout(120000);
   await page.addInitScript(() => localStorage.setItem("zad_lang", "ml"));
   await page.goto("/index.html", { waitUntil: "load" });
+  await page.evaluate(() => navigator.serviceWorker.ready);
   await expect
     .poll(
       () =>

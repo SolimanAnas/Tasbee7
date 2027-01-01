@@ -7,7 +7,7 @@ const Z = [['hisn', 27], ['hisn', 1], ['nawawi', 35], ['qudsi', 7], ['qudsi', 2]
   await ctx.addInitScript(s => { localStorage.setItem('zad_lang', s[0]); localStorage.setItem('themeMode', s[1]); }, [L, th]);
   await ctx.route(u => u.hostname !== 'localhost', r => r.abort());
   for (const [bk, n] of (th === 'light' ? Z : Z.slice(1, 4))) { const p = await ctx.newPage(), errs = []; p.on('pageerror', e => errs.push(e.message)); const k = `${L}-${th}-${W}-${bk}${n}`;
-   try { await p.goto(`http://localhost:8080/pages/${bk}.html#${n}`, { waitUntil: 'load' }); await p.locator('#tTrans').click(); await p.evaluate(() => document.fonts.ready.then(() => 1)); await p.waitForTimeout(500);
+   try { await p.goto(`http://localhost:8080/pages/${bk}.html#${n}`, { waitUntil: 'load' }); if (!(await p.locator('#tTrans.on').count())) await p.locator('#tTrans').click(); await p.evaluate(() => document.fonts.ready.then(() => 1)); await p.waitForTimeout(500);
    rep[k] = await p.evaluate(() => { const t = [...document.querySelectorAll('#rInner .trans')]; return { n: t.length, over: t.filter(e => e.scrollWidth > e.clientWidth + 1).length, page: document.documentElement.scrollWidth, credit: (document.querySelector('.tr-credit') || {}).textContent }; }); rep[k].errs = errs;
    if (th !== 'light' || W === 360) { await p.evaluate(() => document.querySelector('#rInner .trans').scrollIntoView({ block: 'center' })); await p.waitForTimeout(150); await p.screenshot({ path: path.join(OUT, k + '.jpg'), type: 'jpeg', quality: 60 });
     if (bk === 'qudsi' && n === 7 && L !== 'en') { await p.locator('.tr-show').click(); await p.waitForTimeout(150); await p.screenshot({ path: path.join(OUT, k + '-en.jpg'), type: 'jpeg', quality: 60 }); }

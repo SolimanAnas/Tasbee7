@@ -85,8 +85,11 @@
   const trEntry = n => trFile && trFile.entries[n];
   const trText = e => e.text + (e.near ? '\n' + trFile.near : '');
   const br = s => esc(s).replace(/\n+/g, '<br>');
-  // The translation of text n; `en` is its English { lead, text } when the data has one. The
-  // lead of a supplication (cls) is its transliteration, kept for readers of left-to-right scripts.
+  // The lead of a supplication is its transliteration. Other languages keep it, unless their
+  // letters are Arabic or it has English words in it («Recite Ayat-Al-Kursiy», «(three times)»).
+  const ENGLISH = /\b(the|of|to|he|she|you|your|says?|said|saying|times?|recite|who|when|then|from|is|are|has|have|one|name|none|this|that|with|for)\b/i;
+  const keepsLead = en => en && en.lead && trFile.dir === 'ltr' && !ENGLISH.test(en.lead);
+  // The translation of text n; `en` is its English { lead, text } when the data has one.
   function transHtml(n, en, cls) {
     const box = (l, dir, body) => `<div class="trans${cls || ''}" lang="${l}" dir="${dir}"${S.trans ? '' : ' hidden'}>${body}</div>`;
     const lead = en && en.lead ? `<span class="nar">${esc(en.lead)}</span>` : '';
@@ -94,15 +97,15 @@
     if (!trState) return english && box('en', 'ltr', english);
     if (trState === 'loading') return '';
     const e = trEntry(n);
-    if (e) return box(trFile.lang, trFile.dir, (cls && trFile.dir === 'ltr' ? lead : '') + br(e.text) + (e.near ? `<small class="near">${esc(trFile.near)}</small>` : ''));
+    if (e) return box(trFile.lang, trFile.dir, (cls && keepsLead(en) ? lead : '') + br(e.text) + (e.near ? `<small class="near">${esc(trFile.near)}</small>` : ''));
     const note = trState === 'failed' ? T('tr_failed', 'تعذّر تحميل الترجمة.') : T('tr_none', 'لم نجد ترجمة منشورة لهذا النص بلغتك.');
     return box(lang(), ['ckb', 'ur', 'fa'].includes(lang()) ? 'rtl' : 'ltr', `<span class="tr-note">${esc(note)}</span>`
       + (english ? `<button type="button" class="tr-show">${esc(T('tr_show_english', 'عرضه بالإنجليزية'))}</button><div class="tr-en" lang="en" dir="ltr" tabindex="-1" hidden>${english}</div>` : ''));
   }
+  const ns = h => h.count ? h.blocks.filter(b => b.head).map(b => b.head.n) : [h.n];      // the texts on a page
   // The published works the translations on screen come from.
   function creditHtml(h) {
-    const ns = h.count ? h.blocks.filter(b => b.head).map(b => b.head.n) : [h.n];
-    const from = new Set(ns.flatMap(n => (trEntry(n) || { from: [] }).from));
+    const from = new Set(ns(h).flatMap(n => (trEntry(n) || { from: [] }).from));
     return from.size ? `<div class="tr-credit"${S.trans ? '' : ' hidden'}>${esc(T('tr_source', 'مصدر الترجمة'))}: <bdi lang="en" dir="ltr">${[...from].map(k => esc(trFile.sources[k])).join('; ')}</bdi></div>` : '';
   }
   // For the image card: what the reader sees, never English in its place.
@@ -317,7 +320,7 @@
     $('rPos').innerHTML = `${esc(T('hb_pos', '{u} {n} من {t}', { u: L.unit, n: ar(h.n), t: ar(H.length) }))}<small>${esc(CATS[h.cat] || '')}</small>`;
     $('rBar').style.width = (h.n / H.length * 100) + '%';
     const trans = h.en ? transHtml(h.n, { lead: h.en.nar, text: h.en.text }) : '';
-    const hasTr = trans || h.blocks.some(b => b.tr);
+    const hasTr = trans || h.blocks.some(b => b.tr) || (h.count && ns(h).some(trEntry));
     $('rInner').innerHTML = `
       <div class="r-head">
         <div class="medal">${MEDAL}<span>${ar(h.n)}</span></div>
