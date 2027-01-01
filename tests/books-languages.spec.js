@@ -75,7 +75,9 @@ test("every edition is complete, belongs to a listed book and comes from the pub
         /^https:\/\/risala\.prh\.gov\.sa\/storage\/contents\/.+\.pdf$/i,
       );
       expect(e).not.toHaveProperty("mirror");
-      expect(fs.existsSync(path.join(ROOT, e.cover)), e.cover).toBe(true);
+      expect(e.cover).toMatch(
+        /^https:\/\/risala\.prh\.gov\.sa\/storage\/contents\/[^?#]+\.(?:png|jpe?g|webp)$/i,
+      );
       expect(seen.has(e.pdf), `${e.pdf} is listed twice`).toBe(false);
       seen.add(e.pdf);
     }
@@ -191,9 +193,32 @@ test("without the language file the Arabic library still opens", async ({
 test("a cover that cannot load is replaced by the Arabic book's", async ({
   page,
 }) => {
-  await page.route("**/images/books/editions/*.webp", (route) => route.abort());
+  await page.route(
+    /risala\.prh\.gov\.sa\/storage\/contents\/.+\.(?:png|jpe?g|webp)$/i,
+    (route) => route.abort(),
+  );
   await open(page, "es");
   const img = page.locator(`#risala-${EDITIONS.es["risala-251"].id} img`);
   await img.scrollIntoViewIfNeeded();
   await expect(img).toHaveAttribute("src", "../images/books/risala-251.webp");
+});
+
+test("online cover links to the publisher and preserves the artwork", async ({
+  page,
+}) => {
+  const e = EDITIONS.en["risala-251"];
+  await open(page, "en");
+  await page.route(e.cover, (route) =>
+    route.fulfill({
+      contentType: "image/svg+xml",
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="14"><rect width="10" height="14" fill="green"/></svg>',
+    }),
+  );
+  await page.reload({ waitUntil: "load" });
+  const img = page.locator(`#risala-${e.id} img`);
+  await img.scrollIntoViewIfNeeded();
+  await expect(img).toHaveAttribute("src", e.cover);
+  await expect
+    .poll(() => img.evaluate((el) => el.complete && el.naturalWidth > 0))
+    .toBe(true);
 });

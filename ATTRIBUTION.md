@@ -192,7 +192,8 @@ else is changed.
   measured. They have **no mirror**: the app opens and downloads them from the publisher's own address.
   The publisher's terms of use (https://prh.gov.sa, «سياسات الاستخدام») allow links for legitimate purposes
   that don't suggest its support, keep its copyright, and say nothing about redistributing the files.
-  `images/books/editions/*.webp` are small copies of the publisher's covers.
+  Translated-edition covers link directly to the publisher’s own image URLs, matched to each PDF
+  on its edition page; the existing Arabic cover is used if the image is unavailable offline.
   - Titles are as published on the site, or as printed on the cover where the two differ (some were all
     capitals or had a typing slip). Authors are as printed on the covers, without the prayers beside their
     names, because the site's author field is empty or wrong for some editions.
