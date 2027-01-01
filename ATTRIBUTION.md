@@ -169,8 +169,7 @@ else is changed.
 - **[hadith-api](https://github.com/fawazahmed0/hadith-api)**: three to nine ruqyah, morning and evening entries each in
   Turkish, French, Bengali, Urdu and Indonesian (32 in all), from translations of the six hadith books. The collection is
   in the public domain, but it does not name the translators, so **the terms of those translations are not verified**.
-  The owner of this app chose to include them on 1 January 2027. They are the entries marked `six-books`, and the page
-  says under each that the translator is not named.
+  The entries marked `six-books` identify the dataset and note that the translator is not named.
 - The Quran passages in these files are the translations of `data/translations/` (above), word for word.
 
 ## Translations of Hisn al-Muslim, the Forty Nawawi and the Forty Qudsi (`assets/book-tr/`)

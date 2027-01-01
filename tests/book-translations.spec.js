@@ -201,3 +201,45 @@ test("Hisn al-Muslim is translated offline without opening it first", async ({
   await open(page, "hisn", 1, "ml");
   await expect(trans(page).first()).toHaveAttribute("lang", "ml");
 });
+
+test.describe("translation edge cases", () => {
+  test.use({ serviceWorkers: "block" });
+  test("Hisn chapter without English still shows an unavailable-translation note", async ({
+    page,
+  }) => {
+    await page.route("**/book-tr/**", (route) => route.abort());
+    await open(page, "hisn", 126, "fr");
+    await expect(trans(page)).toContainText("n’a pas pu être chargée");
+    await expect(page.locator(".tr-show")).toHaveCount(0);
+  });
+
+  test("an arriving translation does not reset an active dhikr counter", async ({
+    page,
+  }) => {
+    let release;
+    const gate = new Promise((resolve) => {
+      release = resolve;
+    });
+    await page.route("**/book-tr/hisn/tr.json", async (route) => {
+      await gate;
+      await route.continue();
+    });
+    await page.addInitScript(() => localStorage.setItem("zad_lang", "tr"));
+    const chapters = read("hisn-matn.json").hadiths;
+    const chapter = chapters.find((h) =>
+      h.blocks.some((b) => b.head && +b.head.repeat > 1),
+    );
+    await page.goto(`/pages/hisn.html#${chapter.n}`, {
+      waitUntil: "domcontentloaded",
+    });
+    const counter = page.locator("#rInner .dua-count").first();
+    await expect(counter).toBeVisible();
+    const total = +(await counter.getAttribute("data-left"));
+    await counter.click();
+    await expect(counter).toHaveAttribute("data-left", String(total - 1));
+    release();
+    await page.locator("#tTrans").click();
+    await expect(trans(page).first()).toHaveAttribute("lang", "tr");
+    await expect(counter).toHaveAttribute("data-left", String(total - 1));
+  });
+});
