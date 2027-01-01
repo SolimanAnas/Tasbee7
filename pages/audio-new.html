@@ -20,22 +20,25 @@
   d.style.colorScheme = t === 'dark' ? 'dark' : 'light';
   var m = document.querySelector('meta[name="theme-color"]');
   if (m) m.content = { light: '#2b9ff3', dark: '#1d1b3a', sepia: '#8a5a2b' }[t];
-  if (l) { d.lang = l; d.dir = ['ar', 'ckb', 'ur'].indexOf(l) < 0 ? 'ltr' : 'rtl'; }
+  if (l) { d.lang = l; d.dir = ['ar', 'ckb', 'ur', 'fa'].indexOf(l) < 0 ? 'ltr' : 'rtl'; }
 })();
 </script>
 <link rel="stylesheet" href="../css/aurora.css">
 <link rel="stylesheet" href="../css/audio-offline.css">
 <style>
-@font-face{font-family:Tajawal;src:url(../fonts/Tajawal.ttf);font-weight:400;font-display:swap}
-@font-face{font-family:Tajawal;src:url(../fonts/Tajawal-Bold.ttf);font-weight:700;font-display:swap}
+/* the weights are css/fonts.css's, so that css/fonts-fa.css (Persian) joins them */
+@font-face{font-family:Tajawal;src:url(../fonts/Tajawal.ttf);font-weight:100 500;font-display:swap}
+@font-face{font-family:Tajawal;src:url(../fonts/Tajawal-Bold.ttf);font-weight:600 900;font-display:swap}
 @font-face{font-family:Amiri;src:url(../fonts/Amiri-Bold.ttf);font-weight:700;font-display:swap}
-/* Hindi and Bengali letters, as in css/fonts.css */
-@font-face { font-family: Tajawal; src: url('../fonts/Hind-Devanagari-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; ascent-override: 94%; descent-override: 34%; unicode-range: U+0900-0963, U+0966-097F, U+1CD0-1CF9, U+20B9, U+A830-A839, U+A8E0-A8FF; }
-@font-face { font-family: Tajawal; src: url('../fonts/HindSiliguri-Bengali-Regular.woff2') format('woff2'); font-weight: 400; font-display: swap; ascent-override: 94%; descent-override: 34%; unicode-range: U+0980-09FF, U+200C-200D, U+25CC; }
-@font-face { font-family: Tajawal; src: url('data:font/woff2;base64,d09GMgABAAAAAAMcAA4AAAAAB/AAAALLAAIAQgAAAAAAAAAAAAAAAAAAAAAAAAAAGhYbIBwwBmAANBEICjxLATYCJAMMCwgABCAFihIHIBsEBxGFTBJ8kcBTzfPiEUU5bRxVbKrgUS+zoLkJxz/x8fD8/qhz3/8DMs2sI6Qmtg0NZCgOafMmVyYoCddUdZJp+fPUcSt1fSMwqCH1qB+QBE8FQA3+WzWdzSY0+0Yc1RgGZTGydZu5yfjgMpFxcdTxTRgQHhdFaRIjShe2C4Mx2E76L99gsXkzSfLPyTYSKAeEkIRsSal2nWL6zP09VSyH/wG2CENGyIz1GzdF1c6XhHYemJynsjipgHQ4vTFP71GsNiZGkgCwEwDMWb48pR6UaCWb8q6/L+RdqRcB8TONbkVIyFAvE6iX60YuF5Rs+p+SjbTzb9cChPhfFchAITKUoxKQA0LK87ysoExqN3cvynMOh3cvDAgkU6su3Lq/hvFfi8ne4tG56g2ej6mu+7fqn8Ubsg8USyD4ZbXom8n34y7C8CNZ+nI3Xm6mspsCmR3KQbhmVbotE3kJ9rOiUGw/JZWOU2aEq5Rr9pAKotUbKtQcf6jIylRPxQbTdioxOZ1EmftRdDlVRHdW/f8rjcu75ZlyEk9+RQAZmoVquVKHja1JtOGeOAyWKrQ1L4GMtLkaS28pkHouToQqK7sW/cq+RmEiqovL5Upvc1+eer1BkTL7WPDok3m+VDaEq+fbRqlYe0IF1F6JeBJpdXoWGsxq5cSUn1BjgzQrWqjFMQTsjGGghLQBa1HFuXmtVqy0KvUsFE1oL+Bxo9ywQjXZ8M+V2o252cTAVvBIjUWIuLDqeHGREt6DptNAJ0kfEAIPM2CNj2eA4ifSCWIXB+TQh8dwTg2VhiiE3jBIQuGKuhZ6sDkQFehOtzQpcafISYq7KPnfS5a36KZ4EKPH8Mw2JWW2zzSIZeaBY8FCzJs9nLjeTqjfB6Fge7RSJTGPhrvIz5SVKH+WNPFjMojRMCDz5LIaFnQBGfsUuOoEJIj/3U2ivG/ptNx7+W+IVxUAAA==') format('woff2'); font-weight: 400; font-display: swap; ascent-override: 94%; descent-override: 34%; unicode-range: U+0964-0965; }
-@font-face { font-family: Tajawal; src: url('../fonts/Hind-Devanagari-Bold.woff2') format('woff2'); font-weight: 700; font-display: swap; ascent-override: 94%; descent-override: 34%; unicode-range: U+0900-0963, U+0966-097F, U+1CD0-1CF9, U+20B9, U+A830-A839, U+A8E0-A8FF; }
-@font-face { font-family: Tajawal; src: url('../fonts/HindSiliguri-Bengali-Bold.woff2') format('woff2'); font-weight: 700; font-display: swap; ascent-override: 94%; descent-override: 34%; unicode-range: U+0980-09FF, U+200C-200D, U+25CC; }
-@font-face { font-family: Tajawal; src: url('data:font/woff2;base64,d09GMgABAAAAAAMQAA4AAAAAB9gAAALAAAIAQgAAAAAAAAAAAAAAAAAAAAAAAAAAGhYbIBwwBmAANBEICjxLATYCJAMMCwgABCAFiXoHIBvsBhGFZBL8TDDPa+S7gvSRHGJRU+q95wjqx/jt3XvfMbGo1vAk1ryJSIMmHsl4yGIJMvMzJpduZVWzc5Wpfbt4sBCDJwBq8N//ulTvpesC566LhDyCrevNnwOJ3RyuraWOZwIUgdKodA9I04B2kIjEvP1b89bXqI/JzEmPky4k0AEQQgoh0GqAQWLh4uPzq1mF/4FcdIJJirvHtu1x3SCXUFQ5DmpOzWcayAu5Hiv8DmODaTGFBMAxALBs9frydatlW8v2OvjvJ3VwDkNA/M4HGKIJiYIeikAP1RBUVdCy/X9atrWbf7seIMT/OoMCGlHQAZ0AFRCy1trW0Ga1Dzev3PTldsi5gUCaf/f0wfrGzjO/Nncun+Hl1Wlr4d20Lt3+Df/7u7m9jhCaJQh+WW2emYr8mNxFGH6k5Be34qMP+cEHgWKvDiAMqzp5qIjagjNESmh2Bhm8ohRjXFOqbl4oDdHPS6VRt2hXmqyNP0qzUblSaTE396Et+Ci2g9IxhuSP/9/JjNrHAlYapZzYjoSsnoN6tdaEXWgQDOGZRiasqQoNnkKWhBadkmpJWr1l88o6DXJbO21OfaNerlZrg91zfRmkK6WeXoTh0bfJBaEhAO3rQ/w1fuBQqWslXi8qd3qDAD0zy1tln2hQd6vcrnmhgSOQOh+VpA4JeTpxrcg3GqVah+y0HJR86Abg1Kp2bFBPdvxTrSFYen2UocOyGmaMSAqbAB8q6Q1/vWcyFBcRAQiSIxzB4HAPqPUKnSjn2QlJCW4E161G4jlF4wNlaoQ7uo7inEk69PmoX6kkU6fKr8eeTkmcl7zbpge1ZILc5LPaJ7oZCtMALJmcHDkmxLs7wkXrww31RxCKwneVaom5AgcK92eulbj7KuKj5puQsCFApdkt6if7wIyETtyOZGNl8d39MuV25bI+Vul3iFcdAA==') format('woff2'); font-weight: 700; font-display: swap; ascent-override: 94%; descent-override: 34%; unicode-range: U+0964-0965; }
+/* Hindi, Bengali and Malayalam letters, as in css/fonts.css */
+@font-face { font-family: Tajawal; src: url('../fonts/Hind-Devanagari-Regular.woff2') format('woff2'); font-weight: 100 500; font-display: swap; ascent-override: 94%; descent-override: 34%; unicode-range: U+0900-0963, U+0966-097F, U+1CD0-1CF9, U+20B9, U+A830-A839, U+A8E0-A8FF; }
+@font-face { font-family: Tajawal; src: url('../fonts/HindSiliguri-Bengali-Regular.woff2') format('woff2'); font-weight: 100 500; font-display: swap; ascent-override: 94%; descent-override: 34%; unicode-range: U+0980-09FF, U+200C-200D, U+25CC; }
+@font-face { font-family: Tajawal; src: url('data:font/woff2;base64,d09GMgABAAAAAAMcAA4AAAAAB/AAAALLAAIAQgAAAAAAAAAAAAAAAAAAAAAAAAAAGhYbIBwwBmAANBEICjxLATYCJAMMCwgABCAFihIHIBsEBxGFTBJ8kcBTzfPiEUU5bRxVbKrgUS+zoLkJxz/x8fD8/qhz3/8DMs2sI6Qmtg0NZCgOafMmVyYoCddUdZJp+fPUcSt1fSMwqCH1qB+QBE8FQA3+WzWdzSY0+0Yc1RgGZTGydZu5yfjgMpFxcdTxTRgQHhdFaRIjShe2C4Mx2E76L99gsXkzSfLPyTYSKAeEkIRsSal2nWL6zP09VSyH/wG2CENGyIz1GzdF1c6XhHYemJynsjipgHQ4vTFP71GsNiZGkgCwEwDMWb48pR6UaCWb8q6/L+RdqRcB8TONbkVIyFAvE6iX60YuF5Rs+p+SjbTzb9cChPhfFchAITKUoxKQA0LK87ysoExqN3cvynMOh3cvDAgkU6su3Lq/hvFfi8ne4tG56g2ej6mu+7fqn8Ubsg8USyD4ZbXom8n34y7C8CNZ+nI3Xm6mspsCmR3KQbhmVbotE3kJ9rOiUGw/JZWOU2aEq5Rr9pAKotUbKtQcf6jIylRPxQbTdioxOZ1EmftRdDlVRHdW/f8rjcu75ZlyEk9+RQAZmoVquVKHja1JtOGeOAyWKrQ1L4GMtLkaS28pkHouToQqK7sW/cq+RmEiqovL5Upvc1+eer1BkTL7WPDok3m+VDaEq+fbRqlYe0IF1F6JeBJpdXoWGsxq5cSUn1BjgzQrWqjFMQTsjGGghLQBa1HFuXmtVqy0KvUsFE1oL+Bxo9ywQjXZ8M+V2o252cTAVvBIjUWIuLDqeHGREt6DptNAJ0kfEAIPM2CNj2eA4ifSCWIXB+TQh8dwTg2VhiiE3jBIQuGKuhZ6sDkQFehOtzQpcafISYq7KPnfS5a36KZ4EKPH8Mw2JWW2zzSIZeaBY8FCzJs9nLjeTqjfB6Fge7RSJTGPhrvIz5SVKH+WNPFjMojRMCDz5LIaFnQBGfsUuOoEJIj/3U2ivG/ptNx7+W+IVxUAAA==') format('woff2'); font-weight: 100 500; font-display: swap; ascent-override: 94%; descent-override: 34%; unicode-range: U+0964-0965; }
+@font-face { font-family: Tajawal; src: url('../fonts/Hind-Devanagari-Bold.woff2') format('woff2'); font-weight: 600 900; font-display: swap; ascent-override: 94%; descent-override: 34%; unicode-range: U+0900-0963, U+0966-097F, U+1CD0-1CF9, U+20B9, U+A830-A839, U+A8E0-A8FF; }
+@font-face { font-family: Tajawal; src: url('../fonts/HindSiliguri-Bengali-Bold.woff2') format('woff2'); font-weight: 600 900; font-display: swap; ascent-override: 94%; descent-override: 34%; unicode-range: U+0980-09FF, U+200C-200D, U+25CC; }
+@font-face { font-family: Tajawal; src: url('data:font/woff2;base64,d09GMgABAAAAAAMQAA4AAAAAB9gAAALAAAIAQgAAAAAAAAAAAAAAAAAAAAAAAAAAGhYbIBwwBmAANBEICjxLATYCJAMMCwgABCAFiXoHIBvsBhGFZBL8TDDPa+S7gvSRHGJRU+q95wjqx/jt3XvfMbGo1vAk1ryJSIMmHsl4yGIJMvMzJpduZVWzc5Wpfbt4sBCDJwBq8N//ulTvpesC566LhDyCrevNnwOJ3RyuraWOZwIUgdKodA9I04B2kIjEvP1b89bXqI/JzEmPky4k0AEQQgoh0GqAQWLh4uPzq1mF/4FcdIJJirvHtu1x3SCXUFQ5DmpOzWcayAu5Hiv8DmODaTGFBMAxALBs9frydatlW8v2OvjvJ3VwDkNA/M4HGKIJiYIeikAP1RBUVdCy/X9atrWbf7seIMT/OoMCGlHQAZ0AFRCy1trW0Ga1Dzev3PTldsi5gUCaf/f0wfrGzjO/Nncun+Hl1Wlr4d20Lt3+Df/7u7m9jhCaJQh+WW2emYr8mNxFGH6k5Be34qMP+cEHgWKvDiAMqzp5qIjagjNESmh2Bhm8ohRjXFOqbl4oDdHPS6VRt2hXmqyNP0qzUblSaTE396Et+Ci2g9IxhuSP/9/JjNrHAlYapZzYjoSsnoN6tdaEXWgQDOGZRiasqQoNnkKWhBadkmpJWr1l88o6DXJbO21OfaNerlZrg91zfRmkK6WeXoTh0bfJBaEhAO3rQ/w1fuBQqWslXi8qd3qDAD0zy1tln2hQd6vcrnmhgSOQOh+VpA4JeTpxrcg3GqVah+y0HJR86Abg1Kp2bFBPdvxTrSFYen2UocOyGmaMSAqbAB8q6Q1/vWcyFBcRAQiSIxzB4HAPqPUKnSjn2QlJCW4E161G4jlF4wNlaoQ7uo7inEk69PmoX6kkU6fKr8eeTkmcl7zbpge1ZILc5LPaJ7oZCtMALJmcHDkmxLs7wkXrww31RxCKwneVaom5AgcK92eulbj7KuKj5puQsCFApdkt6if7wIyETtyOZGNl8d39MuV25bI+Vul3iFcdAA==') format('woff2'); font-weight: 600 900; font-display: swap; ascent-override: 94%; descent-override: 34%; unicode-range: U+0964-0965; }
+@font-face { font-family: Tajawal; src: url('../fonts/AnekMalayalam-Regular.woff2') format('woff2'); font-weight: 100 500; font-display: swap; ascent-override: 90%; descent-override: 30%; unicode-range: U+0D00-0D7F, U+200C-200D, U+25CC; }
+@font-face { font-family: Tajawal; src: url('../fonts/AnekMalayalam-Bold.woff2') format('woff2'); font-weight: 600 900; font-display: swap; ascent-override: 90%; descent-override: 30%; unicode-range: U+0D00-0D7F, U+200C-200D, U+25CC; }
 /* The app's theme tokens (pages/audio.html), plus text tokens that pass 4.5:1 on these surfaces */
 :root{--bg-image:url('../images/Background-light.webp');--text-primary:#0F172A;--text-secondary:#475569;--accent-main:#10B981;--accent-rgb:16,185,129;
  --accent-text:#047857;--accent-muted:rgba(var(--accent-rgb),.13);--glass:rgba(255,255,255,.74);--glass-2:rgba(255,255,255,.52);--glass-border:rgba(15,23,42,.08);
@@ -203,8 +206,8 @@ dialog::backdrop{background:rgba(2,6,23,.45);-webkit-backdrop-filter:blur(4px);b
 .pick img{width:44px;height:44px;border-radius:13px;object-fit:cover;flex:none;background:var(--glass-2)}
 .pick .t{min-width:0}
 .pick b{display:block;font-size:15.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-/* room for Hindi and Bengali vowel marks where text is cut, as in css/fonts.css */
-:is(:lang(hi),:lang(bn)) :is(.row b,.open b,.open small,.rc b,.pick b,.primary span){padding-top:.4em;margin-top:-.4em}
+/* room for Hindi, Bengali and Malayalam vowel marks where text is cut, as in css/fonts.css */
+:is(:lang(hi),:lang(bn),:lang(ml),:lang(fa)) :is(.row b,.open b,.open small,.rc b,.pick b,.primary span){padding-top:.4em;margin-top:-.4em}
 .pick small{font-size:13px;color:var(--text-secondary);font-weight:700}
 /* settings */
 .st{display:grid;gap:14px}
@@ -470,7 +473,7 @@ window.ZadNativeMedia?.attach(audio);
 // ---------------------------------------------------------------- language
 const i18nReady=window.I18n?Promise.resolve(I18n.init()).catch(()=>{}):Promise.resolve();
 const lang=()=>(window.I18n&&I18n.getLang&&I18n.getLang())||document.documentElement.lang||'ar';
-const rtl=()=>['ar','ckb','ur'].includes(lang());
+const rtl=()=>['ar','ckb','ur','fa'].includes(lang());
 // t() with an Arabic fallback, so the page reads right even before (or without) the dictionaries
 function T(key,params,fb){
   let s=window.I18n?I18n.t(key,params||{}):key;
@@ -480,7 +483,7 @@ function T(key,params,fb){
 // some shared strings carry an emoji or an inline icon: keep just the words
 const plain=s=>String(s).replace(/<[^>]*>/g,'').replace(/[ℹ›⚠️\u{1F300}-\u{1FAFF}]/gu,'').replace(/\s+/g,' ').trim();
 let NF;
-function setNF(){const l=lang();try{NF=new Intl.NumberFormat(l==='ar'?'ar-EG':l==='bn'?'bn-u-nu-latn':l,{useGrouping:false})}catch(e){NF=new Intl.NumberFormat('en',{useGrouping:false})}}
+function setNF(){const l=lang();try{NF=new Intl.NumberFormat(l==='ar'?'ar-EG':l==='bn'||l==='fa'?l+'-u-nu-latn':l,{useGrouping:false})}catch(e){NF=new Intl.NumberFormat('en',{useGrouping:false})}}
 setNF();
 const N=n=>NF.format(n);
 const D=s=>String(s).replace(/\d/g,d=>NF.format(+d));
@@ -1117,8 +1120,8 @@ $('tmForm').addEventListener('submit',e=>{e.preventDefault();const m=Math.round(
 $('tmCancel').onclick=()=>{haptic();cancelSleep('force');closeDlg($('timer'))};
 
 // ---------------------------------------------------------------- settings
-const LANG_NAMES={ar:'العربية',en:'English',tr:'Türkçe',ur:'اردو',ckb:'کوردی',hi:'हिन्दी',bn:'বাংলা',id:'Indonesia',fr:'Français',es:'Español'};
-const LANG_WORD={ar:'اللغة',tr:'Dil',ur:'زبان',ckb:'زمان',hi:'भाषा',bn:'ভাষা',id:'Bahasa',fr:'Langue',es:'Idioma'};   // nav_language in each locale
+const LANG_NAMES={ar:'العربية',en:'English',tr:'Türkçe',ur:'اردو',ckb:'کوردی',hi:'हिन्दी',bn:'বাংলা',id:'Indonesia',fr:'Français',es:'Español',ml:'മലയാളം',fa:'فارسی'};
+const LANG_WORD={ar:'اللغة',tr:'Dil',ur:'زبان',ckb:'زمان',hi:'भाषा',bn:'ভাষা',id:'Bahasa',fr:'Langue',es:'Idioma',ml:'ഭാഷ',fa:'زبان'};   // nav_language in each locale
 function paintStatic(){
   // texts the shared dictionaries give with an emoji or an icon, or with parameters
   const l=lang();

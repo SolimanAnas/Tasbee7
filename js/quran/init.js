@@ -356,6 +356,8 @@
         id: ['Semoga Allah menerima amal kita semua', 'Sudah selesai membaca?', 'Ya', 'Belum'],
         fr: ['Qu\'Allah accepte de nous et de vous', 'Avez-vous terminé votre lecture ?', 'Oui', 'Non'],
         es: ['Que Allah acepte nuestras obras y las tuyas', '¿Has terminado de leer?', 'Sí', 'No'],
+        ml: ['അല്ലാഹു നമ്മിൽനിന്നും നിങ്ങളിൽനിന്നും സ്വീകരിക്കട്ടെ', 'പാരായണം പൂർത്തിയാക്കിയോ?', 'അതെ', 'ഇല്ല'],
+        fa: ['خداوند از ما و شما بپذیرد', 'خواندنتان تمام شد؟', 'بله', 'نه'],
       }[language] || ['تقبل الله منا ومنكم', 'هل أنهيت قراءتك؟', 'نعم', 'لا'];
       quranExitPending = true;
       window.AppDialog.confirm(copy[1], { title: copy[0], ok: copy[2], cancel: copy[3] }).then(confirmed => {
