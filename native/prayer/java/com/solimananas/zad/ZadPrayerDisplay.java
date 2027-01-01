@@ -42,13 +42,10 @@ public final class ZadPrayerDisplay extends BroadcastReceiver {
                 long now = System.currentTimeMillis();
                 ZadPrayerWidget.Display d = new ZadPrayerWidget.Display(options.optJSONObject("schedule"), now);
                 if (d.transition > now && post(context, manager, options, d)) {
-                    if (Build.VERSION.SDK_INT < 31 || alarms.canScheduleExactAlarms()) {
-                        try {
-                            alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, d.transition, tick);
-                            return;
-                        } catch (SecurityException denied) { /* Access may have changed. */ }
-                    }
-                    alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, d.transition, tick);
+                    // A passive display must not consume the app's idle-alarm quota
+                    // when a prayer sound or reminder is due. Android refreshes this
+                    // best-effort alarm when awake; the countdown's timeout prevents stale data.
+                    alarms.set(AlarmManager.RTC, d.transition, tick);
                     return;
                 }
             }

@@ -9,12 +9,15 @@
  * explicitly there (no localStorage in SW).
  */
 (function (global) {
-  'use strict';
+  "use strict";
 
   // Stored preference; default matches the app's declared default (UAE).
   function methodName() {
-    try { return localStorage.getItem('calcMethod') || 'UAE'; }
-    catch (e) { return 'UAE'; }
+    try {
+      return localStorage.getItem("calcMethod") || "UAE";
+    } catch (e) {
+      return "UAE";
+    }
   }
 
   // Asr shadow rule. 'auto' (default) uses Hanafi where it is the official
@@ -22,34 +25,57 @@
   // an Urdu UI — and the standard Shafi'i/Maliki/Hanbali rule elsewhere
   // (incl. Turkey: Diyanet's official times use the standard Asr).
   function inSouthAsia(lat, lng) {
-    lat = parseFloat(lat); lng = parseFloat(lng);
-    return isFinite(lat) && isFinite(lng) && lat >= 6 && lat <= 38.5 && lng >= 61 && lng <= 93;
+    lat = parseFloat(lat);
+    lng = parseFloat(lng);
+    return (
+      isFinite(lat) &&
+      isFinite(lng) &&
+      lat >= 6 &&
+      lat <= 38.5 &&
+      lng >= 61 &&
+      lng <= 93
+    );
   }
   function asrSetting() {
-    try { return localStorage.getItem('asrMadhab') || 'auto'; }
-    catch (e) { return 'auto'; }
+    try {
+      return localStorage.getItem("asrMadhab") || "auto";
+    } catch (e) {
+      return "auto";
+    }
   }
   // Resolved rule: 'hanafi' or 'shafi'. Page context only (reads storage).
   function asrName() {
     const s = asrSetting();
-    if (s === 'hanafi' || s === 'shafi') return s;
+    if (s === "hanafi" || s === "shafi") return s;
     try {
-      if ((localStorage.getItem('zad_lang') || '') === 'ur') return 'hanafi';
-      if (inSouthAsia(localStorage.getItem('prayer_lat'), localStorage.getItem('prayer_lng'))) return 'hanafi';
-    } catch (e) { /* no storage (service worker) */ }
-    return 'shafi';
+      if ((localStorage.getItem("zad_lang") || "") === "ur") return "hanafi";
+      if (
+        inSouthAsia(
+          localStorage.getItem("prayer_lat"),
+          localStorage.getItem("prayer_lng"),
+        )
+      )
+        return "hanafi";
+    } catch (e) {
+      /* no storage (service worker) */
+    }
+    return "shafi";
   }
 
-  const keys = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
+  const keys = ["fajr", "sunrise", "dhuhr", "asr", "maghrib", "isha"];
   function adjustments(raw) {
     if (raw === undefined) {
-      try { raw = JSON.parse(localStorage.getItem('prayerAdjustments')); }
-      catch { raw = null; }
+      try {
+        raw = JSON.parse(localStorage.getItem("prayerAdjustments"));
+      } catch {
+        raw = null;
+      }
     }
     const result = {};
     for (const key of keys) {
       const value = raw && raw[key];
-      result[key] = Number.isInteger(value) && Math.abs(value) <= 30 ? value : 0;
+      result[key] =
+        Number.isInteger(value) && Math.abs(value) <= 30 ? value : 0;
     }
     return result;
   }
@@ -59,24 +85,90 @@
   function method(name, asr, offsets) {
     let m;
     switch (name || methodName()) {
-      case 'UmmAlQura': m = adhan.CalculationMethod.UmmAlQura(); break;
-      case 'Egypt':     m = adhan.CalculationMethod.Egyptian(); break;
-      case 'Karachi':   m = adhan.CalculationMethod.Karachi(); break;
-      case 'UAE':       m = adhan.CalculationMethod.Dubai(); break;
-      default:          m = adhan.CalculationMethod.MuslimWorldLeague();
+      case "UmmAlQura":
+        m = adhan.CalculationMethod.UmmAlQura();
+        break;
+      case "Egypt":
+        m = adhan.CalculationMethod.Egyptian();
+        break;
+      case "Karachi":
+        m = adhan.CalculationMethod.Karachi();
+        break;
+      case "UAE":
+        m = adhan.CalculationMethod.Dubai();
+        break;
+      default:
+        m = adhan.CalculationMethod.MuslimWorldLeague();
     }
-    m.madhab = (asr || asrName()) === 'hanafi' ? adhan.Madhab.Hanafi : adhan.Madhab.Shafi;
+    m.madhab =
+      (asr || asrName()) === "hanafi"
+        ? adhan.Madhab.Hanafi
+        : adhan.Madhab.Shafi;
     m.adjustments = adjustments(offsets);
     return m;
   }
 
-  // adhan.PrayerTimes for the given coords/date, or null when impossible.
-  function times(lat, lng, date, name, offsets) {
-    if (typeof adhan === 'undefined') return null;
-    lat = parseFloat(lat); lng = parseFloat(lng);
+  // Validate the effective offsets on every computed day. A saved setting can
+  // become invalid after a season, location or calculation-method change.
+  function times(lat, lng, date, name, offsets, asr) {
+    if (typeof adhan === "undefined") return null;
+    lat = parseFloat(lat);
+    lng = parseFloat(lng);
     if (!isFinite(lat) || !isFinite(lng)) return null;
-    return new adhan.PrayerTimes(new adhan.Coordinates(lat, lng), date || new Date(), method(name, undefined, offsets));
+    const coords = new adhan.Coordinates(lat, lng);
+    const day = date || new Date();
+    const applied = adjustments(offsets);
+    for (let attempt = 0; attempt <= keys.length; attempt++) {
+      const result = new adhan.PrayerTimes(
+        coords,
+        day,
+        method(name, asr, applied),
+      );
+      let changed = false;
+      for (let i = 1; i < keys.length; i++) {
+        const a = keys[i - 1],
+          b = keys[i];
+        if (
+          Number.isFinite(result[a]?.getTime()) &&
+          Number.isFinite(result[b]?.getTime()) &&
+          result[a] >= result[b]
+        ) {
+          if (applied[a] || applied[b]) {
+            applied[a] = applied[b] = 0;
+            changed = true;
+          }
+        }
+      }
+      if (!changed) return result;
+    }
+    return new adhan.PrayerTimes(coords, day, method(name, asr, {}));
   }
 
-  global.PrayerService = { keys, adjustments, methodName, method, times, asrSetting, asrName };
-})(typeof self !== 'undefined' ? self : this);
+  // Adjacent dates are necessary when an adjusted Isha or Fajr crosses midnight.
+  function next(lat, lng, now, name, offsets, asr) {
+    const current = now || new Date();
+    let best = null;
+    for (let i = -1; i <= 1; i++) {
+      const day = new Date(current);
+      day.setHours(12, 0, 0, 0);
+      day.setDate(day.getDate() + i);
+      const pt = times(lat, lng, day, name, offsets, asr);
+      for (const key of keys) {
+        const date = pt?.[key];
+        if (date > current && (!best || date < best.date)) best = { key, date };
+      }
+    }
+    return best;
+  }
+
+  global.PrayerService = {
+    keys,
+    adjustments,
+    methodName,
+    method,
+    times,
+    next,
+    asrSetting,
+    asrName,
+  };
+})(typeof self !== "undefined" ? self : this);

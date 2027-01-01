@@ -245,52 +245,78 @@ async function dispatchDue(env) {
   const MAX_LATE = 5 * 60 * 1000; // don't fire events that are >5 min stale (e.g. after a cron outage)
 
   const keys = await listAllSubKeys(env);
-  await Promise.all(keys.map(async ({ name }) => {
-    const raw = await env.PUSH_SUBS.get(name);
-    if (!raw) return;
+  await Promise.all(
+    keys.map(async ({ name }) => {
+      const raw = await env.PUSH_SUBS.get(name);
+      if (!raw) return;
 
-    let rec;
-    try { rec = JSON.parse(raw); } catch { return; }
-
-    // Backward compat: legacy records were the bare subscription object
-    const subscription = rec.subscription || rec;
-    const schedule = Array.isArray(rec.schedule) ? rec.schedule : [];
-    if (!subscription || !subscription.endpoint || !schedule.length) return;
-    // Records stored before endpoint validation existed may point anywhere.
-    if (!isPushEndpoint(subscription.endpoint)) { await env.PUSH_SUBS.delete(name); return; }
-
-    const cursor = rec.lastDispatch || 0;
-    const due = schedule.filter(e => e.ts <= now && e.ts > cursor && e.ts > now - MAX_LATE);
-    if (!due.length) return;
-
-    let gone = false;
-    for (const e of due) {
+      let rec;
       try {
-        const status = await sendPushToSubscriber(env, subscription, {
-          title: e.title || '🔔 زاد المسلم',
-          body:  e.body  || '',
-          tag:   e.tag   || 'zad-muslim',
-          data:  { url: e.url || './index.html', type: e.tag || 'default' }
-        }, {
-          // Time-critical: deliver immediately. The push service holds a message
-          // while the phone is offline and delivers it on reconnect, so a short
-          // TTL makes it drop stale ones itself: a prayer alert that can't arrive
-          // within 5 min is worse than none; other reminders get 30 min.
-          urgency: 'high',
-          ttl: /^(prayer|pre|post)-/.test(e.tag || '') ? 300 : 1800
-        });
-        if (status === 410 || status === 404) { gone = true; break; }
-      } catch { /* transient — will retry next minute if still within MAX_LATE */ }
-    }
+        rec = JSON.parse(raw);
+      } catch {
+        return;
+      }
 
-    if (gone) { await env.PUSH_SUBS.delete(name); return; }
+      // Backward compat: legacy records were the bare subscription object
+      const subscription = rec.subscription || rec;
+      const schedule = Array.isArray(rec.schedule) ? rec.schedule : [];
+      if (!subscription || !subscription.endpoint || !schedule.length) return;
+      // Records stored before endpoint validation existed may point anywhere.
+      if (!isPushEndpoint(subscription.endpoint)) {
+        await env.PUSH_SUBS.delete(name);
+        return;
+      }
 
-    // Advance cursor and drop events that are now in the past
-    rec.subscription = subscription;
-    rec.schedule = schedule.filter(e => e.ts > now);
-    rec.lastDispatch = now;
-    await env.PUSH_SUBS.put(name, JSON.stringify(rec), { expirationTtl: SUB_TTL_SECONDS });
-  }));
+      const cursor = rec.lastDispatch || 0;
+      const due = schedule.filter(
+        (e) => e.ts <= now && e.ts > cursor && e.ts > now - MAX_LATE,
+      );
+      if (!due.length) return;
+
+      let gone = false;
+      for (const e of due) {
+        try {
+          const status = await sendPushToSubscriber(
+            env,
+            subscription,
+            {
+              title: e.title || "🔔 زاد المسلم",
+              body: e.body || "",
+              tag: e.tag || "zad-muslim",
+              data: { url: e.url || "./index.html", type: e.tag || "default" },
+            },
+            {
+              // Time-critical: deliver immediately. The push service holds a message
+              // while the phone is offline and delivers it on reconnect, so a short
+              // TTL makes it drop stale ones itself: a prayer alert that can't arrive
+              // within 5 min is worse than none; other reminders get 30 min.
+              urgency: "high",
+              ttl: /^(prayer|pre|post)-/.test(e.tag || "") ? 300 : 1800,
+            },
+          );
+          if (status === 410 || status === 404) {
+            gone = true;
+            break;
+          }
+        } catch {
+          /* transient — will retry next minute if still within MAX_LATE */
+        }
+      }
+
+      if (gone) {
+        await env.PUSH_SUBS.delete(name);
+        return;
+      }
+
+      // Advance cursor and drop events that are now in the past
+      rec.subscription = subscription;
+      rec.schedule = schedule.filter((e) => e.ts > now);
+      rec.lastDispatch = now;
+      await env.PUSH_SUBS.put(name, JSON.stringify(rec), {
+        expirationTtl: SUB_TTL_SECONDS,
+      });
+    }),
+  );
 }
 
 // ====== MAIN ======

@@ -145,8 +145,9 @@ and both Dua variants on a phone with the screen locked.
 ## Phone and SD card imports
 
 The existing pre-wrap command registers ZadAdhanFiles and its non-exported
-provider. Rebuild the wrapper for Android 8+ notification channels. Older
-native builds keep the bundled choices. The audio picker uses the system file
+provider. Rebuild the wrapper for Android 8+ notification channels. Older native builds keep the original bundled Adhan for background alerts; web
+previews and prayer settings remain usable, and new native audio choices are
+activated only after the next planned wrapper update. The audio picker uses the system file
 chooser and requires no shared-storage permissions.
 
 The web app stores the selected audio and name in IndexedDB on the device.
@@ -161,3 +162,8 @@ On a phone, test the file picker with internal storage and a removable card,
 then disconnect the card. Preview, rename and assign an import. Check the
 next alarm with the screen locked, with and without a Dua, and after reboot.
 Delete the import and confirm the next scheduled sound uses the fallback.
+
+The optional lock-screen display refresh is best-effort and never requests a
+wake-up/while-idle alarm. This leaves Android's idle-alarm quota for actual
+prayer alerts. Test prayer/reminder delivery with the screen locked in Doze,
+then unlock and verify the next-prayer countdown refreshes.
