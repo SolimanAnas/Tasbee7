@@ -235,8 +235,8 @@ export default {
   'azkar_theme_dark': 'Karanlık',
   'azkar_theme_warm': 'Sıcak',
   'azkar_theme_light': 'Aydınlık',
-  'azkar_swipe_nav': 'Kart üzerinde sola/sağa kaydırarak gezinin',
-  'azkar_swipe_hint': 'Yakınlaştırma yaparken yanlış gezinmeyi önlemek için varsayılan olarak devre dışıdır. Alttaki Önceki/Sonraki düğmeleri her zaman çalışır.',
+  'azkar_swipe_nav': "Kaydırarak gezinme",
+  'azkar_swipe_hint': "Zikri değiştirmek için kartı sağa veya sola kaydırın.",
   'azkar_sound': 'Ses',
   'azkar_morning_sound': '<img src="../img/SVG/sun.svg" class="setting-icon" style="width:1em;height:1em;vertical-align:-0.125em;"> Sabah',
   'azkar_evening_sound': '<img src="../img/SVG/moon.svg" class="setting-icon" style="width:1em;height:1em;vertical-align:-0.125em;"> Akşam',
@@ -823,7 +823,9 @@ export default {
   'azkar_prev': `Önceki`,
   'azkar_ruqyah': `Rukye`,
   'azkar_translation': `Çeviri`,
-  'azkar_translation_show': "Zikrin çevirisini göster",
+  'azkar_translate': "Çeviri",
+  'azkar_empty': "Bu zikir için çeviri bulunmuyor.",
+  'azkar_reading': "Okuma",
   'azkar_warm': `Sıcak`,
 
   // Hisn Al-Muslim page
