@@ -127,6 +127,13 @@
     #postDelays label { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:8px; }
     #postDelays select { max-width:110px; margin:0; }
     #postHint { margin-block:8px; }
+    #localAdhans { margin:8px 0 15px; padding:12px; border-radius:12px; background:var(--subtle); }
+    #localAdhans p { margin-block:6px; }
+    #localAdhans fieldset { border:0; min-width:0; padding:0; margin:0; }
+    .recording { border-top:1px solid var(--glass-border); margin-top:10px; padding-top:10px; }
+    .recording input { width:100%; min-height:44px; color:inherit; font:inherit; padding:8px;
+      background:var(--card-bg); border:1px solid var(--glass-border); border-radius:10px; }
+    .recording audio { width:100%; margin-top:8px; }
     .adhan-choice { margin-bottom:10px; }
     .adhan-choice label { display:block; font-weight:700; margin-bottom:4px; }
     .adhan-controls { display:flex; align-items:start; gap:8px; }
@@ -299,6 +306,16 @@
         </span>
       </label>
       
+      <div id="localAdhans">
+        <fieldset id="importControls" disabled>
+          <input id="adhanFile" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.opus,.aac" hidden>
+          <button type="button" class="btn btn-secondary" id="pickAdhan" data-i18n="adhan_import"
+                  aria-describedby="importHint" onclick="document.getElementById('adhanFile').click()">استيراد أذان</button>
+          <p id="importHint" data-i18n="adhan_import_hint"></p>
+          <p id="importStatus" role="status"></p>
+          <div id="importedList"></div>
+        </fieldset>
+      </div>
       <div id="defaultAdhan"></div>
       <details class="times-panel" id="prayerVoices">
         <summary><span data-i18n="adhan_each">اختيار صوت لكل صلاة</span><span class="summary-chevron" aria-hidden="true"></span></summary>
@@ -449,6 +466,7 @@
   <script src="../js/prayer-service.js"></script>
   <script src="../js/schedule-builder.js"></script>
   <script src="../js/featured-adhans.js"></script>
+  <script src="../js/adhan-imports.js"></script>
   <script src="../js/native-notifications.js"></script>
   <script src="../js/notifications.js"></script>
   <meta name="i18n-title" content="notif_title">
@@ -554,6 +572,95 @@
       if (window.NativeNotifications) window.NativeNotifications.openExactAlarmSettings();
     }
 
+    const importControls = document.getElementById('importControls');
+    const importStatus = document.getElementById('importStatus');
+    const importedList = document.getElementById('importedList');
+
+    async function changeRecordings(action, message = 'adhan_storage_error') {
+      importControls.disabled = true;
+      importStatus.textContent = '…';
+      try {
+        await action();
+        importStatus.textContent = '';
+        renderRecordings();
+        updateUI();
+      } catch {
+        importStatus.textContent = t(message);
+      } finally {
+        importControls.disabled = false;
+      }
+    }
+
+    document.getElementById('adhanFile').onchange = event => {
+      const file = event.target.files[0];
+      event.target.value = '';
+      if (file) changeRecordings(() => ZadImports.add(file), 'adhan_import_error');
+    };
+
+    function renderRecordings() {
+      importedList.replaceChildren();
+      for (const track of ZadAdhans.tracks.filter(item => item.local)) {
+        const row = document.createElement('div');
+        row.className = 'recording';
+        const name = document.createElement('input');
+        name.value = track.ar;
+        name.dir = 'auto';
+        name.maxLength = 80;
+        name.setAttribute('aria-label', t('adhan_import') + ' · ' + track.ar);
+        const audio = document.createElement('audio');
+        audio.controls = true;
+        audio.preload = 'none';
+        audio.src = track.src;
+        audio.setAttribute('aria-label', track.ar);
+        const buttons = document.createElement('div');
+        buttons.className = 'btn-group';
+        const save = document.createElement('button');
+        save.type = 'button';
+        save.className = 'btn btn-primary';
+        save.textContent = t('save');
+        save.onclick = () => changeRecordings(async () => {
+          await ZadImports.rename(track, name.value);
+          if (NotificationSystem.isNative) await NotificationSystem.syncNative();
+        });
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'btn btn-secondary';
+        del.textContent = t('delete');
+        del.onclick = async () => {
+          if (!await AppDialog.confirm(t('adhan_delete'), { danger: true, icon: 'delete' })) return;
+          await changeRecordings(async () => {
+            audio.pause();
+            stopAdhanPreview();
+            if (NotificationSystem._adhanAudio?.src === track.src) NotificationSystem.stopAdhan();
+            await ZadImports.remove(track);
+            const voices = ZadAdhans.clean(NotificationSystem.settings.adhanVoices);
+            NotificationSystem.toggleSetting('adhanVoices', voices);
+          });
+        };
+        buttons.append(save, del);
+        row.append(name, audio, buttons);
+        importedList.append(row);
+      }
+    }
+
+    function importsReady() {
+      ZadImports.ready.then(available => {
+        importControls.disabled = !available;
+        if (!available) importStatus.textContent = t('adhan_unavailable');
+        renderRecordings();
+        updateUI();
+      });
+    }
+    window.addEventListener('adhan:ready', importsReady);
+    window.addEventListener('langchange', renderRecordings);
+    document.addEventListener('play', e => {
+      if (e.target.tagName !== 'AUDIO') return;
+      for (const other of document.querySelectorAll('#importedList audio, #adhanPreview, #duaPreview')) {
+        if (other !== e.target) other.pause();
+      }
+      NotificationSystem.stopAdhan();
+    }, true);
+
     function stopAdhanPreview() {
       const player = document.getElementById('adhanPreview');
       player.pause();
@@ -614,7 +721,7 @@
         select.replaceChildren();
         if (!shared) select.add(new Option(t('adhan_inherit'), ''));
         select.add(new Option(t('adhan_original'), 'original'));
-        for (const track of catalog.tracks) {
+        for (const track of [...catalog.tracks].sort((a, b) => Number(!!b.local) - Number(!!a.local))) {
           if (track.fajrOnly && key !== 'fajr') continue;
           const name = rtl ? track.ar : track.en;
           const note = track.fajrOnly ? ' · ' + t('prayer_fajr') : '';

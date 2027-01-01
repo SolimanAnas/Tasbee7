@@ -131,8 +131,8 @@ done
 
 The pre-wrap sync reads `js/featured-adhans.js` and writes three sounds per
 recording to `res/raw`. It copies the call and creates two variants by appending
-one of the matching Dua segments from `native/adhan/`. These add about 29 MiB
-of Android resources before compression. The web recordings add about 8 MiB.
+one of the matching Dua segments from `native/adhan/`. These add about 31 MiB
+of Android resources before compression. The web recordings add about 9 MiB.
 Only selected combinations get notification channels.
 
 Keep all featured calls and Dua segments in the same frame format when
@@ -141,3 +141,23 @@ replacing audio. Use headerless, constant-rate mono MP3 at 24 kHz and
 600 ms pause. Run `node tests/node/android-release.test.cjs` to verify
 the joins. Test the original sound, a shared selection, a Fajr override
 and both Dua variants on a phone with the screen locked.
+
+## Phone and SD card imports
+
+The existing pre-wrap command registers ZadAdhanFiles and its non-exported
+provider. Rebuild the wrapper for Android 8+ notification channels. Older
+native builds keep the bundled choices. The audio picker uses the system file
+chooser and requires no shared-storage permissions.
+
+The web app stores the selected audio and name in IndexedDB on the device.
+The Android bridge also writes 24 kHz mono WAV files to the private
+no-backup directory. It creates the variant with the selected Dua on first
+use. Removing the original file or ejecting the card leaves the copy intact.
+Deleting the import removes the local copies and corresponding channels.
+A missing prayer override uses the default. A missing default uses the original
+Adhan. Changing devices requires importing the file again.
+
+On a phone, test the file picker with internal storage and a removable card,
+then disconnect the card. Preview, rename and assign an import. Check the
+next alarm with the screen locked, with and without a Dua, and after reboot.
+Delete the import and confirm the next scheduled sound uses the fallback.

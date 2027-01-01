@@ -193,7 +193,9 @@ PDF.js 6.5.438, Mozilla and contributors, Apache License 2.0. The unmodified leg
 
 ## Featured Adhans
 
-Recording names and catalog IDs come from [Assabile’s Adhan collection](https://ar.assabile.com/adhan-call-prayer).
+Nasser Al-Qatami (ناصر القطامي) was supplied as `510_NaserElQetami_Azan_Call_To_Prayer.mp3` and is stored as `assets/adhan/qetami.mp3`.
+
+The other ten recording names and catalog IDs come from [Assabile’s Adhan collection](https://ar.assabile.com/adhan-call-prayer).
 The app stores volume-adjusted MP3s in `assets/adhan/`. The two Mulla files
 are similar versions distinguished by their running times. The original
 metadata for a133 identifies it as a Fajr call.

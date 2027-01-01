@@ -3,6 +3,7 @@
 (function (root) {
   'use strict';
   const tracks = [
+    ['qetami', 'ناصر القطامي', 'Nasser Al-Qatami', '2:13'],
     ['a121', 'علي بن أحمد ملا', 'Ali bin Ahmed Mulla', '3:24'],
     ['a123', 'علي بن أحمد ملا', 'Ali bin Ahmed Mulla', '3:22'],
     ['a138', 'عبد الباسط عبد الصمد', 'Abdul Basit Abdus Samad', '3:20'],

@@ -2349,6 +2349,7 @@ try { if (localStorage.getItem('homeGridView') !== 'list') document.body.classLi
 <script src="js/native-init.js"></script>
 <script src="js/native-location.js"></script>
 <script src="js/featured-adhans.js"></script>
+<script src="js/adhan-imports.js"></script>
 <script src="js/native-notifications.js"></script>
 <script src="js/native-transfer.js"></script>
 <script src="js/schedule-builder.js"></script>
@@ -3269,7 +3270,20 @@ function resyncNotifications() {
     NotificationSystem.refreshPrayerTimes().catch(() => {});
   }
 }
-async function resetData() { if (await AppDialog.confirm(t('confirm_reset_data'), { icon: 'warn', danger: true })) { localStorage.clear(); location.reload(); } }
+async function resetData() {
+  if (!await AppDialog.confirm(t('confirm_reset_data'), { icon: 'warn', danger: true })) return;
+  try {
+    await window.ZadImports.ready;
+    for (const track of window.ZadAdhans.tracks.filter(item => item.local)) {
+      await window.ZadImports.remove(track);
+    }
+  } catch {
+    await AppDialog.alert(t('adhan_storage_error'), {icon: 'error'});
+    return;
+  }
+  localStorage.clear();
+  location.reload();
+}
 function shareApp() {
   const link = 'https://play.google.com/store/apps/details?id=io.github.solimananas.twa';
   

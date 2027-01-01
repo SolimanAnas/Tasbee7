@@ -259,3 +259,42 @@ test('Featured Adhans use the correct Android channels with or without a Dua', a
     return window.__native.channels.some(c => c.id === n.channelId && c.sound === n.sound);
   }))).toBe(true);
 });
+
+test('Imported Adhan supplies Android PCM, Dua and channel fallback on deletion', async ({page}) => {
+  await installNativeApp(page);
+  await page.addInitScript(() => {
+    const cap = window.Capacitor;
+    cap.getPlatform = () => 'android';
+    cap.isPluginAvailable = name => name === 'ZadAdhanFiles';
+    const sizes = window.importedSizes = {};
+    cap.Plugins.ZadAdhanFiles = {
+      supported: async () => ({available:true}),
+      begin: async ({key}) => { sizes[key] = 0; },
+      append: async ({key,data}) => { sizes[key] += atob(data).length; },
+      finish: async () => {},
+      channel: async ({key}) => ({available: !!sizes[key]}),
+      remove: async ({id}) => {
+        for (const key of Object.keys(sizes)) if (key.startsWith('zad_' + id)) delete sizes[key];
+      }
+    };
+  });
+  await open(page);
+  await expect(page.locator('#pickAdhan')).toBeEnabled();
+  await page.locator('#adhanFile').setInputFiles(require('node:path').resolve(__dirname, '../assets/adhan/qetami.mp3'));
+  const option = page.locator('#adhan-all option[value^="local_"]');
+  await expect(option).toHaveCount(1, {timeout:15000});
+  const id = await option.getAttribute('value');
+  await page.selectOption('#adhan-all', id);
+  const channel = async () => (await pending(page)).find(n => n.extra.tag === 'prayer-dhuhr')?.channelId;
+  const key = 'zad_' + id;
+  await expect.poll(channel, {timeout:10000}).toBe(key + '_off');
+  await page.selectOption('#duaVoice', 'mishary');
+  await expect.poll(channel, {timeout:15000}).toBe(key + '_mishary');
+  const sizes = await page.evaluate(() => window.importedSizes);
+  expect(Math.floor(sizes[key+'_off'] / 48000)).toBe(133);
+  expect((sizes[key+'_mishary'] - sizes[key+'_off']) / 48000).toBeCloseTo(18, 0);
+  await page.locator('#importedList .btn-secondary').click();
+  await page.locator('.app-dlg-ok').click();
+  await expect.poll(channel).toBe('adhan_mishary_v1');
+  expect(await page.evaluate(() => window.importedSizes)).toEqual({});
+});

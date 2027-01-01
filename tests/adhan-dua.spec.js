@@ -56,7 +56,7 @@ test('Featured Adhans preview, persist and respect prayer-specific choices', asy
   await page.goto('/pages/notifications.html');
   const all = page.locator('#adhan-all');
   await expect(all).toHaveValue('original');
-  await expect(all.locator('option')).toHaveCount(10);
+  await expect(all.locator('option')).toHaveCount(11);
   await expect(all.locator('option[value="a121"]')).toContainText('علي بن أحمد ملا');
   await expect(all.locator('option[value="a123"]')).toContainText('3:22');
   await all.selectOption('a121');

@@ -121,6 +121,13 @@
         if (dua) channels.set('prayer-' + key, dua);
         continue;
       }
+      if (track.local) {
+        channels.set('prayer-' + key, {
+          id: 'zad_' + track.id + '_' + (voice || 'off'), track, voice,
+          name: track.ar + (dua ? ' · ' + dua.name : '')
+        });
+        continue;
+      }
       const sound = 'azan_' + track.id + (dua ? '_' + voice : '');
       channels.set('prayer-' + key, {
         id: sound + '_v1', sound: sound + '.mp3',
@@ -138,9 +145,20 @@
       var exact = false;
       const selected = adhan ? selectedChannels(choices, voice) : new Map();
       const unique = new Map(Array.from(selected.values(), c => [c.id, c]));
-      const ready = Array.from(unique.values(), c => LN.createChannel({
-        importance: 5, visibility: 1, vibration: true, ...c
-      }));
+      const ready = Array.from(unique.values(), async c => {
+        if (!c.track) return LN.createChannel({ importance: 5, visibility: 1, vibration: true, ...c });
+        try {
+          await window.ZadImports.channel(c);
+        } catch (error) {
+          // Never cancel all alarms because a single recording went missing.
+          console.warn('Custom Adhan unavailable, using original', error);
+          const fallback = duaChannels[voice];
+          if (fallback) await LN.createChannel({ importance: 5, visibility: 1, vibration: true, ...fallback });
+          for (const [tag, choice] of selected) {
+            if (choice.id === c.id) selected.set(tag, fallback);
+          }
+        }
+      });
       return Promise.all(ready).then(function () { return NN.exactAlarmAllowed(); })
         .then(function (allowed) { exact = allowed; return LN.getPending(); }).then(function (p) {
         var old = (p && p.notifications) || [];
@@ -160,7 +178,7 @@
             if (adhan && /^prayer-/.test(e.tag)) {
               const channel = selected.get(e.tag);
               if (channel) item.channelId = channel.id;
-              item.sound = channel ? channel.sound : ADHAN_SOUND; // Android 7 and older
+              if (!channel?.track) item.sound = channel ? channel.sound : ADHAN_SOUND; // Android 7 and older
             }
             return item;
           });

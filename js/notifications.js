@@ -154,13 +154,12 @@ const NotificationSystem = {
     // Android app: wait until the real permission is known, so the first render is right.
     if (this.isNative) await window.NativeNotifications.ready;
 
-    if (!this.isSupported) {
-      console.warn('⚠️ Notifications not supported in this browser');
-      return;
-    }
-
+    // Load device-only recordings before validating saved prayer selections.
+    await window.ZadImports.ready;
     this.generateUserId();
     this.loadState();
+    window.dispatchEvent(new Event('adhan:ready'));
+    if (!this.isSupported) return;
     void this.isPlayApp;   // record the Play-app launch referrer while it is present
 
     // Before any await: finding the location or the worker can take a while,
@@ -1073,13 +1072,14 @@ const NotificationSystem = {
 
   adhanSource(key) {
     const track = window.ZadAdhans.resolve(this.settings.adhanVoices, key);
-    return _assetUrl(track?.src || this.ADHAN_SRC);
+    return track?.local ? track.src : _assetUrl(track?.src || this.ADHAN_SRC);
   },
 
   async playAdhan(key) {
     this.stopAdhan();
     document.getElementById('duaPreview')?.pause();
     document.getElementById('adhanPreview')?.pause();
+    document.querySelectorAll('#importedList audio').forEach(a => a.pause());
     const source = this.adhanSource(key);
     let canFallback = source !== _assetUrl(this.ADHAN_SRC);
     const audio = new Audio(source);
