@@ -77,19 +77,18 @@ test.describe("adhkar meanings", () => {
     await expect(page.locator("#translationEnglish")).toBeHidden();
   });
 
-  test("an unverified Turkish translation is left out, with the English on request", async ({
+  test("a translation from the hadith books says its translator is not named", async ({
     page,
   }) => {
+    const file = read("azkar-tr/tr.json");
     await open(page, "tr");
     await expect(meaning(page)).toHaveAttribute("lang", "tr");
     await show(page, 26);
-    await page.locator("#translationBtn").click();
-    await expect(page.locator("#translationEmpty")).toBeVisible();
-    await expect(meaning(page)).toBeHidden();
-    await expect(page.locator("#translationSource")).toBeHidden();
-    await page.locator("#translationEnglish").click();
-    await expect(meaning(page)).toHaveAttribute("lang", "en");
-    await expectMeaning(page, azkar.morning.find((z) => z.id === 26).english);
+    await expect(meaning(page)).toHaveAttribute("lang", "tr");
+    await expectMeaning(page, file.entries["morning:26"].text);
+    await expect(page.locator("#translationSource")).toContainText(
+      "translator not named",
+    );
   });
 
   test("a text that renders a close wording says so", async ({ page }) => {
