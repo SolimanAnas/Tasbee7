@@ -1,0 +1,43 @@
+name: Book translation checks
+on:
+  push:
+    branches: [tmp/book-translations]
+permissions:
+  contents: write
+env:
+  BR: ${{ github.ref_name }}
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - run: npm ci && npx playwright install --with-deps chromium
+      - run: |
+          mkdir -p tmp-results
+          npx playwright test --shard=${{ matrix.shard }}/4 --reporter=line > /tmp/out.txt 2>&1 || true
+          sed 's/\x1b\[[0-9;]*[A-Za-z]//g' /tmp/out.txt | grep -v '^\[[0-9]*/' | tail -n 300 > tmp-results/shard-${{ matrix.shard }}.txt
+      - run: bash tmp-ci/save.sh tmp-results
+  shots:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - run: npm ci && npx playwright install --with-deps chromium
+      - run: |
+          mkdir -p tmp-results tmp-shots
+          npx playwright test tests/book-translations.spec.js tests/azkar-translations.spec.js --retries=0 --reporter=line > /tmp/out.txt 2>&1 || true
+          sed 's/\x1b\[[0-9;]*[A-Za-z]//g' /tmp/out.txt | grep -v '^\[[0-9]*/' | tail -n 300 > tmp-results/own.txt
+      - run: bash tmp-ci/save.sh tmp-results
+      - run: |
+          node tests/server.js > /dev/null 2>&1 & sleep 2
+          node tmp-ci/shots.cjs > tmp-shots/log.txt 2>&1 || true
+      - run: bash tmp-ci/save.sh tmp-shots
