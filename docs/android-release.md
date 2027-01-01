@@ -126,3 +126,18 @@ for voice in shaarawi mishary; do
     "native/release/res/raw/azan_${voice}.mp3"
 done
 ```
+
+## Featured Adhans
+
+The pre-wrap sync reads `js/featured-adhans.js` and writes three sounds per
+recording to `res/raw`. It copies the call and creates two variants by appending
+one of the matching Dua segments from `native/adhan/`. These add about 29 MiB
+of Android resources before compression. The web recordings add about 8 MiB.
+Only selected combinations get notification channels.
+
+Keep all featured calls and Dua segments in the same frame format when
+replacing audio. Use headerless, constant-rate mono MP3 at 24 kHz and
+32 kbps with no Xing or ID3 tags. The Dua segments include a leading
+600 ms pause. Run `node tests/node/android-release.test.cjs` to verify
+the joins. Test the original sound, a shared selection, a Fajr override
+and both Dua variants on a phone with the screen locked.

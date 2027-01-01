@@ -98,6 +98,7 @@ const NotificationSystem = {
     quietHours: true,
     autoLocation: true,
     streakReminders: true,   // FIX: was missing — caused toggle in notifications.html to break
+    adhanVoices: { all: 'original' },
     duaVoice: 'off',
     adhan: true,             // play assets/azan.mp3 at prayer time while the app is open
     pushEnabled: false
@@ -522,7 +523,7 @@ const NotificationSystem = {
     if (!this.isNative) return { ok: false, reason: 'not_native' };
     const nn = window.NativeNotifications;
     const events = (this.settings.enabled && this.hasLocation()) ? this.buildSchedule(nn.horizonDays) : [];
-    return nn.sync(events, { adhan: !!this.settings.adhan, duaVoice: this.settings.duaVoice });
+    return nn.sync(events, { adhan: !!this.settings.adhan, duaVoice: this.settings.duaVoice, adhanVoices: this.settings.adhanVoices });
   },
 
   // Build absolute-time notification events for the next `days` days.
@@ -736,6 +737,7 @@ const NotificationSystem = {
         const minutes = parsed.preReminderMinutes;
         if (!Number.isInteger(minutes) || minutes < 1 || minutes > 60) delete parsed.preReminderMinutes;
         if (!['shaarawi', 'mishary'].includes(parsed.duaVoice)) parsed.duaVoice = 'off';
+        parsed.adhanVoices = window.ZadAdhans.clean(parsed.adhanVoices);
         const post = {};
         for (const key of ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha']) {
           const delay = parsed.postMinutes?.[key];
@@ -1069,10 +1071,18 @@ const NotificationSystem = {
       ? _assetUrl('assets/dua_' + voice + '.mp3') : '';
   },
 
+  adhanSource(key) {
+    const track = window.ZadAdhans.resolve(this.settings.adhanVoices, key);
+    return _assetUrl(track?.src || this.ADHAN_SRC);
+  },
+
   async playAdhan(key) {
     this.stopAdhan();
     document.getElementById('duaPreview')?.pause();
-    const audio = new Audio(_assetUrl(this.ADHAN_SRC));
+    document.getElementById('adhanPreview')?.pause();
+    const source = this.adhanSource(key);
+    let canFallback = source !== _assetUrl(this.ADHAN_SRC);
+    const audio = new Audio(source);
     audio.preload = 'auto';
     // Reuse the authorized media element. A stop, error or replacement never
     // starts the Dua, even if an old ended event arrives after cancellation.
@@ -1085,7 +1095,13 @@ const NotificationSystem = {
       audio.src = src;
       this._playAdhanPart(audio, key, voice);
     });
-    audio.addEventListener('error', () => { if (this._adhanAudio === audio) this.stopAdhan(); });
+    audio.addEventListener('error', () => {
+      if (this._adhanAudio !== audio) return;
+      if (!canFallback || voice) return this.stopAdhan();
+      canFallback = false;
+      audio.src = _assetUrl(this.ADHAN_SRC);
+      this._playAdhanPart(audio, key, '');
+    });
     this._adhanAudio = audio;
     return this._playAdhanPart(audio, key, '');
   },

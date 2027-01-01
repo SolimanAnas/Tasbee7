@@ -89,6 +89,17 @@ function sync(wrapper, check = false) {
     file: path.join(target, 'res', file),
     bytes: fs.readFileSync(path.join(source, 'native/release/res', file))
   }));
+  // Headerless, constant-rate MP3 frames. Join only at build time so the
+  // web bundle and source repository each carry one copy of each call.
+  const {tracks} = require('../js/featured-adhans.js');
+  const tails = ['shaarawi', 'mishary'].map(voice => [voice, fs.readFileSync(path.join(source, 'native/adhan', voice + '.mp3'))]);
+  for (const track of tracks) {
+    const clip = fs.readFileSync(path.join(source, track.src));
+    files.push({file: path.join(target, 'res/raw/azan_' + track.id + '.mp3'), bytes: clip});
+    for (const [voice, tail] of tails) {
+      files.push({file: path.join(target, 'res/raw/azan_' + track.id + '_' + voice + '.mp3'), bytes: Buffer.concat([clip, tail])});
+    }
+  }
   const adhan = fs.readFileSync(path.join(source, 'assets/azan.mp3'));
   if (adhan.length < 4000000) throw new Error('Full adhan source missing or incomplete');
   files.push({file: path.join(target, 'res/raw/azan.mp3'), bytes: adhan});

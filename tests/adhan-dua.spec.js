@@ -47,3 +47,36 @@ for (const [voice, seconds] of [['mishary', 17], ['shaarawi', 68]]) {
     await expect(page.locator('#adhanBar')).toHaveCount(0);
   });
 }
+
+test('Featured Adhans preview, persist and respect prayer-specific choices', async ({page}) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('zad_lang', 'ar');
+    window.Notification = { permission: 'granted' };
+  });
+  await page.goto('/pages/notifications.html');
+  const all = page.locator('#adhan-all');
+  await expect(all).toHaveValue('original');
+  await expect(all.locator('option')).toHaveCount(10);
+  await expect(all.locator('option[value="a121"]')).toContainText('علي بن أحمد ملا');
+  await expect(all.locator('option[value="a123"]')).toContainText('3:22');
+  await all.selectOption('a121');
+  await page.locator('#defaultAdhan button').click();
+  await expect.poll(() => page.locator('#adhanPreview').evaluate(a => !a.paused && Math.floor(a.duration))).toBe(204);
+  await page.locator('#prayerVoices summary').click();
+  await expect(page.locator('#prayerChoices select')).toHaveCount(5);
+  await expect(page.locator('#prayerChoices option[value="a133"]')).toHaveCount(1);
+  await page.selectOption('#adhan-fajr', 'a133');
+  await page.selectOption('#adhan-asr', 'original');
+  await page.selectOption('#duaVoice', 'mishary');
+  await page.reload();
+  await expect(all).toHaveValue('a121');
+  await expect(page.locator('#adhan-fajr')).toHaveValue('a133');
+  expect(await page.evaluate(() => ['asr', 'fajr', 'isha'].map(k => NotificationSystem.adhanSource(k))))
+    .toEqual(['../assets/azan.mp3', '../assets/adhan/a133.mp3', '../assets/adhan/a121.mp3']);
+  await page.evaluate(async () => {
+    await NotificationSystem.playAdhan('fajr');
+    const audio = NotificationSystem._adhanAudio;
+    audio.currentTime = audio.duration - 0.3;
+  });
+  await expect.poll(() => page.evaluate(() => NotificationSystem._adhanAudio?.src)).toContain('dua_mishary.mp3');
+});

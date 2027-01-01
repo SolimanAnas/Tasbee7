@@ -127,8 +127,13 @@
     #postDelays label { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:8px; }
     #postDelays select { max-width:110px; margin:0; }
     #postHint { margin-block:8px; }
-    #duaPreview { width:100%; margin-bottom:10px; }
-    #duaVoice, #preReminderMinutes, #postDelays select { width:100%; min-height:44px; padding:8px 12px; margin-bottom:10px; font:inherit;
+    .adhan-choice { margin-bottom:10px; }
+    .adhan-choice label { display:block; font-weight:700; margin-bottom:4px; }
+    .adhan-controls { display:flex; align-items:start; gap:8px; }
+    .adhan-controls select { flex:1; min-width:0; }
+    .adhan-controls button { flex:none; width:44px; }
+    #adhanPreview, #duaPreview { width:100%; margin-bottom:10px; }
+    .adhan-controls select, #duaVoice, #preReminderMinutes, #postDelays select { width:100%; min-height:44px; padding:8px 12px; margin-bottom:10px; font:inherit;
       color:inherit; background:var(--card-bg); border:1px solid var(--glass-border); border-radius:12px; }
     .location-actions { display:flex; flex-wrap:wrap; gap:6px; }
     .location-card h3 { font-size:.97rem; }
@@ -294,6 +299,14 @@
         </span>
       </label>
       
+      <div id="defaultAdhan"></div>
+      <details class="times-panel" id="prayerVoices">
+        <summary><span data-i18n="adhan_each">اختيار صوت لكل صلاة</span><span class="summary-chevron" aria-hidden="true"></span></summary>
+        <p data-i18n="adhan_fajr_hint">أذان مشاري العفاسي متاح للفجر فقط.</p>
+        <div id="prayerChoices"></div>
+      </details>
+      <audio id="adhanPreview" controls hidden preload="none"></audio>
+
       <label for="duaVoice" class="toggle-label" data-i18n="adhan_dua">دعاء الوسيلة بعد الأذان</label>
       <select id="duaVoice" onchange="toggleSetting('duaVoice', this.value)">
         <option value="off" data-i18n="takrar_gap_off">إيقاف</option>
@@ -435,6 +448,7 @@
   <script src="../data/adhan.js"></script>
   <script src="../js/prayer-service.js"></script>
   <script src="../js/schedule-builder.js"></script>
+  <script src="../js/featured-adhans.js"></script>
   <script src="../js/native-notifications.js"></script>
   <script src="../js/notifications.js"></script>
   <meta name="i18n-title" content="notif_title">
@@ -540,6 +554,77 @@
       if (window.NativeNotifications) window.NativeNotifications.openExactAlarmSettings();
     }
 
+    function stopAdhanPreview() {
+      const player = document.getElementById('adhanPreview');
+      player.pause();
+      player.removeAttribute('src');
+      player.load();
+      player.hidden = true;
+    }
+
+    document.getElementById('prayerVoices').addEventListener('toggle', function () {
+      if (!this.open && this.contains(document.getElementById('adhanPreview'))) stopAdhanPreview();
+    });
+
+    function renderAdhanChoices(settings) {
+      const catalog = window.ZadAdhans;
+      const choices = catalog.clean(settings.adhanVoices);
+      const rtl = document.documentElement.dir === 'rtl';
+      const preview = document.getElementById('adhanPreview');
+      for (const key of ['all', ...catalog.prayers]) {
+        const shared = key === 'all';
+        const id = 'adhan-' + key;
+        let select = document.getElementById(id);
+        if (!select) {
+          const row = document.createElement('div');
+          row.className = 'adhan-choice';
+          const label = document.createElement('label');
+          label.htmlFor = id;
+          const controls = document.createElement('div');
+          controls.className = 'adhan-controls';
+          select = document.createElement('select');
+          select.id = id;
+          select.onchange = () => {
+            stopAdhanPreview();
+            const current = NotificationSystem.settings.adhanVoices;
+            toggleSetting('adhanVoices', catalog.clean({ ...current, [key]: select.value }));
+          };
+          const play = document.createElement('button');
+          play.type = 'button';
+          play.className = 'btn btn-secondary';
+          play.textContent = '▶';
+          play.onclick = () => {
+            NotificationSystem.stopAdhan();
+            document.getElementById('duaPreview').pause();
+            row.append(preview);
+            preview.hidden = false;
+            preview.setAttribute('aria-label', label.textContent);
+            preview.src = NotificationSystem.adhanSource(key);
+            preview.play().catch(() => {}); // Native controls remain available.
+          };
+          controls.append(select, play);
+          row.append(label, controls);
+          document.getElementById(shared ? 'defaultAdhan' : 'prayerChoices').append(row);
+        }
+        const label = select.parentElement.previousElementSibling;
+        label.textContent = t(shared ? 'adhan_default' : 'prayer_' + key);
+        const play = select.nextElementSibling;
+        play.setAttribute('aria-label', t('adhan_bar_play') + ' · ' + label.textContent);
+        select.disabled = play.disabled = settings.adhan === false;
+        select.replaceChildren();
+        if (!shared) select.add(new Option(t('adhan_inherit'), ''));
+        select.add(new Option(t('adhan_original'), 'original'));
+        for (const track of catalog.tracks) {
+          if (track.fajrOnly && key !== 'fajr') continue;
+          const name = rtl ? track.ar : track.en;
+          const note = track.fajrOnly ? ' · ' + t('prayer_fajr') : '';
+          select.add(new Option(name + note + ' · ' + track.duration, track.id));
+        }
+        select.value = choices[key] || '';
+      }
+      if (!settings.adhan && !preview.hidden) stopAdhanPreview();
+    }
+
     function updateUI() {
       if(typeof NotificationSystem === 'undefined') return;
       updateExactAlarmCard();
@@ -607,10 +692,15 @@
         select.value = s.postMinutes?.[key] || 0;
       }
       document.getElementById('toggleAdhan').checked = getVal('adhan');
+      renderAdhanChoices(s);
       const voice = document.getElementById('duaVoice');
       voice.disabled = !getVal('adhan');
       voice.value = s.duaVoice || 'off';
       const preview = document.getElementById('duaPreview');
+      preview.onplay = () => {
+        stopAdhanPreview();
+        NotificationSystem.stopAdhan();
+      };
       const src = NotificationSystem.duaSource();
       if (src !== (preview.getAttribute('src') || '')) {
         preview.pause();

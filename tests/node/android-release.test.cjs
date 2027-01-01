@@ -36,11 +36,11 @@ try {
   fs.writeFileSync(configFile, configText);
   const gradle = path.join(root,'android/app/build.gradle');
   fs.writeFileSync(gradle,'applicationId "existing.release.id"\nversionCode 42');
-  assert.equal(sync(root,true),24);
+  assert.equal(sync(root,true),54);
   assert.equal(fs.readFileSync(manifest,'utf8'), original);
   assert.equal(fs.existsSync(path.join(native,'res')),false);
   assert.equal(fs.readFileSync(configFile,'utf8'),configText);
-  assert.equal(sync(root),24);
+  assert.equal(sync(root),54);
   assert.equal(sync(root,true),0);
   assert.equal(sync(root),0);
   const iconPath = path.join('drawable','zad_notification_small.xml');
@@ -74,6 +74,27 @@ try {
     assert.ok(xml.includes('android:name="' + feature + '" android:required="false"'));
   }
   assert.deepEqual(fs.readFileSync(path.join(native,'res/raw/azan.mp3')),fs.readFileSync(path.join(__dirname,'../../assets/azan.mp3')));
+  const catalog = require('../../js/featured-adhans.js');
+  assert.equal(new Set(catalog.tracks.map(t => t.id)).size, 10);
+  assert.deepEqual(catalog.clean({all:'a133', asr:'a133', fajr:'a133', isha:'unknown'}),
+    { all: 'original', fajr: 'a133' });
+  for (const track of catalog.tracks) {
+    const clip = fs.readFileSync(path.join(__dirname, '../..', track.src));
+    const base = path.join(native, 'res/raw/azan_' + track.id);
+    assert.deepEqual(fs.readFileSync(base + '.mp3'), clip);
+    // MPEG-2 Layer III mono, 24 kHz, 32 kbps, 96 bytes per frame.
+    const [minutes, seconds] = track.duration.split(':').map(Number);
+    assert.equal(Math.floor(clip.length / 4000), minutes * 60 + seconds);
+    for (const voice of ['mishary', 'shaarawi']) {
+      const tail = fs.readFileSync(path.join(__dirname, '../../native/adhan', voice + '.mp3'));
+      const audio = fs.readFileSync(base + '_' + voice + '.mp3');
+      assert.deepEqual(audio, Buffer.concat([clip, tail]));
+      assert.equal(audio.length % 96, 0);
+      for (let offset = 0; offset < audio.length; offset += 96) {
+        assert.equal(audio.readUInt32BE(offset) >>> 6, 0xfff344c4 >>> 6);
+      }
+    }
+  }
   for (const name of ['azan_shaarawi.mp3', 'azan_mishary.mp3']) {
     assert.deepEqual(fs.readFileSync(path.join(native, 'res/raw', name)),
       fs.readFileSync(path.join(__dirname, '../../native/release/res/raw', name)));

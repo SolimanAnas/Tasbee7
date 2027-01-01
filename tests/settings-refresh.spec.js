@@ -52,10 +52,10 @@ for(const [lang,theme,width,height] of [
     await page.waitForFunction(()=>document.querySelector('#permissionPanel').dataset.state==='active');
     await expect(page.locator('input[role=switch]')).toHaveCount(9);
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width+1);
-    await page.locator('.times-panel:not(.post-panel) summary').click();
-    await expect(page.locator('.times-panel:not(.post-panel)')).toHaveAttribute('open','');
-    await page.locator('.times-panel:not(.post-panel) summary').click();
-    await expect(page.locator('.times-panel:not(.post-panel)')).not.toHaveAttribute('open','');
+    await page.locator('.times-panel:has(#timesList) summary').click();
+    await expect(page.locator('.times-panel:has(#timesList)')).toHaveAttribute('open','');
+    await page.locator('.times-panel:has(#timesList) summary').click();
+    await expect(page.locator('.times-panel:has(#timesList)')).not.toHaveAttribute('open','');
   });
 }
 

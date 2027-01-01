@@ -512,6 +512,7 @@ Cloudflare KV ◄── Cloudflare Worker (cron * * * * *)
 | Type | Timing | Description |
 |---|---|---|
 | Adhan | At each prayer time | Not silenced by the app’s quiet hours; device permissions and scheduling still apply |
+| Featured Adhans | Choose a default and override it by prayer | Ten [Assabile recordings](ATTRIBUTION.md#featured-adhans), including a Fajr-only call. The original remains the default. |
 | Dua Al-Wasilah | After the full Adhan, off by default | Preview and choose Sheikh Al-Shaarawi or Sheikh Mishary Alafasy in notification settings |
 | Before the prayer | 1–60 minutes before the adjusted time (default 10) | Prepare for the next prayer |
 | After the prayer time | Off by default, selectable from 1–60 minutes per prayer | Follows the adjusted start time and respects quiet hours |

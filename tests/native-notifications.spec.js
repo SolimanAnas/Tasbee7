@@ -239,3 +239,23 @@ test('Android schedules the selected Adhan and Dua recording only for prayers', 
     expect(await page.evaluate(id => window.__native.channels.find(c => c.id === id).sound, id)).toBe(sound);
   }
 });
+
+test('Featured Adhans use the correct Android channels with or without a Dua', async ({page}) => {
+  await installNativeApp(page);
+  await open(page);
+  await page.selectOption('#adhan-all', 'a123');
+  await page.locator('#prayerVoices summary').click();
+  await page.selectOption('#adhan-fajr', 'a133');
+  await page.selectOption('#adhan-isha', 'original');
+  const sounds = async () => {
+    const list = await pending(page);
+    return ['fajr', 'dhuhr', 'isha'].map(key => list.find(n => n.extra.tag === 'prayer-' + key)?.sound);
+  };
+  await expect.poll(sounds).toEqual(['azan_a133.mp3', 'azan_a123.mp3', 'azan.mp3']);
+  await page.selectOption('#duaVoice', 'shaarawi');
+  await expect.poll(sounds).toEqual(['azan_a133_shaarawi.mp3', 'azan_a123_shaarawi.mp3', 'azan_shaarawi.mp3']);
+  expect(await page.evaluate(() => window.__native.pending.every(n => {
+    if (!n.extra.tag.startsWith('prayer-')) return !n.sound;
+    return window.__native.channels.some(c => c.id === n.channelId && c.sound === n.sound);
+  }))).toBe(true);
+});

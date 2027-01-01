@@ -97,7 +97,8 @@
     var adhan = !!(options && options.adhan);
     var voice = adhan && options.duaVoice;
     var dua = (voice === 'shaarawi' || voice === 'mishary') ? duaChannels[voice] : null;
-    queue = queue.then(function () { return doSync(events || [], adhan, dua); })
+    var choices = window.ZadAdhans.clean(options && options.adhanVoices);
+    queue = queue.then(function () { return doSync(events || [], adhan, choices, dua ? voice : null); })
       .catch(function (e) { console.warn('Native notification sync failed:', e && e.message); return { ok: false, error: e && e.message }; });
     return queue;
   };
@@ -109,14 +110,39 @@
     return CH_REMIND;
   }
 
-  function doSync(events, adhan, dua) {
+  // Create only the channels used by the current prayer selections. Each
+  // immutable sound holds the selected call and, optionally, the chosen Dua.
+  function selectedChannels(choices, voice) {
+    const dua = duaChannels[voice];
+    const channels = new Map();
+    for (const key of window.ZadAdhans.prayers) {
+      const track = window.ZadAdhans.resolve(choices, key);
+      if (!track) {
+        if (dua) channels.set('prayer-' + key, dua);
+        continue;
+      }
+      const sound = 'azan_' + track.id + (dua ? '_' + voice : '');
+      channels.set('prayer-' + key, {
+        id: sound + '_v1', sound: sound + '.mp3',
+        name: track.ar + ' · ' + track.duration + (dua ? ' · ' + dua.name : '')
+      });
+    }
+    return channels;
+  }
+
+  function doSync(events, adhan, choices, voice) {
     return NN.ready.then(function () {
       if (NativeNotification.permission !== 'granted') return { ok: false, reason: 'permission' };
       // Asking for exact alarms while they are not allowed makes the plugin open Android's settings
       // on every sync. Only the card on the notifications page may do that.
       var exact = false;
-      var channel = dua ? LN.createChannel(Object.assign({ importance: 5, visibility: 1, vibration: true }, dua)) : null;
-      return Promise.resolve(channel).then(function () { return NN.exactAlarmAllowed(); }).then(function (allowed) { exact = allowed; return LN.getPending(); }).then(function (p) {
+      const selected = adhan ? selectedChannels(choices, voice) : new Map();
+      const unique = new Map(Array.from(selected.values(), c => [c.id, c]));
+      const ready = Array.from(unique.values(), c => LN.createChannel({
+        importance: 5, visibility: 1, vibration: true, ...c
+      }));
+      return Promise.all(ready).then(function () { return NN.exactAlarmAllowed(); })
+        .then(function (allowed) { exact = allowed; return LN.getPending(); }).then(function (p) {
         var old = (p && p.notifications) || [];
         return old.length ? LN.cancel({ notifications: old }) : null;
       }).then(function () {
@@ -132,8 +158,9 @@
               extra: { url: e.url || '', tag: e.tag || '' }
             };
             if (adhan && /^prayer-/.test(e.tag)) {
-              if (dua) item.channelId = dua.id;
-              item.sound = dua ? dua.sound : ADHAN_SOUND; // Android 7 and older
+              const channel = selected.get(e.tag);
+              if (channel) item.channelId = channel.id;
+              item.sound = channel ? channel.sound : ADHAN_SOUND; // Android 7 and older
             }
             return item;
           });
