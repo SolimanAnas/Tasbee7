@@ -26,15 +26,34 @@ broken characters in the published text (3:125, 5:9 and 51:34, for example).
 
 ## What is translated
 
-| Translated                                                                                    | Stays as it is                                                                                                                                           |
-| --------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The interface: labels, buttons, headings, toasts, dialogs, settings, guides                   | The Quran text, in Arabic in every language                                                                                                              |
-| Surah names, Islamic months, and the radio stations that are not one reciter's                | The adhkar, duas, hadith and mutun, in Arabic; English text is shown beside them where the data has one, for every language not written in Arabic script |
-| The meaning of the Quran, only ever from a published translation (`data/translations/*.json`) | Reciters' names, in Latin letters outside the languages written in Arabic script                                                                         |
-|                                                                                               | Notification texts and the page-image mushaf's own controls (`pages/quran.html`), Arabic for every language today                                        |
+| Translated                                                                                    | Stays as it is                                                                                                                              |
+| --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| The interface: labels, buttons, headings, toasts, dialogs, settings, guides                   | The Quran text, in Arabic in every language                                                                                                 |
+| Surah names, Islamic months, and the radio stations that are not one reciter's                | The adhkar, duas, hadith and mutun, in Arabic; the morning, evening, sleep, prayer and ruqyah adhkar have a meaning beside them (see below) |
+| The meaning of the Quran, only ever from a published translation (`data/translations/*.json`) | Reciters' names, in Latin letters outside the languages written in Arabic script                                                            |
+|                                                                                               | Notification texts and the page-image mushaf's own controls (`pages/quran.html`), Arabic for every language today                           |
 
 Never translate a verse or a hadith yourself, in any file. A label that alludes to one is written in the
 app's own voice, without quotation marks.
+
+### The meaning of the adhkar and ruqyah
+
+`pages/azkar.html` shows the meaning of each dhikr in the reader's language. The Arabic and the English are
+in `assets/azkar.json`, `assets/salah.json` and `assets/sleeping-zikr.json`; every other language has
+`assets/azkar-tr/<code>.json`, which `js/azkar-translations.js` loads for the language in use.
+
+| Field      | Holds                                                                                                 |
+| ---------- | ----------------------------------------------------------------------------------------------------- |
+| `entries`  | `"<list>:<id>"` → `text`, `from` (a key of `sources`) and `near` when it renders a very close wording |
+| `sources`  | the published translation behind each key                                                             |
+| `near`     | the note shown after a text marked `near`                                                             |
+| `narrated` | the Arabic narrator lines («رواه مسلم»), as a source line in that language                            |
+
+Each text is a published translation (`ATTRIBUTION.md`), and the Quran passages are the ones in
+`data/translations/`. An entry that is left out stays in English, which is right when no published
+translation of that wording was found. The virtues (`fadl`) are Arabic in every language. For a new
+language, add its file; `node scripts/check-azkar-translations.cjs` checks it and lists what stays in
+English.
 
 Pages without the i18n engine, Arabic only: `quran.html`, `hadith-viewer.html`, `tasmee-review.html`,
 `sleeping.html`, `salah.html`, `transfer.html` (which has its own text for every language, see below) and
@@ -103,6 +122,7 @@ The Android app bundles these files, so its users get a new language with the ne
 
 ```bash
 node scripts/check-i18n.cjs
+node scripts/check-azkar-translations.cjs
 node scripts/build-translations.cjs --check
 node scripts/verify-precache.cjs
 npx playwright test tests/i18n.spec.js tests/settings-refresh.spec.js

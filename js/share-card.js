@@ -90,6 +90,8 @@
   const lang = () => (window.I18n ? I18n.getLang() : 'ar');
   const isRtlUi = () => ['ar', 'ckb', 'ur'].includes(lang());
   const hasArabic = s => /[؀-ۿ]/.test(s || '');
+  // By the first letter: a Latin or Hindi text may hold ﷺ or an Arabic name further on.
+  const startsArabic = s => hasArabic((/\p{L}/u.exec(s || '') || [''])[0]);
   const clamp01 = x => Math.max(0, Math.min(1, x));
   function tr(k, p) {
     let s = window.t ? window.t(k, p) : k;
@@ -312,7 +314,7 @@
     L.ar.forEach(line => { c.fillText(line, w / 2, y + L.arLh / 2); y += L.arLh; });
     if (L.trLines.length) {
       y += L.gap;
-      c.direction = 'ltr';
+      c.direction = startsArabic(item.translation) ? 'rtl' : 'ltr';
       c.fillStyle = 'rgba(255,255,255,0.82)';
       c.font = L.trSize + 'px Tajawal';
       L.trLines.forEach(line => { c.fillText(line, w / 2, y + L.trLh / 2); y += L.trLh; });
