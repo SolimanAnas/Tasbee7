@@ -256,9 +256,8 @@ export default {
   azkar_theme_dark: "تیره",
   azkar_theme_warm: "گرم",
   azkar_theme_light: "روشن",
-  azkar_swipe_nav: "جابه‌جایی با کشیدن کارت به چپ یا راست",
-  azkar_swipe_hint:
-    "به‌طور پیش‌فرض خاموش است تا هنگام بزرگ کردن متن، ذکر ناخواسته عوض نشود. دکمه‌های «بعدی / قبلی» در پایین همیشه کار می‌کند.",
+  azkar_swipe_nav: "جابه‌جایی با کشیدن",
+  azkar_swipe_hint: "برای عوض کردن ذکر، کارت را به چپ یا راست بکشید.",
   azkar_sound: "صدا",
   azkar_morning_sound:
     '<img src="../img/SVG/sun.svg" class="setting-icon" style="width:1em;height:1em;vertical-align:-0.125em;"> صبح',
@@ -922,7 +921,9 @@ export default {
   azkar_prev: "قبلی",
   azkar_ruqyah: "رقیه",
   azkar_translation: "ترجمه",
-  azkar_translation_show: "نمایش ترجمهٔ ذکر",
+  azkar_translate: "ترجمه",
+  azkar_empty: "برای این ذکر ترجمه‌ای موجود نیست.",
+  azkar_reading: "خواندن",
   azkar_warm: "گرم",
 
   // Hisn Al-Muslim page

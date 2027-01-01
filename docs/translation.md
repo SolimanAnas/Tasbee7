@@ -19,7 +19,7 @@ How the app speaks its languages, what is and isn't translated, and everything a
 | `ml`  | മലയാളം                 | LTR       | `ml.abdulhameed`, Cheriyamundam Abdul Hameed and Kunhi Mohammed Parappoor |
 | `fa`  | فارسی                  | RTL       | `fa.rowwad`, Rowwad Translation Center (QuranEnc.com)                     |
 
-Every dictionary holds the same 2,276 keys. `node scripts/check-i18n.cjs` prints the current number and
+Every dictionary holds the same 2,278 keys. `node scripts/check-i18n.cjs` prints the current number and
 fails when a language misses a key, loses a `{placeholder}` or a tag, is empty, or has letters of another
 script. CI runs it.
 
@@ -116,7 +116,7 @@ of their own.
 9. **Offline** — the dictionary, badges and fonts in `STATIC_ASSETS` in `sw.js`, with a new `CACHE_NAME`
    and the same number in `js/app-version.js`.
 10. **Checks** — `LOCALES` in `scripts/check-i18n.cjs`, `LANGS` in `tests/i18n.spec.js`, and the language
-    lists in `tests/settings-refresh.spec.js` (which also counts them), `tests/radio-player.spec.js`, `tests/qibla-location.spec.js`
+    lists in `tests/settings-refresh.spec.js` (which also counts them), `tests/radio-player.spec.js`, `tests/qibla-location.spec.js`, `tests/azkar-dialogs.spec.js`
     and `tests/pwa-seo.spec.js`.
 
 The Android app bundles these files, so its users get a new language with the next release

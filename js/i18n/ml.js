@@ -255,9 +255,8 @@ export default {
   azkar_theme_dark: "ഡാർക്ക്",
   azkar_theme_warm: "വാം",
   azkar_theme_light: "ലൈറ്റ്",
-  azkar_swipe_nav: "മാറാൻ കാർഡിൽ ഇടത്തോട്ടോ വലത്തോട്ടോ സ്വൈപ്പ് ചെയ്യുക",
-  azkar_swipe_hint:
-    "അക്ഷരം വലുതാക്കുമ്പോൾ അറിയാതെ ദിക്ർ മാറാതിരിക്കാൻ ഇത് സാധാരണ ഓഫാണ്. താഴെയുള്ള “അടുത്തത് / മുമ്പത്തേത്” ബട്ടണുകൾ എപ്പോഴും പ്രവർത്തിക്കും.",
+  azkar_swipe_nav: "സ്വൈപ്പ് ചെയ്ത് മാറാം",
+  azkar_swipe_hint: "ദിക്ർ മാറാൻ കാർഡിൽ ഇടത്തോട്ടോ വലത്തോട്ടോ സ്വൈപ്പ് ചെയ്യുക.",
   azkar_sound: "ശബ്ദം",
   azkar_morning_sound:
     '<img src="../img/SVG/sun.svg" class="setting-icon" style="width:1em;height:1em;vertical-align:-0.125em;"> പ്രഭാതം',
@@ -916,7 +915,9 @@ export default {
   azkar_prev: "മുമ്പത്തേത്",
   azkar_ruqyah: "റുഖ്‌യ",
   azkar_translation: "പരിഭാഷ",
-  azkar_translation_show: "ദിക്റിന്റെ പരിഭാഷ കാണിക്കുക",
+  azkar_translate: "പരിഭാഷ",
+  azkar_empty: "ഈ ദിക്റിന് പരിഭാഷ ലഭ്യമല്ല.",
+  azkar_reading: "വായന",
   azkar_warm: "വാം",
 
   // Hisn Al-Muslim page
