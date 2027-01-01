@@ -2,7 +2,7 @@
  * i18n content-name dictionaries — surahs, reciters, radio stations.
  *
  * Stores the Latin forms, plus the surah names and the descriptive station names
- * (not the reciters') in hi/bn/id/fr/es. For ar/ckb/ur the helper
+ * (not the reciters') in hi/bn/id/fr/es/ml/fa. For ar/ckb/ur the helper
  * `I18n.name()` falls back to the Arabic name supplied by the caller
  * (the original data), since those languages use Arabic script and the
  * native Arabic names are correct as-is.
@@ -127,6 +127,33 @@
       "Al-Alaq", "Al-Qadr", "Al-Bayyina", "Az-Zalzala", "Al-Adiyat", "Al-Qari'a", "At-Takathur", "Al-Asr",
       "Al-Humaza", "Al-Fil", "Quraysh", "Al-Ma'un", "Al-Kawthar", "Al-Kafirun", "An-Nasr", "Al-Masad",
       "Al-Ikhlas", "Al-Falaq", "An-Nas"
+    ],
+    ml: [
+      "അൽ ഫാതിഹ", "അൽ ബഖറ", "ആലു ഇംറാൻ", "അന്നിസാഅ്", "അൽ മാഇദ", "അൽ അൻആം", "അൽ അഅ്റാഫ്", "അൽ അൻഫാൽ", "അത്തൗബ",
+      "യൂനുസ്", "ഹൂദ്", "യൂസുഫ്", "അർറഅ്ദ്", "ഇബ്റാഹീം", "അൽ ഹിജ്ർ", "അന്നഹ്ൽ", "അൽ ഇസ്റാഅ്", "അൽ കഹ്ഫ്", "മർയം",
+      "ത്വാഹാ", "അൽ അമ്പിയാഅ്", "അൽ ഹജ്ജ്", "അൽ മുഅ്മിനൂൻ", "അന്നൂർ", "അൽ ഫുർഖാൻ", "അശ്ശുഅറാഅ്", "അന്നംല്",
+      "അൽ ഖസസ്", "അൽ അൻകബൂത്ത്", "അർറൂം", "ലുഖ്മാൻ", "അസ്സജദ", "അൽ അഹ്സാബ്", "സബഅ്", "ഫാത്വിർ", "യാസീൻ",
+      "അസ്സ്വാഫ്ഫാത്ത്", "സ്വാദ്", "അസ്സുമർ", "ഗാഫിർ", "ഫുസ്സിലത്ത്", "അശ്ശൂറാ", "അസ്സുഖ്റുഫ്", "അദ്ദുഖാൻ",
+      "അൽ ജാസിയ", "അൽ അഹ്ഖാഫ്", "മുഹമ്മദ്", "അൽ ഫത്ഹ്", "അൽ ഹുജുറാത്ത്", "ഖാഫ്", "അദ്ദാരിയാത്ത്", "അത്ത്വൂർ",
+      "അന്നജ്മ്", "അൽ ഖമർ", "അർറഹ്മാൻ", "അൽ വാഖിഅ", "അൽ ഹദീദ്", "അൽ മുജാദില", "അൽ ഹശ്ർ", "അൽ മുംതഹന",
+      "അസ്സ്വഫ്ഫ്", "അൽ ജുമുഅ", "അൽ മുനാഫിഖൂൻ", "അത്തഗാബുൻ", "അത്ത്വലാഖ്", "അത്തഹ്‌രീം", "അൽ മുൽക്", "അൽ ഖലം",
+      "അൽ ഹാഖ്ഖ", "അൽ മആരിജ്", "നൂഹ്", "അൽ ജിന്ന്", "അൽ മുസ്സമ്മിൽ", "അൽ മുദ്ദസ്സിർ", "അൽ ഖിയാമ", "അൽ ഇൻസാൻ",
+      "അൽ മുർസലാത്ത്", "അന്നബഅ്", "അന്നാസിആത്ത്", "അബസ", "അത്തക്‌വീർ", "അൽ ഇൻഫിത്വാർ", "അൽ മുത്വഫ്ഫിഫീൻ",
+      "അൽ ഇൻശിഖാഖ്", "അൽ ബുറൂജ്", "അത്ത്വാരിഖ്", "അൽ അഅ്‌ലാ", "അൽ ഗാശിയ", "അൽ ഫജ്ർ", "അൽ ബലദ്", "അശ്ശംസ്",
+      "അല്ലൈൽ", "അദ്ദുഹാ", "അശ്ശർഹ്", "അത്തീൻ", "അൽ അലഖ്", "അൽ ഖദ്ർ", "അൽ ബയ്യിന", "അസ്സൽസല", "അൽ ആദിയാത്ത്",
+      "അൽ ഖാരിഅ", "അത്തകാസുർ", "അൽ അസ്ർ", "അൽ ഹുമസ", "അൽ ഫീൽ", "ഖുറൈശ്", "അൽ മാഊൻ", "അൽ കൗസർ", "അൽ കാഫിറൂൻ",
+      "അന്നസ്വ്ർ", "അൽ മസദ്", "അൽ ഇഖ്‌ലാസ്", "അൽ ഫലഖ്", "അന്നാസ്"
+    ],
+    fa: [
+      "فاتحه", "بقره", "آل عمران", "نساء", "مائده", "انعام", "اعراف", "انفال", "توبه", "یونس", "هود", "یوسف",
+      "رعد", "ابراهیم", "حجر", "نحل", "اسراء", "کهف", "مریم", "طه", "انبیاء", "حج", "مؤمنون", "نور", "فرقان",
+      "شعراء", "نمل", "قصص", "عنکبوت", "روم", "لقمان", "سجده", "احزاب", "سبأ", "فاطر", "یس", "صافات", "ص", "زمر",
+      "غافر", "فصلت", "شوری", "زخرف", "دخان", "جاثیه", "احقاف", "محمد", "فتح", "حجرات", "ق", "ذاریات", "طور",
+      "نجم", "قمر", "الرحمن", "واقعه", "حدید", "مجادله", "حشر", "ممتحنه", "صف", "جمعه", "منافقون", "تغابن",
+      "طلاق", "تحریم", "ملک", "قلم", "حاقه", "معارج", "نوح", "جن", "مزمل", "مدثر", "قیامت", "انسان", "مرسلات",
+      "نبأ", "نازعات", "عبس", "تکویر", "انفطار", "مطففین", "انشقاق", "بروج", "طارق", "اعلی", "غاشیه", "فجر",
+      "بلد", "شمس", "لیل", "ضحی", "شرح", "تین", "علق", "قدر", "بینه", "زلزال", "عادیات", "قارعه", "تکاثر", "عصر",
+      "همزه", "فیل", "قریش", "ماعون", "کوثر", "کافرون", "نصر", "مسد", "اخلاص", "فلق", "ناس"
     ],
   };
 
@@ -401,59 +428,59 @@
     "ترجمة معاني القرآن باللغة اليونانية": "Quran Translation – Greek"
   };
 
-  // Descriptive station names in the other languages: [hi, bn, id, fr, es]. A station
+  // Descriptive station names in the other languages: [hi, bn, id, fr, es, ml, fa]. A station
   // named after its reciter keeps the Latin name above.
   const STATION_IN = {
-    "إذاعة القرآن الكريم - القاهرة (بث مباشر)": ["क़ुरआन रेडियो – काहिरा (लाइव)", "কুরআন রেডিও – কায়রো (সরাসরি)", "Radio Al-Qur'an Al-Karim – Kairo (Langsung)", "Radio du Saint Coran – Le Caire (en direct)", "Radio del Sagrado Corán – El Cairo (en vivo)"],
-    "إذاعة القرآن الكريم - مكة": ["क़ुरआन रेडियो – मक्का", "কুরআন রেডিও – মক্কা", "Radio Al-Qur'an Al-Karim – Makkah", "Radio du Saint Coran – La Mecque", "Radio del Sagrado Corán – La Meca"],
-    "إذاعة القرآن الكريم - الشارقة": ["क़ुरआन रेडियो – शारजाह", "কুরআন রেডিও – শারজাহ", "Radio Al-Qur'an Al-Karim – Sharjah", "Radio du Saint Coran – Charjah", "Radio del Sagrado Corán – Sharjah"],
-    "-الإذاعة العامة - اذاعة متنوعة لمختلف القراء": ["सामान्य रेडियो – अलग-अलग क़ारी", "সাধারণ রেডিও – বিভিন্ন কারী", "Radio Umum – Beragam Qari", "Radio générale – Divers récitateurs", "Radio general – Varios recitadores"],
-    "إذاعة -تلاوات خاشعة-": ["ख़ुशू भरी तिलावतें", "খুশুপূর্ণ তিলাওয়াত রেডিও", "Radio Tilawah Khusyuk", "Récitations empreintes de recueillement", "Radio de recitaciones con recogimiento"],
-    "إذاعة الرقية الشرعية": ["रुक़्या रेडियो", "রুকইয়াহ রেডিও", "Radio Ruqyah Syar'iyyah", "Radio de la roqya", "Radio de ruqyah"],
-    "أذكار الصباح": ["सुबह के अज़कार", "সকালের জিকির", "Zikir Pagi", "Invocations du matin", "Adhkar de la mañana"],
-    "أذكار المساء": ["शाम के अज़कार", "সন্ধ্যার জিকির", "Zikir Petang", "Invocations du soir", "Adhkar de la tarde"],
-    "إذاعة ---سورة البقرة - لعدد من القراء---": ["सूरह अल-बक़रा – अलग-अलग क़ारी", "সূরা বাকারা – বিভিন্ন কারী", "Surah Al-Baqarah – Beragam Qari", "Sourate Al-Baqara – Divers récitateurs", "Sura Al-Baqara – Varios recitadores"],
-    "-تراتيل قصيرة متميزة-": ["छोटी चुनिंदा तिलावतें", "বাছাই করা ছোট তিলাওয়াত", "Tilawah Pendek Pilihan", "Courtes récitations choisies", "Recitaciones breves selectas"],
-    "إذاعة محمد أيوب - قراءة مميزة": ["Mohammed Ayyoub – ख़ास तिलावत", "Mohammed Ayyoub – বিশেষ তিলাওয়াত", "Mohammed Ayyoub – Tilawah Istimewa", "Mohammed Ayyoub – Récitation exceptionnelle", "Mohammed Ayyoub – Recitación especial"],
-    "إذاعة --تفسير القران الكريم--": ["क़ुरआन की तफ़सीर", "কুরআন মাজিদের তাফসির", "Tafsir Al-Qur'an Al-Karim", "Tafsir du Saint Coran", "Tafsir del Sagrado Corán"],
-    "تفسير القران الكريم-الخلاصة من تفسير الطبري": ["क़ुरआन की तफ़सीर – तफ़सीर-ए-तबरी का ख़ुलासा", "কুরআনের তাফসির – তাফসিরে তাবারির সারসংক্ষেপ", "Tafsir Al-Qur'an – Ringkasan Tafsir Ath-Thabari", "Tafsir du Coran – Résumé d'at-Tabari", "Tafsir del Corán – Resumen de Al-Tabari"],
-    "المختصر في تفسير القرآن الكريم": ["क़ुरआन की मुख़्तसर तफ़सीर", "কুরআনের সংক্ষিপ্ত তাফসির", "Tafsir Ringkas Al-Qur'an", "Tafsir abrégé du Coran", "Tafsir abreviado del Corán"],
-    "تفسير غريب القرآن": ["क़ुरआन के मुश्किल अल्फ़ाज़ की तफ़सीर", "কুরআনের কঠিন শব্দের তাফসির", "Tafsir Kata-Kata Gharib Al-Qur'an", "Explication des mots rares du Coran", "Tafsir de las palabras poco comunes del Corán"],
-    "المختصر في السيرة النبوية": ["मुख़्तसर सीरत-ए-नबवी", "সংক্ষিপ্ত সিরাতুন্নবী ﷺ", "Sirah Nabawiyah Ringkas", "Biographie abrégée du Prophète ﷺ", "Biografía abreviada del Profeta ﷺ"],
-    "***قصص الأنبياء***": ["नबियों के क़िस्से", "নবীদের কাহিনি", "Kisah Para Nabi", "Récits des Prophètes", "Historias de los profetas"],
-    "---إذاعة صور من حياة الصحابة والتابعين رضوان الله عليهم---": ["सहाबा और ताबिईन की ज़िंदगी", "সাহাবি ও তাবেয়িদের জীবনী", "Kisah Hidup Sahabat dan Tabiin", "Vie des Compagnons et des Successeurs", "Vidas de los compañeros del Profeta ﷺ"],
-    "رياض الصالحين": ["रियाज़ुस्सालिहीन", "রিয়াদুস সালিহিন", "Riyadhus Shalihin", "Riyad as-Salihin", "Riyad As-Salihin"],
-    "صحيح البخاري": ["सहीह बुख़ारी", "সহিহ বুখারি", "Sahih Al-Bukhari", "Sahih al-Boukhari", "Sahih Al-Bukhari"],
-    "كتاب الاختيارات الفقهية في مسائل العبادات والمعاملات": ["फ़िक़्ही इख़्तियारात", "ফিকহি মাসায়েল", "Pilihan Pendapat Fikih", "Choix jurisprudentiels (fiqh)", "Selección de cuestiones de jurisprudencia (fiqh)"],
-    "فضل شهر رمضان": ["रमज़ान की फ़ज़ीलत", "রমজানের ফজিলত", "Keutamaan Bulan Ramadan", "Mérites du mois de ramadan", "Virtudes de Ramadán"],
-    "إذاعة الفتاوى العامة": ["आम फ़तवे", "সাধারণ ফতোয়া", "Fatwa Umum", "Fatwas générales", "Fatwas generales"],
-    "ترجمة معاني القرآن باللغة الأوردية - عبدالباسط عبدالصمد": ["क़ुरआन का अनुवाद – उर्दू (Abdul Basit)", "কুরআনের অনুবাদ – উর্দু (Abdul Basit)", "Terjemahan Al-Qur'an – Urdu (Abdul Basit)", "Traduction du Coran – Ourdou (Abdul Basit)", "Traducción del Corán – Urdu (Abdul Basit)"],
-    "ترجمة معاني القرآن باللغة الأوردية - السديس والشريم": ["क़ुरआन का अनुवाद – उर्दू (Al-Sudais और Al-Shuraim)", "কুরআনের অনুবাদ – উর্দু (Al-Sudais ও Al-Shuraim)", "Terjemahan Al-Qur'an – Urdu (Al-Sudais & Al-Shuraim)", "Traduction du Coran – Ourdou (Al-Sudais et Al-Shuraim)", "Traducción del Corán – Urdu (Al-Sudais y Al-Shuraim)"],
-    "ترجمة معاني القرآن باللغة الأوردية - المنشاوي": ["क़ुरआन का अनुवाद – उर्दू (Al-Minshawi)", "কুরআনের অনুবাদ – উর্দু (Al-Minshawi)", "Terjemahan Al-Qur'an – Urdu (Al-Minshawi)", "Traduction du Coran – Ourdou (Al-Minshawi)", "Traducción del Corán – Urdu (Al-Minshawi)"],
-    "ترجمة معاني القرآن باللغة الإنجليزية - عبدالباسط عبدالصمد": ["क़ुरआन का अनुवाद – अंग्रेज़ी (Abdul Basit)", "কুরআনের অনুবাদ – ইংরেজি (Abdul Basit)", "Terjemahan Al-Qur'an – Inggris (Abdul Basit)", "Traduction du Coran – Anglais (Abdul Basit)", "Traducción del Corán – Inglés (Abdul Basit)"],
-    "ترجمة معاني القرآن باللغة الإنجليزية - عبدالله بصفر": ["क़ुरआन का अनुवाद – अंग्रेज़ी (Abdullah Basfar)", "কুরআনের অনুবাদ – ইংরেজি (Abdullah Basfar)", "Terjemahan Al-Qur'an – Inggris (Abdullah Basfar)", "Traduction du Coran – Anglais (Abdullah Basfar)", "Traducción del Corán – Inglés (Abdullah Basfar)"],
-    "ترجمة معاني القرآن باللغة الإنجليزية -ترجمة والك-": ["क़ुरआन का अनुवाद – अंग्रेज़ी (Walk)", "কুরআনের অনুবাদ – ইংরেজি (Walk)", "Terjemahan Al-Qur'an – Inggris (Walk)", "Traduction du Coran – Anglais (Walk)", "Traducción del Corán – Inglés (Walk)"],
-    "ترجمة معاني القرآن باللغة الفرنسية": ["क़ुरआन का अनुवाद – फ़्रेंच", "কুরআনের অনুবাদ – ফরাসি", "Terjemahan Al-Qur'an – Prancis", "Traduction du Coran – Français", "Traducción del Corán – Francés"],
-    "ترجمة معاني القرآن باللغة البرتغالية": ["क़ुरआन का अनुवाद – पुर्तगाली", "কুরআনের অনুবাদ – পর্তুগিজ", "Terjemahan Al-Qur'an – Portugis", "Traduction du Coran – Portugais", "Traducción del Corán – Portugués"],
-    "ترجمة معاني القرآن باللغة الفارسية": ["क़ुरआन का अनुवाद – फ़ारसी", "কুরআনের অনুবাদ – ফারসি", "Terjemahan Al-Qur'an – Persia", "Traduction du Coran – Persan", "Traducción del Corán – Persa"],
-    "ترجمة معاني القرآن باللغة الألبانية": ["क़ुरआन का अनुवाद – अल्बानियाई", "কুরআনের অনুবাদ – আলবেনীয়", "Terjemahan Al-Qur'an – Albania", "Traduction du Coran – Albanais", "Traducción del Corán – Albanés"],
-    "ترجمة معاني القرآن باللغة الأمازيغية": ["क़ुरआन का अनुवाद – अमाज़ीग़", "কুরআনের অনুবাদ – আমাজিগ", "Terjemahan Al-Qur'an – Amazigh", "Traduction du Coran – Amazigh", "Traducción del Corán – Amazig"],
-    "ترجمة معاني القرآن باللغة الهوسا": ["क़ुरआन का अनुवाद – हौसा", "কুরআনের অনুবাদ – হাউসা", "Terjemahan Al-Qur'an – Hausa", "Traduction du Coran – Haoussa", "Traducción del Corán – Hausa"],
-    "ترجمة معاني القرآن باللغة المجرية": ["क़ुरआन का अनुवाद – हंगेरियाई", "কুরআনের অনুবাদ – হাঙ্গেরীয়", "Terjemahan Al-Qur'an – Hungaria", "Traduction du Coran – Hongrois", "Traducción del Corán – Húngaro"],
-    "إذاعة تكبيرات العيد": ["ईद की तकबीरात", "ঈদের তাকবির", "Takbiran Hari Raya", "Takbirs de l'Aïd", "Takbirs del Eid"],
-    "آيات السكينة": ["सकीनत की आयतें", "প্রশান্তির আয়াত", "Ayat-Ayat Sakinah", "Versets de la sérénité", "Aleyas de sosiego"],
-    "سورة الملك": ["सूरह अल-मुल्क", "সূরা মুলক", "Surah Al-Mulk", "Sourate Al-Mulk", "Sura Al-Mulk"],
-    "في ظلال السيرة النبوية - 400 حلقة عن سيرة نبينا محمد صلى الله عليه وسلم": ["सीरत-ए-नबवी के साए में", "সিরাতুন্নবী ﷺ-এর ছায়ায়", "Di Bawah Naungan Sirah Nabawiyah", "À l'ombre de la biographie du Prophète ﷺ", "A la sombra de la biografía del Profeta ﷺ"],
-    "صحيح مسلم": ["सहीह मुस्लिम", "সহিহ মুসলিম", "Sahih Muslim", "Sahih Muslim", "Sahih Muslim"],
-    "ترجمة معاني القرآن باللغة الألمانية": ["क़ुरआन का अनुवाद – जर्मन", "কুরআনের অনুবাদ – জার্মান", "Terjemahan Al-Qur'an – Jerman", "Traduction du Coran – Allemand", "Traducción del Corán – Alemán"],
-    "ترجمة معاني القرآن باللغة الإسبانية": ["क़ुरआन का अनुवाद – स्पेनिश", "কুরআনের অনুবাদ – স্প্যানিশ", "Terjemahan Al-Qur'an – Spanyol", "Traduction du Coran – Espagnol", "Traducción del Corán – Español"],
-    "ترجمة معاني القرآن باللغة التركية": ["क़ुरआन का अनुवाद – तुर्की", "কুরআনের অনুবাদ – তুর্কি", "Terjemahan Al-Qur'an – Turki", "Traduction du Coran – Turc", "Traducción del Corán – Turco"],
-    "ترجمة معاني القرآن باللغة الروسية": ["क़ुरआन का अनुवाद – रूसी", "কুরআনের অনুবাদ – রুশ", "Terjemahan Al-Qur'an – Rusia", "Traduction du Coran – Russe", "Traducción del Corán – Ruso"],
-    "ترجمة معاني القرآن باللغة الصينية": ["क़ुरआन का अनुवाद – चीनी", "কুরআনের অনুবাদ – চীনা", "Terjemahan Al-Qur'an – Mandarin", "Traduction du Coran – Chinois", "Traducción del Corán – Chino"],
-    "ترجمة معاني القرآن باللغة الكردية": ["क़ुरआन का अनुवाद – कुर्दी", "কুরআনের অনুবাদ – কুর্দি", "Terjemahan Al-Qur'an – Kurdi", "Traduction du Coran – Kurde", "Traducción del Corán – Kurdo"],
-    "ترجمة معاني القرآن باللغة البوسنية": ["क़ुरआन का अनुवाद – बोस्नियाई", "কুরআনের অনুবাদ – বসনীয়", "Terjemahan Al-Qur'an – Bosnia", "Traduction du Coran – Bosniaque", "Traducción del Corán – Bosnio"],
-    "ترجمة معاني القرآن باللغة الكورية": ["क़ुरआन का अनुवाद – कोरियाई", "কুরআনের অনুবাদ – কোরীয়", "Terjemahan Al-Qur'an – Korea", "Traduction du Coran – Coréen", "Traducción del Corán – Coreano"],
-    "ترجمة معاني القرآن باللغة اليونانية": ["क़ुरआन का अनुवाद – यूनानी", "কুরআনের অনুবাদ – গ্রিক", "Terjemahan Al-Qur'an – Yunani", "Traduction du Coran – Grec", "Traducción del Corán – Griego"],
+    "إذاعة القرآن الكريم - القاهرة (بث مباشر)": ["क़ुरआन रेडियो – काहिरा (लाइव)", "কুরআন রেডিও – কায়রো (সরাসরি)", "Radio Al-Qur'an Al-Karim – Kairo (Langsung)", "Radio du Saint Coran – Le Caire (en direct)", "Radio del Sagrado Corán – El Cairo (en vivo)", "വിശുദ്ധ ഖുർആൻ റേഡിയോ – കൈറോ (തത്സമയം)", "رادیو قرآن کریم – قاهره (زنده)"],
+    "إذاعة القرآن الكريم - مكة": ["क़ुरआन रेडियो – मक्का", "কুরআন রেডিও – মক্কা", "Radio Al-Qur'an Al-Karim – Makkah", "Radio du Saint Coran – La Mecque", "Radio del Sagrado Corán – La Meca", "വിശുദ്ധ ഖുർആൻ റേഡിയോ – മക്ക", "رادیو قرآن کریم – مکه"],
+    "إذاعة القرآن الكريم - الشارقة": ["क़ुरआन रेडियो – शारजाह", "কুরআন রেডিও – শারজাহ", "Radio Al-Qur'an Al-Karim – Sharjah", "Radio du Saint Coran – Charjah", "Radio del Sagrado Corán – Sharjah", "വിശുദ്ധ ഖുർആൻ റേഡിയോ – ഷാർജ", "رادیو قرآن کریم – شارجه"],
+    "-الإذاعة العامة - اذاعة متنوعة لمختلف القراء": ["सामान्य रेडियो – अलग-अलग क़ारी", "সাধারণ রেডিও – বিভিন্ন কারী", "Radio Umum – Beragam Qari", "Radio générale – Divers récitateurs", "Radio general – Varios recitadores", "പൊതു റേഡിയോ – വിവിധ ഖാരിഉമാർ", "رادیو عمومی – قاریان گوناگون"],
+    "إذاعة -تلاوات خاشعة-": ["ख़ुशू भरी तिलावतें", "খুশুপূর্ণ তিলাওয়াত রেডিও", "Radio Tilawah Khusyuk", "Récitations empreintes de recueillement", "Radio de recitaciones con recogimiento", "ഭക്തിനിർഭരമായ പാരായണങ്ങൾ", "تلاوت‌های خاشعانه"],
+    "إذاعة الرقية الشرعية": ["रुक़्या रेडियो", "রুকইয়াহ রেডিও", "Radio Ruqyah Syar'iyyah", "Radio de la roqya", "Radio de ruqyah", "റുഖ്‌യ റേഡിയോ", "رادیو رقیهٔ شرعی"],
+    "أذكار الصباح": ["सुबह के अज़कार", "সকালের জিকির", "Zikir Pagi", "Invocations du matin", "Adhkar de la mañana", "പ്രഭാത ദിക്റുകൾ", "اذکار صبح"],
+    "أذكار المساء": ["शाम के अज़कार", "সন্ধ্যার জিকির", "Zikir Petang", "Invocations du soir", "Adhkar de la tarde", "സായാഹ്ന ദിക്റുകൾ", "اذکار شام"],
+    "إذاعة ---سورة البقرة - لعدد من القراء---": ["सूरह अल-बक़रा – अलग-अलग क़ारी", "সূরা বাকারা – বিভিন্ন কারী", "Surah Al-Baqarah – Beragam Qari", "Sourate Al-Baqara – Divers récitateurs", "Sura Al-Baqara – Varios recitadores", "സൂറ അൽ ബഖറ – വിവിധ ഖാരിഉമാർ", "سورهٔ بقره – قاریان گوناگون"],
+    "-تراتيل قصيرة متميزة-": ["छोटी चुनिंदा तिलावतें", "বাছাই করা ছোট তিলাওয়াত", "Tilawah Pendek Pilihan", "Courtes récitations choisies", "Recitaciones breves selectas", "തിരഞ്ഞെടുത്ത ചെറു പാരായണങ്ങൾ", "گزیدهٔ تلاوت‌های کوتاه"],
+    "إذاعة محمد أيوب - قراءة مميزة": ["Mohammed Ayyoub – ख़ास तिलावत", "Mohammed Ayyoub – বিশেষ তিলাওয়াত", "Mohammed Ayyoub – Tilawah Istimewa", "Mohammed Ayyoub – Récitation exceptionnelle", "Mohammed Ayyoub – Recitación especial", "Mohammed Ayyoub – സവിശേഷ പാരായണം", "محمد ایوب – تلاوت ویژه"],
+    "إذاعة --تفسير القران الكريم--": ["क़ुरआन की तफ़सीर", "কুরআন মাজিদের তাফসির", "Tafsir Al-Qur'an Al-Karim", "Tafsir du Saint Coran", "Tafsir del Sagrado Corán", "ഖുർആൻ തഫ്സീർ", "تفسیر قرآن کریم"],
+    "تفسير القران الكريم-الخلاصة من تفسير الطبري": ["क़ुरआन की तफ़सीर – तफ़सीर-ए-तबरी का ख़ुलासा", "কুরআনের তাফসির – তাফসিরে তাবারির সারসংক্ষেপ", "Tafsir Al-Qur'an – Ringkasan Tafsir Ath-Thabari", "Tafsir du Coran – Résumé d'at-Tabari", "Tafsir del Corán – Resumen de Al-Tabari", "ഖുർആൻ തഫ്സീർ – ത്വബ്രിയുടെ സംഗ്രഹം", "تفسیر قرآن – خلاصهٔ تفسیر طبری"],
+    "المختصر في تفسير القرآن الكريم": ["क़ुरआन की मुख़्तसर तफ़सीर", "কুরআনের সংক্ষিপ্ত তাফসির", "Tafsir Ringkas Al-Qur'an", "Tafsir abrégé du Coran", "Tafsir abreviado del Corán", "സംക്ഷിപ്ത ഖുർആൻ തഫ്സീർ", "تفسیر مختصر قرآن کریم"],
+    "تفسير غريب القرآن": ["क़ुरआन के मुश्किल अल्फ़ाज़ की तफ़सीर", "কুরআনের কঠিন শব্দের তাফসির", "Tafsir Kata-Kata Gharib Al-Qur'an", "Explication des mots rares du Coran", "Tafsir de las palabras poco comunes del Corán", "ഖുർആനിലെ അപൂർവ പദങ്ങളുടെ വിശദീകരണം", "تفسیر واژه‌های دشوار قرآن"],
+    "المختصر في السيرة النبوية": ["मुख़्तसर सीरत-ए-नबवी", "সংক্ষিপ্ত সিরাতুন্নবী ﷺ", "Sirah Nabawiyah Ringkas", "Biographie abrégée du Prophète ﷺ", "Biografía abreviada del Profeta ﷺ", "നബിചരിത്രം – സംക്ഷിപ്തം", "سیرهٔ نبوی مختصر"],
+    "***قصص الأنبياء***": ["नबियों के क़िस्से", "নবীদের কাহিনি", "Kisah Para Nabi", "Récits des Prophètes", "Historias de los profetas", "പ്രവാചകന്മാരുടെ കഥകൾ", "داستان‌های پیامبران"],
+    "---إذاعة صور من حياة الصحابة والتابعين رضوان الله عليهم---": ["सहाबा और ताबिईन की ज़िंदगी", "সাহাবি ও তাবেয়িদের জীবনী", "Kisah Hidup Sahabat dan Tabiin", "Vie des Compagnons et des Successeurs", "Vidas de los compañeros del Profeta ﷺ", "സ്വഹാബികളുടെയും താബിഉകളുടെയും ജീവിതം", "زندگی صحابه و تابعین"],
+    "رياض الصالحين": ["रियाज़ुस्सालिहीन", "রিয়াদুস সালিহিন", "Riyadhus Shalihin", "Riyad as-Salihin", "Riyad As-Salihin", "രിയാദുസ്സ്വാലിഹീൻ", "ریاض الصالحین"],
+    "صحيح البخاري": ["सहीह बुख़ारी", "সহিহ বুখারি", "Sahih Al-Bukhari", "Sahih al-Boukhari", "Sahih Al-Bukhari", "സ്വഹീഹുൽ ബുഖാരി", "صحیح بخاری"],
+    "كتاب الاختيارات الفقهية في مسائل العبادات والمعاملات": ["फ़िक़्ही इख़्तियारात", "ফিকহি মাসায়েল", "Pilihan Pendapat Fikih", "Choix jurisprudentiels (fiqh)", "Selección de cuestiones de jurisprudencia (fiqh)", "ഫിഖ്ഹിലെ തിരഞ്ഞെടുത്ത അഭിപ്രായങ്ങൾ", "گزیده‌های فقهی"],
+    "فضل شهر رمضان": ["रमज़ान की फ़ज़ीलत", "রমজানের ফজিলত", "Keutamaan Bulan Ramadan", "Mérites du mois de ramadan", "Virtudes de Ramadán", "റമദാന്റെ ശ്രേഷ്ഠതകൾ", "فضیلت ماه رمضان"],
+    "إذاعة الفتاوى العامة": ["आम फ़तवे", "সাধারণ ফতোয়া", "Fatwa Umum", "Fatwas générales", "Fatwas generales", "പൊതു ഫത്‌വകൾ", "فتواهای عمومی"],
+    "ترجمة معاني القرآن باللغة الأوردية - عبدالباسط عبدالصمد": ["क़ुरआन का अनुवाद – उर्दू (Abdul Basit)", "কুরআনের অনুবাদ – উর্দু (Abdul Basit)", "Terjemahan Al-Qur'an – Urdu (Abdul Basit)", "Traduction du Coran – Ourdou (Abdul Basit)", "Traducción del Corán – Urdu (Abdul Basit)", "ഖുർആൻ പരിഭാഷ – ഉർദു (Abdul Basit)", "ترجمهٔ قرآن – اردو (عبدالباسط)"],
+    "ترجمة معاني القرآن باللغة الأوردية - السديس والشريم": ["क़ुरआन का अनुवाद – उर्दू (Al-Sudais और Al-Shuraim)", "কুরআনের অনুবাদ – উর্দু (Al-Sudais ও Al-Shuraim)", "Terjemahan Al-Qur'an – Urdu (Al-Sudais & Al-Shuraim)", "Traduction du Coran – Ourdou (Al-Sudais et Al-Shuraim)", "Traducción del Corán – Urdu (Al-Sudais y Al-Shuraim)", "ഖുർആൻ പരിഭാഷ – ഉർദു (Al-Sudais & Al-Shuraim)", "ترجمهٔ قرآن – اردو (السدیس و الشریم)"],
+    "ترجمة معاني القرآن باللغة الأوردية - المنشاوي": ["क़ुरआन का अनुवाद – उर्दू (Al-Minshawi)", "কুরআনের অনুবাদ – উর্দু (Al-Minshawi)", "Terjemahan Al-Qur'an – Urdu (Al-Minshawi)", "Traduction du Coran – Ourdou (Al-Minshawi)", "Traducción del Corán – Urdu (Al-Minshawi)", "ഖുർആൻ പരിഭാഷ – ഉർദു (Al-Minshawi)", "ترجمهٔ قرآن – اردو (المنشاوی)"],
+    "ترجمة معاني القرآن باللغة الإنجليزية - عبدالباسط عبدالصمد": ["क़ुरआन का अनुवाद – अंग्रेज़ी (Abdul Basit)", "কুরআনের অনুবাদ – ইংরেজি (Abdul Basit)", "Terjemahan Al-Qur'an – Inggris (Abdul Basit)", "Traduction du Coran – Anglais (Abdul Basit)", "Traducción del Corán – Inglés (Abdul Basit)", "ഖുർആൻ പരിഭാഷ – ഇംഗ്ലീഷ് (Abdul Basit)", "ترجمهٔ قرآن – انگلیسی (عبدالباسط)"],
+    "ترجمة معاني القرآن باللغة الإنجليزية - عبدالله بصفر": ["क़ुरआन का अनुवाद – अंग्रेज़ी (Abdullah Basfar)", "কুরআনের অনুবাদ – ইংরেজি (Abdullah Basfar)", "Terjemahan Al-Qur'an – Inggris (Abdullah Basfar)", "Traduction du Coran – Anglais (Abdullah Basfar)", "Traducción del Corán – Inglés (Abdullah Basfar)", "ഖുർആൻ പരിഭാഷ – ഇംഗ്ലീഷ് (Abdullah Basfar)", "ترجمهٔ قرآن – انگلیسی (عبدالله بصفر)"],
+    "ترجمة معاني القرآن باللغة الإنجليزية -ترجمة والك-": ["क़ुरआन का अनुवाद – अंग्रेज़ी (Walk)", "কুরআনের অনুবাদ – ইংরেজি (Walk)", "Terjemahan Al-Qur'an – Inggris (Walk)", "Traduction du Coran – Anglais (Walk)", "Traducción del Corán – Inglés (Walk)", "ഖുർആൻ പരിഭാഷ – ഇംഗ്ലീഷ് (Walk)", "ترجمهٔ قرآن – انگلیسی (Walk)"],
+    "ترجمة معاني القرآن باللغة الفرنسية": ["क़ुरआन का अनुवाद – फ़्रेंच", "কুরআনের অনুবাদ – ফরাসি", "Terjemahan Al-Qur'an – Prancis", "Traduction du Coran – Français", "Traducción del Corán – Francés", "ഖുർആൻ പരിഭാഷ – ഫ്രഞ്ച്", "ترجمهٔ قرآن – فرانسوی"],
+    "ترجمة معاني القرآن باللغة البرتغالية": ["क़ुरआन का अनुवाद – पुर्तगाली", "কুরআনের অনুবাদ – পর্তুগিজ", "Terjemahan Al-Qur'an – Portugis", "Traduction du Coran – Portugais", "Traducción del Corán – Portugués", "ഖുർആൻ പരിഭാഷ – പോർച്ചുഗീസ്", "ترجمهٔ قرآن – پرتغالی"],
+    "ترجمة معاني القرآن باللغة الفارسية": ["क़ुरआन का अनुवाद – फ़ारसी", "কুরআনের অনুবাদ – ফারসি", "Terjemahan Al-Qur'an – Persia", "Traduction du Coran – Persan", "Traducción del Corán – Persa", "ഖുർആൻ പരിഭാഷ – പേർഷ്യൻ", "ترجمهٔ قرآن – فارسی"],
+    "ترجمة معاني القرآن باللغة الألبانية": ["क़ुरआन का अनुवाद – अल्बानियाई", "কুরআনের অনুবাদ – আলবেনীয়", "Terjemahan Al-Qur'an – Albania", "Traduction du Coran – Albanais", "Traducción del Corán – Albanés", "ഖുർആൻ പരിഭാഷ – അൽബേനിയൻ", "ترجمهٔ قرآن – آلبانیایی"],
+    "ترجمة معاني القرآن باللغة الأمازيغية": ["क़ुरआन का अनुवाद – अमाज़ीग़", "কুরআনের অনুবাদ – আমাজিগ", "Terjemahan Al-Qur'an – Amazigh", "Traduction du Coran – Amazigh", "Traducción del Corán – Amazig", "ഖുർആൻ പരിഭാഷ – അമസീഗ്", "ترجمهٔ قرآن – آمازیغی"],
+    "ترجمة معاني القرآن باللغة الهوسا": ["क़ुरआन का अनुवाद – हौसा", "কুরআনের অনুবাদ – হাউসা", "Terjemahan Al-Qur'an – Hausa", "Traduction du Coran – Haoussa", "Traducción del Corán – Hausa", "ഖുർആൻ പരിഭാഷ – ഹൗസ", "ترجمهٔ قرآن – هوسا"],
+    "ترجمة معاني القرآن باللغة المجرية": ["क़ुरआन का अनुवाद – हंगेरियाई", "কুরআনের অনুবাদ – হাঙ্গেরীয়", "Terjemahan Al-Qur'an – Hungaria", "Traduction du Coran – Hongrois", "Traducción del Corán – Húngaro", "ഖുർആൻ പരിഭാഷ – ഹംഗേറിയൻ", "ترجمهٔ قرآن – مجاری"],
+    "إذاعة تكبيرات العيد": ["ईद की तकबीरात", "ঈদের তাকবির", "Takbiran Hari Raya", "Takbirs de l'Aïd", "Takbirs del Eid", "പെരുന്നാൾ തക്ബീറുകൾ", "تکبیرهای عید"],
+    "آيات السكينة": ["सकीनत की आयतें", "প্রশান্তির আয়াত", "Ayat-Ayat Sakinah", "Versets de la sérénité", "Aleyas de sosiego", "സമാധാനത്തിന്റെ ആയത്തുകൾ", "آیات آرامش"],
+    "سورة الملك": ["सूरह अल-मुल्क", "সূরা মুলক", "Surah Al-Mulk", "Sourate Al-Mulk", "Sura Al-Mulk", "സൂറ അൽ മുൽക്", "سورهٔ ملک"],
+    "في ظلال السيرة النبوية - 400 حلقة عن سيرة نبينا محمد صلى الله عليه وسلم": ["सीरत-ए-नबवी के साए में", "সিরাতুন্নবী ﷺ-এর ছায়ায়", "Di Bawah Naungan Sirah Nabawiyah", "À l'ombre de la biographie du Prophète ﷺ", "A la sombra de la biografía del Profeta ﷺ", "നബിചരിത്രത്തിന്റെ തണലിൽ", "در سایهٔ سیرهٔ نبوی"],
+    "صحيح مسلم": ["सहीह मुस्लिम", "সহিহ মুসলিম", "Sahih Muslim", "Sahih Muslim", "Sahih Muslim", "സ്വഹീഹ് മുസ്‌ലിം", "صحیح مسلم"],
+    "ترجمة معاني القرآن باللغة الألمانية": ["क़ुरआन का अनुवाद – जर्मन", "কুরআনের অনুবাদ – জার্মান", "Terjemahan Al-Qur'an – Jerman", "Traduction du Coran – Allemand", "Traducción del Corán – Alemán", "ഖുർആൻ പരിഭാഷ – ജർമൻ", "ترجمهٔ قرآن – آلمانی"],
+    "ترجمة معاني القرآن باللغة الإسبانية": ["क़ुरआन का अनुवाद – स्पेनिश", "কুরআনের অনুবাদ – স্প্যানিশ", "Terjemahan Al-Qur'an – Spanyol", "Traduction du Coran – Espagnol", "Traducción del Corán – Español", "ഖുർആൻ പരിഭാഷ – സ്പാനിഷ്", "ترجمهٔ قرآن – اسپانیایی"],
+    "ترجمة معاني القرآن باللغة التركية": ["क़ुरआन का अनुवाद – तुर्की", "কুরআনের অনুবাদ – তুর্কি", "Terjemahan Al-Qur'an – Turki", "Traduction du Coran – Turc", "Traducción del Corán – Turco", "ഖുർആൻ പരിഭാഷ – ടർക്കിഷ്", "ترجمهٔ قرآن – ترکی"],
+    "ترجمة معاني القرآن باللغة الروسية": ["क़ुरआन का अनुवाद – रूसी", "কুরআনের অনুবাদ – রুশ", "Terjemahan Al-Qur'an – Rusia", "Traduction du Coran – Russe", "Traducción del Corán – Ruso", "ഖുർആൻ പരിഭാഷ – റഷ്യൻ", "ترجمهٔ قرآن – روسی"],
+    "ترجمة معاني القرآن باللغة الصينية": ["क़ुरआन का अनुवाद – चीनी", "কুরআনের অনুবাদ – চীনা", "Terjemahan Al-Qur'an – Mandarin", "Traduction du Coran – Chinois", "Traducción del Corán – Chino", "ഖുർആൻ പരിഭാഷ – ചൈനീസ്", "ترجمهٔ قرآن – چینی"],
+    "ترجمة معاني القرآن باللغة الكردية": ["क़ुरआन का अनुवाद – कुर्दी", "কুরআনের অনুবাদ – কুর্দি", "Terjemahan Al-Qur'an – Kurdi", "Traduction du Coran – Kurde", "Traducción del Corán – Kurdo", "ഖുർആൻ പരിഭാഷ – കുർദിഷ്", "ترجمهٔ قرآن – کردی"],
+    "ترجمة معاني القرآن باللغة البوسنية": ["क़ुरआन का अनुवाद – बोस्नियाई", "কুরআনের অনুবাদ – বসনীয়", "Terjemahan Al-Qur'an – Bosnia", "Traduction du Coran – Bosniaque", "Traducción del Corán – Bosnio", "ഖുർആൻ പരിഭാഷ – ബോസ്നിയൻ", "ترجمهٔ قرآن – بوسنیایی"],
+    "ترجمة معاني القرآن باللغة الكورية": ["क़ुरआन का अनुवाद – कोरियाई", "কুরআনের অনুবাদ – কোরীয়", "Terjemahan Al-Qur'an – Korea", "Traduction du Coran – Coréen", "Traducción del Corán – Coreano", "ഖുർആൻ പരിഭാഷ – കൊറിയൻ", "ترجمهٔ قرآن – کره‌ای"],
+    "ترجمة معاني القرآن باللغة اليونانية": ["क़ुरआन का अनुवाद – यूनानी", "কুরআনের অনুবাদ – গ্রিক", "Terjemahan Al-Qur'an – Yunani", "Traduction du Coran – Grec", "Traducción del Corán – Griego", "ഖുർആൻ പരിഭാഷ – ഗ്രീക്ക്", "ترجمهٔ قرآن – یونانی"],
   };
 
   // ---- Build the lookup tables --------------------------------------------
@@ -468,7 +495,7 @@
   }
   for (const [name, v] of Object.entries(STATION_LATIN)) {
     stations[name] = { en: v, tr: v };
-    (STATION_IN[name] || []).forEach((w, i) => { stations[name][['hi', 'bn', 'id', 'fr', 'es'][i]] = w; });
+    (STATION_IN[name] || []).forEach((w, i) => { stations[name][['hi', 'bn', 'id', 'fr', 'es', 'ml', 'fa'][i]] = w; });
   }
 
   window.I18N_NAMES = { surahs, reciters, stations };

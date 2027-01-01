@@ -17,7 +17,7 @@
     t = t === 'warm' ? 'sepia' : 'light';   // e.g. azkar's "warm" shares the themeMode key
   }
   d.setAttribute('data-theme', t);
-  if (l) { d.lang = l; d.dir = ['ar', 'ckb', 'ur'].indexOf(l) < 0 ? 'ltr' : 'rtl'; }
+  if (l) { d.lang = l; d.dir = ['ar', 'ckb', 'ur', 'fa'].indexOf(l) < 0 ? 'ltr' : 'rtl'; }
 })();
 </script>
 <style>html{touch-action:pan-x pan-y}</style>  <!-- the home page doesn't pinch-zoom or double-tap-zoom on touch screens (iOS ignores user-scalable=no); computers still zoom with Ctrl/⌘ + / − -->
@@ -88,7 +88,7 @@
     "name": "Anas Soliman",
     "url": "https://github.com/SolimanAnas"
   },
-  "inLanguage": ["ar", "en", "tr", "ur", "ckb", "hi", "bn", "id", "fr", "es"],
+  "inLanguage": ["ar", "en", "tr", "ur", "ckb", "hi", "bn", "id", "fr", "es", "ml", "fa"],
   "featureList": [
     "Quran Reader with 5 mushaf variants",
     "Morning and Evening Adhkar",
@@ -2359,7 +2359,7 @@ const _SP=[1,2,50,77,106,128,151,177,187,208,221,235,249,255,262,267,282,293,305
 const _SE=['Al-Fatihah','Al-Baqarah','Aal-E-Imran','An-Nisa',"Al-Ma'idah","Al-An'am","Al-A'raf","Al-Anfal","At-Tawbah","Yunus","Hud","Yusuf","Ar-Ra'd","Ibrahim","Al-Hijr","An-Nahl","Al-Isra","Al-Kahf","Maryam","Ta-Ha","Al-Anbiya'","Al-Hajj","Al-Mu'minun","An-Nur","Al-Furqan","Ash-Shu'ara","An-Naml","Al-Qasas","Al-Ankabut","Ar-Rum","Luqman","As-Sajdah","Al-Ahzab","Saba'","Fatir","Ya-Sin","As-Saffat","Sad","Az-Zumar","Ghafir","Fussilat","Ash-Shura","Az-Zukhruf","Ad-Dukhan","Al-Jathiyah","Al-Ahqaf","Muhammad","Al-Fath","Al-Hujurat","Qaf","Adh-Dhariyat","At-Tur","An-Najm","Al-Qamar","Ar-Rahman","Al-Waqi'ah","Al-Hadid","Al-Mujadilah","Al-Hashr","Al-Mumtahanah","As-Saff","Al-Jumu'ah","Al-Munafiqun","At-Taghabun","At-Talaq","At-Tahrim","Al-Mulk","Al-Qalam","Al-Haqqah","Al-Ma'arij","Nuh","Al-Jinn","Al-Muzzammil","Al-Muddaththir","Al-Qiyamah","Al-Insan","Al-Mursalat",'An-Naba','An-Nazi\'at','Abasa','At-Takwir','Al-Infitar','Al-Mutaffifin','Al-Inshiqaq','Al-Buruj','At-Tariq',"Al-A'la",'Al-Ghashiyah','Al-Fajr','Al-Balad','Ash-Shams','Al-Layl','Ad-Duha','Ash-Sharh','At-Tin','Al-Alaq','Al-Qadr','Al-Bayyinah','Az-Zalzalah',"Al-'Adiyat","Al-Qari'ah",'At-Takathur',"Al-'Asr",'Al-Humazah','Al-Fil','Quraysh',"Al-Ma'un",'Al-Kawthar','Al-Kafirun','An-Nasr','Al-Masad','Al-Ikhlas','Al-Falaq','An-Nas'];
 const _SA=['الفاتحة','البقرة','آل عمران','النساء','المائدة','الأنعام','الأعراف','الأنفال','التوبة','يونس','هود','يوسف','الرعد','إبراهيم','الحجر','النحل','الإسراء','الكهف','مريم','طه','الأنبياء','الحج','المؤمنون','النور','الفرقان','الشعراء','النمل','القصص','العنكبوت','الروم','لقمان','السجدة','الأحزاب','سبأ','فاطر','يس','الصافات','ص','الزمر','غافر','فصلت','الشورى','الزخرف','الدخان','الجاثية','الأحقاف','محمد','الفتح','الحجرات','ق','الذاريات','الطور','النجم','القمر','الرحمن','الواقعة','الحديد','المجادلة','الحشر','الممتحنة','الصف','الجمعة','المنافقون','التغابن','الطلاق','التحريم','الملك','القلم','الحاقة','المعارج','نوح','الجن','المزمل','المدثر','القيامة','الإنسان','المرسلات','النبأ','النازعات','عبس','التكوير','الانفطار','المطففين','الانشقاق','البروج','الطارق','الأعلى','الغاشية','الفجر','البلد','الشمس','الليل','الضحى','الشرح','التين','العلق','القدر','البينة','الزلزلة','العاديات','القارعة','التكاثر','العصر','الهمزة','الفيل','قريش','الماعون','الكوثر','الكافرون','النصر','المسد','الإخلاص','الفلق','الناس'];
 function pageSurah(p) { let i=_SP.length; while(i-->0){if(_SP[i]<=p)return i+1}return 1; }
-function surahName(n) { const d=document.documentElement; if(d.dir==='rtl'||d.lang==='ar') return _SA[n-1]; return d.lang!=='en'&&window.I18N_NAMES&&window.I18n ? I18n.name('surahs', n, _SE[n-1]) : _SE[n-1]; }
+function surahName(n) { const d=document.documentElement; if((d.dir==='rtl'&&d.lang!=='fa')||d.lang==='ar') return _SA[n-1]; return d.lang!=='en'&&window.I18N_NAMES&&window.I18n ? I18n.name('surahs', n, _SE[n-1]) : _SE[n-1]; }
 
 // Arabic counts: one, two, 3–10 and 11+ each read differently
 // (منذ ساعة، منذ ساعتين، منذ 3 ساعات، منذ 11 ساعة). Other languages use the
@@ -2519,7 +2519,7 @@ const PRAYER_CARD_ICONS = {
 function formatPrayerCardTime(d) {
   const lang = (window.I18n && I18n.getLang()) || 'ar';
   if (['ar', 'ckb', 'ur'].includes(lang) || !d || isNaN(d.getTime())) return formatTimeArabic12h(d);
-  const locale = { tr: 'tr-TR', hi: 'hi-IN', bn: 'bn-BD-u-nu-latn', id: 'id-ID', fr: 'fr-FR', es: 'es-ES' }[lang] || 'en-US';
+  const locale = { tr: 'tr-TR', hi: 'hi-IN', bn: 'bn-BD-u-nu-latn', id: 'id-ID', fr: 'fr-FR', es: 'es-ES', ml: 'ml-IN', fa: 'fa-IR-u-nu-latn' }[lang] || 'en-US';
   return d.toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' });
 }
 function renderPrayerCards(pt, nextEnum, nextDate) {
@@ -2585,6 +2585,8 @@ const PRAYER_WIDGET_STALE = {
   id: 'Buka Zad untuk memperbarui jadwal',
   fr: 'Ouvrez Zad pour actualiser les horaires',
   es: 'Abre Zad para actualizar los horarios',
+  ml: 'സമയം പുതുക്കാൻ സാദ് തുറക്കുക',
+  fa: 'برای به‌روز شدن اوقات، زاد را باز کنید',
 };
 function refreshPrayerTimes() {
   const lat = localStorage.getItem('prayer_lat'), lng = localStorage.getItem('prayer_lng');
@@ -2668,6 +2670,8 @@ const ISLAMIC_MONTHS = {
   id: ['Muharram', 'Safar', 'Rabiul Awal', 'Rabiul Akhir', 'Jumadil Awal', 'Jumadil Akhir', 'Rajab', 'Syakban', 'Ramadan', 'Syawal', 'Zulkaidah', 'Zulhijah'],
   fr: ['Mouharram', 'Safar', 'Rabia al-Awwal', 'Rabia ath-Thani', 'Joumada al-Oula', 'Joumada ath-Thania', 'Rajab', 'Chaabane', 'Ramadan', 'Chawwal', 'Dhou al-Qi\'da', 'Dhou al-Hijja'],
   es: ['Muharram', 'Safar', 'Rabi\' al-Awwal', 'Rabi\' al-Thani', 'Jumada al-Awwal', 'Jumada al-Thani', 'Rajab', 'Sha\'ban', 'Ramadán', 'Shawwal', 'Dhu al-Qi\'dah', 'Dhu al-Hijjah'],
+  ml: ['മുഹർറം', 'സഫർ', 'റബീഉൽ അവ്വൽ', 'റബീഉൽ ആഖിർ', 'ജുമാദൽ ഊലാ', 'ജുമാദൽ ആഖിറ', 'റജബ്', 'ശഅ്ബാൻ', 'റമദാൻ', 'ശവ്വാൽ', 'ദുൽഖഅ്ദ', 'ദുൽഹിജ്ജ'],
+  fa: ['محرم', 'صفر', 'ربیع‌الاول', 'ربیع‌الثانی', 'جمادی‌الاول', 'جمادی‌الثانی', 'رجب', 'شعبان', 'رمضان', 'شوال', 'ذی‌القعده', 'ذی‌الحجه'],
 };
 function formatHijriDate(d, includeWeekday) {
   const lang = I18n.getLang();
@@ -2683,7 +2687,7 @@ function formatHijriDate(d, includeWeekday) {
     const monthName = ISLAMIC_MONTHS[lang][monthNum - 1] || '';
     if (includeWeekday) {
       const weekday = new Intl.DateTimeFormat(lang, {weekday:'long'}).format(d);
-      return `${weekday}, ${day} ${monthName} ${year}`;
+      return `${weekday}${lang === 'fa' ? '،' : ','} ${day} ${monthName} ${year}`;
     }
     return `${day} ${monthName} ${year}`;
   }
@@ -2696,7 +2700,7 @@ function formatHijriDate(d, includeWeekday) {
 }
 function ptFmtHijri(d) { return formatHijriDate(d, true); }
 function ptFmtGreg(d) {
-  const locale = I18n.getLang() === 'bn' ? 'bn-u-nu-latn' : I18n.getLang();
+  const locale = ['bn', 'fa'].includes(I18n.getLang()) ? I18n.getLang() + '-u-nu-latn' : I18n.getLang();
   try { return new Intl.DateTimeFormat(locale, {day:'numeric', month:'long', year:'numeric'}).format(d); }
   catch(e) { return new Intl.DateTimeFormat('en', {day:'numeric', month:'long', year:'numeric'}).format(d); }
 }
@@ -2711,7 +2715,7 @@ function buildDateReel() {
   let html = '';
   const today = ptStripTime(new Date());
   const lang = I18n.getLang();
-  const loc = lang === 'bn' ? 'bn-u-nu-latn' : lang;
+  const loc = ['bn', 'fa'].includes(lang) ? lang + '-u-nu-latn' : lang;
   const todayT = t('today');
   const todayLabel = todayT !== 'today' ? todayT : null;
   for(let off = -PT_REEL_PAST; off <= PT_REEL_FUTURE; off++) {
@@ -2949,7 +2953,7 @@ function cityLabel(name) {
   if (!name || typeof cityCoordinatesMap === 'undefined' || !cityCoordinatesMap[name]) return name;
   const lang = (window.I18n && I18n.getLang()) || 'ar';
   const wantArabic = lang === 'ar';
-  if (['ckb', 'ur'].includes(lang)) return name;
+  if (['ckb', 'ur', 'fa'].includes(lang)) return name;
   const isArabic = (x) => /[\u0600-\u06FF]/.test(x);
   if (isArabic(name) === wantArabic) return name;
   const c = cityCoordinatesMap[name];
@@ -3099,9 +3103,9 @@ function closeAllSheets() {
 
 // ===== Download center (offline app, recitations, the translation) =====
 // The translation for the app language, as the text mushaf uses it: one file per
-// language (data/translations, Tanzil), kept in a cache app updates do not clear.
-const DL_TRANSLATIONS = { en: 'en.sahih', tr: 'tr.diyanet', ur: 'ur.junagarhi', ckb: 'ku.asan', ar: 'ar.muyassar', hi: 'hi.farooq', bn: 'bn.hoque', id: 'id.indonesian', fr: 'fr.hamidullah', es: 'es.garcia' };
-const DL_TRANS_NAMES = { 'en.sahih': 'English — Saheeh International', 'tr.diyanet': 'Türkçe — Diyanet İşleri', 'ur.junagarhi': 'اردو — محمد جوناگڑھی', 'ku.asan': 'کوردی — بورهان محمد-ئەمین', 'ar.muyassar': 'العربية — التفسير الميسر', 'hi.farooq': 'हिन्दी — मुहम्मद फ़ारूक़ ख़ान', 'bn.hoque': 'বাংলা — ড. জহুরুল হক', 'id.indonesian': 'Indonesia — Kementerian Agama RI', 'fr.hamidullah': 'Français — Muhammad Hamidullah', 'es.garcia': 'Español — Muhammad Isa García' };
+// language (data/translations), kept in a cache app updates do not clear.
+const DL_TRANSLATIONS = { en: 'en.sahih', tr: 'tr.diyanet', ur: 'ur.junagarhi', ckb: 'ku.asan', ar: 'ar.muyassar', hi: 'hi.farooq', bn: 'bn.hoque', id: 'id.indonesian', fr: 'fr.hamidullah', es: 'es.garcia', ml: 'ml.abdulhameed', fa: 'fa.rowwad' };
+const DL_TRANS_NAMES = { 'en.sahih': 'English — Saheeh International', 'tr.diyanet': 'Türkçe — Diyanet İşleri', 'ur.junagarhi': 'اردو — محمد جوناگڑھی', 'ku.asan': 'کوردی — بورهان محمد-ئەمین', 'ar.muyassar': 'العربية — التفسير الميسر', 'hi.farooq': 'हिन्दी — मुहम्मद फ़ारूक़ ख़ान', 'bn.hoque': 'বাংলা — ড. জহুরুল হক', 'id.indonesian': 'Indonesia — Kementerian Agama RI', 'fr.hamidullah': 'Français — Muhammad Hamidullah', 'es.garcia': 'Español — Muhammad Isa García', 'ml.abdulhameed': 'മലയാളം — അബ്ദുൽ ഹമീദ് & പറപ്പൂർ', 'fa.rowwad': 'فارسی — مرکز ترجمهٔ رواد' };
 const DL_TRANS_CACHE = 'quran-offline-translations-v1';
 function dlLang() { return (window.I18n && I18n.getLang && I18n.getLang()) || 'ar'; }
 function dlTransId() {

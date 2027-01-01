@@ -93,7 +93,7 @@
     textAlign: null,
     textY: null,        // where the text block sits between the safe margins: 0 top … 1 bottom (null = textAlign / the mode's own)
     ayahView: 'full',
-    trans: null,        // a translation under the ayat: 'en.sahih' | 'tr.diyanet' | 'ur.junagarhi' | 'ku.asan' | 'ar.muyassar' | 'hi.farooq' | 'bn.hoque' | 'id.indonesian' | 'fr.hamidullah' | 'es.garcia' (data/translations, Tanzil), or null   // Shorts: the ayah 'full' (all at once), 'line' (lines, the word recited lit) or 'word' (one word at a time)    // 'top' | 'middle' | 'bottom' (null = the mode's own); textPos (a drag) wins over it      // where the text sits (its centre, shares of the frame), moved by holding and dragging on the preview; null = the middle
+    trans: null,        // a translation under the ayat: 'en.sahih' | 'tr.diyanet' | 'ur.junagarhi' | 'ku.asan' | 'ar.muyassar' | 'hi.farooq' | 'bn.hoque' | 'id.indonesian' | 'fr.hamidullah' | 'es.garcia' | 'ml.abdulhameed' | 'fa.rowwad' (data/translations), or null   // Shorts: the ayah 'full' (all at once), 'line' (lines, the word recited lit) or 'word' (one word at a time)    // 'top' | 'middle' | 'bottom' (null = the mode's own); textPos (a drag) wins over it      // where the text sits (its centre, shares of the frame), moved by holding and dragging on the preview; null = the middle
     kStyle: 'line',     // «خاطرة»: how the text shows: 'line' (the whole line, the word recited lit), 'build' (words appear in place as recited), 'word' (one word at a time)
     kFont: 'amiri',     // «خاطرة»: the face of the words (Khatira.FONTS id, or 'u:<id>' for a font from the device)
     tvTemplate: 'dawn', // long mode: template id (js/tv-templates.js)
@@ -140,7 +140,7 @@
 
   // ---------- helpers ----------
   const lang = () => (window.I18n ? I18n.getLang() : 'ar');
-  const arabicNames = () => ['ar', 'ckb', 'ur'].includes(lang());
+  const arabicNames = () => ['ar', 'ckb', 'ur', 'fa'].includes(lang());
   // Built-in copies of the strings this script sets itself. The SW serves
   // js/i18n/*.js cache-first, so right after an update the cached dictionary
   // can predate these keys — without this, buttons would show 'vm_stop' etc.
@@ -396,7 +396,8 @@
     return str;
   }
   const pad3 = n => String(n).padStart(3, '0');
-  const arDigits = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+  const ayahDigits = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);      // for the ayah medallions
+  const arDigits = n => (lang() === 'fa' ? String(n) : ayahDigits(n));          // for text: Persian writes Western digits in the app
   const clamp01 = x => Math.max(0, Math.min(1, x));
   // Letters only (same as takrar.html) — strips harakat/Quranic marks and wasla.
   const bareLetters = w => w.replace(/[\u064B-\u0670\u06D6-\u06ED]/g, '').replace(/\u0671/g, 'ا');
@@ -903,7 +904,7 @@
     items.forEach(it => {
       if (it.num == null || it.kt || !it.words || !it.words.length || it.numbered) return;
       const last = it.words[it.words.length - 1];
-      last.text += '\u00A0' + (QFONT === 'QuranFont' ? '' : '\u06DD') + arDigits(it.num);
+      last.text += '\u00A0' + (QFONT === 'QuranFont' ? '' : '\u06DD') + ayahDigits(it.num);
       it.numbered = true;
     });
   }
@@ -1720,7 +1721,7 @@
     // Ayah medallion: the mushaf font draws Arabic-Indic digits as one (as in
     // quran-text.html); Scheherazade needs U+06DD before them. The NBSP keeps the
     // marker from wrapping onto its own line.
-    if (seg.num != null && !seg.kt && words.length) words[words.length - 1] += '\u00A0' + (QFONT === 'QuranFont' ? '' : '\u06DD') + arDigits(seg.num);
+    if (seg.num != null && !seg.kt && words.length) words[words.length - 1] += '\u00A0' + (QFONT === 'QuranFont' ? '' : '\u06DD') + ayahDigits(seg.num);
     return words;
   }
 
@@ -1815,7 +1816,7 @@
   }
 
   // ---------- a translation under the ayat ----------
-  // The Quran reader's translations (data/translations, Tanzil Project): fetched the first time one
+  // The Quran reader's translations (data/translations): fetched the first time one
   // is chosen, kept in the same cache the reader uses (it survives app updates, works offline).
   const TRANSLATIONS = [
     { id: 'en.sahih', dir: 'ltr', label: 'English' },
@@ -1828,8 +1829,11 @@
     { id: 'id.indonesian', dir: 'ltr', label: 'Indonesia' },
     { id: 'fr.hamidullah', dir: 'ltr', label: 'Français' },
     { id: 'es.garcia', dir: 'ltr', label: 'Español' },
+    { id: 'ml.abdulhameed', dir: 'ltr', label: 'മലയാളം' },
+    { id: 'fa.rowwad', dir: 'rtl', label: 'فارسی', font: 'Vazirmatn, VMTajawal' },   // Tajawal lacks five of its letters
   ];
   const TRANS_CACHE = 'quran-offline-translations-v1';
+  const transFont = () => (TRANSLATIONS.find(t => t.id === state.trans) || {}).font || 'VMTajawal';
   const transFiles = {};
   let transData = null;                    // { id, t } the one loaded
   function loadTrans(id) {
@@ -1858,7 +1862,7 @@
     if (!id || (transData && transData.id === id)) return Promise.resolve();
     return loadTrans(id).then(async t => {
       // its letters must be ready before they are measured and drawn
-      try { await document.fonts.load('600 40px VMTajawal', translationSample(t)); } catch (e) { /* system font */ }
+      try { await document.fonts.load('600 40px ' + transFont(), translationSample(t)); } catch (e) { /* system font */ }
       return t;
     }).then(t => { if (state.trans === id) { transData = { id, t }; transLayouts.clear(); renderIdle(); } })
       .catch(e => { console.warn('[video-maker] translation', e); if (state.trans === id) setStatus(tr('vm_tr_err'), true); });
@@ -1880,7 +1884,7 @@
     const words = text.split(/\s+/).filter(Boolean);
     c.save();
     for (;;) {
-      c.font = '600 ' + size + 'px VMTajawal, sans-serif';
+      c.font = '600 ' + size + 'px ' + transFont() + ', sans-serif';
       lines = wrapWords(c, words, maxW);
       if (lines.length <= 6 || size <= minSize) break;
       size = Math.max(minSize, size * 0.92);
@@ -1903,7 +1907,7 @@
     if (!T || alpha <= 0.01) return;
     c.save();
     c.globalAlpha = alpha * 0.92;
-    c.font = '600 ' + T.size + 'px VMTajawal, sans-serif';
+    c.font = '600 ' + T.size + 'px ' + transFont() + ', sans-serif';
     c.direction = T.dir;
     c.textAlign = 'center';
     c.textBaseline = 'middle';
@@ -3528,7 +3532,7 @@
   // ---------- settings sheet + theme button (header) ----------
   function renderSettings() {
     const lang = window.I18n ? I18n.getLang() : 'ar';
-    const names = { ar: 'العربية', en: 'English', ckb: 'کوردی', tr: 'Türkçe', ur: 'اردو', hi: 'हिन्दी', bn: 'বাংলা', id: 'Indonesia', fr: 'Français', es: 'Español' };
+    const names = { ar: 'العربية', en: 'English', ckb: 'کوردی', tr: 'Türkçe', ur: 'اردو', hi: 'हिन्दी', bn: 'বাংলা', id: 'Indonesia', fr: 'Français', es: 'Español', ml: 'മലയാളം', fa: 'فارسی' };
     $('vmLangSub').textContent = names[lang] || lang;
     $('vmPingPong').checked = state.pingPong;
   }

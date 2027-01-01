@@ -4,6 +4,12 @@
 
 - Completed recordings use app-private native files excluded from backup. Existing browser and older Android packages retain CacheStorage. Existing saved tracks migrate in bounded chunks, and their cached copies are removed only after verifying exact nonzero range bytes from the native file route. A narrowly scoped Android WebView handler correctly positions and bounds seek requests. Both audio layouts keep the same catalog and favorites. No changes to individual-surah exports or Android package identity.
 
+## Malayalam and Persian, January 2027
+
+- The app now speaks twelve languages. Malayalam and Persian cover every screen, dialog and setting the others do, with their own badge in the language sheet, localized surah, station and Islamic month names, and bundled fonts that also work offline, on image cards and in videos. Persian is laid out right to left and shows civil dates in the Iranian calendar.
+- Each has a published Quran translation for the text mushaf, offline downloads and the video maker, all 6,236 verses: Cheriyamundam Abdul Hameed and Kunhi Mohammed Parappoor (Malayalam, Tanzil Project) and the Rowwad Translation Center (Persian, QuranEnc.com). The reader shows the source and version of the Persian one under the verse.
+- Notification texts stay Arabic, as for the other languages. Web-only update.
+
 ## Hindi, Bengali, Indonesian, French and Spanish, 1 January 2027
 
 - The app now speaks ten languages. The five new ones cover every screen, dialog and setting the others do, with their own badge in the language sheet, localized surah, station and Islamic month names, and bundled fonts for Hindi and Bengali that also work offline, on image cards and in videos.
