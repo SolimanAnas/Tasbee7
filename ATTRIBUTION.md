@@ -167,7 +167,7 @@ else is changed.
 - **Kurdish Sorani Hisn al-Muslim** from [muslim-data-flutter](https://github.com/my-prayers/muslim-data-flutter),
   © 2025 Kosrat Dlshad Ahmed, Apache License 2.0 (`docs/licenses/muslim-data-flutter-LICENSE.txt`). The translator is not named there.
 - Translations from the six-books collection were not bundled because the translators and their redistribution terms
-  could not be verified. Those entries keep the existing English meaning instead.
+  could not be verified. Those entries show a note, and the existing English meaning on request.
 - The Quran passages in these files are the translations of `data/translations/` (above), word for word.
 
 ## Translations of Hisn al-Muslim, the Forty Nawawi and the Forty Qudsi (`assets/book-tr/`)
