@@ -3,8 +3,8 @@
    authors and descriptions as published there; each PDF checked: a valid PDF whose
    cover shows that title and author; pages and size measured).
 
-   Languages: data/books/risala/<lang>.json holds the publisher's own translated
-   editions, keyed by the Arabic book. A reader sees the edition in the app's
+   Languages: data/books/risala/<lang>.json holds published translated editions, including checked IslamHouse editions,
+   keyed by the Arabic book. A reader sees the edition in the app's
    language, and the Arabic book where there is none. Editions come straight from
    the publisher (no mirror). Nothing in a book is translated by the app.
 
@@ -137,9 +137,33 @@
   const attrs = (b) =>
     `lang="${b.lang || "ar"}" dir="${RTL.includes(b.lang || "ar") ? "rtl" : "ltr"}"`;
   // Show the publisher-hosted edition cover; if unavailable, keep the bundled Arabic cover.
+  const externalEdition = (b) =>
+    /^https:\/\/islamhouse\.com\/ar\/books\/\d+\/$/.test(b.source || "") &&
+    /^https:\/\/d1\.islamhouse\.com\/data\/[^?#]+\.pdf$/i.test(b.pdf || "");
+  const SOURCE_LABEL = {
+    ar: "المصدر",
+    en: "Source",
+    tr: "Kaynak",
+    ckb: "سەرچاوە",
+    ur: "ماخذ",
+    hi: "स्रोत",
+    bn: "উৎস",
+    id: "Sumber",
+    fr: "Source",
+    es: "Fuente",
+    ml: "ഉറവിടം",
+    fa: "منبع",
+  };
+  const sourceLink = (url, label) =>
+    `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`;
   const coverOf = (b) => {
     if (!b.original) return `src="../${esc(b.cover)}"`;
     const fallback = `../${b.original.cover}`;
+    if (
+      externalEdition(b) &&
+      /^images\/books\/islamhouse\/\d+\.webp$/.test(b.cover)
+    )
+      return `src="../${esc(b.cover)}" data-fallback="${esc(fallback)}"`;
     const remote =
       navigator.onLine !== false &&
       !navigator.connection?.saveData &&
@@ -437,6 +461,7 @@
           ${b.original ? `<span>${ICON.lang}${esc(LANG_NAME[b.lang])}</span>` : b.translations ? `<span>${ICON.lang}${esc(T("bk_translations", "مترجم إلى {n} لغة", { n: num(b.translations) }))}</span>` : ""}
         </div>
         ${b.desc ? `<p class="bk-desc" ${attrs(b)}>${esc(b.desc)}</p>` : ""}
+        ${externalEdition(b) ? `<p class="bk-meta">${esc(SOURCE_LABEL[lang] || SOURCE_LABEL.ar)}: ${sourceLink(b.source, "IslamHouse")}</p>` : ""}
       </div>
       <div class="bk-acts">${actsHtml(b)}</div>
     </article>`;
@@ -738,8 +763,7 @@
     }
     paintLangs();
     $("bkSrc").innerHTML =
-      `${esc(T("bk_source", "المصدر: «رسالة الحرمين» — رئاسة الشؤون الدينية بالمسجد الحرام والمسجد النبوي. العناوين والمؤلفون والنبذ كما نُشرت هناك، والكتب تُحمَّل من نسخة مطابقة لملفاتها، أو من موقعها:"))}
-      <a href="${esc(L.source)}" target="_blank" rel="noopener">${esc(L.source)}</a>`;
+      `${esc(SOURCE_LABEL[lang] || SOURCE_LABEL.ar)}: ${sourceLink(L.source, "رسالة الحرمين")} · ${sourceLink("https://islamhouse.com/", "IslamHouse")}`;
     paintStats();
     render();
     probeMirror();
