@@ -3,6 +3,11 @@
    authors and descriptions as published there; each PDF checked: a valid PDF whose
    cover shows that title and author; pages and size measured).
 
+   Languages: data/books/risala/<lang>.json holds the publisher's own translated
+   editions, keyed by the Arabic book. A reader sees the edition in the app's
+   language, and the Arabic book where there is none. Editions come straight from
+   the publisher (no mirror). Nothing in a book is translated by the app.
+
    «تحميل» downloads the PDF (CORS) with progress, keeps it in Cache Storage
    "quran-offline-books-v1" (kept across app updates, listed in the download
    center) and hands the file to the device's downloads. A saved book opens from
@@ -23,7 +28,8 @@
   const num = n => Math.round(n).toLocaleString('en-US');
   const mb = n => (n / 1048576).toFixed(1);
   const size = n => '\u2066' + mb(n) + ' MB\u2069';   // kept left-to-right inside Arabic text (else «MB 1.7»)
-  const norm = s => String(s || '').replace(/[ً-ْٰـ]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').toLowerCase();
+  const norm = s => String(s || '').replace(/[ً-ْٰـ]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/[ىی]/g, 'ي').replace(/ک/g, 'ك').replace(/ة/g, 'ه')
+    .toLowerCase().replace(/ı/g, 'i').normalize('NFD').replace(/[\u0300-\u036f]/g, '').normalize('NFC');
 
   if (window.ThemeManager) ThemeManager.init();
   window.setTheme = t => window.ThemeManager && ThemeManager.set(t);
@@ -33,13 +39,53 @@
 
   const CACHE = 'quran-offline-books-v1';
   const hasCaches = typeof caches !== 'undefined';
+  const RTL = ['ar', 'ckb', 'ur', 'fa'];
+  const EDITION_LANGS = ['en', 'tr', 'ckb', 'ur', 'hi', 'bn', 'id', 'fr', 'es', 'ml', 'fa'];
+  const LANG_NAME = { ar: 'العربية', en: 'English', tr: 'Türkçe', ckb: 'کوردی', ur: 'اردو', hi: 'हिन्दी', bn: 'বাংলা', id: 'Indonesia', fr: 'Français', es: 'Español', ml: 'മലയാളം', fa: 'فارسی' };
+  const VIEW_KEY = 'zad-books-arabic';
   let L = null;                 // the library
+  let lang = 'ar';              // the app's language
+  let arabicOnly = false;       // the reader asked for the Arabic originals
+  let editions = {};            // Arabic book id → its edition in `lang`
+  let others = [];              // saved editions of other languages
+  let books = [];               // what the page lists now
   let cat = 'all', query = '';
   const saved = new Set();      // PDF URLs kept on the device
   const saving = {};            // url → { pct, ctrl }
   let mirrorUp = false;         // the mirror answered: unsaved books open from it
   const STALL_MS = 15000;       // a silent mirror is given up for the publisher
   let allRunning = false;
+
+  // ---------- languages ----------
+  const fetchJson = async url => { const r = await fetch(url); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); };
+  const loadEditions = code => (EDITION_LANGS.includes(code) ? fetchJson(`../data/books/risala/${code}.json`).then(d => d.books).catch(() => ({})) : Promise.resolve({}));
+  const edition = (b, e, code) => ({ ...e, id: 'risala-' + e.id, cat: b.cat, lang: code, original: b });
+  const attrs = b => `lang="${b.lang || 'ar'}" dir="${RTL.includes(b.lang || 'ar') ? 'rtl' : 'ltr'}"`;
+  // an edition's cover is cached once seen; offline before that, the Arabic one stands in
+  const coverOf = b => `src="../${esc(b.cover)}"${b.original ? ` data-fallback="../${esc(b.original.cover)}"` : ''}`;
+  const catName = c => (c.names && c.names[lang]) || c.name;
+  const inLang = () => L.books.map(b => (editions[b.id] ? edition(b, editions[b.id], lang) : b));
+  function pickBooks() { books = arabicOnly ? L.books : inLang(); }
+  // every book the page can name: both lists and the saved ones of other languages
+  const known = () => [...new Map([...inLang(), ...L.books, ...others].map(b => [b.id, b])).values()];
+  const savedBooks = () => known().filter(b => saved.has(b.pdf));
+  // a book saved in another language stays in «المحفوظة», to read or to delete
+  async function loadOthers() {
+    const mine = Object.values(editions).map(e => e.pdf);
+    const missing = () => [...saved].some(u => !L.books.some(b => b.pdf === u) && !mine.includes(u) && !others.some(b => b.pdf === u));
+    for (const code of EDITION_LANGS) {
+      if (!missing()) return;
+      if (code === lang) continue;
+      const found = await loadEditions(code);
+      others.push(...L.books.filter(b => found[b.id] && saved.has(found[b.id].pdf)).map(b => edition(b, found[b.id], code)));
+    }
+  }
+  function paintLangs() {
+    const has = Object.keys(editions).length > 0;
+    $('bkLangs').hidden = !has;
+    if (!has) return;
+    $('bkLangs').innerHTML = [lang, 'ar'].map(c => `<button type="button" data-books-lang="${c}" lang="${c}" aria-pressed="${(c === 'ar') === arabicOnly}">${esc(LANG_NAME[c])}</button>`).join('');
+  }
 
   async function loadSaved() {
     if (!hasCaches) return;
@@ -99,7 +145,7 @@
   }
   // A tap must open its window at once, so the mirror is tried ahead of time.
   async function probeMirror() {
-    const b = L.books.find(x => x.mirror);
+    const b = books.find(x => x.mirror);
     if (!b) return;
     try { mirrorUp = (await fetch(b.mirror, { method: 'HEAD', mode: 'cors', cache: 'no-store' })).ok; } catch { mirrorUp = false; }
   }
@@ -176,28 +222,31 @@
   function bookHtml(b) {
     const isSaved = saved.has(b.pdf);
     return `<article class="bk${isSaved ? ' is-saved' : ''}" data-id="${esc(b.id)}">
-      <div class="bk-cover"><img src="../${esc(b.cover)}" alt="" loading="lazy" decoding="async" width="240" height="340">${isSaved ? `<span class="ok" title="${esc(T('bk_on_device', 'محفوظ'))}">${ICON.ok}</span>` : ''}</div>
+      <div class="bk-cover"><img ${coverOf(b)} alt="" loading="lazy" decoding="async" width="240" height="340">${isSaved ? `<span class="ok" title="${esc(T('bk_on_device', 'محفوظ'))}">${ICON.ok}</span>` : ''}</div>
       <div class="bk-body">
-        <h3 id="bookTitle" lang="ar" dir="rtl">${esc(b.title)}</h3>
-        <div class="bk-author" lang="ar" dir="rtl">${esc(b.author)}</div>
+        <h3 id="bookTitle" ${attrs(b)}>${esc(b.title)}</h3>
+        ${b.original ? `<div class="bk-original" lang="ar" dir="rtl">${esc(b.original.title)}</div>` : ''}
+        <div class="bk-author" ${attrs(b)}>${esc(b.author)}</div>
         <div class="bk-meta">
           <span>${ICON.pages}${esc(T('bk_pages', '{n} صفحة', { n: num(b.pages) }))}</span>
           <span>${ICON.size}${size(b.size)}</span>
-          ${b.translations ? `<span>${ICON.lang}${esc(T('bk_translations', 'مترجم إلى {n} لغة', { n: num(b.translations) }))}</span>` : ''}
+          ${b.original ? `<span>${ICON.lang}${esc(LANG_NAME[b.lang])}</span>` : b.translations ? `<span>${ICON.lang}${esc(T('bk_translations', 'مترجم إلى {n} لغة', { n: num(b.translations) }))}</span>` : ''}
         </div>
-        <p class="bk-desc" lang="ar" dir="rtl">${esc(b.desc)}</p>
+        ${b.desc ? `<p class="bk-desc" ${attrs(b)}>${esc(b.desc)}</p>` : ''}
       </div>
       <div class="bk-acts">${actsHtml(b)}</div>
     </article>`;
   }
   const visible = () => {
     const q = norm(query.trim());
-    return L.books.filter(b => (cat === 'all' || (cat === 'saved' ? saved.has(b.pdf) : b.cat === cat)) &&
-      (!q || norm(b.title + ' ' + b.author + ' ' + b.desc).includes(q)));
+    return (cat === 'saved' ? savedBooks() : books.filter(b => cat === 'all' || b.cat === cat)).filter(b =>
+      !q || norm([b.title, b.author, b.desc, b.original && b.original.title].join(' ')).includes(q));
   };
+  // a book in another language than the list's says so on its cover
+  const flag = b => ((b.lang || 'ar') !== (arabicOnly ? 'ar' : lang) ? `<span class="bk-lang" lang="${b.lang || 'ar'}">${esc(LANG_NAME[b.lang || 'ar'])}</span>` : '');
   function tile(b) {
     return `<article class="tile" id="${esc(b.id)}" data-id="${esc(b.id)}">
-      <button class="inspect" data-act="info"><span class="bk-cover"><img src="../${esc(b.cover)}" alt="" loading="lazy"></span><span class="title" lang="ar" dir="rtl">${esc(b.title)}</span></button>
+      <button class="inspect" data-act="info"><span class="bk-cover"><img ${coverOf(b)} alt="" loading="lazy">${flag(b)}</span><span class="title" ${attrs(b)}>${esc(b.title)}</span></button>
       <div class="bk-acts">${actsHtml(b)}</div></article>`;
   }
   function shelf(name, books) {
@@ -211,8 +260,8 @@
     shelfResize.disconnect();
     const list = visible();
     $('bkBody').innerHTML = !list.length ? `<div class="bk-empty">${esc(T('bk_none','لا توجد كتب مطابقة.'))}</div>` :
-      cat === 'all' && !query.trim() ? L.cats.filter(c=>list.some(b=>b.cat===c.id)).map(c=>shelf(c.name,list.filter(b=>b.cat===c.id))).join('') :
-      shelf(query.trim()?query.trim():cat==='saved'?T('bk_saved_chip','المحفوظة'):L.cats.find(c=>c.id===cat).name,list);
+      cat === 'all' && !query.trim() ? L.cats.filter(c=>list.some(b=>b.cat===c.id)).map(c=>shelf(catName(c),list.filter(b=>b.cat===c.id))).join('') :
+      shelf(query.trim()?query.trim():cat==='saved'?T('bk_saved_chip','المحفوظة'):catName(L.cats.find(c=>c.id===cat)),list);
     document.querySelectorAll('.bk-list').forEach(row=>{
       const [prev,next]=row.previousElementSibling.querySelectorAll('button');
       const update=()=>{
@@ -228,12 +277,12 @@
     });
   }
   function paintChips() {
-    const n = id => (id === 'all' ? L.books.length : id === 'saved' ? saved.size : L.books.filter(b => b.cat === id).length);
-    const cs = [{ id: 'all', name: T('bk_all', 'الكل') }, ...L.cats, { id: 'saved', name: T('bk_saved_chip', 'المحفوظة') }];
+    const n = id => (id === 'all' ? books.length : id === 'saved' ? savedBooks().length : books.filter(b => b.cat === id).length);
+    const cs = [{ id: 'all', name: T('bk_all', 'الكل') }, ...L.cats.map(c => ({ id: c.id, name: catName(c) })), { id: 'saved', name: T('bk_saved_chip', 'المحفوظة') }];
     $('bkChips').innerHTML = cs.map(c => `<button class="chip${c.id === cat ? ' active' : ''}" role="tab" aria-selected="${c.id === cat}" data-cat="${esc(c.id)}">${esc(c.name)}<span class="n">${num(n(c.id))}</span></button>`).join('');
   }
   function paintStats() {
-    const left = L.books.filter(b => !saved.has(b.pdf));
+    const left = books.filter(b => !saved.has(b.pdf));
     $('bkAll').hidden = !left.length && !allRunning;
     const lang = document.documentElement.lang.split('-')[0];
     const label = {ar:'تحميل الكل', en:'Save all', tr:'Tümünü kaydet', ur:'سب محفوظ کریں', ckb:'هەمووی پاشەکەوت بکە', hi:'सब सेव करें', bn:'সব সেভ করুন', id:'Simpan semua', fr:'Tout enregistrer', es:'Guardar todo'};
@@ -266,7 +315,7 @@
     if (allRunning) { allRunning = false; Object.values(saving).forEach(s => s.ctrl.abort()); paintStats(); return; }
     allRunning = true; paintStats();
     let ok = 0, failed = 0;
-    for (const b of L.books) {
+    for (const b of [...books]) {
       if (!allRunning) break;
       if (saved.has(b.pdf)) continue;
       if (await save(b, { file: false, quiet: true })) ok++; else if (allRunning) failed++;
@@ -279,7 +328,7 @@
   // ---------- events ----------
   document.addEventListener('click', e => {
     const btn = e.target.closest('[data-act]'); if (!btn) return;
-    const card = btn.closest('[data-id]'); const b = card && L.books.find(x => x.id === card.dataset.id); if (!b) return;
+    const card = btn.closest('[data-id]'); const b = card && known().find(x => x.id === card.dataset.id); if (!b) return;
     switch (btn.dataset.act) {
       case 'info': $('detail').innerHTML=bookHtml(b); $('info').showModal(); $('info').scrollTop = 0;break;
       case 'read': read(b); break;
@@ -289,9 +338,19 @@
       case 'del': $('info').close(); AppDialog.confirm(T('bk_delete_confirm', 'حذف «{t}» من الجهاز؟', { t: b.title }), { icon: 'delete', danger: true }).then(ok => { if (ok) remove(b); }); break;
     }
   });
+  document.addEventListener('error', e => {
+    const img = e.target;
+    if (img.dataset && img.dataset.fallback) { img.src = img.dataset.fallback; delete img.dataset.fallback; }
+  }, true);
   $('bkChips').addEventListener('click', e => {
     const c = e.target.closest('[data-cat]'); if (!c) return;
     cat = c.dataset.cat; paintChips(); render();
+  });
+  $('bkLangs').addEventListener('click', e => {
+    const c = e.target.closest('[data-books-lang]'); if (!c || allRunning) return;
+    arabicOnly = c.dataset.booksLang === 'ar';
+    try { localStorage.setItem(VIEW_KEY, arabicOnly ? '1' : '0'); } catch { /* storage blocked */ }
+    pickBooks(); paintLangs(); paintStats(); render();
   });
   $('bkSearch').addEventListener('input', () => { query = $('bkSearch').value; render(); });
   $('bkAll').onclick = saveAll;
@@ -300,13 +359,22 @@
 
   async function start() {
     try {
-      const [lib] = await Promise.all([fetch('../data/books/risala.json').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }), loadSaved()]);
-      L = lib;
+      lang = document.documentElement.lang.split('-')[0] || 'ar';
+      const [lib, own] = await Promise.all([fetchJson('../data/books/risala.json'), loadEditions(lang), loadSaved()]);
+      L = lib; editions = own;
+      try { arabicOnly = localStorage.getItem(VIEW_KEY) === '1' && Object.keys(own).length > 0; } catch { /* storage blocked */ }
+      pickBooks();
+      await loadOthers();
     } catch {
       $('bkBody').innerHTML = `<div class="bk-empty">${esc(T('bk_load_error', 'تعذّر تحميل قائمة الكتب. تحقق من الاتصال وحاول مرة أخرى.'))}</div>`;
       return;
     }
-    $('tagline').textContent = L.books.length.toLocaleString('ar-EG') + ' كتيّبًا للقراءة والحفظ دون اتصال';
+    if (lang === 'ar') $('tagline').textContent = L.books.length.toLocaleString('ar-EG') + ' كتيّبًا للقراءة والحفظ دون اتصال';
+    else {
+      $('tagline').lang = lang;
+      $('tagline').textContent = T('bk_sub', 'اقرأ الكتب أو احفظها للقراءة دون اتصال');
+    }
+    paintLangs();
     $('bkSrc').innerHTML = `${esc(T('bk_source', 'المصدر: «رسالة الحرمين» — رئاسة الشؤون الدينية بالمسجد الحرام والمسجد النبوي. العناوين والمؤلفون والنبذ كما نُشرت هناك، والكتب تُحمَّل من نسخة مطابقة لملفاتها، أو من موقعها:'))}
       <a href="${esc(L.source)}" target="_blank" rel="noopener">${esc(L.source)}</a>`;
     paintStats(); render();
@@ -315,5 +383,5 @@
   const go = () => start();
   if (window.I18n) I18n.init().then(go, go); else go();
   window.addEventListener('langchange', () => location.reload());
-  window.BooksPage = { get state() { return { cat, saved: [...saved], books: L ? L.books.length : 0 }; }, save: i => save(L.books[i], { file: false }), remove: i => remove(L.books[i]) };
+  window.BooksPage = { get state() { return { cat, saved: [...saved], books: books.length }; }, save: i => save(books[i], { file: false }), remove: i => remove(books[i]) };
 })();
