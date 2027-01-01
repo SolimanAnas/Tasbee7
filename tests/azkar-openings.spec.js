@@ -25,7 +25,9 @@ for (const [type, set, indices] of [
     await page.goto('/pages/azkar.html?type=' + type);
     await expect(page.locator('#arabicText')).not.toBeEmpty();
     for (const index of indices) {
-      await page.evaluate(i => { currentIndex = i; loadZikr(); }, index);
+      // The first entry is already rendered. Scheduling it again can detach the
+      // measured opening while the test reads its computed font size.
+      if (index !== 0) await page.evaluate(i => { currentIndex = i; loadZikr(); }, index);
       const entry = set[index];
       await expect.poll(() => page.locator('#arabicText').textContent()).toBe(entry.arabic);
       const openings = page.locator('#arabicText .recitation-opening');

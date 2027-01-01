@@ -248,8 +248,8 @@ export default {
   'azkar_theme_dark': 'داكن',
   'azkar_theme_warm': 'دافئ',
   'azkar_theme_light': 'فاتح',
-  'azkar_swipe_nav': 'السحب يميناً/يساراً على البطاقة للتنقل',
-  'azkar_swipe_hint': 'معطّل افتراضياً لتجنّب تغيير الذِّكر بالخطأ أثناء تكبير النص. أزرار «التالي / السابق» في الأسفل تعمل دائماً.',
+  'azkar_swipe_nav': "السحب للتنقل",
+  'azkar_swipe_hint': "اسحب يمينًا أو يسارًا على البطاقة لتغيير الذكر.",
   'azkar_sound': 'الصوت',
   'azkar_morning_sound': '<img src="../img/SVG/sun.svg" class="setting-icon" style="width:1em;height:1em;vertical-align:-0.125em;"> الصباح',
   'azkar_evening_sound': '<img src="../img/SVG/moon.svg" class="setting-icon" style="width:1em;height:1em;vertical-align:-0.125em;"> المساء',
@@ -851,7 +851,9 @@ export default {
   'azkar_prev': `السابق`,
   'azkar_ruqyah': `الرقية`,
   'azkar_translation': `الترجمة`,
-  'azkar_translation_show': "عرض ترجمة الذكر",
+  'azkar_translate': "ترجمة",
+  'azkar_empty': "لا تتوفر ترجمة لهذا الذكر.",
+  'azkar_reading': "القراءة",
   'azkar_warm': `دافئ`,
 
   // Hisn Al-Muslim page
