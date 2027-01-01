@@ -167,8 +167,33 @@ else is changed.
 - **Kurdish Sorani Hisn al-Muslim** from [muslim-data-flutter](https://github.com/my-prayers/muslim-data-flutter),
   © 2025 Kosrat Dlshad Ahmed, Apache License 2.0 (`docs/licenses/muslim-data-flutter-LICENSE.txt`). The translator is not named there.
 - Translations from the six-books collection were not bundled because the translators and their redistribution terms
-  could not be verified. Those entries keep the existing English meaning instead.
+  could not be verified. Those entries show a note, and the existing English meaning on request.
 - The Quran passages in these files are the translations of `data/translations/` (above), word for word.
+
+## Translations of Hisn al-Muslim, the Forty Nawawi and the Forty Qudsi (`assets/book-tr/`)
+
+Published translations, matched to the Arabic of each text; every entry names its source (`from`), and the page
+shows the sources under the translations.
+
+- **The Forty Nawawi and the Forty Qudsi**: [HadeethEnc.com](https://hadeethenc.com), the Encyclopedia of
+  Translated Prophetic Hadiths, in its own words, including what it adds in brackets or quotes in Arabic. Each
+  file gives the version used. Its terms: no changes to the content, the source and version named, its new
+  versions followed. All 42 of an-Nawawi are in every language; 20 to 32 of the 40 Qudsi are. A hadith
+  that HadeethEnc gives from another narration with a slightly different wording is marked `near`. The French
+  text of Nawawi 16 is published without the narrator's name and is shown as published.
+- **Hisn al-Muslim**: the editions named under «Meanings of the adhkar and ruqyah» above, from
+  [IslamHouse.com](https://islamhouse.com) and, in Kurdish Sorani, from
+  [muslim-data-flutter](https://github.com/my-prayers/muslim-data-flutter). Obvious misprints are corrected and
+  the explanations in footnotes are left out. Where an edition skips a phrase that it translates elsewhere in
+  the book, its own words are used in both.
+  - Fourteen texts in Kurdish, thirteen in Malayalam, and one to three in Turkish, Hindi, Bengali, French and Persian, are from
+    HadeethEnc.com, where the edition has only the Arabic, is cut short or says something else. In the Hindi
+    edition, no. 220 loses its negation («do not make my grave a place of festivity»); the French one cuts off no. 147.
+  - In Urdu, 77 to 81 use the translation of Farooq Rafi (1584); in Turkish, 10, 107, 113 and 139 that of İsmail Yaşa
+    (861); in Spanish, 1, 82, 84, 86, 103, 104 and 111 that of Muhammad Isa García (1081); in French, 86 is from
+    «الورد اللطيف والرقية الشرعية» (2845405).
+  - Without a translation: 33 and 209 in Hindi; 80, 89, 134, 191, 208, 218 and 263 in Kurdish.
+- The Quran passages are the translations of `data/translations/` (above), word for word.
 
 ## PDF books (pages/books.html)
 

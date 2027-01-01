@@ -3257,6 +3257,7 @@ function updateStats() {
 window.addEventListener('load', async () => {
   if (window.I18n) {
     await I18n.init();
+    keepHisnTranslation();
     updateQuranPrefDesc();   // drawn before the dictionary was there
     I18n.createSwitcher('langSwitcher');
     // First visit: choose a language, then (once) set a location for prayer times.
@@ -3307,7 +3308,17 @@ window.addEventListener('load', () => {
 window.addEventListener('langchange', () => {
   refreshPrayerTimes();
   initQuranHero();
+  keepHisnTranslation();
 });
+
+// Hisn al-Muslim opens offline before it was ever visited, so the reader's translation of it
+// is stored as well (sw.js stores what it serves; js/hadith-book.js reads the file).
+function keepHisnTranslation() {
+  const lang = I18n.getLang(), sw = navigator.serviceWorker;
+  if (!sw || lang === 'ar' || lang === 'en') return;
+  const store = () => fetch(`assets/book-tr/hisn/${lang}.json`).catch(() => {});
+  if (sw.controller) store(); else sw.addEventListener('controllerchange', store, { once: true });
+}
 
 // ======================== EXIT CONFIRMATION ========================
 // Note: the native window "beforeunload" handler was removed. It triggered the

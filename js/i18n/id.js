@@ -1746,6 +1746,12 @@ export default {
   hb_reveal_all: "Tampilkan semua",
   hb_hide_all: "Sembunyikan semua",
   hb_translation: "Terjemahan",
+  tr_none:
+    "Kami belum memiliki terjemahan bahasa Indonesia yang telah diterbitkan untuk teks ini.",
+  tr_failed:
+    "Terjemahan tidak dapat dimuat. Periksa koneksi, lalu buka halaman ini lagi.",
+  tr_show_english: "Tampilkan dalam bahasa Inggris",
+  tr_source: "Sumber terjemahan",
   hb_memo: "Hafalkan",
   hb_copy: "Salin",
   hb_image: "Gambar",

@@ -145,9 +145,10 @@ test("missing translation is localized and has no English badge", async ({
   await open(page, "fr");
   await page.locator("#translationBtn").tap();
   await expect(page.locator("#translationEmpty")).toContainText(
-    "Aucune traduction",
+    "pas encore de traduction française",
   );
   await expect(page.locator("#translationLanguage")).toBeHidden();
+  await expect(page.locator("#translationEnglish")).toBeHidden(); // no English to offer
 });
 
 test("settings persist, support Back and keep the sleeping link conditional", async ({
