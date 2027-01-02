@@ -1,4 +1,9 @@
 const { test, expect } = require("@playwright/test");
+async function chooseAdhan(page, prayer, value) {
+  await page.locator("#adhan-" + prayer + "-picker").click();
+  await page.locator(`.adhan-picker-choice[data-value="${value}"]`).click();
+}
+
 const path = require("node:path");
 const recording = path.resolve(__dirname, "../assets/adhan/qetami.mp3");
 test.use({ serviceWorkers: "block", viewport: { width: 360, height: 740 } });
@@ -34,13 +39,13 @@ test("Phone Adhan imports stay local, survive reload, and reset on deletion", as
   const local = await all
     .locator('option[value^="local_"]')
     .getAttribute("value");
-  await all.selectOption(local);
+  await chooseAdhan(page, "all", local);
   await page.locator("#prayerVoices summary").click();
-  await page.selectOption("#adhan-asr", local);
+  await chooseAdhan(page, "asr", local);
   await page.reload();
   await expect(all).toHaveValue(local);
   await expect(name).toHaveValue("My Adhan");
-  await page.locator("#defaultAdhan button").click();
+  await page.locator("#defaultAdhan .btn-secondary").click();
   await expect
     .poll(() =>
       page

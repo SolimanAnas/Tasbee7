@@ -1239,6 +1239,7 @@ const NotificationSystem = {
   },
 
   async playAdhan(key) {
+    window.ZadAdhanPicker?.stop();
     this.stopAdhan();
     document.getElementById("duaPreview")?.pause();
     document.getElementById("adhanPreview")?.pause();

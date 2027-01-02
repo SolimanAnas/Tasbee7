@@ -805,7 +805,11 @@ export default {
   prayer_offset_limited:
     "Ajustement non appliqué pour éviter le chevauchement des horaires",
   adhan_default: "Adhan par défaut",
-  adhan_original: "Adhan d’origine",
+  adhan_original: "Muhammad Hijazi",
+  adhan_picker_title: "Choisir la voix de l’adhan",
+  adhan_makkah: "Mosquée sacrée de La Mecque",
+  adhan_madinah: "Mosquée du Prophète",
+  adhan_aqsa: "Mosquée Al-Aqsa",
   adhan_each: "Choisir une voix par prière",
   adhan_inherit: "Par défaut",
   adhan_fajr_hint: "L’adhan du Fajr de Mishary Alafasy est réservé au Fajr.",

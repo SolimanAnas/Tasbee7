@@ -796,7 +796,11 @@ export default {
     "Las alertas en segundo plano usan el adhan original hasta la próxima actualización.",
   prayer_offset_limited: "Ajuste no aplicado para evitar horarios superpuestos",
   adhan_default: "Adhan predeterminado",
-  adhan_original: "Adhan original",
+  adhan_original: "Muhammad Hijazi",
+  adhan_picker_title: "Elegir la voz del adhan",
+  adhan_makkah: "Gran Mezquita de La Meca",
+  adhan_madinah: "Mezquita del Profeta",
+  adhan_aqsa: "Mezquita de Al-Aqsa",
   adhan_each: "Elegir una voz por oración",
   adhan_inherit: "Usar predeterminado",
   adhan_fajr_hint:

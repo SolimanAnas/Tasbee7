@@ -787,7 +787,11 @@ export default {
   prayer_offset_limited:
     "Penyesuaian tidak diterapkan agar waktu tidak bertumpang tindih",
   adhan_default: "Azan bawaan",
-  adhan_original: "Azan asli",
+  adhan_original: "Muhammad Hijazi",
+  adhan_picker_title: "Pilih suara azan",
+  adhan_makkah: "Masjidilharam",
+  adhan_madinah: "Masjid Nabawi",
+  adhan_aqsa: "Masjid Al-Aqsa",
   adhan_each: "Pilih suara untuk setiap salat",
   adhan_inherit: "Gunakan bawaan",
   adhan_fajr_hint:
