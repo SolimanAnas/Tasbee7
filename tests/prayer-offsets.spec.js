@@ -21,13 +21,14 @@ for (const lang of ["ar", "en"]) {
         window.Notification = { permission: "granted" };
       }, lang);
       await page.route("**/*", (route) =>
-        new URL(route.request().url()).hostname === "localhost"
+        new URL(route.request().url()).hostname === "127.0.0.1"
           ? route.continue()
           : route.abort(),
       );
       async function openOffsets() {
         await page.goto("/index.html");
         await page.evaluate(() => openSettingsSheet());
+        await page.locator("#settingsPrayerRow").click();
         await page.locator("#prayerOffsets summary").click();
         await expect(page.locator("#offsetRows select")).toHaveCount(6);
       }

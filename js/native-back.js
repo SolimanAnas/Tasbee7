@@ -5,13 +5,13 @@
  * Do not wait for Cordova's deviceready event: Capacitor has its own bridge.
  */
 (function () {
-  'use strict';
+  "use strict";
   if (window.top !== window.self || window.ZadNativeBack) return;
   const cap = window.Capacitor;
   if (
     !cap ||
-    (cap.getPlatform?.() || cap.platform) !== 'android' ||
-    (typeof cap.isNativePlatform === 'function' && !cap.isNativePlatform())
+    (cap.getPlatform?.() || cap.platform) !== "android" ||
+    (typeof cap.isNativePlatform === "function" && !cap.isNativePlatform())
   )
     return;
 
@@ -19,14 +19,14 @@
   try {
     app = cap.Plugins?.App;
     if (!app?.addListener && cap.registerPlugin)
-      app = cap.registerPlugin('App');
+      app = cap.registerPlugin("App");
   } catch {
     return;
   }
   if (!app?.addListener) return;
 
-  const home = new URL('../index.html', document.currentScript.src);
-  const root = home.pathname.slice(0, -'index.html'.length);
+  const home = new URL("../index.html", document.currentScript.src);
+  const root = home.pathname.slice(0, -"index.html".length);
   let navigating = false;
   let timer = 0;
 
@@ -42,10 +42,15 @@
   // Back on the home page, alone or over a playing recitation.
   function backAtHome(target) {
     const doc = target.document;
-    if (doc.getElementById('exitOverlay')?.classList.contains('active')) {
+    if (doc.querySelector(".zad-glass-picker[open]")) {
+      closeUntrackedOverlay(target);
+      return;
+    }
+    if (target.closeSettingsPrayerPanel?.()) return;
+    if (doc.getElementById("exitOverlay")?.classList.contains("active")) {
       target.closeExitModal?.(); // Back cancels; only the explicit exit button exits.
     } else if (
-      doc.querySelector('.modal-overlay.active, .bottom-sheet.active')
+      doc.querySelector(".modal-overlay.active, .bottom-sheet.active")
     ) {
       target.closeAllSheets?.();
     } else target.openExitModal?.();
@@ -76,25 +81,25 @@
   // popstate is emitted by the history-owning document (including a
   // continuous-player child document). A brief lock prevents rapid native
   // events from popping past the intended entry before navigation settles.
-  window.addEventListener('popstate', unlock);
-  window.addEventListener('pageshow', unlock);
+  window.addEventListener("popstate", unlock);
+  window.addEventListener("pageshow", unlock);
 
   function isVisible(el) {
     return (
       !!el &&
       el.getClientRects().length > 0 &&
-      el.ownerDocument.defaultView.getComputedStyle(el).visibility !== 'hidden'
+      el.ownerDocument.defaultView.getComputedStyle(el).visibility !== "hidden"
     );
   }
 
   function closeLanguage(target) {
-    const settings = target.document.getElementById('settingsLanguageDialog');
+    const settings = target.document.getElementById("settingsLanguageDialog");
     if (settings?.open) {
       settings.close();
       return true;
     }
-    const language = target.document.getElementById('i18nLangSheetWrap');
-    if (language?.classList.contains('open')) {
+    const language = target.document.getElementById("i18nLangSheetWrap");
+    if (language?.classList.contains("open")) {
       language.click(); // invoke the existing backdrop dismissal / first-run callback
       return true;
     }
@@ -105,44 +110,44 @@
     // Readers have their own controls rather than BackClose for some sheets.
     const doc = target.document;
     if (
-      isVisible(doc.getElementById('tasmeeProPanel')) &&
-      typeof target.closeTasmeePro === 'function'
+      isVisible(doc.getElementById("tasmeeProPanel")) &&
+      typeof target.closeTasmeePro === "function"
     ) {
       target.closeTasmeePro();
       return true;
     }
-    const setup = doc.getElementById('tasmeeSetupSheet');
+    const setup = doc.getElementById("tasmeeSetupSheet");
     if (
-      setup?.classList.contains('visible') &&
-      typeof target.closeTasmeeSetup === 'function'
+      setup?.classList.contains("visible") &&
+      typeof target.closeTasmeeSetup === "function"
     ) {
       target.closeTasmeeSetup();
       return true;
     }
     if (
-      isVisible(doc.getElementById('ayahMenuOverlay')) &&
-      typeof target.closeAyahMenu === 'function'
+      isVisible(doc.getElementById("ayahMenuOverlay")) &&
+      typeof target.closeAyahMenu === "function"
     ) {
       target.closeAyahMenu();
       return true;
     }
     if (
-      doc.getElementById('searchOverlay')?.classList.contains('active') &&
-      typeof target.toggleSearchOverlay === 'function'
+      doc.getElementById("searchOverlay")?.classList.contains("active") &&
+      typeof target.toggleSearchOverlay === "function"
     ) {
-      target.toggleSearchOverlay('close');
+      target.toggleSearchOverlay("close");
       return true;
     }
-    const dialog = Array.from(doc.querySelectorAll('dialog[open]')).pop();
+    const dialog = Array.from(doc.querySelectorAll("dialog[open]")).pop();
     if (dialog) {
-      const cancel = new target.Event('cancel', { cancelable: true });
+      const cancel = new target.Event("cancel", { cancelable: true });
       if (dialog.dispatchEvent(cancel) && dialog.open) dialog.close();
       return true;
     }
     const overlays = Array.from(
-      doc.querySelectorAll('.modal-overlay.active'),
+      doc.querySelectorAll(".modal-overlay.active"),
     ).filter(isVisible);
-    if (overlays.length && typeof target.closeModal === 'function') {
+    if (overlays.length && typeof target.closeModal === "function") {
       const overlay = overlays
         .sort(
           (a, b) =>
@@ -162,7 +167,7 @@
     if (navigating) return;
     const framed =
       window.ZadShell?.isOpen?.() &&
-      document.getElementById('zadFrame')?.contentWindow;
+      document.getElementById("zadFrame")?.contentWindow;
     if (framed) {
       try {
         if (closeLanguage(framed)) return;
@@ -172,7 +177,7 @@
         }
         if (framed.dismissQuranDialog?.()) return;
         if (closeUntrackedOverlay(framed)) return;
-        if (typeof framed.requestQuranExit === 'function') {
+        if (typeof framed.requestQuranExit === "function") {
           framed.requestQuranExit();
           return;
         }
@@ -194,7 +199,7 @@
     }
 
     if (closeLanguage(window)) return;
-    const transfer = document.getElementById('zadTransferDialog'); // js/native-transfer.js, above everything
+    const transfer = document.getElementById("zadTransferDialog"); // js/native-transfer.js, above everything
     if (transfer?.open) {
       transfer.close();
       return;
@@ -212,7 +217,7 @@
     }
     if (window.dismissQuranDialog?.()) return;
     if (closeUntrackedOverlay(window)) return;
-    if (typeof window.requestQuranExit === 'function') {
+    if (typeof window.requestQuranExit === "function") {
       window.requestQuranExit();
       return;
     }
@@ -239,7 +244,7 @@
       return true;
     },
     exit() {
-      if (!(homePage() || framedHome()) || typeof app.exitApp !== 'function')
+      if (!(homePage() || framedHome()) || typeof app.exitApp !== "function")
         return false;
       try {
         Promise.resolve(app.exitApp()).catch(() => {});
@@ -260,7 +265,7 @@
     const previous = subscription;
     try {
       subscription = Promise.resolve(
-        app.addListener('backButton', (event) => {
+        app.addListener("backButton", (event) => {
           if (mine === generation) handleBack(event);
         }),
       );
@@ -276,12 +281,12 @@
   listen();
   const settle = () =>
     [300, 1500].forEach((delay) => setTimeout(listen, delay));
-  if (document.readyState === 'complete') settle();
-  else window.addEventListener('load', settle, { once: true });
-  window.addEventListener('pageshow', (event) => {
+  if (document.readyState === "complete") settle();
+  else window.addEventListener("load", settle, { once: true });
+  window.addEventListener("pageshow", (event) => {
     if (event.persisted) listen();
   });
-  document.addEventListener('visibilitychange', () => {
+  document.addEventListener("visibilitychange", () => {
     if (!document.hidden) listen();
   });
 })();

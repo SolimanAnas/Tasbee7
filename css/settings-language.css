@@ -443,3 +443,366 @@ html:is([lang="ar"], [lang="en"]) #settingsLanguageDialog .language-heading p {
     backdrop-filter: none;
   }
 }
+
+/* A single settings surface with a drill-in for prayer calculation. */
+#settingsSheet {
+  --settings-rim: color-mix(in srgb, var(--sm-accent) 24%, var(--sm-border));
+  --settings-fill: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--sm-accent) 8%, var(--sm-card)),
+    var(--sm-card)
+  );
+  --settings-icon: linear-gradient(
+    145deg,
+    var(--sm-accent-soft),
+    color-mix(in srgb, var(--sm-accent-soft) 60%, var(--sm-card))
+  );
+  height: min(
+    94dvh,
+    calc(
+      100dvh -
+        max(var(--zad-status-top, 0px), var(--safe-area-inset-top, 0px)) - 12px
+    )
+  );
+  border-color: var(--settings-rim);
+  border-radius: 29px 29px 0 0;
+  background: linear-gradient(
+    155deg,
+    color-mix(in srgb, var(--sm-accent) 12%, var(--sm-panel)),
+    var(--sm-panel) 65%
+  );
+  box-shadow:
+    inset 0 1px 0 #ffffff36,
+    0 -18px 55px #0004;
+}
+html[data-theme="dark"] #settingsSheet {
+  background:
+    radial-gradient(ellipse at 4% 0%, #45617e55, transparent 45%),
+    linear-gradient(155deg, #20394deb, #152538f7 48%, #0c1727fc);
+}
+html[data-theme="plain-dark"] #settingsSheet {
+  background: var(--sm-panel);
+}
+#settingsSheet .sheet-header {
+  flex: none;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  padding: 2px max(14px, var(--zad-safe-right)) 12px
+    max(14px, var(--zad-safe-left));
+  min-height: 54px;
+}
+#settingsSheet .sheet-title {
+  font-size: 1.2rem;
+  line-height: 1.3;
+}
+#settingsSheet .settings-close,
+#settingsSheet .settings-panel-back {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--settings-rim);
+  border-radius: 50%;
+  background: var(--settings-fill);
+  color: var(--sm-text);
+  box-shadow: inset 0 1px 0 #ffffff25;
+  cursor: pointer;
+}
+#settingsSheet .settings-panel-back {
+  grid-column: 1;
+  grid-row: 1;
+}
+#settingsSheet .settings-panel-back svg {
+  width: 22px;
+  height: 22px;
+}
+html[dir="rtl"] #settingsSheet .settings-panel-back svg {
+  transform: scaleX(-1);
+}
+#settingsSheet .sheet-title {
+  grid-row: 1;
+}
+#settingsSheet .settings-close {
+  grid-row: 1;
+}
+#settingsSheet [hidden] {
+  display: none !important;
+}
+#settingsSheet .sheet-content {
+  padding: 0 max(15px, var(--zad-safe-right))
+    calc(14px + var(--zad-safe-bottom)) max(15px, var(--zad-safe-left));
+  flex: 1;
+  min-height: 0;
+}
+#settingsSheet .settings-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+#settingsSheet .settings-panel:not([hidden]) {
+  animation: settings-panel-in 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes settings-panel-in {
+  from {
+    opacity: 0.45;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+#settingsSheet .menu-heading {
+  font-size: 0.75rem;
+  font-weight: 700;
+  margin: 0 4px 6px;
+}
+#settingsSheet .menu-group,
+#settingsSheet #prayerOffsets {
+  background: var(--settings-fill);
+  border: 1px solid var(--settings-rim);
+  border-radius: 20px;
+  box-shadow:
+    inset 0 1px 0 #fff1,
+    var(--sm-shadow);
+}
+#settingsSheet .setting-item {
+  min-height: 52px;
+  padding: 8px 10px;
+  gap: 8px;
+}
+#settingsSheet .setting-item + .setting-item {
+  border-top: 0;
+  position: relative;
+}
+#settingsSheet .setting-item + .setting-item::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 57px;
+  inset-inline-end: 10px;
+  top: 0;
+  height: 1px;
+  background: var(--sm-border);
+  pointer-events: none;
+}
+#settingsSheet .s-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 13px;
+  background: var(--settings-icon);
+  border: 1px solid var(--settings-rim);
+  color: var(--sm-accent);
+  box-shadow: inset 0 1px 0 #fff3;
+}
+#settingsSheet .s-icon svg {
+  width: 22px;
+  height: 22px;
+}
+#settingsSheet .s-title {
+  font-size: 0.91rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+#settingsSheet .s-desc {
+  font-size: 0.73rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+#settingsSheet #settingsLanguage {
+  background: var(--settings-fill);
+  min-height: 62px;
+  border-color: var(--settings-rim);
+  border-radius: 20px;
+  box-shadow: inset 0 1px 0 #fff2;
+  margin-bottom: 8px;
+}
+#settingsLanguage .active-lang {
+  padding: 4px 6px;
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--sm-accent-soft) 55%, transparent);
+}
+#settingsSheet .theme-wrap {
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  padding: 0;
+}
+#settingsSheet .theme-selector {
+  padding: 4px;
+  gap: 4px;
+  border: 1px solid var(--settings-rim);
+  border-radius: 18px;
+  background: var(--settings-fill);
+}
+#settingsSheet .theme-btn {
+  min-height: 56px;
+  padding: 6px 2px;
+}
+#settingsSheet .theme-btn::before {
+  width: 25px;
+  height: 25px;
+  box-shadow:
+    inset 0 0 0 3px #fff3,
+    0 2px 6px #0002;
+}
+#settingsSheet .theme-btn.active {
+  background: linear-gradient(145deg, var(--sm-accent-soft), var(--sm-card));
+  box-shadow: inset 0 1px 0 #fff3;
+}
+#settingsSheet .settings-prayer-row {
+  width: 100%;
+  font: inherit;
+  text-align: start;
+  color: var(--sm-text);
+  border: 0;
+}
+#settingsSheet .settings-prayer-fields {
+  padding: 0 14px;
+}
+#settingsSheet .settings-prayer-field {
+  display: grid;
+  gap: 6px;
+  padding-block: 14px;
+}
+#settingsSheet .settings-prayer-field + .settings-prayer-field {
+  border-top: 1px solid var(--sm-border);
+}
+#settingsSheet .settings-prayer-field .input-styled {
+  width: 100%;
+  min-height: 48px;
+  margin: 0;
+  font: inherit;
+  text-align: start;
+}
+#settingsSheet .settings-prayer-field .zad-glass-native {
+  width: 1px;
+  min-height: 1px;
+}
+#settingsSheet #prayerOffsets {
+  margin: 0;
+  padding: 8px 14px 10px;
+}
+#settingsSheet #prayerOffsets summary {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+  list-style: none;
+  font-size: 0.91rem;
+}
+#settingsSheet #prayerOffsets summary::-webkit-details-marker {
+  display: none;
+}
+#settingsSheet #prayerOffsets summary svg {
+  width: 21px;
+  height: 21px;
+  color: var(--sm-accent);
+  flex: none;
+}
+#settingsSheet #prayerOffsets summary span {
+  flex: 1;
+}
+#settingsSheet #prayerOffsets[open] .settings-offset-chevron {
+  transform: rotate(180deg);
+}
+#settingsSheet .settings-offset-count {
+  border-radius: 99px;
+  padding: 3px 8px;
+  background: var(--sm-accent-soft);
+  color: var(--sm-accent);
+  font-size: 0.8rem;
+}
+#settingsSheet #offsetRows {
+  margin-top: 4px;
+}
+#settingsSheet #offsetRows .offset-row > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#settingsSheet #offsetRows .zad-glass-trigger {
+  width: 86px;
+  min-height: 44px;
+  flex: none;
+  padding: 6px 8px;
+}
+#settingsSheet #offsetRows output {
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+  color: var(--sm-accent);
+}
+#settingsSheet #resetOffsets {
+  font-weight: 700;
+}
+#settingsSheet #resetOffsets:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+#settingsSheet .settings-danger-group {
+  border-color: color-mix(in srgb, var(--sm-danger) 25%, var(--sm-border));
+  background: color-mix(in srgb, var(--sm-danger) 5%, var(--sm-card));
+}
+#settingsSheet .danger .s-icon {
+  background: color-mix(in srgb, var(--sm-danger) 12%, var(--sm-card));
+  color: var(--sm-danger);
+  border-color: color-mix(in srgb, var(--sm-danger) 30%, var(--sm-border));
+}
+#settingsSheet .settings-footer {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 0 4px 5px;
+}
+#settingsSheet .settings-footer .settings-build-version {
+  margin: 0;
+  align-self: center;
+  padding-block: 10px;
+}
+#settingsSheet .settings-footer .settings-update {
+  margin: 0;
+  align-items: flex-end;
+  min-width: 0;
+  flex: 1;
+}
+#settingsSheet .settings-update-btn {
+  border-radius: 99px;
+  background: var(--settings-fill);
+  border-color: var(--settings-rim);
+  color: var(--sm-accent);
+  min-height: 44px;
+  max-width: 100%;
+  font-size: 0.78rem;
+}
+#settingsSheet #settingsUpdateBannerHost {
+  width: 100%;
+}
+#settingsSheet :focus-visible {
+  outline: 2px solid var(--sm-accent);
+  outline-offset: -2px;
+}
+@media (max-width: 350px) {
+  #settingsSheet .sheet-content {
+    padding-inline: max(9px, var(--zad-safe-left), var(--zad-safe-right));
+  }
+  #settingsSheet #settingsLanguage .active-lang {
+    padding-inline: 3px;
+  }
+  #settingsSheet .settings-panel {
+    gap: 12px;
+  }
+  #settingsSheet .s-icon {
+    width: 34px;
+    height: 34px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #settingsSheet .settings-panel:not([hidden]) {
+    animation: none;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  #settingsSheet {
+    background: var(--sm-panel);
+  }
+}
