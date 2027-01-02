@@ -57,6 +57,7 @@ test("Home: all eight controls, search, Back and Forward, persisted offset", asy
 }) => {
   await page.goto("/index.html", { waitUntil: "domcontentloaded" });
   await page.evaluate(() => openSettingsSheet());
+  await page.locator("#settingsPrayerRow").click();
   await page.locator("#prayerOffsets summary").click();
   await expect(page.locator("[data-glass-for^='offset-']")).toHaveCount(6);
   for (const id of [
