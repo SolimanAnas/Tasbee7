@@ -761,6 +761,8 @@ export default {
   notif_toggle_preremind: "নামাজের আগাম রিমাইন্ডার",
   prayer_adjustments: "নামাজের সময় সমন্বয় (মিনিট)",
   prayer_calculated: "গণনা করা সময়",
+  prayer_ramadan_isha_note:
+    "রমজানে এশা মাগরিবের ১২০ মিনিট পরে। শুধু রমজানের জন্য করা +৩০ মিনিটের সমন্বয় সরান।",
   adhan_storage_error:
     "সংরক্ষিত রেকর্ডিং হালনাগাদ করা যায়নি। আবার চেষ্টা করুন।",
   lock_title: "লক স্ক্রিনে নামাজের সময়",

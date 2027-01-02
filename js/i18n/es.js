@@ -775,6 +775,8 @@ export default {
   notif_toggle_preremind: "Recordatorio antes de la oración",
   prayer_adjustments: "Ajustar horarios de oración (minutos)",
   prayer_calculated: "Hora calculada",
+  prayer_ramadan_isha_note:
+    "En Ramadán, Isha es 120 min después de Magrib. Elimina el ajuste de +30 min si era solo para Ramadán.",
   adhan_storage_error:
     "No se pudieron actualizar las grabaciones. Inténtalo de nuevo.",
   lock_title: "Horarios de oración en la pantalla de bloqueo",

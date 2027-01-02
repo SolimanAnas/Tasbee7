@@ -720,6 +720,8 @@ export default {
   'notif_toggle_preremind': `ئاگاداری پێش کاتی نوێژ`,
   prayer_adjustments: "ڕێکخستنی کاتەکانی نوێژ (خولەک)",
   prayer_calculated: "کاتی هەژمارکراو",
+  prayer_ramadan_isha_note:
+    "لە ڕەمەزاندا عیشا ١٢٠ خولەک دوای مەغریبە. ئەگەر +٣٠ خولەک تەنها بۆ ڕەمەزانە، بیسڕەوە.",
   adhan_storage_error: "تۆمارەکان نوێ نەکرانەوە. دووبارە هەوڵ بدەوە.",
   lock_title: "کاتەکانی نوێژ لە شاشەی قوفڵ",
   lock_hint:

@@ -754,6 +754,8 @@ export default {
   notif_toggle_preremind: "नमाज़ से पहले रिमाइंडर",
   prayer_adjustments: "नमाज़ का समय बदलें (मिनट)",
   prayer_calculated: "गणना का समय",
+  prayer_ramadan_isha_note:
+    "रमज़ान में इशा मग़रिब के 120 मिनट बाद है। केवल रमज़ान के लिए किया गया +30 मिनट का समायोजन हटाएँ।",
   adhan_storage_error: "रिकॉर्डिंग अपडेट नहीं हुईं। फिर कोशिश करें।",
   lock_title: "लॉक स्क्रीन पर नमाज़ के वक़्त",
   lock_hint:

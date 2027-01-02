@@ -86,3 +86,48 @@ for (const [lang, theme, width, height] of [
     await expect(modal).not.toHaveClass(/active/);
   });
 }
+
+test.describe("Umm al-Qura Ramadan", () => {
+  test.use({ timezoneId: "Asia/Riyadh" });
+  test("applies the calendar interval in the timetable and explains old offsets", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 412, height: 915 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.route("**/*", (route) =>
+      ["localhost", "127.0.0.1"].includes(
+        new URL(route.request().url()).hostname,
+      )
+        ? route.continue()
+        : route.abort(),
+    );
+    await page.clock.setFixedTime(new Date("2027-02-08T12:00:00+03:00"));
+    await page.addInitScript(() => {
+      Object.assign(localStorage, {
+        zad_lang: "en",
+        themeMode: "dark",
+        locationAsked: "1",
+        prayer_lat: "21.4225",
+        prayer_lng: "39.8262",
+        current_location_name: "Makkah",
+        calcMethod: "UAE",
+      });
+    });
+    await page.goto("/index.html", { waitUntil: "domcontentloaded" });
+    await page.locator("#prayerWidget").click();
+    await page.locator("#ptSettingsBtn").click();
+    await expect(page.locator("#ramadanIshaNote")).toBeHidden();
+    await page.locator('[data-glass-for="calcMethod"]').click();
+    await page
+      .locator(".zad-glass-picker .zad-glass-option")
+      .filter({ hasText: "Umm Al-Qura" })
+      .click();
+    await expect(page.locator("#calcMethod")).toHaveValue("UmmAlQura");
+    await expect(page.locator("#ramadanIshaNote")).toContainText("120 min");
+    await expect(page.locator("#ramadanIshaNote")).toBeVisible();
+    await page.locator("#settingsPrayerBack").click();
+    const prayers = page.locator("#prayerModalList .pr-time");
+    await expect(prayers.nth(4)).toHaveText("6:15 PM");
+    await expect(prayers.nth(5)).toHaveText("8:15 PM");
+  });
+});

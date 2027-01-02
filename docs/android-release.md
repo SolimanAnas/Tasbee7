@@ -167,3 +167,25 @@ The optional lock-screen display refresh is best-effort and never requests a
 wake-up/while-idle alarm. This leaves Android's idle-alarm quota for actual
 prayer alerts. Test prayer/reminder delivery with the screen locked in Doze,
 then unlock and verify the next-prayer countdown refreshes.
+
+
+### Ramadan and the Umm al-Qura calculation method
+
+The shared calculation uses a 90-minute Isha interval normally and 120
+minutes for Ramadan evenings using the Umm al-Qura calendar. The evening
+before Ramadan day 1 is included; the evening before Shawwal day 1 is not.
+These calendar estimates may differ from the officially announced moon
+sighting. Existing manual offsets are applied once, on top of the calculated
+base; clear any older +30-minute offset that was only meant for Ramadan.
+Other prayer calculation methods are unaffected.
+
+Before the next signed build, verify the first and last Ramadan evenings
+against the current official local timetable, including a one-day sighting
+difference. Compare the home countdown, timetable, pre/post reminders and
+widget on a physical Android device with the screen locked, after reboot,
+and with a saved offset. Verify the return to the normal interval after
+Ramadan. If the system cannot provide the Umm al-Qura calendar, use the
+existing manual offset.
+
+References: [Adhan calculation methods](https://github.com/batoulapps/adhan-js/blob/develop/METHODS.md)
+and [Saudi mosque guidance](https://www.spa.gov.sa/1505281).

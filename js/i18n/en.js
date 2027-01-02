@@ -720,6 +720,8 @@ export default {
   'notif_toggle_preremind': `Prayer Pre-reminder`,
   prayer_adjustments: "Adjust prayer times (minutes)",
   prayer_calculated: "Calculated time",
+  prayer_ramadan_isha_note:
+    "Ramadan: Isha is 120 min after Maghrib. Remove any Ramadan-only +30 min adjustment.",
   adhan_storage_error: "Could not update the saved recordings. Try again.",
   lock_title: "Lock screen prayer times",
   lock_hint:
