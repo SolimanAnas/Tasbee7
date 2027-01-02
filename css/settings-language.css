@@ -16,95 +16,493 @@
 html[data-theme="dark"] #settingsSheet {
   background:
     radial-gradient(ellipse at 3% 0%, #45617e55, transparent 45%),
-    linear-gradient(165deg, #142436f5, #0e1728fa 65%);
+    linear-gradient(165deg, #142436f7, #0e1728fc 65%);
+}
+#settingsSheet .drag-handle-wrap {
+  padding: 9px 0 4px;
+}
+#settingsSheet .drag-handle {
+  width: 38px;
+  height: 4px;
+  border-radius: 99px;
+  background: var(--sm-muted);
+  opacity: 0.42;
+}
+#settingsSheet .sheet-header {
+  padding: 2px 14px 11px;
+  min-height: 54px;
+  border-bottom: 1px solid var(--sm-border);
 }
 #settingsSheet .sheet-title {
-  font-size: 1.17rem;
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
 }
 #settingsSheet .settings-close {
   border-radius: 50%;
   box-shadow: inset 0 1px 0 #fff2;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+#settingsSheet .settings-close:active {
+  background: var(--sm-accent-soft);
+  color: var(--sm-accent);
 }
 #settingsSheet .sheet-content {
-  gap: 15px;
+  padding: 14px max(14px, var(--zad-safe-right))
+    calc(20px + var(--zad-safe-bottom)) max(14px, var(--zad-safe-left));
+  gap: 18px;
 }
 #settingsSheet .menu-heading {
-  font-size: 0.76rem;
-  margin: 0 3px 7px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--sm-muted);
+  margin: 0 6px 8px;
 }
 #settingsSheet .theme-wrap {
   padding: 6px;
 }
 #settingsSheet .theme-selector {
   margin: 0;
-  gap: 3px;
+  gap: 5px;
   background: transparent;
   border: 0;
   padding: 0;
 }
 #settingsSheet .theme-btn {
-  min-height: 53px;
-  border-radius: 12px;
+  min-height: 62px;
+  padding: 8px 4px 7px;
+  border-radius: 13px;
+  gap: 6px;
   line-height: 1.25;
   font-size: 0.75rem;
+  font-weight: 700;
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+#settingsSheet .theme-btn::before {
+  width: 24px;
+  height: 24px;
+  border: 1.5px solid color-mix(in srgb, var(--sm-text) 20%, transparent);
+  box-shadow:
+    inset 0 2px 3px #ffffff2e,
+    0 2px 6px #00000024;
+}
+#settingsSheet #t-light {
+  --theme-swatch: linear-gradient(145deg, #ffffff 35%, #cbe4f8);
+}
+#settingsSheet #t-dark {
+  --theme-swatch: linear-gradient(145deg, #2d4668 20%, #0f1b2d);
+}
+#settingsSheet #t-sepia {
+  --theme-swatch: linear-gradient(145deg, #f6e7c8 25%, #c79f5a);
+}
+#settingsSheet #t-plain {
+  --theme-swatch: linear-gradient(145deg, #262626 15%, #040404);
 }
 #settingsSheet .theme-btn.active {
   background: var(--sm-accent-soft);
-  border-color: var(--sm-accent);
+  border-color: color-mix(in srgb, var(--sm-accent) 65%, transparent);
+  color: var(--sm-text);
   box-shadow: inset 0 1px 0 #fff2;
+}
+#settingsSheet .theme-btn.active::before {
+  border-color: var(--sm-accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--sm-accent) 28%, transparent);
 }
 #settingsSheet .menu-group {
   border-radius: 18px;
-  box-shadow: inset 0 1px 0 #fff1;
+  border: 1px solid var(--sm-border);
+  box-shadow:
+    inset 0 1px 0 #ffffff10,
+    var(--sm-shadow);
 }
 #settingsSheet .setting-item {
-  padding: 9px 10px;
-  gap: 8px;
-  min-height: 52px;
+  padding: 12px 14px;
+  gap: 12px;
+  min-height: 56px;
+  transition: background 0.15s ease;
 }
 #settingsSheet .s-title {
-  font-size: 0.89rem;
-  line-height: 1.4;
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1.35;
 }
 #settingsSheet .s-desc {
-  font-size: 0.75rem;
-  line-height: 1.4;
+  font-size: 0.76rem;
+  line-height: 1.45;
+  margin-top: 1px;
 }
 #settingsSheet .s-icon {
-  width: 32px;
-  height: 32px;
-  border-radius: 10px;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  border: 1px solid color-mix(in srgb, var(--sm-accent) 18%, transparent);
+}
+#settingsSheet .s-icon svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.9;
 }
 #settingsSheet .setting-info {
-  gap: 9px;
+  gap: 12px;
 }
+#settingsSheet .setting-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#settingsSheet .notif-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--sm-off);
+  opacity: 0.5;
+  flex: none;
+}
+#settingsSheet .notif-status-dot.is-active {
+  background: var(--sm-positive);
+  opacity: 1;
+  box-shadow: 0 0 0 3px var(--sm-positive-bg);
+}
+
+/* Prayer calculation fields: full-width selects below crisp icon-headed labels. */
+#settingsSheet .setting-item.setting-field {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 9px;
+  padding: 13px 14px 14px;
+  cursor: default;
+}
+#settingsSheet .setting-item.setting-field:active {
+  background: transparent;
+}
+#settingsSheet .field-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#settingsSheet .field-header .s-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+}
+#settingsSheet .field-header .s-icon svg {
+  width: 16px;
+  height: 16px;
+}
+#settingsSheet .field-header .s-title {
+  font-size: 0.89rem;
+  cursor: pointer;
+}
+#settingsSheet .select-wrap {
+  position: relative;
+  width: 100%;
+}
+#settingsSheet .select-wrap select.input-styled {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  min-height: 46px;
+  padding-block: 10px;
+  padding-inline: 12px 34px;
+  border-radius: 12px;
+  background: var(--sm-inset);
+  border: 1px solid var(--sm-border);
+  color: var(--sm-text);
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+  cursor: pointer;
+}
+#settingsSheet .select-wrap select.input-styled:focus {
+  border-color: var(--sm-accent);
+}
+#settingsSheet .select-chevron {
+  position: absolute;
+  top: 50%;
+  inset-inline-end: 11px;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: var(--sm-accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+  opacity: 0.85;
+}
+
+/* Prayer minute adjustments accordion */
+#settingsSheet #prayerOffsets {
+  padding: 0;
+  border-top: 1px solid var(--sm-border);
+}
+#settingsSheet #prayerOffsets .offsets-summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  min-height: 56px;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.15s ease;
+}
+#settingsSheet #prayerOffsets .offsets-summary::-webkit-details-marker {
+  display: none;
+}
+#settingsSheet #prayerOffsets .offsets-summary:active {
+  background: var(--sm-inset);
+}
+#settingsSheet #prayerOffsets .offsets-chevron {
+  display: block;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.22s ease, color 0.16s ease;
+}
+#settingsSheet #prayerOffsets[open] .offsets-chevron {
+  transform: rotate(180deg);
+  color: var(--sm-accent);
+}
+#settingsSheet #prayerOffsets .offsets-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 99px;
+  background: var(--sm-accent-soft);
+  color: var(--sm-accent);
+  font-size: 0.74rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+#settingsSheet #prayerOffsets .offsets-badge[hidden] {
+  display: none;
+}
+#settingsSheet #prayerOffsets .offsets-body {
+  padding: 2px 14px 14px;
+}
+#settingsSheet #offsetRows {
+  background: color-mix(in srgb, var(--sm-inset) 58%, transparent);
+  border: 1px solid var(--sm-border);
+  border-radius: 14px;
+  padding: 2px 12px;
+}
+#settingsSheet .offset-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--sm-border);
+  cursor: pointer;
+}
+#settingsSheet .offset-row:last-child {
+  border-bottom: 0;
+}
+#settingsSheet .offset-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+#settingsSheet .offset-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+#settingsSheet .offset-name {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--sm-text);
+}
+#settingsSheet .offset-row output {
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: var(--sm-card);
+  border: 1px solid var(--sm-border);
+  color: var(--sm-accent);
+  font-size: 0.8rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+#settingsSheet .offset-row[data-adjusted="true"] output {
+  background: var(--sm-accent-soft);
+  border-color: color-mix(in srgb, var(--sm-accent) 45%, transparent);
+}
+#settingsSheet .offset-row small {
+  font-size: 0.74rem;
+  color: var(--sm-muted);
+  margin: 0;
+  line-height: 1.35;
+}
+#settingsSheet .offset-select-wrap {
+  position: relative;
+  display: block;
+  flex: none;
+  width: 78px;
+  direction: ltr;
+}
+#settingsSheet .offset-select-wrap select {
+  appearance: none;
+  -webkit-appearance: none;
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 26px 6px 12px;
+  text-align: left;
+  border-radius: 11px;
+  background: var(--sm-card);
+  border: 1px solid var(--sm-border);
+  color: var(--sm-text);
+  font-size: 0.86rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+#settingsSheet .offset-row[data-adjusted="true"] .offset-select-wrap select {
+  border-color: color-mix(in srgb, var(--sm-accent) 55%, transparent);
+  color: var(--sm-accent);
+}
+#settingsSheet .offset-select-wrap .select-chevron {
+  inset-inline-end: 9px;
+  width: 16px;
+  height: 16px;
+}
+#settingsSheet #resetOffsets {
+  width: 100%;
+  margin-top: 10px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 12px;
+  background: var(--sm-inset);
+  border: 1px solid var(--sm-border);
+  color: var(--sm-accent);
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 0.16s ease, background 0.16s ease;
+}
+#settingsSheet #resetOffsets:disabled {
+  opacity: 0.45;
+  color: var(--sm-muted);
+  cursor: default;
+}
+
+/* Isolated destructive action card */
+#settingsSheet .menu-group-danger {
+  margin-top: 10px;
+  border-color: color-mix(in srgb, var(--sm-danger) 28%, var(--sm-border));
+  background: color-mix(in srgb, var(--sm-danger) 6%, var(--sm-card));
+}
+#settingsSheet .setting-item.danger .s-icon {
+  background: color-mix(in srgb, var(--sm-danger) 15%, transparent);
+  border-color: color-mix(in srgb, var(--sm-danger) 25%, transparent);
+  color: var(--sm-danger);
+}
+#settingsSheet .setting-item.danger:active {
+  background: color-mix(in srgb, var(--sm-danger) 14%, var(--sm-card));
+}
+
+/* Cohesive footer */
+#settingsSheet .settings-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding-top: 2px;
+  margin-bottom: 4px;
+}
+#settingsSheet .settings-update {
+  width: 100%;
+  margin: 0;
+  gap: 6px;
+}
+#settingsSheet .settings-update-btn {
+  width: 100%;
+  min-height: 46px;
+  border-radius: 15px;
+  padding: 10px 18px;
+  color: var(--sm-accent);
+  background: var(--sm-card);
+  border: 1px solid var(--sm-border);
+  box-shadow:
+    inset 0 1px 0 #ffffff12,
+    var(--sm-shadow);
+  font-size: 0.88rem;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+#settingsSheet .settings-update-btn:active {
+  background: var(--sm-accent-soft);
+}
+#settingsSheet .settings-build-version {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 11px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--sm-inset) 70%, transparent);
+  border: 1px solid var(--sm-border);
+  color: var(--sm-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.03em;
+  margin: 0;
+}
+
 #settingsSheet #settingsLanguage {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 10px;
   width: 100%;
   min-height: 68px;
-  margin: 0 0 12px;
-  padding: 10px 12px;
+  margin: 0 0 10px;
+  padding: 11px 14px;
   color: var(--sm-text);
-  background: linear-gradient(135deg, var(--sm-accent-soft), var(--sm-card));
-  border: 1px solid var(--sm-border);
-  border-radius: 17px;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--sm-accent-soft) 55%, var(--sm-card)),
+    var(--sm-card) 68%
+  );
+  border: 1px solid color-mix(in srgb, var(--sm-accent) 22%, var(--sm-border));
+  border-radius: 18px;
+  box-shadow:
+    inset 0 1px 0 #ffffff16,
+    var(--sm-shadow);
   font: inherit;
   text-align: start;
   cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+#settingsSheet #settingsLanguage:active {
+  background: var(--sm-accent-soft);
 }
 #settingsLanguage .language-label {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 4px;
   min-width: 0;
   line-height: 1.2;
 }
 #settingsLanguage .language-label strong {
   color: var(--sm-text);
-  font-size: 0.94rem;
+  font-size: 0.93rem;
 }
 #settingsLanguage .language-label small {
   font-size: 0.72rem;
@@ -118,13 +516,18 @@ html:is([lang="ar"], [lang="en"]) #settingsLanguage .language-label small {
   align-items: center;
   gap: 7px;
   min-width: 0;
-  color: var(--sm-muted);
-  font-size: 0.86rem;
-  font-weight: 600;
+  padding-block: 4px;
+  padding-inline: 5px 11px;
+  border-radius: 99px;
+  background: var(--sm-inset);
+  border: 1px solid var(--sm-border);
+  color: var(--sm-text);
+  font-size: 0.83rem;
+  font-weight: 700;
 }
 #settingsLanguage .active-lang img {
-  width: 38px;
-  height: 38px;
+  width: 30px;
+  height: 30px;
   object-fit: contain;
   flex: none;
 }
@@ -415,23 +818,26 @@ html:is([lang="ar"], [lang="en"]) #settingsLanguageDialog .language-heading p {
     font-size: 1.03rem;
   }
   #settingsSheet #settingsLanguage {
-    padding-inline: 8px;
-    gap: 5px;
+    padding-inline: 10px;
+    gap: 6px;
   }
   #settingsLanguage .active-lang {
-    font-size: 0.77rem;
+    font-size: 0.76rem;
     gap: 4px;
+    padding-block: 3px;
+    padding-inline: 4px 8px;
   }
   #settingsLanguage .active-lang img {
-    width: 31px;
-    height: 31px;
+    width: 26px;
+    height: 26px;
   }
   #settingsLanguage .language-label strong {
     font-size: 0.79rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  #settingsSheet {
+  #settingsSheet,
+  #settingsSheet #prayerOffsets .offsets-chevron {
     transition: none;
   }
   #settingsLanguageDialog[open] {

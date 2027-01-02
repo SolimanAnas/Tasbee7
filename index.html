@@ -2065,130 +2065,158 @@ try { if (localStorage.getItem('homeGridView') !== 'list') document.body.classLi
     <section class="menu-section"><h2 class="menu-heading" data-i18n="notif_prayer_title">أوقات الصلاة</h2>
       <div class="menu-group">
         <div class="setting-item" onclick="go('pages/notifications.html'); closeAllSheets();">
-      <div class="setting-info">
-        <div class="s-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+          <div class="setting-info">
+            <div class="s-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+            </div>
+            <div class="s-text">
+              <div class="s-title" data-i18n="setting_notifications">الإشعارات الذكية</div>
+              <div class="s-desc" data-i18n="setting_notifications_desc">إدارة تنبيهات الأذان والأذكار</div>
+            </div>
+          </div>
+          <div class="setting-control">
+            <span class="notif-status-dot" id="settingsNotifDot" aria-hidden="true"></span>
+            <svg class="menu-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+          </div>
         </div>
-        <div class="s-text">
-          <div class="s-title" data-i18n="setting_notifications">الإشعارات الذكية</div>
-          <div class="s-desc" data-i18n="setting_notifications_desc">إدارة تنبيهات الأذان والأذكار</div>
+        <div class="setting-item setting-field">
+          <div class="field-header">
+            <div class="s-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="10" r="3"/><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/></svg></div>
+            <label class="s-title" id="settingsCalcLabel" for="calcMethod" data-i18n="setting_calc_method">طريقة الحساب</label>
+          </div>
+          <div class="select-wrap">
+            <select id="calcMethod" aria-labelledby="settingsCalcLabel" onchange="setCalcMethod(this.value)" class="input-styled">
+              <option value="UAE" data-i18n="calc_method_uae">الإمارات - الهيئة العامة للشئون الإسلامية والأوقاف</option>
+              <option value="MWL" data-i18n="calc_method_mwl">رابطة العالم الإسلامي</option>
+              <option value="UmmAlQura" data-i18n="calc_method_ummalqura">أم القرى</option>
+              <option value="Egypt" data-i18n="calc_method_egypt">الهيئة المصرية</option>
+              <option value="Karachi" data-i18n="calc_method_karachi">كراتشي</option>
+            </select>
+            <svg class="select-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </div>
         </div>
-      </div>
-      <div class="setting-control"><svg class="menu-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></div>
-    </div>
-        <div class="setting-item">
-      <div class="setting-info">
-        <div class="s-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="10" r="3"/><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/></svg></div>
-        <div class="s-text" style="flex:1;"><div class="s-title" id="settingsCalcLabel" data-i18n="setting_calc_method">طريقة الحساب</div>
-          <select id="calcMethod" aria-labelledby="settingsCalcLabel" onchange="setCalcMethod(this.value)" class="input-styled" style="padding:8px; margin-top:6px;">
-            <option value="UAE" data-i18n="calc_method_uae">الإمارات - الهيئة العامة للشئون الإسلامية والأوقاف</option>
-            <option value="MWL" data-i18n="calc_method_mwl">رابطة العالم الإسلامي</option>
-            <option value="UmmAlQura" data-i18n="calc_method_ummalqura">أم القرى</option>
-            <option value="Egypt" data-i18n="calc_method_egypt">الهيئة المصرية</option>
-            <option value="Karachi" data-i18n="calc_method_karachi">كراتشي</option>
-          </select>
-          <div class="s-title" style="margin-top:12px;" id="settingsAsrLabel" data-i18n="setting_asr_madhab">وقت العصر</div>
-          <select id="asrMadhab" aria-labelledby="settingsAsrLabel" onchange="setAsrMadhab(this.value)" class="input-styled" style="padding:8px; margin-top:6px;">
-            <option value="auto" data-i18n="asr_auto">تلقائي حسب البلد</option>
-            <option value="shafi" data-i18n="asr_shafi">الجمهور (الشافعي والمالكي والحنبلي)</option>
-            <option value="hanafi" data-i18n="asr_hanafi">الحنفي</option>
-          </select>
+        <div class="setting-item setting-field">
+          <div class="field-header">
+            <div class="s-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></div>
+            <label class="s-title" id="settingsAsrLabel" for="asrMadhab" data-i18n="setting_asr_madhab">وقت العصر</label>
+          </div>
+          <div class="select-wrap">
+            <select id="asrMadhab" aria-labelledby="settingsAsrLabel" onchange="setAsrMadhab(this.value)" class="input-styled">
+              <option value="auto" data-i18n="asr_auto">تلقائي حسب البلد</option>
+              <option value="shafi" data-i18n="asr_shafi">الجمهور (الشافعي والمالكي والحنبلي)</option>
+              <option value="hanafi" data-i18n="asr_hanafi">الحنفي</option>
+            </select>
+            <svg class="select-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </div>
         </div>
-      </div>
-    </div>
         <details id="prayerOffsets" ontoggle="if (this.open) renderOffsets();">
-          <summary data-i18n="prayer_adjustments">تعديل مواقيت الصلاة بالدقائق</summary>
-          <div id="offsetRows"></div>
-          <button
-            type="button"
-            class="input-styled"
-            id="resetOffsets"
-            onclick="saveOffsets({})"
-            data-i18n="masbaha_reset_short"
-          >
-            إعادة ضبط
-          </button>
+          <summary class="offsets-summary">
+            <span class="setting-info">
+              <span class="s-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+              <span class="s-text"><span class="s-title" data-i18n="prayer_adjustments">تعديل مواقيت الصلاة بالدقائق</span></span>
+            </span>
+            <span class="setting-control">
+              <span class="offsets-badge" id="offsetsActiveBadge" hidden></span>
+              <svg class="offsets-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </span>
+          </summary>
+          <div class="offsets-body">
+            <div id="offsetRows"></div>
+            <button
+              type="button"
+              class="input-styled offsets-reset-btn"
+              id="resetOffsets"
+              onclick="saveOffsets({})"
+              data-i18n="masbaha_reset_short"
+            >
+              إعادة ضبط
+            </button>
+          </div>
         </details>
       </div>
     </section>
     <section class="menu-section"><h2 class="menu-heading" data-i18n="section_tools">أدوات وخدمات</h2>
       <div class="menu-group">
         <div class="setting-item" onclick="openOfflineModal()">
-      <div class="setting-info">
-        <div class="s-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+          <div class="setting-info">
+            <div class="s-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+            </div>
+            <div class="s-text">
+              <div class="s-title" data-i18n="setting_offline">التحميل للعمل بدون إنترنت</div>
+              <div class="s-desc" data-i18n="setting_offline_desc">حفظ الصفحات والملفات المحددة للاستخدام دون اتصال</div>
+            </div>
+          </div>
+          <div class="setting-control"><svg class="menu-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></div>
         </div>
-        <div class="s-text">
-          <div class="s-title" data-i18n="setting_offline">التحميل للعمل بدون إنترنت</div>
-          <div class="s-desc" data-i18n="setting_offline_desc">حفظ الصفحات والملفات المحددة للاستخدام دون اتصال</div>
-        </div>
-      </div>
-      <div class="setting-control"><svg class="menu-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></div>
-    </div>
         <div class="setting-item" onclick="go('pages/howto.html'); closeAllSheets();">
-      <div class="setting-info">
-        <div class="s-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+          <div class="setting-info">
+            <div class="s-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+            </div>
+            <div class="s-text"><div class="s-title" data-i18n="setting_howto">طريقة الاستخدام</div></div>
+          </div>
+          <div class="setting-control"><svg class="menu-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></div>
         </div>
-        <div class="s-text"><div class="s-title" data-i18n="setting_howto">طريقة الاستخدام</div></div>
-      </div>
-    <div class="setting-control"><svg class="menu-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></div>
-    </div>
         <div class="setting-item" onclick="shareApp()">
-      <div class="setting-info">
-        <div class="s-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+          <div class="setting-info">
+            <div class="s-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+            </div>
+            <div class="s-text">
+              <div class="s-title" data-i18n="setting_share">مشاركة التطبيق</div>
+              <div class="s-desc" data-i18n="setting_share_desc">الدال على الخير كفاعله</div>
+            </div>
+          </div>
+          <div class="setting-control"><svg class="menu-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></div>
         </div>
-        <div class="s-text">
-          <div class="s-title" data-i18n="setting_share">مشاركة التطبيق</div>
-          <div class="s-desc" data-i18n="setting_share_desc">الدال على الخير كفاعله</div>
-        </div>
-      </div>
-    <div class="setting-control"><svg class="menu-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></div>
-    </div>
         <div class="setting-item" onclick="go('pages/about.html'); closeAllSheets();">
-      <div class="setting-info">
-        <div class="s-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+          <div class="setting-info">
+            <div class="s-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+            </div>
+            <div class="s-text"><div class="s-title" data-i18n="setting_about">عن التطبيق</div></div>
+          </div>
+          <div class="setting-control"><svg class="menu-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></div>
         </div>
-        <div class="s-text"><div class="s-title" data-i18n="setting_about">عن التطبيق</div></div>
-      </div>
-    <div class="setting-control"><svg class="menu-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></div>
-    </div>
         <div class="setting-item" onclick="go('pages/privacy.html'); closeAllSheets();">
-      <div class="setting-info">
-        <div class="s-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+          <div class="setting-info">
+            <div class="s-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+            </div>
+            <div class="s-text"><div class="s-title" data-i18n="setting_privacy">سياسة الخصوصية</div></div>
+          </div>
+          <div class="setting-control"><svg class="menu-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></div>
         </div>
-        <div class="s-text"><div class="s-title" data-i18n="setting_privacy">سياسة الخصوصية</div></div>
-      </div>
-    <div class="setting-control"><svg class="menu-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></div>
-    </div>
         <!-- Android app: shown by js/native-transfer.js to readers of the first version -->
         <div class="setting-item" id="transferDataRow" hidden>
-      <div class="setting-info">
-        <div class="s-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+          <div class="setting-info">
+            <div class="s-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+            </div>
+            <div class="s-text"><div class="s-title"></div><div class="s-desc"></div></div>
+          </div>
         </div>
-        <div class="s-text"><div class="s-title"></div><div class="s-desc"></div></div>
       </div>
-    </div>
+      <div class="menu-group menu-group-danger">
         <div class="setting-item danger" onclick="resetData()">
-      <div class="setting-info">
-        <div class="s-icon"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></div>
-        <div class="s-text"><div class="s-title" data-i18n="setting_reset">إعادة ضبط المصنع</div></div>
-      </div>
-    </div>
+          <div class="setting-info">
+            <div class="s-icon"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></div>
+            <div class="s-text"><div class="s-title" data-i18n="setting_reset">إعادة ضبط المصنع</div></div>
+          </div>
+        </div>
       </div>
     </section>
-    <small class="settings-build-version"><bdi dir="ltr" data-app-build></bdi></small>
-    <div class="settings-update">
-      <button id="settingsCheckUpdate" class="settings-update-btn" type="button" aria-describedby="settingsUpdateStatus">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg>
-        <span data-i18n="sw_check_update">التحقق من التحديثات</span>
-      </button>
-      <small id="settingsUpdateStatus" class="settings-update-status" role="status" aria-live="polite"></small>
-      <div id="settingsUpdateBannerHost"></div>
+    <div class="settings-footer">
+      <div class="settings-update">
+        <button id="settingsCheckUpdate" class="settings-update-btn" type="button" aria-describedby="settingsUpdateStatus">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg>
+          <span data-i18n="sw_check_update">التحقق من التحديثات</span>
+        </button>
+        <small id="settingsUpdateStatus" class="settings-update-status" role="status" aria-live="polite"></small>
+        <div id="settingsUpdateBannerHost"></div>
+      </div>
+      <small class="settings-build-version"><bdi dir="ltr" data-app-build></bdi></small>
     </div>
   </div>
 </div>
@@ -3237,7 +3265,25 @@ function attachSheetDrag(id) {
   sheet.addEventListener('touchmove', tm, {passive:false});
   sheet.addEventListener('touchend', te);
 }
-function openSettingsSheet() { document.getElementById('sheetOverlay').classList.add('active'); document.getElementById('settingsSheet').classList.add('active'); attachSheetDrag('settingsSheet'); }
+function syncSettingsIndicators() {
+  const dot = document.getElementById('settingsNotifDot');
+  if (dot) {
+    let active = false;
+    try {
+      const saved = JSON.parse(localStorage.getItem('notificationSettings') || '{}');
+      const perm = typeof window.Notification !== 'undefined' ? window.Notification.permission : 'default';
+      active = perm === 'granted' && saved.enabled !== false;
+    } catch (_) {}
+    dot.classList.toggle('is-active', active);
+  }
+  const badge = document.getElementById('offsetsActiveBadge');
+  if (badge && typeof PrayerService !== 'undefined' && PrayerService.adjustments) {
+    const count = Object.values(PrayerService.adjustments()).filter(Boolean).length;
+    badge.hidden = !count;
+    badge.textContent = count ? String(count) : '';
+  }
+}
+function openSettingsSheet() { syncSettingsIndicators(); document.getElementById('sheetOverlay').classList.add('active'); document.getElementById('settingsSheet').classList.add('active'); attachSheetDrag('settingsSheet'); }
 function openStatsSheet() { updateStats(); if (window.Achievements) Achievements.render(); document.getElementById('sheetOverlay').classList.add('active'); document.getElementById('statsSheet').classList.add('active'); attachSheetDrag('statsSheet'); }
 function closeAllSheets() {
   const language = document.getElementById('settingsLanguageDialog');
@@ -3362,11 +3408,18 @@ function renderOffsets() {
   for (const [i, key] of PrayerService.keys.entries()) {
     const row = document.createElement("label");
     row.className = "offset-row";
+    if (offsets[key]) row.dataset.adjusted = "true";
     const info = document.createElement("span");
-    info.textContent = getPrayerName(key);
+    info.className = "offset-info";
+    const headline = document.createElement("span");
+    headline.className = "offset-head";
+    const name = document.createElement("span");
+    name.className = "offset-name";
+    name.textContent = getPrayerName(key);
     const time = document.createElement("output");
     time.dir = "auto";
     time.textContent = formatPrayerCardTime(adjusted[key]);
+    headline.append(name, time);
     const original = document.createElement("small");
     original.textContent =
       t("prayer_calculated") + " " + formatPrayerCardTime(base[key]);
@@ -3376,7 +3429,9 @@ function renderOffsets() {
     ) {
       original.textContent += " · " + t("prayer_offset_limited");
     }
-    info.append(time, original);
+    info.append(headline, original);
+    const selectWrap = document.createElement("span");
+    selectWrap.className = "offset-select-wrap";
     const select = document.createElement("select");
     select.className = "input-styled";
     select.id = "offset-" + key;
@@ -3396,7 +3451,15 @@ function renderOffsets() {
       saveOffsets({ ...offsets, [key]: Number(select.value) });
       document.getElementById(select.id).focus({ preventScroll: true });
     };
-    row.append(info, select);
+    const chevron = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    chevron.setAttribute("class", "select-chevron");
+    chevron.setAttribute("viewBox", "0 0 24 24");
+    chevron.setAttribute("aria-hidden", "true");
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", "m6 9 6 6 6-6");
+    chevron.append(path);
+    selectWrap.append(select, chevron);
+    row.append(info, selectWrap);
     rows.append(row);
   }
 }
@@ -3406,6 +3469,7 @@ function saveOffsets(offsets) {
     "prayerAdjustments",
     JSON.stringify(PrayerService.adjustments(offsets)),
   );
+  syncSettingsIndicators();
   refreshPrayerTimes();
   resyncNotifications();
 }
