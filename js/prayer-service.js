@@ -80,13 +80,49 @@
     return result;
   }
 
+  // Umm al-Qura specifies 120 minutes after Maghrib during Ramadan.
+  // The Islamic day begins at sunset, so use the *following* civil
+  // day's Umm al-Qura month for this calculation day's evening.
+  // Use the same Gregorian date fields Adhan uses, independent of the
+  // device's UTC offset or DST. This is a calendar estimate, not a
+  // moon-sighting announcement; manual adjustments remain available.
+  // https://github.com/batoulapps/adhan-js/blob/develop/METHODS.md
+  let ummAlQuraMonth;
+  function ramadanEvening(day) {
+    try {
+      if (ummAlQuraMonth === undefined) {
+        const formatter = new Intl.DateTimeFormat(
+          "en-u-ca-islamic-umalqura-nu-latn",
+          { month: "numeric", timeZone: "UTC" },
+        );
+        ummAlQuraMonth =
+          formatter.resolvedOptions().calendar === "islamic-umalqura"
+            ? formatter
+            : null;
+      }
+      if (!ummAlQuraMonth) return false;
+      const tomorrow = new Date(
+        Date.UTC(day.getFullYear(), day.getMonth(), day.getDate() + 1, 12),
+      );
+      return (
+        ummAlQuraMonth.formatToParts(tomorrow).find((p) => p.type === "month")
+          ?.value === "9"
+      );
+    } catch {
+      // Older runtimes may not support this calendar. Keep the standard
+      // 90-minute base and allow the existing manual Isha adjustment.
+      return false;
+    }
+  }
+
   // `asr` ('hanafi' | 'shafi') must be passed in the service worker;
   // pages may omit it to use the stored setting.
-  function method(name, asr, offsets) {
+  function method(name, asr, offsets, day) {
     let m;
     switch (name || methodName()) {
       case "UmmAlQura":
         m = adhan.CalculationMethod.UmmAlQura();
+        if (day && ramadanEvening(day)) m.ishaInterval = 120;
         break;
       case "Egypt":
         m = adhan.CalculationMethod.Egyptian();
@@ -122,7 +158,7 @@
       const result = new adhan.PrayerTimes(
         coords,
         day,
-        method(name, asr, applied),
+        method(name, asr, applied, day),
       );
       let changed = false;
       for (let i = 1; i < keys.length; i++) {
@@ -141,7 +177,7 @@
       }
       if (!changed) return result;
     }
-    return new adhan.PrayerTimes(coords, day, method(name, asr, {}));
+    return new adhan.PrayerTimes(coords, day, method(name, asr, {}, day));
   }
 
   // Adjacent dates are necessary when an adjusted Isha or Fajr crosses midnight.

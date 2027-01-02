@@ -766,6 +766,8 @@ export default {
   notif_toggle_preremind: "Pengingat Sebelum Salat",
   prayer_adjustments: "Sesuaikan waktu salat (menit)",
   prayer_calculated: "Waktu perhitungan",
+  prayer_ramadan_isha_note:
+    "Saat Ramadan, Isya 120 menit setelah Magrib. Hapus penyesuaian +30 menit khusus Ramadan.",
   adhan_storage_error: "Rekaman tersimpan tidak dapat diperbarui. Coba lagi.",
   lock_title: "Waktu salat di layar kunci",
   lock_hint:

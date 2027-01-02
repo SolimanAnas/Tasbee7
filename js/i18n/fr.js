@@ -783,6 +783,8 @@ export default {
   notif_toggle_preremind: "Rappel avant la prière",
   prayer_adjustments: "Ajuster les horaires (minutes)",
   prayer_calculated: "Heure calculée",
+  prayer_ramadan_isha_note:
+    "Pendant le Ramadan, Icha est 120 min après Maghrib. Retirez tout ajustement de +30 min réservé au Ramadan.",
   adhan_storage_error:
     "Impossible de mettre à jour les enregistrements. Réessayez.",
   lock_title: "Horaires de prière sur l’écran verrouillé",

@@ -692,6 +692,8 @@ export default {
   'notif_toggle_preremind': `Namaz Öncesi Hatırlatma`,
   prayer_adjustments: "Namaz vakitlerini ayarla (dakika)",
   prayer_calculated: "Hesaplanan vakit",
+  prayer_ramadan_isha_note:
+    "Ramazan'da yatsı akşamdan 120 dk sonradır. Yalnızca Ramazan için eklenen +30 dk ayarını kaldırın.",
   adhan_storage_error: "Kayıtlar güncellenemedi. Tekrar deneyin.",
   lock_title: "Kilit ekranında namaz vakitleri",
   lock_hint:

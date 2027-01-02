@@ -692,6 +692,8 @@ export default {
   'notif_toggle_preremind': `نماز سے پہلے یاد دہانی`,
   prayer_adjustments: "نماز کے اوقات میں تبدیلی (منٹ)",
   prayer_calculated: "حساب کے مطابق وقت",
+  prayer_ramadan_isha_note:
+    "رمضان میں عشاء مغرب کے 120 منٹ بعد ہے۔ صرف رمضان کے لیے کی گئی +30 منٹ کی تبدیلی ہٹا دیں۔",
   adhan_storage_error: "محفوظ ریکارڈنگز اپ ڈیٹ نہیں ہو سکیں۔ دوبارہ کوشش کریں۔",
   lock_title: "لاک اسکرین پر نماز کے اوقات",
   lock_hint:

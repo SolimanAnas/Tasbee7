@@ -764,6 +764,8 @@ export default {
   notif_toggle_preremind: "یادآوری پیش از نماز",
   prayer_adjustments: "تنظیم اوقات نماز (دقیقه)",
   prayer_calculated: "زمان محاسبه‌شده",
+  prayer_ramadan_isha_note:
+    "در رمضان، عشا ۱۲۰ دقیقه پس از مغرب است. تنظیم ۳۰+ دقیقه‌ای مخصوص رمضان را حذف کنید.",
   adhan_storage_error:
     "به‌روزرسانی صداهای ذخیره‌شده ممکن نشد. دوباره تلاش کنید.",
   lock_title: "اوقات نماز در صفحه قفل",

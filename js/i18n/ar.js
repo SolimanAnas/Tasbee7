@@ -720,6 +720,8 @@ export default {
   'notif_toggle_preremind': `تذكير مسبق للصلاة`,
   prayer_adjustments: "تعديل مواقيت الصلاة بالدقائق",
   prayer_calculated: "الوقت المحسوب",
+  prayer_ramadan_isha_note:
+    "في رمضان: العشاء بعد المغرب بساعتين. أزل تعديل الـ 30 دقيقة إذا كان خاصًا برمضان.",
   adhan_storage_error: "تعذّر تحديث التسجيلات المحفوظة. حاول مرة أخرى.",
   lock_title: "مواقيت الصلاة على شاشة القفل",
   lock_hint:

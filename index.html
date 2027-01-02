@@ -2512,6 +2512,13 @@ try { if (localStorage.getItem('homeGridView') !== 'list') document.body.classLi
               كراتشي
             </option>
           </select>
+          <small
+            id="ramadanIshaNote"
+            class="s-desc"
+            data-i18n="prayer_ramadan_isha_note"
+            hidden
+            >في رمضان: العشاء بعد المغرب بساعتين. أزل تعديل الـ 30 دقيقة إذا كان خاصًا برمضان.</small
+          >
         </div>
         <div class="settings-prayer-field">
           <label
@@ -3802,6 +3809,8 @@ function syncSettingsPrayerSummary() {
   ]
     .filter(Boolean)
     .join(" · ");
+  document.getElementById("ramadanIshaNote").hidden =
+    select.value !== "UmmAlQura";
   const badge = document.getElementById("settingsOffsetCount");
   const count = Object.values(PrayerService.adjustments()).filter(
     Boolean,
