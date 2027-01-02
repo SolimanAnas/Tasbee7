@@ -1,0 +1,350 @@
+/* One shared optical glass treatment; the app's theme remains authoritative. */
+:root {
+  --gp-solid: #182638;
+  --gp-ink: #f0f5fb;
+  --gp-muted: #afc0d2;
+  --gp-accent: #8fcef7;
+  --gp-rim: #a8c8e633;
+}
+[data-theme="light"] {
+  --gp-solid: #f3f8fc;
+  --gp-ink: #182c43;
+  --gp-muted: #536779;
+  --gp-accent: #1767a1;
+  --gp-rim: #496e9233;
+}
+[data-theme="sepia"] {
+  --gp-solid: #fbf1dd;
+  --gp-ink: #46341f;
+  --gp-muted: #785d3b;
+  --gp-accent: #8b6227;
+  --gp-rim: #a7834238;
+}
+[data-theme="plain-dark"],
+[data-theme="oled"],
+[data-theme="black"] {
+  --gp-solid: #111214;
+  --gp-ink: #f5f5f5;
+  --gp-muted: #a4a9af;
+  --gp-accent: #69d9b1;
+  --gp-rim: #ffffff23;
+}
+/* The Mushaf has its own parchment and color-theme system, distinct from home. */
+body[data-glass-reader="image"] {
+  --gp-solid: var(--bg-page, #faf6ee);
+  --gp-ink: var(--text-primary, #1a1208);
+  --gp-muted: var(--text-secondary, #7a6248);
+  --gp-accent: color-mix(in srgb, var(--accent) 75%, var(--text-primary));
+  --gp-rim: var(--glass-border);
+}
+body[data-glass-reader="text"] {
+  --gp-solid: var(--bg-light, #f5f0e6);
+  --gp-ink: var(--text-primary, #1e2a3a);
+  --gp-muted: var(--text-secondary, #7a6248);
+  --gp-accent: #785326;
+  --gp-rim: var(--glass-border, #b38b5d40);
+}
+body[data-glass-reader="text"][data-theme="dark"] {
+  --gp-solid: var(--bg-dark, #e5d5b5);
+}
+body[data-glass-reader="text"].real-dark-mode {
+  --gp-solid: #111214;
+  --gp-ink: #f5f0e6;
+  --gp-muted: #b0a090;
+  --gp-accent: #debb7d;
+  --gp-rim: #ffffff23;
+}
+select.zad-glass-native {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  overflow: hidden !important;
+}
+.zad-glass-trigger:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 7px 12px;
+  color: var(--gp-ink);
+  background:
+    linear-gradient(145deg, #ffffff18, #ffffff03),
+    color-mix(in srgb, var(--gp-solid) 62%, transparent);
+  border-radius: 13px;
+  border: 1px solid var(--gp-rim);
+  box-shadow: inset 0 1px 0 #ffffff24;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 650;
+  text-align: start;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.zad-glass-trigger .zad-glass-value {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.zad-glass-trigger svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  color: var(--gp-accent);
+}
+.zad-glass-trigger:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.zad-glass-trigger:focus-visible,
+.zad-glass-picker button:focus-visible,
+.zad-glass-search:focus-visible {
+  outline: 2px solid var(--gp-accent);
+  outline-offset: 2px;
+}
+.zad-glass-trigger.audio-reciter {
+  max-width: 150px;
+}
+.setting-control > .zad-glass-trigger,
+.q-start > .zad-glass-trigger,
+.zad-glass-trigger[data-glass-for="duaVoice"],
+.zad-glass-trigger[data-glass-for="preReminderMinutes"] {
+  width: 100%;
+}
+.zad-glass-trigger[data-glass-for="duaVoice"],
+.zad-glass-trigger[data-glass-for="preReminderMinutes"] {
+  margin-bottom: 10px;
+}
+.offset-row .zad-glass-trigger {
+  width: 92px;
+  flex: none;
+}
+#postDelays .zad-glass-trigger {
+  max-width: 120px;
+  width: 100%;
+}
+.st-until .zad-glass-trigger {
+  flex: 1;
+}
+.zad-glass-picker {
+  position: fixed;
+  inset: auto 0 max(12px, env(safe-area-inset-bottom));
+  width: min(460px, calc(100% - 24px));
+  max-height: min(
+    74dvh,
+    calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom))
+  );
+  margin: auto;
+  padding: 0;
+  box-sizing: border-box;
+  color: var(--gp-ink);
+  border: 1px solid var(--gp-rim);
+  border-radius: 29px;
+  background:
+    linear-gradient(155deg, #ffffff22, transparent 42%), var(--gp-solid);
+  box-shadow:
+    inset 0 1px 1px #ffffff49,
+    inset 0 -1px 1px #ffffff12,
+    0 22px 64px #0006;
+  overflow: hidden;
+  font: inherit;
+}
+@supports (backdrop-filter: blur(1px)) {
+  .zad-glass-picker {
+    background:
+      linear-gradient(150deg, #ffffff1e, transparent 45%),
+      color-mix(in srgb, var(--gp-solid) 88%, transparent);
+    backdrop-filter: blur(26px) saturate(145%);
+  }
+}
+.zad-glass-picker[open] {
+  display: flex;
+  flex-direction: column;
+  animation: gp-enter 260ms cubic-bezier(0.19, 0.86, 0.29, 1) both;
+}
+.zad-glass-picker::backdrop {
+  background: #03091480;
+  backdrop-filter: blur(5px);
+}
+.zad-glass-head {
+  flex: none;
+  padding: 11px 15px 10px;
+  border-bottom: 1px solid var(--gp-rim);
+}
+.zad-glass-handle {
+  display: block;
+  width: 36px;
+  height: 4px;
+  border-radius: 99px;
+  background: var(--gp-muted);
+  opacity: 0.45;
+  margin: 0 auto 12px;
+}
+.zad-glass-titlebar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.zad-glass-titlebar h2 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font: inherit;
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.zad-glass-emblem,
+.zad-glass-close,
+.zad-glass-check {
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.zad-glass-emblem {
+  width: 42px;
+  height: 42px;
+  color: var(--gp-accent);
+  border: 1px solid var(--gp-rim);
+  background: color-mix(in srgb, var(--gp-accent) 12%, transparent);
+  border-radius: 15px;
+}
+.zad-glass-emblem svg,
+.zad-glass-close svg {
+  width: 22px;
+  height: 22px;
+}
+.zad-glass-close {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--gp-rim);
+  border-radius: 50%;
+  background: #ffffff0d;
+  color: var(--gp-muted);
+  cursor: pointer;
+}
+.zad-glass-search:not([hidden]) {
+  display: block;
+}
+.zad-glass-search {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 8px 13px;
+  margin-top: 12px;
+  border: 1px solid var(--gp-rim);
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--gp-solid) 72%, transparent);
+  color: var(--gp-ink);
+  font: inherit;
+}
+.zad-glass-search::placeholder {
+  color: var(--gp-muted);
+}
+.zad-glass-options {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 7px 10px 12px;
+  scrollbar-width: thin;
+}
+.zad-glass-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 50px;
+  padding: 10px 13px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  color: var(--gp-ink);
+  background: transparent;
+  text-align: start;
+  font: inherit;
+  cursor: pointer;
+}
+.zad-glass-option + .zad-glass-option {
+  border-top-color: var(--gp-rim);
+}
+.zad-glass-option[aria-pressed="true"] {
+  border-color: color-mix(in srgb, var(--gp-accent) 64%, transparent);
+  background: color-mix(in srgb, var(--gp-accent) 12%, transparent);
+  color: var(--gp-ink);
+  font-weight: 750;
+}
+.zad-glass-option:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+.zad-glass-option-label {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.zad-glass-check {
+  width: 25px;
+  height: 25px;
+  color: var(--gp-accent);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--gp-accent) 15%, transparent);
+}
+.zad-glass-check svg {
+  width: 18px;
+  height: 18px;
+}
+.zad-glass-swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid var(--gp-rim);
+  flex: none;
+}
+.zad-glass-empty {
+  padding: 18px;
+  color: var(--gp-muted);
+  text-align: center;
+}
+@keyframes gp-enter {
+  from {
+    opacity: 0;
+    transform: translateY(22px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (min-width: 700px) {
+  .zad-glass-picker {
+    inset: 0;
+  }
+}
+@media (max-height: 460px) {
+  .zad-glass-picker {
+    inset: 0;
+    max-height: calc(100dvh - 20px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .zad-glass-picker[open] {
+    animation: none;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .zad-glass-picker {
+    background: var(--gp-solid);
+    backdrop-filter: none;
+  }
+  .zad-glass-picker::backdrop {
+    backdrop-filter: none;
+  }
+}
