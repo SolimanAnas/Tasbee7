@@ -21,7 +21,9 @@ for (const lang of ["ar", "en"]) {
         window.Notification = { permission: "granted" };
       }, lang);
       await page.route("**/*", (route) =>
-        new URL(route.request().url()).hostname === "127.0.0.1"
+        ["localhost", "127.0.0.1"].includes(
+          new URL(route.request().url()).hostname,
+        )
           ? route.continue()
           : route.abort(),
       );
