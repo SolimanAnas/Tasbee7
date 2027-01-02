@@ -712,7 +712,11 @@ export default {
     "Bir sonraki uygulama güncellemesine kadar arka planda özgün ezan kullanılır.",
   prayer_offset_limited: "Vakitlerin çakışmaması için ayarlama uygulanmadı",
   adhan_default: "Varsayılan ezan",
-  adhan_original: "Orijinal ezan",
+  adhan_original: "Muhammed Hicazi",
+  adhan_picker_title: "Ezan sesi seç",
+  adhan_makkah: "Mescid-i Haram",
+  adhan_madinah: "Mescid-i Nebevi",
+  adhan_aqsa: "Mescid-i Aksa",
   adhan_each: "Her namaz için ses seçin",
   adhan_inherit: "Varsayılanı kullan",
   adhan_fajr_hint:

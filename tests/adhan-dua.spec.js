@@ -1,4 +1,8 @@
 const { test, expect } = require("@playwright/test");
+async function chooseAdhan(page, prayer, value) {
+  await page.locator("#adhan-" + prayer + "-picker").click();
+  await page.locator(`.adhan-picker-choice[data-value="${value}"]`).click();
+}
 
 test.use({ serviceWorkers: "block", viewport: { width: 360, height: 760 } });
 
@@ -75,8 +79,8 @@ test("Featured Adhans preview, persist and respect prayer-specific choices", asy
     "علي بن أحمد ملا",
   );
   await expect(all.locator('option[value="a123"]')).toContainText("3:22");
-  await all.selectOption("a121");
-  await page.locator("#defaultAdhan button").click();
+  await chooseAdhan(page, "all", "a121");
+  await page.locator("#defaultAdhan .btn-secondary").click();
   await expect
     .poll(() =>
       page
@@ -89,8 +93,8 @@ test("Featured Adhans preview, persist and respect prayer-specific choices", asy
   await expect(page.locator('#prayerChoices option[value="a133"]')).toHaveCount(
     1,
   );
-  await page.selectOption("#adhan-fajr", "a133");
-  await page.selectOption("#adhan-asr", "original");
+  await chooseAdhan(page, "fajr", "a133");
+  await chooseAdhan(page, "asr", "original");
   await page.selectOption("#duaVoice", "mishary");
   await page.reload();
   await expect(all).toHaveValue("a121");

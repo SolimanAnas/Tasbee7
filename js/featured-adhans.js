@@ -2,6 +2,13 @@
 // Assabile IDs are stable across languages and double as Android resource suffixes.
 (function (root) {
   "use strict";
+  const mosques = {
+    a121: "adhan_makkah",
+    a123: "adhan_makkah",
+    a128: "adhan_makkah",
+    a129: "adhan_madinah",
+    a150: "adhan_aqsa",
+  };
   const tracks = [
     ["qetami", "ناصر القطامي", "Nasser Al-Qatami", "2:13"],
     ["a121", "علي بن أحمد ملا", "Ali bin Ahmed Mulla", "3:24"],
@@ -20,6 +27,7 @@
     en,
     duration,
     fajrOnly,
+    mosqueKey: mosques[id],
     src: "assets/adhan/" + id + ".mp3",
   }));
   const prayers = ["fajr", "dhuhr", "asr", "maghrib", "isha"];

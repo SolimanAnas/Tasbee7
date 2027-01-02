@@ -740,7 +740,11 @@ export default {
   prayer_offset_limited:
     "ڕێکخستن جێبەجێ نەکرا بۆ ڕێگریکردن لە تێکچوونی کاتەکان",
   adhan_default: "دەنگی بنەڕەتی بانگ",
-  adhan_original: "بانگی ڕەسەن",
+  adhan_original: "محمد حیجازی",
+  adhan_picker_title: "دەنگی بانگ هەڵبژێرە",
+  adhan_makkah: "مەسجیدی حەرام",
+  adhan_madinah: "مەسجیدی نەبەوی",
+  adhan_aqsa: "مەسجیدی ئەقسا",
   adhan_each: "دەنگ بۆ هەر نوێژێک هەڵبژێرە",
   adhan_inherit: "دەنگی بنەڕەتی بەکاربهێنە",
   adhan_fajr_hint:

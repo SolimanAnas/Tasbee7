@@ -189,7 +189,7 @@
       flex: 1;
       min-width: 0;
     }
-    .adhan-controls button {
+    .adhan-controls .btn-secondary {
       flex: none;
       width: 44px;
     }
@@ -260,6 +260,7 @@
   </style>
 <link rel="stylesheet" href="../css/settings-menu.css">
 <link rel="stylesheet" href="../css/status-bar.css">
+  <link rel="stylesheet" href="../css/adhan-picker.css" />
 <script defer src="../js/safe-area.js"></script>
 </head>
 <body class="notification-page">
@@ -575,6 +576,7 @@
   <script src="../js/prayer-service.js"></script>
   <script src="../js/schedule-builder.js"></script>
   <script src="../js/featured-adhans.js"></script>
+  <script src="../js/adhan-picker.js"></script>
   <script src="../js/adhan-imports.js"></script>
   <script src="../js/native-prayer-widget.js"></script>
   <script src="../js/native-notifications.js"></script>
@@ -647,7 +649,10 @@
     // The status and location lines are written by updateUI, not by the i18n pass (with data-i18n
     // it put their placeholders back over them: «active» and «locating…» whatever the truth), so
     // they are rendered again once the dictionary has loaded and when the language changes.
-    window.addEventListener('langchange', updateUI);
+    window.addEventListener('langchange', () => {
+      window.ZadAdhanPicker?.dismiss();
+      updateUI();
+    });
 
     // Back from the Android or browser settings: show the permission as it is now.
     // If the reader was sent there after a refusal and has now allowed notifications, finish
@@ -773,6 +778,7 @@
     window.addEventListener('langchange', renderRecordings);
     document.addEventListener('play', e => {
       if (e.target.tagName !== 'AUDIO') return;
+      window.ZadAdhanPicker?.stop();
       for (const other of document.querySelectorAll('#importedList audio, #adhanPreview, #duaPreview')) {
         if (other !== e.target) other.pause();
       }
@@ -822,6 +828,7 @@
           play.className = "btn btn-secondary";
           play.textContent = "▶";
           play.onclick = () => {
+            window.ZadAdhanPicker?.stop();
             NotificationSystem.stopAdhan();
             document.getElementById("duaPreview").pause();
             row.append(preview);
@@ -852,10 +859,15 @@
         )) {
           if (track.fajrOnly && key !== "fajr") continue;
           const name = rtl ? track.ar : track.en;
-          const note = track.fajrOnly ? " · " + t("prayer_fajr") : "";
+          const note = track.mosqueKey
+            ? " · " + t(track.mosqueKey)
+            : track.fajrOnly
+              ? " · " + t("prayer_fajr")
+              : "";
           select.add(new Option(name + note + " · " + track.duration, track.id));
         }
         select.value = choices[key] || "";
+        window.ZadAdhanPicker?.update(select, label);
       }
       if (!settings.adhan && !preview.hidden) stopAdhanPreview();
     }

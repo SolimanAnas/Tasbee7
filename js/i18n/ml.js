@@ -782,7 +782,11 @@ export default {
   prayer_offset_limited:
     "സമയങ്ങൾ കൂട്ടിമുട്ടാതിരിക്കാൻ ക്രമീകരണം പ്രയോഗിച്ചില്ല",
   adhan_default: "ഡിഫോൾട്ട് ബാങ്ക്",
-  adhan_original: "യഥാർഥ ബാങ്ക്",
+  adhan_original: "മുഹമ്മദ് ഹിജാസി",
+  adhan_picker_title: "ബാങ്കിന്റെ ശബ്ദം തിരഞ്ഞെടുക്കുക",
+  adhan_makkah: "മസ്ജിദുൽ ഹറാം",
+  adhan_madinah: "മസ്ജിദുന്നബവി",
+  adhan_aqsa: "മസ്ജിദുൽ അഖ്സാ",
   adhan_each: "ഓരോ നമസ്കാരത്തിനും ശബ്ദം തിരഞ്ഞെടുക്കുക",
   adhan_inherit: "ഡിഫോൾട്ട് ഉപയോഗിക്കുക",
   adhan_fajr_hint:

@@ -1,4 +1,8 @@
 const { test, expect } = require("@playwright/test");
+async function chooseAdhan(page, prayer, value) {
+  await page.locator("#adhan-" + prayer + "-picker").click();
+  await page.locator(`.adhan-picker-choice[data-value="${value}"]`).click();
+}
 
 // Inside the Android app (Capacitor) the phone schedules the alerts itself. The real plugin only
 // exists on a phone, so a stand-in records what the app hands to Android.
@@ -452,10 +456,10 @@ test("Featured Adhans use the correct Android channels with or without a Dua", a
 }) => {
   await installNativeApp(page);
   await open(page);
-  await page.selectOption("#adhan-all", "a123");
+  await chooseAdhan(page, "all", "a123");
   await page.locator("#prayerVoices summary").click();
-  await page.selectOption("#adhan-fajr", "a133");
-  await page.selectOption("#adhan-isha", "original");
+  await chooseAdhan(page, "fajr", "a133");
+  await chooseAdhan(page, "isha", "original");
   const sounds = async () => {
     const list = await pending(page);
     return ["fajr", "dhuhr", "isha"].map(
@@ -520,7 +524,7 @@ test("Imported Adhan supplies Android PCM, Dua and channel fallback on deletion"
   const option = page.locator('#adhan-all option[value^="local_"]');
   await expect(option).toHaveCount(1, { timeout: 15000 });
   const id = await option.getAttribute("value");
-  await page.selectOption("#adhan-all", id);
+  await chooseAdhan(page, "all", id);
   const channel = async () =>
     (await pending(page)).find((n) => n.extra.tag === "prayer-dhuhr")
       ?.channelId;
@@ -596,7 +600,7 @@ test("Old Android wrappers keep original audible alarms with new web-only previe
   await installNativeApp(page, { customAdhan: false });
   await open(page);
   await expect(page.locator("#nativeAdhanHint")).toBeVisible();
-  await page.selectOption("#adhan-all", "a123");
+  await chooseAdhan(page, "all", "a123");
   await page.selectOption("#duaVoice", "mishary");
   await page.evaluate(() => NotificationSystem.syncNative());
   const prayers = (await pending(page)).filter((n) =>

@@ -774,7 +774,11 @@ export default {
   prayer_offset_limited:
     "समय के टकराव से बचने के लिए समायोजन लागू नहीं किया गया",
   adhan_default: "डिफ़ॉल्ट अज़ान",
-  adhan_original: "मूल अज़ान",
+  adhan_original: "मुहम्मद हिजाज़ी",
+  adhan_picker_title: "अज़ान की आवाज़ चुनें",
+  adhan_makkah: "मस्जिद अल-हराम",
+  adhan_madinah: "मस्जिद अन-नबवी",
+  adhan_aqsa: "मस्जिद अल-अक्सा",
   adhan_each: "हर नमाज़ के लिए आवाज़ चुनें",
   adhan_inherit: "डिफ़ॉल्ट आवाज़",
   adhan_fajr_hint:
