@@ -804,6 +804,7 @@ self.addEventListener("install", (event) => {
         }
       }
       for (const oldName of [
+        "zad-muslim-v329",
         "zad-muslim-v328",
         "zad-muslim-v327",
         "zad-muslim-v326",
