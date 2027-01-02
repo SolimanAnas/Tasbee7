@@ -200,4 +200,13 @@ test("Video Maker: only sticker timing upgraded", async ({ page }) => {
   await expect(page.locator("[data-glass-for]")).toHaveCount(2);
   await expect(trigger(page, "vmStWith")).toHaveCount(1);
   await expect(trigger(page, "vmStUntil")).toHaveCount(1);
+  // Unopened shared sheets must already contain named controls.
+  await expect(dialog(page).locator(".zad-glass-close")).toHaveAttribute(
+    "aria-label",
+    /\S/,
+  );
+  await expect(dialog(page).locator(".zad-glass-search")).toHaveAttribute(
+    "aria-label",
+    /\S/,
+  );
 });

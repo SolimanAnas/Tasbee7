@@ -131,6 +131,17 @@
     const search = el("input", "zad-glass-search");
     search.type = "search";
     search.autocomplete = "off";
+    // Name controls even before their first opening or locale load.
+    function labelControls() {
+      const arabic = (document.documentElement.lang || "ar") === "ar";
+      close.setAttribute(
+        "aria-label",
+        translate("close", arabic ? "إغلاق" : "Close"),
+      );
+      search.placeholder = translate("search", arabic ? "بحث" : "Search");
+      search.setAttribute("aria-label", search.placeholder);
+    }
+    labelControls();
     const list = el("div", "zad-glass-options");
     header.append(titlebar, search);
     dialog.append(header, list);
@@ -279,12 +290,10 @@
       sync(select);
       active = { select, button: record.button };
       heading.textContent = titleFor(select);
-      close.setAttribute("aria-label", translate("close", "إغلاق"));
+      labelControls();
       search.value = "";
       const searchable = select.options.length >= 9;
       search.hidden = !searchable;
-      search.placeholder = translate("search", "بحث");
-      search.setAttribute("aria-label", search.placeholder);
       dialog.dir = document.documentElement.dir || "rtl";
       record.button.setAttribute("aria-expanded", "true");
       render();
@@ -451,6 +460,7 @@
       }
     }).observe(document.body, { childList: true, subtree: true });
     window.addEventListener("langchange", () => {
+      labelControls();
       document.querySelectorAll(selector).forEach(sync);
       if (active) {
         heading.textContent = titleFor(active.select);
