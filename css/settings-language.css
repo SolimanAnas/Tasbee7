@@ -806,3 +806,317 @@ html[dir="rtl"] #settingsSheet .settings-panel-back svg {
     background: var(--sm-panel);
   }
 }
+
+/* Compact timetable: same material and typography as the home settings sheet. */
+#prayerModal {
+  padding: max(
+      12px,
+      var(--zad-status-top, 0px),
+      var(--safe-area-inset-top, 0px)
+    )
+    max(12px, var(--zad-safe-right)) max(12px, var(--zad-safe-bottom))
+    max(12px, var(--zad-safe-left));
+}
+#prayerModal #prayerModalContent {
+  --pt-rim: color-mix(in srgb, var(--sm-accent) 25%, var(--sm-border));
+  --pt-fill: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--sm-accent) 9%, var(--sm-card)),
+    var(--sm-card)
+  );
+  --pt-glow: linear-gradient(145deg, var(--sm-accent-soft), var(--sm-card));
+  box-sizing: border-box;
+  width: min(100%, 412px);
+  max-width: 100%;
+  max-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 14px;
+  border-radius: 28px;
+  color: var(--sm-text);
+  background: linear-gradient(
+    155deg,
+    color-mix(in srgb, var(--sm-accent) 12%, var(--sm-panel)),
+    var(--sm-panel) 68%
+  );
+  border: 1px solid var(--pt-rim);
+  box-shadow:
+    inset 0 1px 0 #fff4,
+    0 20px 65px #0005;
+  transform: translateY(9px) scale(0.98);
+  transition: transform 210ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+#prayerModal.active #prayerModalContent {
+  transform: none;
+}
+html[data-theme="dark"] #prayerModal #prayerModalContent {
+  background:
+    radial-gradient(ellipse at 4% 0%, #45617e55, transparent 45%),
+    linear-gradient(155deg, #20394deb, #152538f7 48%, #0c1727fc);
+}
+html[data-theme="plain-dark"] #prayerModal #prayerModalContent {
+  background: var(--sm-panel);
+}
+#prayerModal .modal-head {
+  margin: 0 0 12px;
+}
+#prayerModal .pt-head-row {
+  gap: 8px;
+  margin: 0 0 10px;
+}
+#prayerModal .modal-title {
+  min-width: 0;
+  font-size: 1.16rem;
+  color: var(--sm-text);
+  text-align: start;
+  line-height: 1.3;
+}
+#prayerModal .pt-icon-btn {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  padding: 0;
+  border-radius: 50%;
+  color: var(--sm-accent);
+  border-color: var(--pt-rim);
+  background: var(--pt-fill);
+  box-shadow: inset 0 1px 0 #fff3;
+}
+#prayerModal .pt-icon-btn svg {
+  width: 21px;
+  height: 21px;
+}
+#prayerModal .pt-city-line {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  color: var(--sm-accent);
+  font-weight: 700;
+  margin-bottom: 1px;
+}
+#prayerModal .pt-city-line svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+}
+#prayerModal .pt-hijri-line {
+  font-size: 0.95rem;
+  color: var(--sm-text);
+  line-height: 1.35;
+}
+#prayerModal .pt-greg-line {
+  color: var(--sm-muted);
+  font-size: 0.73rem;
+  line-height: 1.35;
+}
+#prayerModal .pt-date-toolbar {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+#prayerModal .pt-date-reel-wrap {
+  min-width: 0;
+  flex: 1;
+  margin: 0;
+}
+#prayerModal .pt-date-reel-wrap::before,
+#prayerModal .pt-date-reel-wrap::after {
+  display: none;
+}
+#prayerModal .pt-date-reel {
+  gap: 4px;
+  padding: 3px 1px;
+}
+#prayerModal .pt-day {
+  min-width: 52px;
+  min-height: 57px;
+  padding: 5px 6px;
+  gap: 2px;
+  font-family: inherit;
+  border-radius: 13px;
+  color: var(--sm-text);
+  background: var(--pt-fill);
+  border: 1px solid var(--sm-border);
+}
+#prayerModal .pt-day .pt-dow,
+#prayerModal .pt-day .pt-mon {
+  color: var(--sm-muted);
+  line-height: 1.3;
+}
+#prayerModal .pt-day .pt-dom {
+  color: var(--sm-text);
+  font-size: 1.06rem;
+}
+#prayerModal .pt-day.today {
+  border-color: var(--sm-accent);
+}
+#prayerModal .pt-day.selected {
+  background: var(--pt-glow);
+  border-color: var(--sm-accent);
+  box-shadow: inset 0 1px 0 #fff4;
+}
+#prayerModal .pt-day.selected .pt-dow,
+#prayerModal .pt-day.selected .pt-mon,
+#prayerModal .pt-day.selected .pt-dom {
+  color: var(--sm-accent);
+}
+#prayerModal .pt-today-btn {
+  width: auto;
+  min-width: 44px;
+  padding: 0 8px;
+  border-radius: 13px;
+}
+#prayerModal [hidden] {
+  display: none !important;
+}
+#prayerModal .pt-hint {
+  font-size: 0.66rem;
+  color: var(--sm-muted);
+  margin: 3px 0 10px;
+}
+#prayerModal .pt-hint .ch {
+  animation: none;
+}
+#prayerModal .prayer-next-banner {
+  direction: inherit;
+  padding: 9px 10px;
+  border: 1px solid var(--pt-rim);
+  border-radius: 15px;
+  background: var(--pt-glow);
+  color: var(--sm-accent);
+  font-size: 0.83rem;
+  line-height: 1.35;
+  margin: 0 0 9px;
+}
+#prayerModal .prayer-next-banner.is-past {
+  background: var(--pt-fill);
+  color: var(--sm-muted);
+}
+#prayerModal .prayer-list {
+  gap: 0;
+  padding: 3px;
+  background: var(--pt-fill);
+  border: 1px solid var(--pt-rim);
+  border-radius: 20px;
+  box-shadow: inset 0 1px 0 #fff2;
+}
+#prayerModal .prayer-row {
+  min-height: 42px;
+  padding: 7px 10px;
+  gap: 10px;
+  border-radius: 0;
+  background: transparent;
+  border-bottom: 1px solid var(--sm-border);
+}
+#prayerModal .prayer-row:last-child {
+  border-bottom: 0;
+}
+#prayerModal .prayer-row.next {
+  border: 1px solid var(--sm-accent);
+  border-radius: 14px;
+  background: var(--pt-glow);
+  box-shadow: inset 0 1px 0 #fff3;
+}
+#prayerModal .prayer-row .pr-name {
+  color: var(--sm-text);
+  font-size: 0.92rem;
+}
+#prayerModal .prayer-row .pr-time {
+  color: var(--sm-muted);
+  font-size: 0.94rem;
+  white-space: nowrap;
+}
+#prayerModal .prayer-row.next .pr-name,
+#prayerModal .prayer-row.next .pr-time {
+  color: var(--sm-accent);
+  font-weight: 800;
+}
+#prayerModal .pr-dot {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  background: var(--sm-muted);
+}
+#prayerModal .prayer-row.next .pr-dot {
+  background: var(--sm-accent);
+  box-shadow: 0 0 8px var(--sm-accent);
+}
+#prayerModal .pt-actions {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  gap: 8px;
+  margin-top: 11px;
+}
+#prayerModal .pt-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 8px;
+  color: var(--sm-text);
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.79rem;
+  line-height: 1.3;
+  border-radius: 15px;
+  border: 1px solid var(--pt-rim);
+  background: var(--pt-fill);
+  box-shadow: inset 0 1px 0 #fff2;
+  cursor: pointer;
+}
+#prayerModal #ptSettingsBtn {
+  color: var(--sm-accent);
+  background: var(--pt-glow);
+}
+#prayerModal .pt-action svg {
+  width: 19px;
+  height: 19px;
+  flex: none;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#prayerModal .pt-action svg circle {
+  fill: var(--sm-card);
+}
+#prayerModal .pt-action .pt-action-chevron {
+  width: 13px;
+  height: 13px;
+}
+html[dir="rtl"] #prayerModal .pt-action-chevron {
+  transform: rotate(180deg);
+}
+#prayerModal :focus-visible {
+  outline: 2px solid var(--sm-accent);
+  outline-offset: -2px;
+}
+@media (max-width: 350px) {
+  #prayerModal #prayerModalContent {
+    padding: 10px;
+  }
+  #prayerModal .pt-action {
+    padding: 7px 5px;
+  }
+  #prayerModal .pt-action-chevron {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #prayerModal #prayerModalContent,
+  #prayerModal .pt-day {
+    transition: none;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  #prayerModal #prayerModalContent {
+    background: var(--sm-panel);
+    backdrop-filter: none;
+  }
+}

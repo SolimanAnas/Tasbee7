@@ -1763,7 +1763,7 @@ try { if (localStorage.getItem('homeGridView') !== 'list') document.body.classLi
   </noscript>
 
   <div class="pw-wrap">
-  <div class="prayer-widget" id="prayerWidget" onclick="openPrayerModal()">
+  <div class="prayer-widget" id="prayerWidget" onclick="openPrayerModal()" role="button" tabindex="0" aria-haspopup="dialog" aria-controls="prayerModalContent" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openPrayerModal();}">
     <!-- glossy light sweep (decorative) -->
     <span class="pw-sheen" aria-hidden="true"></span>
     <div class="prayer-header-info">
@@ -2700,38 +2700,121 @@ try { if (localStorage.getItem('homeGridView') !== 'list') document.body.classLi
 </div>
 
 <!-- ======================== PRAYER TIMES MODAL ======================== -->
-<div class="modal-overlay" id="prayerModal" onclick="if(event.target===this) closePrayerModal()">
-  <div class="modal-content glass-panel" id="prayerModalContent">
+<div
+  class="modal-overlay"
+  id="prayerModal"
+  onclick="if (event.target === this) closePrayerModal();"
+>
+  <div
+    class="modal-content glass-panel"
+    id="prayerModalContent"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="prayerModalTitle"
+  >
     <div class="modal-head">
       <div class="pt-head-row">
-        <button class="pt-icon-btn" id="ptTodayBtn" onclick="goToToday()" data-i18n="prayer_today">اليوم</button>
-        <div class="modal-title" data-i18n="prayer_times_title">مواعيد الصلاة</div>
-        <button class="pt-icon-btn" onclick="openDatePicker()" data-i18n-aria="prayer_pick_date" aria-label="اختر تاريخاً">
-          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        <div
+          class="modal-title"
+          id="prayerModalTitle"
+          data-i18n="prayer_times_title"
+        >
+          مواعيد الصلاة
+        </div>
+        <button
+          type="button"
+          class="pt-icon-btn"
+          onclick="openDatePicker()"
+          data-i18n-aria="prayer_pick_date"
+          aria-label="اختر تاريخاً"
+        >
+          <svg viewBox="0 0 24 24">
+            <rect x="3" y="4" width="18" height="18" rx="2" />
+            <path d="M16 2v4M8 2v4M3 10h18" />
+          </svg>
         </button>
-        <button class="pt-icon-btn" onclick="closePrayerModal()" data-i18n-aria="modal_close" aria-label="إغلاق">
-          <svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        <button
+          type="button"
+          class="pt-icon-btn"
+          id="ptCloseBtn"
+          onclick="closePrayerModal()"
+          data-i18n-aria="modal_close"
+          aria-label="إغلاق"
+        >
+          <svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12" /></svg>
         </button>
-        <input type="date" id="ptDatePicker" class="pt-date-input" onchange="onDatePicked(this.value)">
+        <input
+          type="date"
+          id="ptDatePicker"
+          class="pt-date-input"
+          onchange="onDatePicked(this.value)"
+        />
       </div>
-      <div class="modal-sub pt-subline" id="prayerModalSub"><span class="pt-city-line">--</span></div>
+      <div class="modal-sub pt-subline" id="prayerModalSub">
+        <span class="pt-city-line">--</span>
+      </div>
     </div>
 
-    <div class="pt-date-reel-wrap">
-      <div class="pt-date-reel" id="ptDateReel"></div>
+    <div class="pt-date-toolbar">
+      <div class="pt-date-reel-wrap">
+        <div class="pt-date-reel" id="ptDateReel"></div>
+      </div>
+      <button
+        type="button"
+        class="pt-icon-btn pt-today-btn"
+        id="ptTodayBtn"
+        onclick="goToToday()"
+        data-i18n="prayer_today"
+        hidden
+      >
+        اليوم
+      </button>
     </div>
     <div class="pt-hint">
-      <svg class="ch ch-l" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+      <svg class="ch ch-l" viewBox="0 0 24 24">
+        <path d="M15 18l-6-6 6-6" />
+      </svg>
       <span data-i18n="prayer_hint">اسحب أو اضغط لتغيير اليوم</span>
-      <svg class="ch" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+      <svg class="ch" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6" /></svg>
     </div>
 
-    <div class="prayer-next-banner" id="prayerNextBanner" data-i18n="prayer_calculating">جاري الحساب…</div>
+    <div
+      class="prayer-next-banner"
+      id="prayerNextBanner"
+      data-i18n="prayer_calculating"
+    >
+      جاري الحساب…
+    </div>
     <div class="prayer-list" id="prayerModalList"></div>
-    <button class="btn-primary btn-secondary pt-loc-btn" onclick="changeLocationFromPrayer()">
-      <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-      <span data-i18n="prayer_change_location">تغيير الموقع</span>
-    </button>
+    <div class="pt-actions">
+      <button
+        type="button"
+        class="pt-action pt-loc-btn"
+        onclick="changeLocationFromPrayer()"
+      >
+        <svg viewBox="0 0 24 24">
+          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+          <circle cx="12" cy="10" r="3" />
+        </svg>
+        <span data-i18n="prayer_change_location">تغيير الموقع</span>
+      </button>
+      <button
+        type="button"
+        class="pt-action"
+        id="ptSettingsBtn"
+        onclick="openPrayerSettingsFromModal()"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 7h16M4 17h16" />
+          <circle cx="9" cy="7" r="2.5" />
+          <circle cx="15" cy="17" r="2.5" />
+        </svg>
+        <span data-i18n="prayer_adjustments">تعديل مواقيت الصلاة بالدقائق</span>
+        <svg class="pt-action-chevron" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m9 6 6 6-6 6" />
+        </svg>
+      </button>
+    </div>
   </div>
 </div>
 
@@ -3163,6 +3246,7 @@ function initPrayerWidgetBridge() {
 /* ===== Pro prayer times viewer (dated) ===== */
 let prayerModalInterval = null;
 let selectedPrayerDate = new Date();
+let prayerSettingsReturnDate = null;
 let ptSwipeBound = false;
 const PT_REEL_PAST = 7, PT_REEL_FUTURE = 60;   // reel window relative to today
 
@@ -3256,11 +3340,11 @@ function buildDateReel() {
     const dom = new Intl.DateTimeFormat(loc, {day:'numeric'}).format(d);
     const mon = new Intl.DateTimeFormat(loc, {month:'short'}).format(d);
     const isToday = off === 0;
-    html += `<div class="pt-day${isToday ? ' today' : ''}" data-off="${off}" onclick="selectDateByOffset(${off})">
+    html += `<button type="button" aria-pressed="false" class="pt-day${isToday ? ' today' : ''}" data-off="${off}" onclick="selectDateByOffset(${off})">
       <span class="pt-dow">${isToday ? (todayLabel || dow) : dow}</span>
       <span class="pt-dom">${dom}</span>
       <span class="pt-mon">${mon}</span>
-    </div>`;
+    </button>`;
   }
   reel.innerHTML = html;
 }
@@ -3270,7 +3354,9 @@ function updateReelSelection(scroll) {
   document.querySelectorAll('#ptDateReel .pt-day').forEach(el => {
     const sel = parseInt(el.dataset.off, 10) === off;
     el.classList.toggle('selected', sel);
-    if(sel && scroll) el.scrollIntoView({ behavior:'smooth', inline:'center', block:'nearest' });
+    el.setAttribute('aria-pressed', String(sel));
+    el.tabIndex = sel ? 0 : -1;
+    if(sel && scroll) el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', inline:'center', block:'nearest' });
   });
 }
 
@@ -3322,21 +3408,87 @@ function bindPrayerSwipe() {
   }, {passive:true});
 }
 
-function openPrayerModal() {
-  if(!ptGetLatLng()) { openLocationModal(); return; }   // no location yet → set it first
-  selectedPrayerDate = ptStripTime(new Date());
+function openPrayerModal(date = new Date(), focusId = "ptCloseBtn") {
+  if (!ptGetLatLng()) {
+    openLocationModal();
+    return;
+  } // no location yet → set it first
+  selectedPrayerDate = ptStripTime(date);
   buildDateReel();
   bindPrayerSwipe();
   renderPrayerModal();
-  document.getElementById('prayerModal').classList.add('active');
-  // center today once the modal is laid out
-  requestAnimationFrame(() => updateReelSelection(true));
+  document.getElementById("prayerModal").classList.add("active");
+  const modal = document.getElementById("prayerModal");
+  requestAnimationFrame(() => {
+    if (modal.classList.contains("active")) updateReelSelection(true);
+  });
+  // The inherited modal backdrop has a visibility transition. Focus only
+  // once it is visible and never steal focus from a control the reader chose.
+  setTimeout(() => {
+    if (
+      modal.classList.contains("active") &&
+      !modal.contains(document.activeElement)
+    )
+      document.getElementById(focusId).focus({ preventScroll: true });
+  }, 350);
 }
-function closePrayerModal() {
-  document.getElementById('prayerModal').classList.remove('active');
-  if(prayerModalInterval) { clearInterval(prayerModalInterval); prayerModalInterval = null; }
+function closePrayerModal(restore = true) {
+  document.getElementById("prayerModal").classList.remove("active");
+  if (restore)
+    document.getElementById("prayerWidget").focus({ preventScroll: true });
+  if (prayerModalInterval) {
+    clearInterval(prayerModalInterval);
+    prayerModalInterval = null;
+  }
 }
-function changeLocationFromPrayer() { closePrayerModal(); openLocationModal(); }
+function changeLocationFromPrayer() {
+  closePrayerModal(false);
+  openLocationModal();
+}
+function openPrayerSettingsFromModal() {
+  const date = new Date(selectedPrayerDate);
+  closePrayerModal(false);
+  openSettingsSheet();
+  openSettingsPrayerPanel();
+  const offsets = document.getElementById("prayerOffsets");
+  offsets.open = true;
+  prayerSettingsReturnDate = date;
+}
+
+document.getElementById("prayerModal").addEventListener("keydown", (event) => {
+  const modal = document.getElementById("prayerModal");
+  if (!modal.classList.contains("active")) return;
+  if (event.key === "Escape" && event.target.id !== "ptDatePicker") {
+    event.preventDefault();
+    closePrayerModal();
+  } else if (event.key === "Tab") {
+    const controls = [
+      ...modal.querySelectorAll("button:not([hidden]):not([disabled])"),
+    ].filter(
+      (button) => button.tabIndex >= 0 && button.getClientRects().length,
+    );
+    const first = controls[0],
+      last = controls[controls.length - 1];
+    if (event.shiftKey && event.target === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && event.target === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  } else if (
+    event.target.matches(".pt-day") &&
+    ["ArrowLeft", "ArrowRight"].includes(event.key)
+  ) {
+    event.preventDefault();
+    const forward =
+      document.documentElement.dir === "rtl"
+        ? event.key === "ArrowLeft"
+        : event.key === "ArrowRight";
+    changeDayBy(forward ? 1 : -1);
+    modal.querySelector(".pt-day.selected")?.focus({ preventScroll: true });
+  }
+});
 
 function renderPrayerModal() {
   const loc = ptGetLatLng();
@@ -3369,11 +3521,24 @@ function renderPrayerModal() {
   document.getElementById('prayerModalList').innerHTML = html;
 
   const city = cityLabel(localStorage.getItem('current_location_name')) || t('prayer_saved_location');
-  sub.innerHTML = `<span class="pt-city-line">📍 ${city}</span>`
-    + `<span class="pt-hijri-line">${ptFmtHijri(date)}</span>`
-    + `<span class="pt-greg-line">${ptFmtGreg(date)} · ${ptRelLabel(date)}</span>`;
+  const cityLine = document.createElement("span");
+  cityLine.className = "pt-city-line";
+  const pin = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  pin.setAttribute("viewBox", "0 0 24 24");
+  pin.setAttribute("aria-hidden", "true");
+  const pinPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  pinPath.setAttribute("d", "M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z M12 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z");
+  pin.append(pinPath);
+  cityLine.append(pin, document.createTextNode(city));
+  const hijriLine = document.createElement("span");
+  hijriLine.className = "pt-hijri-line";
+  hijriLine.textContent = ptFmtHijri(date);
+  const gregLine = document.createElement("span");
+  gregLine.className = "pt-greg-line";
+  gregLine.textContent = ptFmtGreg(date) + " · " + ptRelLabel(date);
+  sub.replaceChildren(cityLine, hijriLine, gregLine);
 
-  document.getElementById('ptTodayBtn').style.visibility = isToday ? 'hidden' : 'visible';
+  document.getElementById('ptTodayBtn').hidden = isToday;
 
   if(isToday && nextDate) {
     banner.classList.remove('is-past');
@@ -3675,6 +3840,13 @@ function closeSettingsPrayerPanel(restore = true) {
   document.getElementById("settingsMainTitle").hidden = false;
   const row = document.getElementById("settingsPrayerRow");
   row.setAttribute("aria-expanded", "false");
+  if (restore && prayerSettingsReturnDate) {
+    const date = prayerSettingsReturnDate;
+    prayerSettingsReturnDate = null;
+    closeAllSheets();
+    openPrayerModal(date, "ptSettingsBtn");
+    return true;
+  }
   if (restore) {
     document.querySelector("#settingsSheet .sheet-content").scrollTop =
       settingsMainScroll;
@@ -3700,6 +3872,7 @@ document.addEventListener("keydown", (event) => {
 });
 function openStatsSheet() { updateStats(); if (window.Achievements) Achievements.render(); document.getElementById('sheetOverlay').classList.add('active'); document.getElementById('statsSheet').classList.add('active'); attachSheetDrag('statsSheet'); }
 function closeAllSheets() {
+  prayerSettingsReturnDate = null;
   closeSettingsPrayerPanel(false);
   const language = document.getElementById('settingsLanguageDialog');
   if (language?.open) language.close();
